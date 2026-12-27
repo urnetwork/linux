@@ -3,7 +3,7 @@
 // a stray or replayed return from starting a login. Mirrors SsoBridge.hpp.
 // Also the words for a Microsoft or X return the sdk's attempt refused, the
 // server's own words for any refused sso sign-in (RefusalLine), and the single
-// sign-on stack (SsoStack.hpp): its order, the buttons the sdk's answer shows,
+// sign-on stack (SsoStack.hpp): its order, the buttons the sdk's rows show,
 // their words and marks. The host, window, add sheet, create page and
 // deep-link call sites need GTK and the SDK, so those cases read the sources
 // with their comments blanked (WiringSource.hpp).
@@ -37,6 +37,7 @@ using urnw::sso::BrowserFailure;
 using urnw::sso::BrowserFailureFor;
 using urnw::sso::BrowserFailureTextFor;
 using urnw::sso::Provider;
+using urnw::sso::Row;
 
 namespace wiring = urnw::testing::wiring;
 
@@ -267,34 +268,51 @@ UR_TEST(ssoStackOrderIsGoogleAppleMicrosoftX) {
   UR_EXPECT_TRUE(!urnw::sso::ProviderFromId("X").has_value());  // the api's names are lower case
 }
 
-// This build runs all four (the sdk's build list): the stack is the api's
-// list, in the stack's order.
+// This build runs all four, the sdk's build list, and shows them all where the
+// sdk says nothing.
 UR_TEST(ssoStackBuildRunsAllFour) {
   UR_EXPECT_TRUE(urnw::sso::BuildSignInMethods() ==
                  std::vector<std::string>({"google", "apple", "microsoft", "x"}));
+  UR_EXPECT_TRUE(urnw::sso::BuildRows() ==
+                 std::vector<Row>({{Provider::Google, false},
+                                   {Provider::Apple, false},
+                                   {Provider::Microsoft, false},
+                                   {Provider::X, false}}));
 }
 
-// The buttons show exactly the sdk's answer, in its order. The default
-// (before the api answers, when the read fails, and an api without the route)
-// is Google and Apple, with Microsoft and X hidden; an api that lists one
-// shows it. An id this build does not know shows nothing, and no provider
-// shows twice.
+// The buttons show exactly the sdk's rows, in their order. One that is off
+// keeps its place. An id this build does not know shows nothing, and no
+// provider shows twice.
 UR_TEST(ssoStackShowsOnlyWhatTheSdkAnswers) {
-  const std::vector<std::string> defaults = {"google", "apple"};
-  UR_EXPECT_TRUE(urnw::sso::StackProviders(defaults) ==
-                 std::vector<Provider>({Provider::Google, Provider::Apple}));
-  UR_EXPECT_TRUE(!urnw::sso::StackShows(defaults, Provider::Microsoft));
-  UR_EXPECT_TRUE(!urnw::sso::StackShows(defaults, Provider::X));
-  const std::vector<std::string> microsoft = {"google", "apple", "microsoft"};
-  UR_EXPECT_TRUE(urnw::sso::StackShows(microsoft, Provider::Microsoft));
-  UR_EXPECT_TRUE(!urnw::sso::StackShows(microsoft, Provider::X));
-  const std::vector<std::string> all = {"google", "apple", "microsoft", "x"};
-  UR_EXPECT_TRUE(urnw::sso::StackProviders(all) ==
-                 std::vector<Provider>(
-                     {Provider::Google, Provider::Apple, Provider::Microsoft, Provider::X}));
-  UR_EXPECT_TRUE(urnw::sso::StackProviders({}).empty());
+  // as urnet::SignInMethodRow
+  struct SdkRow {
+    std::string Method;
+    bool Off;
+  };
+  const std::vector<Row> rows = urnw::sso::RowsOf(std::vector<SdkRow>{
+      {"google", false}, {"apple", true}, {"facebook", false}, {"x", false}, {"x", true}});
+  UR_EXPECT_TRUE(rows == std::vector<Row>({{Provider::Google, false},
+                                           {Provider::Apple, true},
+                                           {Provider::X, false}}));
+  UR_EXPECT_TRUE(urnw::sso::RowOf(rows, Provider::Apple) == Row({Provider::Apple, true}));
+  UR_EXPECT_FALSE(urnw::sso::RowOf(rows, Provider::Microsoft).has_value());
+  UR_EXPECT_TRUE(urnw::sso::RowsOf(std::vector<SdkRow>()).empty());
+
+  // the add sheet's: the default stack, provider ids
   UR_EXPECT_TRUE(urnw::sso::StackProviders({"facebook", "x", "x", "google"}) ==
                  std::vector<Provider>({Provider::X, Provider::Google}));
+  UR_EXPECT_TRUE(urnw::sso::StackShows({"google", "apple"}, Provider::Apple));
+  UR_EXPECT_FALSE(urnw::sso::StackShows({"google", "apple"}, Provider::X));
+  UR_EXPECT_TRUE(urnw::sso::StackProviders({}).empty());
+}
+
+// The names in the line of a service that is off: brands, never translated.
+UR_TEST(ssoStackProviderNames) {
+  std::vector<std::string> names;
+  for (const Provider provider : urnw::sso::kStackOrder) {
+    names.push_back(urnw::sso::ProviderName(provider));
+  }
+  UR_EXPECT_TRUE(names == std::vector<std::string>({"Google", "Apple", "Microsoft", "X"}));
 }
 
 // The four buttons' words: the store's "Sign in with <provider>" keys.
@@ -356,39 +374,73 @@ std::vector<std::string> AppSources() {
 }
 }  // namespace
 
-// The host asks the sdk for the stack with no api list (urnet::signInStack
-// over this build's providers): the sdk's default, Google, Apple, Microsoft
-// and X once its default has them. Should the call answer nothing, every
-// provider this build runs (owner 2026-12-07: "assume microsoft and x will be
-// there on the next app release").
-UR_TEST(ssoStackWiring_TheHostAsksTheSdk) {
+// The host opens the sdk's controller on the network space in use, for the
+// providers this build runs, and never waits on the lock a command holds.
+UR_TEST(ssoStackWiring_TheHostOpensTheSdksController) {
   const std::string host = wiring::ReadCode("SdkHost.cpp");
+  // the add sheet's stack is the sdk's too, with no api list
   const std::string defaults =
       wiring::FunctionBody(host, "std::vector<std::string> SdkHost::DefaultSignInStack(");
   UR_EXPECT_TRUE(
       wiring::Contains(defaults, "urnet::signInStack(std::nullopt, sso::BuildSignInMethods())"));
   UR_EXPECT_TRUE(wiring::Contains(defaults, "return sso::BuildSignInMethods();"));
+
+  const std::string open = wiring::FunctionBody(host, "SdkHost::OpenSignInMethods()");
+  UR_EXPECT_TRUE(
+      wiring::Contains(open, "openSignInMethodsViewController(sso::BuildSignInMethods())"));
+  UR_EXPECT_FALSE(wiring::Contains(open, "lock(mutex_)"));
+  // the space of the launch, and each one switched to
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "bool SdkHost::Initialize("),
+                                  "RenewSignInSpaceLocked();"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "bool SdkHost::ApplyNetworkServer("),
+                                  "RenewSignInSpaceLocked();"));
 }
 
-// Opening a sign-in screen pings no api (owner 2026-12-07: "we can't ping the
-// api when the app opens"): nothing in the app reads the api's list of
-// sign-in methods (GET /auth/sign-in-methods), the sign-in screen and the add
-// sheet show the sdk's stack, and neither the screen's show, the window's
-// map, an api change nor the sheet's open makes a call for it.
-UR_TEST(ssoStackWiring_OpeningASignInScreenPingsNoApi) {
+// Drawn at once and asked then, so the screen never waits; the changes are drawn on
+// the main loop, and none of an opening that is over.
+UR_TEST(ssoStackWiring_DrawnAtOnceThenFollowed) {
+  const std::string feed = wiring::ReadCode("SignInMethodsFeed.cpp");
+  const std::string show = wiring::FunctionBody(feed, "void SignInMethodsFeed::Show()");
+  UR_EXPECT_TRUE(wiring::Before(show, "host_.OpenSignInMethods();", "DrawNow();"));
+  UR_EXPECT_TRUE(wiring::Before(show, "DrawNow();", "if (!controller_) return;"));
+  UR_EXPECT_TRUE(wiring::Before(show, "addSignInMethodsListener(", "controller_->start();"));
+  UR_EXPECT_TRUE(wiring::Before(show, "PostToMain(", "if (*closes == seen) DrawNow();"));
+  const std::string close = wiring::FunctionBody(feed, "void SignInMethodsFeed::Close()");
+  UR_EXPECT_TRUE(wiring::Before(close, "++*closes_;", "controller_->close();"));
+  const std::string draw = wiring::FunctionBody(feed, "void SignInMethodsFeed::DrawNow()");
+  UR_EXPECT_TRUE(wiring::Before(draw, "draw_(sso::RowsOf(*snapshot->Rows));",
+                                "draw_(sso::BuildRows());"));
+}
+
+// The server is asked only when the sign-in screen shows: an app that is signed
+// in asks nothing, and nothing when its add sheet opens. The screen closes its
+// controller when it goes or the network space changes.
+UR_TEST(ssoStackWiring_OnlyTheShowingSignInScreenAsks) {
+  size_t shows = 0;
   for (const std::string& file : AppSources()) {
     const std::string code = wiring::ReadCode(file);
-    for (const char* read : {"getSignInMethods(", "LoadSignInStack(", "RefreshSignInStack("}) {
-      UR_EXPECT_TRUE_MSG((file + ": " + read).c_str(), !wiring::Contains(code, read));
+    // only the sdk's controller reads the server's list
+    UR_EXPECT_TRUE_MSG(file, !wiring::Contains(code, "getSignInMethods("));
+    if (file != "SdkHost.cpp" && file != "SdkHost.hpp" && file != "SignInMethodsFeed.cpp") {
+      UR_EXPECT_TRUE_MSG(file, !wiring::Contains(code, "OpenSignInMethods("));
     }
+    shows += wiring::CountOf(code, "signInMethods_.Show(");
   }
+  UR_EXPECT_EQ(1u, shows);
+
   const std::string window = wiring::ReadCode("MainWindow.cpp");
-  const std::string apply =
-      wiring::FunctionBody(window, "void MainWindow::ApplyAuthState(bool loggedIn) {");
-  UR_EXPECT_FALSE(wiring::Contains(apply, "SignInStack"));
+  const std::string update =
+      wiring::FunctionBody(window, "void MainWindow::UpdateSignInMethods() {");
+  UR_EXPECT_TRUE(wiring::Before(update, "if (!windowVisible_ || host_.IsLoggedIn()) {",
+                                "signInMethods_.Close();"));
+  UR_EXPECT_TRUE(wiring::Before(update, "stack_.get_visible_child_name() == \"login\"",
+                                "signInMethods_.Show();"));
+  // the window's showing, each step of the flow, and another network space
+  UR_EXPECT_EQ(3u, wiring::CountOf(window, "    UpdateSignInMethods();"));
   const std::string login = wiring::FunctionBody(window, "void MainWindow::BuildLogin() {");
   UR_EXPECT_TRUE(wiring::Before(login, "networkServerSheet_->on_applied = [this] {",
-                                "if (ssoStack_) ssoStack_->Apply(SdkHost::DefaultSignInStack());"));
+                                "signInMethods_.Close();"));
+
   const std::string account = wiring::ReadCode("AccountPage.cpp");
   const size_t start = account.find("class AccountAddAuthSheet : public Gtk::Window");
   UR_EXPECT_TRUE(start != std::string::npos);
@@ -399,14 +451,19 @@ UR_TEST(ssoStackWiring_OpeningASignInScreenPingsNoApi) {
 }
 
 // The sign-in screen: the stack's shared buttons ahead of Create Instant
-// Account, the sdk's stack from the start, and no provider button of its own.
+// Account, every button until the sdk's rows are drawn, and no provider button
+// of its own.
 UR_TEST(ssoStackWiring_TheSignInScreenShowsTheSdksStack) {
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   const std::string login = wiring::FunctionBody(window, "void MainWindow::BuildLogin() {");
   UR_EXPECT_TRUE(wiring::Before(login, "ssoStack_ = Gtk::make_managed<SsoButtonStack>(",
                                 "\"Create Instant Account\""));
-  UR_EXPECT_TRUE(wiring::Contains(login, "ssoStack_->Apply(SdkHost::DefaultSignInStack());"));
+  UR_EXPECT_TRUE(wiring::Contains(login, "ssoStack_->Apply(sso::BuildRows());"));
   UR_EXPECT_TRUE(wiring::Contains(login, "OnSso(sso::ProviderId(provider))"));
+  // one that is off starts nothing, and says so where the sign-in errors show
+  UR_EXPECT_TRUE(wiring::Contains(
+      login, "ssoStack_->on_off_press = [this](sso::Provider provider) { "
+             "SetLoginError(SsoOffLine(provider)); };"));
   // every button of the stack, shown or not, is a sign-in affordance
   UR_EXPECT_TRUE(wiring::Contains(login, "for (Gtk::Button* button : ssoStack_->Buttons()) "
                                          "loginAffordances_.push_back(button);"));
@@ -419,8 +476,18 @@ UR_TEST(ssoStackWiring_TheSignInScreenShowsTheSdksStack) {
   UR_EXPECT_TRUE(wiring::Contains(
       wiring::FunctionBody(buttons, "SsoButtonStack::SsoButtonStack(int spacing)"),
       "for (const sso::Provider provider : sso::kStackOrder) {"));
-  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(buttons, "void SsoButtonStack::Apply("),
-                                  "sso::StackProviders(stack)"));
+  const std::string apply = wiring::FunctionBody(buttons, "void SsoButtonStack::Apply(");
+  UR_EXPECT_TRUE(wiring::Contains(apply, "entry.second->set_visible(row.has_value());"));
+  UR_EXPECT_TRUE(
+      wiring::Contains(apply, "SetSsoOff(*entry.second, entry.first, row && row->off);"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(buttons, "SsoButtonStack::SsoButtonStack(int spacing)"),
+      "row && row->off ? on_off_press : on_press;"));
+  // grey, and still there to press
+  const std::string off = wiring::FunctionBody(buttons, "void SetSsoOff(");
+  UR_EXPECT_TRUE(wiring::Contains(off, "add_css_class(\"ur-sso-off\")"));
+  UR_EXPECT_FALSE(wiring::Contains(off, "set_sensitive"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("UrTheme.cpp"), ".ur-sso-off { opacity: "));
 }
 
 // One look for the four: every button is the SECONDARY pill with .ur-sso-btn,

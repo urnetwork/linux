@@ -256,6 +256,8 @@ executable('urnetwork-gui',
     'src/BrandIcons.cpp',
     # the single sign-on stack's shared button (Google, Apple, Microsoft, X)
     'src/SsoButtons.cpp',
+    # ...and what the server says of it, while the sign-in screen shows
+    'src/SignInMethodsFeed.cpp',
     'src/SeedphraseSheet.cpp',
     'src/NetworkServerSheet.cpp',
     'src/ConnectCanvas.cpp',
@@ -332,6 +334,10 @@ executable('urnetwork-gui',
     # and the auto-connect offer, over the sdk's rules (ReengageHost.hpp)
     'src/ReengageHost.cpp',
     'src/WelcomeBackSheet.cpp',
+    # a crash of the app: the record of one in its own code, and the question at
+    # the next start whether to send it
+    'src/NativeCrashHandler.cpp',
+    'src/CrashReportPrompt.cpp',
     'src/OfferCard.cpp',
     'src/UsageBar.cpp',
     'src/RedeemCodeSheet.cpp',
@@ -1001,6 +1007,9 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/EditorSafetyWiringTest.cpp',
     'tests/DeleteAccountSignOutTest.cpp',
     'tests/MainReadTest.cpp',
+    'tests/NativeCrashRecordTest.cpp',
+    'tests/NativeCrashHandlerTest.cpp',
+    'tests/CrashReportWiringTest.cpp',
     'tests/CryptoPayTest.cpp',
     'tests/CryptoPayWiringTest.cpp',
     'tests/PaymentPastDueTest.cpp',
@@ -1026,6 +1035,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'src/ConnectCommandQueue.cpp',
     # the daemon's nftables ruleset, rendered by the local routes tests
     'src/NftRuleset.cpp',
+    # the crash handler, run for real in children of the test
+    'src/NativeCrashHandler.cpp',
     # the crypto invoice's QR (src/PaymentQr.hpp), encoded by the tests too
     'third_party/qrcodegen/qrcodegen.cpp',
   ] + signature_test_sources + qr_decode_test_sources,

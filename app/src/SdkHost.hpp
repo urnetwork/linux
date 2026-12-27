@@ -837,12 +837,19 @@ class SdkHost {
   void SignInWithSso(const std::string& provider, std::function<void(AuthResult)> done);
 
   // ---- the single sign-on stack (SsoStack.hpp) ------------------------------
-  // What the sign-in screen and the add sheet show: the sdk's
-  // DefaultSignInMethods this build runs (urnet::signInStack with no api list
-  // over sso::BuildSignInMethods). Nothing reads the api's list (GET
-  // /auth/sign-in-methods): opening a sign-in screen pings no api (owner
-  // 2026-12-07: "we can't ping the api when the app opens").
+  // What the add sheet shows: the sdk's DefaultSignInMethods this build runs
+  // (urnet::signInStack with no api list over sso::BuildSignInMethods). Nothing
+  // is asked: an app that is signed in reads no list of the api's (owner
+  // 2026-12-07: "we can't ping the api when the app opens"), and the server
+  // refuses a service that is off.
   static std::vector<std::string> DefaultSignInStack();
+
+  // The sign-in screen's buttons over the network space in use, for the
+  // providers this build runs (sso::BuildSignInMethods). Opening it asks the
+  // server nothing: its start does, and only the screen's showing starts it
+  // (SignInMethodsFeed). None before Initialize, or when the sdk made none.
+  // Never waits on mutex_.
+  std::optional<urnet::SignInMethodsViewController> OpenSignInMethods();
 
   // The same bridge as a plain SIGNER (no sign-in): fetch a wallet challenge for
   // `walletAddress` (empty = whichever wallet the bridge picks), open the bridge
@@ -1045,6 +1052,17 @@ class SdkHost {
   void SetCreateNetworkName(const std::string& networkName);
   urnet::NetworkNameCheckSnapshot CreateNetworkNameCheck();
   void SetCreateNetworkNameListener(std::function<void()> changed);
+
+  // ---- crash reports ---------------------------------------------------------
+  // The crashes a former run left are taken at the start (Initialize), and the
+  // sdk's CrashReportViewController decides whether to ask to send them. The
+  // window starts it once its first screen shows; it goes on over the network
+  // space in use. `changed` runs on the main loop after each change, and the
+  // window reads CrashReportPromptShows then. The answer is given once: false
+  // forgets the reports, unsent. Main loop.
+  void StartCrashReports(std::function<void()> changed);
+  bool CrashReportPromptShows();
+  void AnswerCrashReportPrompt(bool send);
 
   // ---- balance plumbing ------------------------------------------------------
   // Offline claims from the stored jwt (Pro / GuestMode / network name).
@@ -2890,6 +2908,11 @@ class SdkHost {
   void RenewStartGateLocked();
   std::mutex startGateMutex_;
   std::shared_ptr<urnet::ConnectStartGate> startGate_;  // guarded by startGateMutex_
+  // OpenSignInMethods(): a handle of its own on the current space, taken by
+  // RenewSignInSpaceLocked, which requires mutex_ (it reads networkSpace_)
+  void RenewSignInSpaceLocked();
+  std::mutex signInSpaceMutex_;
+  std::shared_ptr<urnet::NetworkSpace> signInSpace_;  // guarded by signInSpaceMutex_
   // After api_, so it closes its controller before the Api goes (~SdkHost).
   std::unique_ptr<CryptoInvoiceHost> cryptoInvoice_;
   // The storage root Initialize was given, and the host of the network space
@@ -2951,6 +2974,28 @@ class SdkHost {
   // The sign-up name check over the api in use now (api_), with the form's
   // listener; it closes the last one. Caller holds mutex_.
   void OpenNetworkNameVcLocked();
+  // the crashes kept on this device; set once, by Initialize
+  std::optional<urnet::CrashReportStore> crashReports_;
+  // the window's handler (StartCrashReports), copied out under its own lock by
+  // the sdk thread that calls it. Declared before the Sub below, so the Sub is
+  // destroyed first.
+  std::mutex crashReportsChangedMutex_;
+  std::function<void()> crashReportsChanged_;
+  // guards crashReportVc_ and crashReportSub_: the window reads and answers on
+  // the main loop, which should not wait on mutex_. Taken after mutex_, never
+  // before.
+  std::mutex crashReportVcMutex_;
+  std::optional<urnet::CrashReportViewController> crashReportVc_;
+  std::optional<urnet::Sub> crashReportSub_;
+  // Takes the crashes a former run left in the log directory. It throws
+  // nothing: the app starts without them.
+  void TakeCrashReports(const std::string& storageDir, const std::string& logDir);
+  // Tells the window to read again. Any thread.
+  void CrashReportsChanged();
+  // The controller over the api in use now (api_), once the window started it;
+  // it closes the last one. Caller holds mutex_.
+  void OpenCrashReportVcLocked();
+  void CloseCrashReportVc();
   std::optional<urnet::LocationsViewController> locationsVc_;  // provider chooser feed
   std::optional<urnet::PeerViewController> peerVc_;  // connected provide-enabled peers
   // post quantum identity feed: own identity key hash + verified provider identities

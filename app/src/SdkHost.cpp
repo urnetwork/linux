@@ -898,6 +898,8 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     g_message("sdkhost: a sign-out is still owed to the daemon from an earlier run; it is "
               "delivered before anything starts");
   }
+  // before the sdk's log opens there: it clears old files away, crash files too
+  TakeCrashReports(storageDir, logDir);
   try {
     urnet::setLogDir(logDir);
     urnet::setMemoryLimit(kMemoryLimit);
@@ -953,6 +955,8 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     // and the space's start gate, which every connect entry point asks
     // (StartGate)
     RenewStartGateLocked();
+    // ...and the space the sign-in buttons open on
+    RenewSignInSpaceLocked();
     // RESTORE THE API'S AUTHORIZATION FROM THE PERSISTED SESSION.
     //
     // Otherwise api_->setByJwt is called by a fresh sign-in
@@ -1026,6 +1030,20 @@ void SdkHost::RenewStartGateLocked() {
   }
   std::scoped_lock lock(startGateMutex_);
   startGate_ = std::move(gate);
+}
+
+void SdkHost::RenewSignInSpaceLocked() {
+  std::shared_ptr<urnet::NetworkSpace> space;
+  if (spaceManager_ && networkSpace_) {
+    try {
+      space = std::make_shared<urnet::NetworkSpace>(
+          spaceManager_->getNetworkSpace(networkSpace_->getKey()));
+    } catch (const std::exception& e) {
+      g_warning("sdkhost: the sign-in buttons have no network space: %s", e.what());
+    }
+  }
+  std::scoped_lock lock(signInSpaceMutex_);
+  signInSpace_ = std::move(space);
 }
 
 // ---- the tray menu's network rows (NetworkMenuPresentation.hpp) -------------
@@ -2182,10 +2200,13 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
               api_->setNetworkCredentialStore(*localState_);
             }
             OpenNetworkNameVcLocked();
+            // a crash report goes to the network space in use
+            OpenCrashReportVcLocked();
             // the new space's re-engagement rules, over its own state (Reengage)
             RenewReengageLocked();
             // and its start gate (StartGate)
             RenewStartGateLocked();
+            RenewSignInSpaceLocked();
             loggedIn = !stored.byClientJwt.empty();
             std::scoped_lock authLock(authStateMutex_);
             authEpoch = signInEpoch_.fetch_add(1) + 1;
@@ -2763,6 +2784,114 @@ void SdkHost::OpenNetworkNameVcLocked() {
   networkNameSub_ = std::move(sub);
 }
 
+void SdkHost::TakeCrashReports(const std::string& storageDir, const std::string& logDir) {
+  try {
+    urnet::CrashReportFacts facts;
+    facts.AppVersion = kAppVersion;
+    // such as "ubuntu 24.04": the ids are plain words, where the pretty name
+    // can hold a slash, which the sdk takes for no version
+    for (const char* key : {G_OS_INFO_KEY_ID, G_OS_INFO_KEY_VERSION_ID}) {
+      if (char* value = g_get_os_info(key)) {
+        if (!facts.OsVersion.empty()) facts.OsVersion += ' ';
+        facts.OsVersion += value;
+        g_free(value);
+      }
+    }
+    crashReports_ =
+        urnet::newCrashReportStore(storageDir + "/crash-reports", urnet::EventPlatformLinux);
+    if (const auto count = crashReports_->takeCrashFiles(logDir, facts); 0 < count) {
+      g_message("sdkhost: %lld crash reports of a former run are kept",
+                static_cast<long long>(count));
+    }
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the crash files were not taken: %s", e.what());
+  }
+}
+
+void SdkHost::CrashReportsChanged() {
+  std::function<void()> changed;
+  {
+    std::scoped_lock lock(crashReportsChangedMutex_);
+    changed = crashReportsChanged_;
+  }
+  if (changed) PostToMain(std::move(changed));
+}
+
+void SdkHost::OpenCrashReportVcLocked() {
+  {
+    std::scoped_lock lock(crashReportsChangedMutex_);
+    if (!crashReportsChanged_) return;  // no screen shows yet
+  }
+  // the one before first: two of them would send a report twice
+  CloseCrashReportVc();
+  if (!crashReports_ || !api_) return;
+  try {
+    auto vc = api_->openCrashReportViewController(*crashReports_);
+    auto sub = vc.addCrashReportListener(
+        [this](std::optional<urnet::CrashReportSnapshot>) { CrashReportsChanged(); });
+    vc.start();
+    std::scoped_lock vcLock(crashReportVcMutex_);
+    crashReportVc_ = std::move(vc);
+    crashReportSub_ = std::move(sub);
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the crash reports did not open: %s", e.what());
+  }
+  // a question of the one before goes, or stays with this one's word
+  CrashReportsChanged();
+}
+
+void SdkHost::CloseCrashReportVc() {
+  std::scoped_lock vcLock(crashReportVcMutex_);
+  crashReportSub_.reset();
+  if (!crashReportVc_) return;
+  try {
+    crashReportVc_->close();
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the crash reports did not close: %s", e.what());
+  }
+  crashReportVc_.reset();
+}
+
+void SdkHost::StartCrashReports(std::function<void()> changed) {
+  {
+    std::scoped_lock lock(crashReportsChangedMutex_);
+    if (crashReportsChanged_) return;
+    crashReportsChanged_ = std::move(changed);
+  }
+  // the controller is made under mutex_, which a command may hold: on the
+  // commands' worker, never here
+  RunCommand(ConnectCommandQueue::Kind::Device, [this] {
+    std::scoped_lock lock(mutex_);
+    OpenCrashReportVcLocked();
+  });
+}
+
+bool SdkHost::CrashReportPromptShows() {
+  std::scoped_lock vcLock(crashReportVcMutex_);
+  if (!crashReportVc_) return false;
+  try {
+    const auto snapshot = crashReportVc_->getSnapshot();
+    return snapshot && snapshot->ShowPrompt;
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the crash reports could not be read: %s", e.what());
+    return false;
+  }
+}
+
+void SdkHost::AnswerCrashReportPrompt(bool send) {
+  std::scoped_lock vcLock(crashReportVcMutex_);
+  if (!crashReportVc_) return;
+  try {
+    if (send) {
+      crashReportVc_->send();
+    } else {
+      crashReportVc_->dontSend();
+    }
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the answer to the crash reports was refused: %s", e.what());
+  }
+}
+
 void SdkHost::SetCreateNetworkName(const std::string& networkName) {
   std::scoped_lock nameLock(networkNameVcMutex_);
   if (!networkNameVc_) return;
@@ -3299,9 +3428,7 @@ void SdkHost::SignInWithSso(const std::string& provider, std::function<void(Auth
 
 std::vector<std::string> SdkHost::DefaultSignInStack() {
   try {
-    // no api list: the sdk's DefaultSignInMethods, as this build runs them.
-    // Never a read of the api's list (GET /auth/sign-in-methods): opening a
-    // sign-in screen pings nothing (owner 2026-12-07).
+    // no api list: the sdk's DefaultSignInMethods, as this build runs them
     if (const std::optional<urnet::StringList> stack =
             urnet::signInStack(std::nullopt, sso::BuildSignInMethods())) {
       return *stack;
@@ -3309,9 +3436,23 @@ std::vector<std::string> SdkHost::DefaultSignInStack() {
   } catch (const std::exception& e) {
     g_warning("sdkhost: the default sign-in stack threw: %s", e.what());
   }
-  // should the call answer nothing, every provider this build runs: the next
-  // release counts on Microsoft and X being there (owner 2026-12-07)
+  // should the call answer nothing, every provider this build runs
   return sso::BuildSignInMethods();
+}
+
+std::optional<urnet::SignInMethodsViewController> SdkHost::OpenSignInMethods() {
+  std::shared_ptr<urnet::NetworkSpace> space;
+  {
+    std::scoped_lock lock(signInSpaceMutex_);
+    space = signInSpace_;
+  }
+  if (!space || !*space) return std::nullopt;
+  try {
+    return space->openSignInMethodsViewController(sso::BuildSignInMethods());
+  } catch (const std::exception& e) {
+    g_warning("sdkhost: the sign-in buttons did not open: %s", e.what());
+    return std::nullopt;
+  }
 }
 
 // ---- add a sign-in method (AddSignInFlow.hpp) -------------------------------
@@ -9841,6 +9982,8 @@ void SdkHost::Shutdown() {
   // nothing draws the split screens or the Advanced panel after a quit
   CloseSplitTunnelLocked();
   CloseAdvancedPanelLocked();
+  // a report not sent yet is sent after the next start
+  CloseCrashReportVc();
   // The daemon's DeviceLocal (and its pinned listener with it) is gone, so the
   // remembered session can no longer be attached to by anything.
   ForgetRpcSession();
