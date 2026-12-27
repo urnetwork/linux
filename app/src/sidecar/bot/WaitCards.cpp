@@ -43,6 +43,10 @@ WaitCards::WaitCards(Gtk::Widget& over, const ScreenContext& context, BotLinkPtr
   cards_ = Gtk::make_managed<RunCards>(std::move(act));
   append(*cards_);
   append(unread_);
+  reading_ = MakeNote(T_("bot_agents_requests_unread",
+                         "Still reading your agents' requests. Some may be missing here."));
+  reading_->set_visible(false);
+  append(*reading_);
   set_visible(false);
 
   const Loops loops = context_.host.loops();
@@ -115,8 +119,11 @@ void WaitCards::Draw() {
                Action{T_("retry", "Retry"), [this] {
                         approvals_->Act([](const ApprovalsController& c) { c.retry(); });
                       }});
+  // while they are still read, what stands here isn't all of them
+  const bool reading = !failed && shownApprovals_ && shownApprovals_->requests_unread;
+  reading_->set_visible(reading);
   cards_->set_visible(cards_->count() > 0);
-  set_visible(failed || cards_->count() > 0);
+  set_visible(failed || reading || cards_->count() > 0);
 }
 
 void WaitCards::ShowDelivery(const std::string& text) {

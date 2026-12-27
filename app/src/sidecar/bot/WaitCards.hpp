@@ -50,6 +50,7 @@ class WaitCards : public Gtk::Box {
   std::optional<Deliveries> shownDeliveries_;
   RunCards* cards_ = nullptr;
   MessageCard unread_;
+  Gtk::Label* reading_ = nullptr;
   std::unique_ptr<LiveSheet> delivery_;
   std::unique_ptr<ApprovalsHolder> approvals_;
   std::unique_ptr<DeliveriesHolder> deliveries_;

@@ -715,14 +715,19 @@ void PlanSheet::DrawInForce(const Snapshot& snapshot, bool shows) {
     ShowAll(row);
     if (index == 0) {
       row.SetTitle(PlanCreditsWords(now->compute_credits));
+      const std::string day = DayText(snapshot.paid_end_millis);
       row.SetNote(snapshot.paid_end_millis == 0 ? std::string()
-                                                : Format(T_("compute_tier_renews", "Renews {}"),
-                                                         DayText(snapshot.paid_end_millis)));
+                  : snapshot.paid_ending
+                      ? Format(T_("compute_change_ends", "{0} ends on {1}."),
+                               InSentence(Shown(now->name)), day)
+                      : Format(T_("compute_tier_renews", "Renews {}"), day));
       row.SetValue("");
       row.OnPress({});
       return;
     }
     row.SetTitle(market);
+    // the store's own page is on the device that it was bought on
+    row.SetNote(Shown(snapshot.paid_device_name));
     row.SetGo();
     row.OnPress([this, id = snapshot.paid_market] {
       actions_.act([id](const Controller& c) { c.manageRenewal(id); });
