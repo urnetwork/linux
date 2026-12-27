@@ -97,7 +97,7 @@ class BrowsersScreen : public ControllerScreen<Controller, Snapshot> {
     stores_.Show(urls, [&](Row& row, size_t at) {
       row.SetTitle(SanitizeExternalDisplayText(stores[at].name));
       row.SetGo();
-      row.OnPress([url = stores[at].url] { OpenUri(url); });
+      row.OnPress([url = stores[at].url] { ext_launch::OpenUri(url); });
     });
   }
 
