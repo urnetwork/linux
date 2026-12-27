@@ -147,6 +147,11 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
         c.deleteEnclave(id, version);
       });
     };
+    network_.onProviderKeys = [this](const DeviceNetwork::Enclave& enclave, bool on) {
+      Act([id = enclave.id, version = enclave.version, on](const Controller& c) {
+        c.setEnclaveProviderKeys(id, version, on);
+      });
+    };
     network_.onInternet = [this](const DeviceNetwork::Enclave& enclave) {
       internetOf_ = enclave.id;
       ShowInternetWays();
@@ -427,8 +432,12 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     const bool deletes = enclave && enclave->delete_step_id == urnet::SidecarBridgeStepConfirm;
     const bool changes = enclave && enclave->internet &&
                          enclave->internet->step_id == urnet::SidecarBridgeStepConfirm;
+    const bool lends = enclave && enclave->provider_keys &&
+                       enclave->provider_keys->step_id == urnet::SidecarBridgeStepConfirm;
     if (!stops && !deletes) {
-      if (changes) {
+      if (lends) {
+        AskProviderKeys(enclave->id, enclave->provider_keys->warning_id);
+      } else if (changes) {
         AskInternet(enclave->id, *enclave->internet);
       } else {
         stop_.Show(std::nullopt);
@@ -472,6 +481,31 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
       stop_.column().append(*MakeParagraph(T_("bridge_enclave_stop_body",
                                               "Work that your agents haven’t pushed to a "
                                               "repository is lost.")));
+  }
+
+  // Its agents spend from the person's keys then, so what follows is read first.
+  void AskProviderKeys(const std::string& id, const std::string& warning) {
+    ActSheet::Face face;
+    face.id = 1;
+    face.phase = "provider keys " + id + "\n" + warning;
+    face.title = T_("bridge_enclave_keys_title",
+                    "Let this enclave’s agents use your provider keys?");
+    face.act = Action{T_("turn_on", "Turn on"), [this, id] {
+                        Act([id](const Controller& c) { c.confirmEnclaveProviderKeys(id); });
+                      }};
+    face.left = [this, id] {
+      Act([id](const Controller& c) { c.cancelEnclaveProviderKeys(id); });
+    };
+    if (!stop_.Show(face)) return;
+    stop_.column().append(*MakeParagraph(
+        T_("bridge_enclave_keys_body",
+           "They can spend from each key up to its limit, with the models you chose. The enclave "
+           "keeps a copy of the keys, out of its agents’ reach.")));
+    if (warning == urnet::SidecarBridgeProviderKeysCathedral)
+      stop_.column().append(*MakeParagraph(
+          T_("bridge_enclave_keys_cathedral",
+             "On Cathedral, URnetwork’s account key and Cathedral’s staff could read your "
+             "provider keys.")));
   }
 
   // Another way to the internet, with what follows from it. The yes files the request that
@@ -1455,6 +1489,7 @@ void AddPreviews(Areas& areas) {
     harness.sessions->push_back(session);
   }
   enclave.harnesses->push_back(harness);
+  enclave.enclave->provider_keys.emplace().can_change = true;
   auto& internet = enclave.enclave->internet.emplace();
   internet.state_id = urnet::SidecarBridgeInternetReady;
   internet.mode_id = internet.chosen_id = urnet::SidecarBridgeInternetAuto;
@@ -1487,6 +1522,10 @@ void AddPreviews(Areas& areas) {
                       screen->ShowInternetSample(enclave);
                       return screen;
                     }});
+  Snapshot lent = enclave;
+  lent.enclave->provider_keys->step_id = urnet::SidecarBridgeStepConfirm;
+  lent.enclave->provider_keys->warning_id = urnet::SidecarBridgeProviderKeysCathedral;
+  add("bridge-enclave-keys-ask", lent);
   Snapshot online = enclave;
   online.enclave->internet->step_id = urnet::SidecarBridgeStepConfirm;
   online.enclave->internet->asked_id = urnet::SidecarBridgeInternetDirect;

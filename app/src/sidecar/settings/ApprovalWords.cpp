@@ -42,6 +42,8 @@ std::string ApprovalActWords(std::string_view action) {
     return T_("approval_act_enclave_egress_direct", "Direct internet for an enclave");
   if (action == "compute_budget_raise")
     return T_("approval_act_compute_budget_raise", "Raise a compute budget");
+  if (action == "given_folder_change")
+    return T_("approval_act_given_folder_change", "Change a file in a folder");
   if (action == "enclave_delete") return T_("approval_act_enclave_delete", "Delete an enclave");
   if (action == "fetch_unlisted_url")
     return T_("approval_act_fetch_unlisted_url", "Open a web address");
@@ -582,11 +584,19 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
               "Agents on your cloud computers can read this repository from now on. What they read "
               "there can reach the internet.");
   if (id == "does_given_folder_delete")
-    return T_("approval_does_given_folder_delete",
-              "An agent deletes a file in a folder that you gave your agents on that phone.");
+    return T_("approval_note_does_given_folder_delete",
+              "Approving deletes this file. Sidecar keeps no copy of it.");
   if (id == "does_given_folder_replace")
-    return T_("approval_does_given_folder_replace",
-              "An agent replaces a file in a folder that you gave your agents on that phone.");
+    return T_("approval_note_does_given_folder_replace",
+              "Approving replaces what is in this file now. Sidecar keeps no copy of it.");
+  if (id == "does_start_device")
+    return T_("approval_note_does_start_device",
+              "An agent starts on the device named here. It works with that device’s files and "
+              "programs until the task is done.");
+  if (id == "does_start_enclave")
+    return T_("approval_note_does_start_enclave",
+              "An agent starts in the enclave named here. It works with that enclave’s files and "
+              "programs until the task is done.");
   if (id == "does_git_away")
     return T_("approval_note_does_git_away",
               "A cloud computer needs this repository now. Your SSH key stays on your devices, "

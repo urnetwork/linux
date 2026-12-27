@@ -311,6 +311,7 @@ void DeviceNetwork::ShowEnclave(const Enclave* enclave) {
     if (!enclave->seller_name.empty()) keys.push_back("seller");
     if (enclave->hour_nano_usd != 0) keys.push_back("price");
     if (enclave->internet) keys.push_back("internet");
+    if (enclave->provider_keys) keys.push_back("provider keys");
   }
   enclave_.Show(keys, [&](Row& row, size_t index) {
     const std::string& key = keys[index];
@@ -334,6 +335,23 @@ void DeviceNetwork::ShowEnclave(const Enclave* enclave) {
       ShowInternet(row, *enclave);
       return;
     }
+    if (key == "provider keys") {
+      const auto& provider = *enclave->provider_keys;
+      const bool waits = provider.step_id == urnet::SidecarBridgeStepWorking;
+      row.SetTitle(T_("provider_keys_title", "Your provider keys"));
+      row.SetNoteLines(-1);
+      row.SetNote(std::string(T_("bridge_enclave_keys_note",
+                                 "Its agents can use them, up to each key’s limit.")) +
+                  (provider.step_id == urnet::SidecarBridgeStepFailed ? "\n" + FailedWords()
+                                                                      : std::string()));
+      row.SetSwitch(provider.is_on, [this, shown = *enclave](bool on) {
+        if (onProviderKeys) onProviderKeys(shown, on);
+      });
+      row.set_sensitive(provider.can_change && !waits);
+      row.SetBusy(waits);
+      return;
+    }
+    row.set_sensitive(true);
     const std::string state = EnclaveWords(enclave->state_id);
     const std::string off = bot::TierOffWords(enclave->tier_off);
     const std::string failed =

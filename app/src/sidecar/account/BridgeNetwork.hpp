@@ -45,6 +45,7 @@ class DeviceNetwork {
   std::function<void(const Enclave&)> onDelete;
   // to choose how it reaches the internet
   std::function<void(const Enclave&)> onInternet;
+  std::function<void(const Enclave&, bool on)> onProviderKeys;
   std::function<void()> onSupport;
 
   void Place(Column& page);
