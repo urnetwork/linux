@@ -124,6 +124,8 @@ inline std::string StaysText(const std::string& id) {
               "It says who may do what. Add it in your network’s rules if you want it there.");
   if (id == urnet::SidecarStorageStaysLeftOut)
     return T_("storage_stays_left_out", "You left it out.");
+  if (id == urnet::SidecarStorageStaysUnfinished)
+    return T_("storage_stays_unfinished", "Another device never finished it here.");
   return {};
 }
 

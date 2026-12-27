@@ -145,7 +145,7 @@ class StorageJoinScreen : public ControllerScreen<Controller, Snapshot> {
     readers_.set_visible(!ValuesOf(now.readers).empty());
     for (const Readers& row : ValuesOf(now.readers)) {
       AttentionParts parts;
-      parts.title = account::Outside(row.name);
+      parts.title = NameOf(row.name, row.kind_id);
       parts.text = ReadersText(row);
       if (!acts) {
         parts.actions = {{T_("storage_join_readers_leave", "Leave it here"),
@@ -164,6 +164,11 @@ class StorageJoinScreen : public ControllerScreen<Controller, Snapshot> {
         readers_.append(*busy);
       }
     }
+  }
+
+  // Mail addresses and settings have no name of their own.
+  static std::string NameOf(const std::string& name, const std::string& kindId) {
+    return name.empty() ? std::string(BroughtText(kindId, 1)) : account::Outside(name);
   }
 
   void DrawLists(const Snapshot& now) {
@@ -191,13 +196,23 @@ class StorageJoinScreen : public ControllerScreen<Controller, Snapshot> {
     const auto& stays = ValuesOf(now.stays);
     keys.clear();
     for (const auto& stay : stays)
-      keys.push_back(stay.kind_id + "\n" + stay.name + "\n" + std::to_string(keys.size()));
+      keys.push_back(stay.key.empty() ? stay.kind_id + "\n" + stay.name : stay.key);
     staysTitle_->set_visible(!keys.empty());
-    stays_.Show(keys, [&stays](Row& row, size_t at) {
+    stays_.Show(keys, [&](Row& row, size_t at) {
+      const auto& stay = stays[at];
       row.ShowWhole();
-      row.SetTitle(account::Outside(stays[at].name));
+      row.SetTitle(NameOf(stay.name, stay.kind_id));
       row.SetNoteLines(-1);
-      row.SetNote(StaysText(stays[at].reason_id));
+      row.SetNote(StaysText(stay.reason_id));
+      if (now.act_id == urnet::SidecarStorageJoinActBring && now.act_key == stay.key) {
+        row.SetBusy(true);
+      } else if (stay.can_bring) {
+        row.SetAction({T_("storage_join_bring_stayed", "Bring it too"), [this, key = stay.key] {
+                         Act([key](const Controller& c) { c.bringStayed(key); });
+                       }});
+      } else {
+        row.SetValue({});
+      }
     });
   }
 
