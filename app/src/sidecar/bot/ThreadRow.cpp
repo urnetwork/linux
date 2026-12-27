@@ -730,7 +730,11 @@ std::string LineWords(const urnet::SidecarThreadLineView& line) {
     return Format(T_("bot_run_retrying", "Trying again: {0} of {1}"), line.first, line.second);
   }
   if (what == urnet::SidecarThreadLineSpawned) {
-    return Format(T_("bot_run_spawned", "Started {}"), InSentence(line.text));
+    // where it runs, if that is elsewhere
+    return line.detail.empty()
+               ? Format(T_("bot_run_spawned", "Started {}"), InSentence(line.text))
+               : Format(T_("bot_run_spawned_on", "Started {0} on {1}"), InSentence(line.text),
+                        InSentence(Shown(line.detail)));
   }
   if (what == urnet::SidecarThreadLineExited) {
     return Format(T_("bot_run_exited", "{} finished"), InSentence(line.text));
