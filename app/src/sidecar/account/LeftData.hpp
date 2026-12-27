@@ -6,6 +6,8 @@
 
 #include <functional>
 #include <memory>
+#include <string>
+#include <vector>
 
 #include "sidecar/ControllerHolder.hpp"
 #include "sidecar/KitControls.hpp"
@@ -19,11 +21,21 @@ namespace urnw::sidecar::account {
 class LeftDataQuestion {
  public:
   explicit LeftDataQuestion(Gtk::Widget& over) : sheet_(over) {}
-  void Show(LeftDataFlow::Phase phase, const LeftHere& left, std::function<void()> erase,
-            std::function<void()> cancel);
+  struct Presses {
+    std::function<void()> erase;
+    std::function<void()> cancel;
+    std::function<void(const std::string& id, bool chosen)> choose;
+  };
+  void Show(LeftDataFlow::Phase phase, const LeftHere& left, Presses presses);
 
  private:
+  void AddWords(bool done, bool failed, const LeftHere& left);
+
   ActSheet sheet_;
+  std::function<void(const std::string& id, bool chosen)> choose_;
+  // of the words that stand in the sheet now
+  Group* networks_ = nullptr;
+  Why* urToo_ = nullptr;
 };
 
 class LeftDataOffer {
@@ -41,7 +53,7 @@ class LeftDataOffer {
 
  private:
   void AskLeft(uint64_t call);
-  void AskErase(uint64_t call);
+  void AskErase(uint64_t call, const std::vector<std::string>& ids);
   void Draw();
 
   const Loops loops_;

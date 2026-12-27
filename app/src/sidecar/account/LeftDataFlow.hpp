@@ -8,12 +8,21 @@
 #include <functional>
 #include <string>
 #include <utility>
+#include <vector>
 
 namespace urnw::sidecar::account {
 
-struct LeftHere {
+struct LeftNetwork {
+  std::string id;         // what the erase takes for it
+  std::string networkId;  // with the name empty too: nobody can say whose it is
+  std::string name;
+  bool enrolled = false;         // ur is in it, and is signed out of it by the erase
   int64_t byteCount = 0;         // 0 where it isn't known
   int64_t lastUsedAtMillis = 0;  // 0 where it isn't known
+  bool chosen = true;            // it goes with the yes
+};
+struct LeftHere {
+  std::vector<LeftNetwork> networks;
 };
 
 class LeftDataFlow {
@@ -29,9 +38,9 @@ class LeftDataFlow {
   struct Calls {
     // each answers once, by OnLeft or OnErased with the number it was given
     std::function<void(uint64_t call)> look;
-    std::function<void(uint64_t call)> erase;
+    std::function<void(uint64_t call, std::vector<std::string> ids)> erase;
     std::function<void()> changed;
-    // all of it went: what the app keeps beside it goes too
+    // what was chosen went: what the app keeps beside it goes too
     std::function<void()> erased;
   };
   explicit LeftDataFlow(Calls calls) : calls_(std::move(calls)) {}
@@ -57,23 +66,40 @@ class LeftDataFlow {
   }
   void OnLeft(uint64_t call, bool some, LeftHere left) {
     if (call != call_ || !signedOut_ || asks()) return;
-    left_ = some ? left : LeftHere{};
-    Set(some ? Phase::Offer : Phase::None);
+    // an erase takes the names of what it erases, so without any there is nothing to offer
+    const bool offers = some && !left.networks.empty();
+    left_ = offers ? std::move(left) : LeftHere{};
+    Set(offers ? Phase::Offer : Phase::None);
   }
 
   // The person's presses.
   void Ask() {
-    if (phase_ == Phase::Offer) Set(Phase::Question);
+    if (phase_ != Phase::Offer) return;
+    for (LeftNetwork& network : left_.networks) network.chosen = true;
+    Set(Phase::Question);
   }
+  void Choose(const std::string& id, bool chosen) {
+    if (phase_ != Phase::Question && phase_ != Phase::Failed) return;
+    for (LeftNetwork& network : left_.networks)
+      if (network.id == id) network.chosen = chosen;
+    calls_.changed();
+  }
+  bool hasChosen() const { return !Chosen().empty(); }
   void Cancel() {
     if (phase_ == Phase::Question || phase_ == Phase::Failed) Set(Phase::Offer);
-    if (phase_ == Phase::Done) Set(Phase::None);
+    if (phase_ == Phase::Done) {
+      // one that was left out is still here, and so is its button
+      Set(Phase::None);
+      Look();
+    }
   }
   void Erase() {
     if (phase_ != Phase::Question && phase_ != Phase::Failed) return;
+    std::vector<std::string> ids = Chosen();
+    if (ids.empty()) return;
     const uint64_t call = ++call_;
     Set(Phase::Erasing);
-    calls_.erase(call);
+    calls_.erase(call, std::move(ids));
   }
   void OnErased(uint64_t call, bool ok, bool inUse) {
     if (call != call_ || phase_ != Phase::Erasing) return;
@@ -90,6 +116,12 @@ class LeftDataFlow {
   }
 
  private:
+  std::vector<std::string> Chosen() const {
+    std::vector<std::string> ids;
+    for (const LeftNetwork& network : left_.networks)
+      if (network.chosen) ids.push_back(network.id);
+    return ids;
+  }
   void Set(Phase phase) {
     if (phase_ == phase && phase != Phase::Offer) return;
     phase_ = phase;

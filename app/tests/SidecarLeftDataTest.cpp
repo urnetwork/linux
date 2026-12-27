@@ -14,21 +14,36 @@ namespace {
 
 namespace wiring = urnw::testing::wiring;
 using urnw::sidecar::account::LeftDataFlow;
+using urnw::sidecar::account::LeftHere;
+using urnw::sidecar::account::LeftNetwork;
 using Phase = LeftDataFlow::Phase;
 
 struct Page {
   std::vector<uint64_t> looks;
   std::vector<uint64_t> erases;
+  std::vector<std::string> erased_ids;  // of the last call
   int erased = 0;
   LeftDataFlow flow{{[this](uint64_t call) { looks.push_back(call); },
-                     [this](uint64_t call) { erases.push_back(call); }, [] {},
+                     [this](uint64_t call, std::vector<std::string> ids) {
+                       erases.push_back(call);
+                       erased_ids = std::move(ids);
+                     },
+                     [] {},
                      [this] { ++erased; }}};
 
   // as after a sign-out: the page comes, and something is left
   void Offered() {
     flow.SetSignedOut(true);
     flow.Look();
-    flow.OnLeft(looks.back(), true, {1000, 2000});
+    flow.OnLeft(looks.back(), true, Two());
+  }
+
+  static LeftHere Two() {
+    LeftNetwork first;
+    first.id = "a/1";
+    LeftNetwork second;
+    second.id = "a/2";
+    return {{first, second}};
   }
 };
 
@@ -62,6 +77,7 @@ UR_TEST(SidecarLeftData_OnlyTheYesErasesAndCancelLeavesAll) {
   UR_EXPECT_TRUE(page.flow.phase() == Phase::Erasing && page.erases.size() == 1);
   page.flow.OnErased(page.erases.back(), true, false);
   UR_EXPECT_TRUE(page.flow.phase() == Phase::Done && page.erased == 1);
+  UR_EXPECT_TRUE(page.erased_ids == (std::vector<std::string>{"a/1", "a/2"}));
   page.flow.Cancel();
   UR_EXPECT_TRUE(page.flow.phase() == Phase::None);
 }
@@ -106,8 +122,45 @@ UR_TEST(SidecarLeftData_AnAnswerOfAnotherSignInSaysNothing) {
   const uint64_t before = page.looks.back();
   page.flow.SetSignedOut(false);
   page.flow.SetSignedOut(true);
-  page.flow.OnLeft(before, true, {1, 1});
+  page.flow.OnLeft(before, true, Page::Two());
   UR_EXPECT_TRUE(page.flow.phase() == Phase::None);
+}
+
+// Nobody loses a second network by an answer about the first (decision 1471): one that is left
+// out isn't named to the erase, its button is asked for again, and without any nothing goes.
+UR_TEST(SidecarLeftData_ANetworkLeftOutStays) {
+  Page page;
+  page.Offered();
+  page.flow.Ask();
+  page.flow.Choose("a/1", false);
+  page.flow.Choose("a/2", false);
+  page.flow.Erase();
+  UR_EXPECT_TRUE(!page.flow.hasChosen() && page.erases.empty());
+  page.flow.Choose("a/2", true);
+  page.flow.Erase();
+  page.flow.Choose("a/1", true);  // not while it runs
+  UR_EXPECT_TRUE(page.erased_ids == std::vector<std::string>{"a/2"});
+  UR_EXPECT_FALSE(page.flow.left().networks[0].chosen);
+  page.flow.OnErased(page.erases.back(), true, false);
+  const size_t looks = page.looks.size();
+  page.flow.Cancel();
+  UR_EXPECT_EQ(looks + 1, page.looks.size());
+
+  // a question that is opened anew has all of them again
+  Page again;
+  again.Offered();
+  again.flow.Ask();
+  again.flow.Choose("a/1", false);
+  again.flow.Cancel();
+  again.flow.Ask();
+  UR_EXPECT_TRUE(again.flow.left().networks[0].chosen);
+
+  // what has no name to give the erase isn't offered
+  Page unnamed;
+  unnamed.flow.SetSignedOut(true);
+  unnamed.flow.Look();
+  unnamed.flow.OnLeft(unnamed.looks.back(), true, {});
+  UR_EXPECT_TRUE(unnamed.flow.phase() == Phase::None);
 }
 
 // The erase is called in one place, by the flow's yes; the sign-out never asks for it. Neither
