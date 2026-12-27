@@ -13,10 +13,8 @@ using namespace urnw::sidecar::burner::quick;
 namespace wiring = urnw::testing::wiring;
 
 UR_TEST(QuickLoginPortalAnswersAtThePathOfItsCaller) {
-  UR_EXPECT_EQ(std::string("/org/freedesktop/portal/desktop/request/1_42/t"),
-               RequestPath(":1.42", "t"));
-  UR_EXPECT_EQ(std::string("/org/freedesktop/portal/desktop/request/1_0_7/t"),
-               RequestPath(":1.0.7", "t"));
+  UR_EXPECT_TRUE(RequestPath(":1.42", "t") == "/org/freedesktop/portal/desktop/request/1_42/t");
+  UR_EXPECT_TRUE(RequestPath(":1.0.7", "t") == "/org/freedesktop/portal/desktop/request/1_0_7/t");
 }
 
 UR_TEST(QuickLoginUpAndDownGoRound) {
