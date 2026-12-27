@@ -66,6 +66,17 @@ std::string Reads(const std::string& id) {
   return {};
 }
 
+// That a yes to an invited person's first device lets the person in too, and as what
+// (decision 1575). "" where they are in the Team, and for any other device.
+std::string LetsIn(const Device& device) {
+  if (!device.invited || device.in_team) return {};
+  return Format(T_("team_waiting_invited_note",
+                   "Approving this device also lets {0} into the Team as {1}."),
+                InSentence(PersonName(device.invited_email.empty() ? device.member_email
+                                                                   : device.invited_email)),
+                InSentence(TeamRole(device.gives_role_id)));
+}
+
 // What a browser lets the site's code do once it is let in, "" for any other device. In this
 // app's words, and in the sdk's English where it has none for the id.
 std::string BrowserNote(const Request& request) {
@@ -127,6 +138,8 @@ class RequestParts {
     reads_ = column.AddNote({});
     other_ = column.AddNote(
         T_("team_wait_refuse_other", "An Owner, Admin or IT admin has to refuse this device."));
+    letsIn_ = MakeParagraph({});
+    column.AddBlock(*letsIn_);
     browser_ = bot::MakeWords({}, "ur-sc-warned");
     column.AddBlock(*browser_);
   }
@@ -155,10 +168,12 @@ class RequestParts {
     const std::string number =
         shown && !mismatch && !Refuses(*request) ? NumberLines(ValuesOf(request->safety_number)) : std::string();
     ShowSafetyNumber(*number_, number);
+    const std::string letsIn = offered ? LetsIn(device) : std::string();
+    Set(*letsIn_, letsIn);
     const std::string browser = offered ? BrowserNote(*request) : std::string();
     Set(*browser_, browser);
     asked_ = offered ? device.key + "\n" + DeviceName(device) + "\n" + number + "\n" +
-                           request->reads_id + "\n" + browser
+                           request->reads_id + "\n" + letsIn + "\n" + browser
                      : std::string();
     question_->set_visible(offered);
     // the number of a colleague's device is on a screen this person can't see
@@ -186,6 +201,7 @@ class RequestParts {
   Gtk::Label* person_ = nullptr;
   Gtk::Label* reads_ = nullptr;
   Gtk::Label* other_ = nullptr;
+  Gtk::Label* letsIn_ = nullptr;
   Gtk::Label* browser_ = nullptr;
   std::string asked_;
 };
@@ -478,6 +494,11 @@ void AddPreviews(Areas& areas) {
   failed.request->can_approve = true;
   failed.request->error_id = urnet::SidecarUnlockTooMany;
   add("team-request-not-unlocked", failed);
+  Snapshot invited = SampleRequest(1);
+  invited.request->row->invited = true;
+  invited.request->row->invited_email = "dana@northwind.example";
+  invited.request->row->gives_role_id = urnet::SidecarTeamRoleMember;
+  add("team-request-invited", invited);
   Snapshot browser = SampleRequest(0);
   browser.request->row->browser = true;
   browser.request->browser_note_id = "does_admit_browser";

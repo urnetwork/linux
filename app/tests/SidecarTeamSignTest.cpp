@@ -193,7 +193,7 @@ UR_TEST(SidecarTeamSign_ABrowserIsLetInAfterItsSentence) {
   const std::string parts = wiring::FunctionBody(
       code, "void Show(const Request* request, const std::string& notRefused)");
   UR_EXPECT_TRUE(wiring::Before(parts, "Set(*browser_, browser);", "asked_ = offered"));
-  UR_EXPECT_TRUE(wiring::Contains(parts, "request->reads_id + \"\\n\" + browser"));
+  UR_EXPECT_TRUE(wiring::Contains(parts, "letsIn + \"\\n\" + browser"));
   const std::string note = wiring::FunctionBody(code, "std::string BrowserNote(");
   UR_EXPECT_TRUE(wiring::Contains(note, "words.empty() ? Outside(request.browser_note_text)"));
   UR_EXPECT_EQ(size_t{2}, wiring::CountOf(code, "c.sayBrowserNoteShown(id);"));
@@ -208,4 +208,19 @@ UR_TEST(SidecarTeamSign_ABrowserIsLetInAfterItsSentence) {
   }
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/settings/OtherDevicesScreen.cpp"),
                                   "device.browser ? T_(\"waiting_device_browser\""));
+}
+
+// A yes to an invited person's first device also lets the person into the Team (decision 1575):
+// that and the role stand over the buttons, and are part of what the yes is for. The sdk gives
+// the request another id where any of it changes.
+UR_TEST(SidecarTeamSign_AnInvitedPersonsDeviceLetsThePersonIn) {
+  const std::string code = wiring::ReadCode("sidecar/account/TeamWaitingScreen.cpp");
+  const std::string lets = wiring::FunctionBody(code, "std::string LetsIn(");
+  UR_EXPECT_TRUE(wiring::Contains(lets, "if (!device.invited || device.in_team) return {};"));
+  UR_EXPECT_TRUE(wiring::Contains(lets, "TeamRole(device.gives_role_id)"));
+  UR_EXPECT_TRUE(wiring::Before(code, "column.AddBlock(*letsIn_);", "column.AddBlock(*browser_);"));
+  const std::string parts = wiring::FunctionBody(
+      code, "void Show(const Request* request, const std::string& notRefused)");
+  UR_EXPECT_TRUE(wiring::Before(parts, "Set(*letsIn_, letsIn);", "asked_ = offered"));
+  UR_EXPECT_TRUE(wiring::Contains(parts, "+ letsIn +"));
 }
