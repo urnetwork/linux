@@ -219,6 +219,10 @@ void PrivateInputSheet::AddField(const urnet::SidecarHumanInputField& field, siz
     lines->append(
         *MakeParagraph(T_("private_saved_check", "Use this saved secret for this run?")));
   } else {
+    if (!field.saved_for.empty())
+      lines->append(*MakeNote(Format(T_("private_saved_for",
+                                        "You saved one for {}. It isn’t used here."),
+                                     InSentence(Shown(field.saved_for)))));
     auto* typed = Gtk::make_managed<Gtk::PasswordEntry>();
     typed->set_show_peek_icon(false);
     typed->add_css_class("ur-input");
@@ -463,6 +467,9 @@ void AddPreviews(Areas& areas) {
   saved.fields->at(0).saved = true;
   saved.fields->at(0).can_use_for_run = saved.fields->at(0).can_save = false;
   add("private-input-saved", saved);
+  PrivateRequest other = Sample();
+  other.fields->at(0).saved_for = "another connection to api.example.com";
+  add("private-input-saved-for", other);
   PrivateRequest odd = Sample();
   odd.destination = "http://192.0.2.7:8080";
   odd.destination_flag = urnet::SidecarHumanInputAddressPlainHttp;

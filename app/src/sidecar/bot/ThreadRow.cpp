@@ -857,6 +857,9 @@ class SaidPart : public RowPart {
                                                                     "this device’s check")
                                 : approval.state == "approved" ? T_("bot_run_approved", "Approved")
                                 : approval.state == "denied"   ? T_("bot_run_denied", "Denied")
+                                : approval.state.empty() && approval.answer_unsent
+                                    ? T_("bot_run_approval_unsent",
+                                         "You answered, but your answer hasn’t been sent yet")
                                 : approval.state.empty()
                                     ? T_("bot_run_approval_title", "Approval needed")
                                     : T_("bot_run_approval_closed", "No longer waiting");

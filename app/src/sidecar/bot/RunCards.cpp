@@ -157,6 +157,9 @@ class ElsewhereCard : public Card {
                                    "destination.")
                               : "",
              approval.parked ? T_("bot_run_carries_on", "The agent is carrying on meanwhile.") : "",
+             approval.answer_unsent ? T_("bot_run_approval_unsent",
+                                         "You answered, but your answer hasn’t been sent yet")
+                                    : "",
              AnswerOn(ValuesOf(approval.answer_devices), approval.answer_devices_more),
              approval.shortened ? T_("bot_run_approval_cut", "This isn’t the whole request.")
                                 : ""}),
