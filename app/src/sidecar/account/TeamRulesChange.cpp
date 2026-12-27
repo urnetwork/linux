@@ -241,11 +241,7 @@ void AddRecords(Gtk::Box& words, const char* title, const char* about,
 
 // What the save does to the addresses of the Team's devices. One that moves connects again.
 void AddAddresses(Gtk::Box& words, const urnet::SidecarTeamAddressMoves& addresses) {
-  if (addresses.state_id == urnet::SidecarTeamAddressesTurnOn)
-    words.append(*MakeParagraph(
-        T_("team_role_moves_save",
-           "From this save on, a device’s address moves with its first role. This can’t be "
-           "turned off again.")));
+  words.append(*MakeSectionTitle(T_("team_addresses_title", "Addresses")));
   if (addresses.state_id == urnet::SidecarTeamAddressesStay) {
     const auto& updates = ValuesOf(addresses.updates);
     words.append(*MakeParagraph(
@@ -261,24 +257,43 @@ void AddAddresses(Gtk::Box& words, const urnet::SidecarTeamAddressMoves& address
       words.append(*card);
     }
     if (addresses.more_updates) words.append(*MakeNote(T_("team_role_moves_more", "And more")));
+    return;
   }
+  if (addresses.state_id == urnet::SidecarTeamAddressesTurnOn)
+    words.append(*MakeParagraph(
+        T_("team_role_moves_save",
+           "From this save on, a device’s address moves with its first role. This can’t be "
+           "turned off again.")));
   const auto& moves = ValuesOf(addresses.moves);
   if (moves.empty()) return;
-  words.append(*MakeSectionTitle(
-      T_("sheet_fact_reconnects", "Get a new address and reconnect")));
+  bool reconnects = false;
   auto* card = Gtk::make_managed<Group>();
   for (const auto& move : moves) {
-    const std::string role = !move.role_id.empty() ? TeamRole(move.role_id) : Outside(move.role);
+    const std::string role =
+        !move.role_id.empty() ? TeamRole(move.role_id) : Outside(move.role);
+    const std::string address = InSentence(move.address);
+    const std::string range = InSentence(move.range);
+    reconnects = reconnects || !move.waits;
     AddLine(*card, move.device ? SubjectTitle(*move.device) : move.address,
-            JoinFacts({move.address, role, move.range}) +
-                (move.waits ? "\n" + std::string(T_("team_role_moves_room",
-                                                     "Moves once the range has room"))
-                            : std::string()));
+            move.waits
+                ? Format(T_("team_address_waits",
+                            "Keeps {0} for now, since no address in {1} is free or it changed too "
+                            "often lately"),
+                         address, range)
+            : role.empty()
+                ? Format(T_("team_address_moves_out",
+                            "From {0} into the range for devices without a role, {1}"),
+                         address, range)
+                : Format(T_("team_address_moves_to", "From {0} into the range of {1}, {2}"),
+                         address, InSentence(role), range));
   }
   words.append(*card);
   if (const int64_t more = addresses.move_count - static_cast<int64_t>(moves.size()); 0 < more)
     words.append(*MakeNote(Format(
         T_("team_rules_effects_more", "Not all of them are listed. {} more"), CountText(more))));
+  if (reconnects)
+    words.append(*MakeNote(
+        T_("team_addresses_reconnect", "A device whose address changes connects again.")));
 }
 
 namespace {

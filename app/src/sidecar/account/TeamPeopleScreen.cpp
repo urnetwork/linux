@@ -378,6 +378,14 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
            "They lose access to this team on all their devices. They keep their own account.")));
     words.append(*MakeParagraph(
         T_("team_remove_invites", "Open invites they sent or received end too.")));
+    words.append(*MakeParagraph(
+        T_("team_remove_keeps",
+           "Their devices get nothing new from this network. They keep what they already "
+           "downloaded.")));
+    words.append(*MakeParagraph(
+        T_("team_remove_services",
+           "The network’s copy of their sign-ins to connected services is deleted. Google and "
+           "Microsoft are not told.")));
     std::vector<std::pair<Glib::ustring, Glib::ustring>> facts = {
         {T_("team_remove_devices", "Devices that lose access"), CountText(removal.device_count)}};
     if (0 < removal.agent_count)
