@@ -48,6 +48,7 @@ std::string RowTitle(const std::string& id) {
   if (id == urnet::SidecarTeamRowAuditLog) return T_("team_audit_log", "Audit log");
   if (id == urnet::SidecarTeamRowBilling) return T_("team_billing", "Billing");
   if (id == urnet::SidecarTeamRowProjects) return T_("git_repositories", "Repositories");
+  if (id == urnet::SidecarTeamRowAgents) return T_("agent_access_title", "Shared sessions");
   return id;
 }
 
@@ -64,6 +65,7 @@ std::string RowPage(const std::string& id) {
   if (id == urnet::SidecarTeamRowAuditLog) return kTeamAudit;
   if (id == urnet::SidecarTeamRowBilling) return kTeamPlan;
   if (id == urnet::SidecarTeamRowProjects) return kTeamProjects;
+  if (id == urnet::SidecarTeamRowAgents) return kTeamAgents;
   return {};
 }
 
@@ -839,7 +841,8 @@ Snapshot SampleTeam(const char* role) {
   };
   add(urnet::SidecarTeamSectionPeople, {SampleRow(urnet::SidecarTeamRowPeople, 23),
                                         SampleRow(urnet::SidecarTeamRowDevices, 100, true),
-                                        SampleRow(urnet::SidecarTeamRowProjects, 12)});
+                                        SampleRow(urnet::SidecarTeamRowProjects, 12),
+                                        SampleRow(urnet::SidecarTeamRowAgents, 4)});
   if (owner) {
     snapshot.seats_known = true;
     snapshot.seats_paid = 25;

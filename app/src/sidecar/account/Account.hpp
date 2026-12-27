@@ -41,6 +41,8 @@ inline constexpr const char* kTeamWebhooks = "team_webhooks";
 inline constexpr const char* kTeamPlan = "A4";
 // the repositories that the Team shows, and asking for one
 inline constexpr const char* kTeamProjects = "team_repositories";
+// the sessions that the Team shares, asking for one and using it
+inline constexpr const char* kTeamAgents = "team_sessions";
 // the person's own new device, by its approval's id and its own: "approval/sidecar"
 inline constexpr const char* kDeviceApproval = "device_approval";
 // this device's first set-up, and a recovery code made later
@@ -109,6 +111,7 @@ void AddTeamRules(Areas& areas);
 void AddTeamGroup(Areas& areas);
 void AddTeamPlan(Areas& areas);
 void AddTeamProjects(Areas& areas);
+void AddTeamAgents(Areas& areas);
 void AddBridge(Areas& areas);
 void AddBridgeSignIn(Areas& areas);
 void AddNetworkShares(Areas& areas);

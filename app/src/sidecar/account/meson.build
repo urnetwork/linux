@@ -1,6 +1,7 @@
 sidecar_sources += files(
   'AccountArea.cpp',
   'AccountParts.cpp',
+  'AgentAccessWords.cpp',
   'BridgeNetwork.cpp',
   'BridgeScreen.cpp',
   'BridgeSignInScreen.cpp',
@@ -18,6 +19,7 @@ sidecar_sources += files(
   'TakeBackScreen.cpp',
   'TeamAccessScreen.cpp',
   'TeamAccessWords.cpp',
+  'TeamAgentsScreen.cpp',
   'TeamAskScreen.cpp',
   'TeamAuditScreen.cpp',
   'TeamCheckPart.cpp',
