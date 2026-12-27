@@ -13,6 +13,7 @@ sidecar_sources += files(
   'LastingApprovalsScreen.cpp',
   'MemoryScreen.cpp',
   'OtherDevicesScreen.cpp',
+  'PrivacyParts.cpp',
   'PrivacyScreen.cpp',
   'PrivateInput.cpp',
   'RemovedAccess.cpp',

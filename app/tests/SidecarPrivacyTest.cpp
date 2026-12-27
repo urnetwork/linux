@@ -28,6 +28,33 @@ UR_TEST(SidecarPrivacy_SaysThatCommitsStayAsTheyAre) {
   UR_EXPECT_TRUE(wiring::Contains(run, "one.first->NoteId == urnet::SidecarPrivacyNoteCommits"));
 }
 
+// A yes rewrites another program's file for good: it comes from the question's button alone,
+// for the reading that was asked about, and with every note.
+UR_TEST(SidecarPrivacy_AFileOfAHarnessIsRewrittenOnlyByTheQuestionsYes) {
+  const std::string parts = wiring::ReadCode("sidecar/settings/PrivacyParts.cpp");
+  UR_EXPECT_TRUE(wiring::CountOf(parts, "acts_.redact(") == 1);
+  const std::string asks = wiring::FunctionBody(parts, "void PrivacyFiles::ShowQuestion(");
+  UR_EXPECT_TRUE(wiring::Before(asks, "std::exchange(asked_->sent, true)", "acts_.redact("));
+  UR_EXPECT_TRUE(wiring::Contains(asks, "asked_->lines[i]"));
+  UR_EXPECT_TRUE(wiring::Contains(asks, "\"private_file_ask_line\""));
+  // a reading that moved on, or an act under way, closes it
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(parts, "void PrivacyFiles::Show(const Reading* now)"),
+      "now->Busy || now->Version != asked_->version"));
+  for (const char* file : {"sidecar/settings/PrivacyScreen.cpp", "sidecar/bot/RunSecrets.cpp"})
+    UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode(file), "redactStore(version, index, all)"));
+  // a status, a kind or a note that this version doesn't know still says that it is there
+  UR_EXPECT_TRUE(wiring::Contains(parts, "\"private_file_kept\""));
+  UR_EXPECT_TRUE(wiring::Contains(parts, "\"private_file_other\""));
+}
+
+// Nothing here erases an entry of the Team's record: only who may do it reads the command.
+UR_TEST(SidecarPrivacy_AFlaggedEntryHasItsCommandOnlyForWhoMayErase) {
+  const std::string page = wiring::ReadCode("sidecar/settings/PrivacyScreen.cpp");
+  const std::string flag = wiring::FunctionBody(page, "void ShowFlag(const Flag& flag)");
+  UR_EXPECT_TRUE(wiring::Before(flag, "if (!flag.CanErase)", "flag.EraseCommand"));
+}
+
 // The sheet that asks for a disclosure is modal: it stands aside for the page that shows it,
 // and is back with its own page.
 UR_TEST(SidecarConnections_ADisclosureIsReadBeforeItsSheet) {

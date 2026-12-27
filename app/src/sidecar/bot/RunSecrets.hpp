@@ -19,6 +19,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
+#include "sidecar/settings/PrivacyParts.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -50,6 +51,8 @@ class RunSecrets : public Gtk::Box {
   void Draw();
   void DrawPreview();
   void DrawReach();
+  bool DrawFiles();
+  void OpenFiles();
   void DrawQuestion(AttentionCard& card, const urnet::SidecarPrivacyRow& row, int64_t index);
   void Decide(int64_t index, bool keep, bool all);
   void Answer(bool confirm);
@@ -75,6 +78,9 @@ class RunSecrets : public Gtk::Box {
   bool reachTold_ = false;
   Gtk::Box* previewWords_ = nullptr;
   std::string previewDigest_;
+  KeyedGroup filesRow_;
+  std::unique_ptr<LiveSheet> files_;
+  settings::PrivacyFiles* filesPart_ = nullptr;
   std::unique_ptr<Holder> holder_;
   std::vector<sigc::connection> connections_;
   std::unique_ptr<InSight> sight_;
