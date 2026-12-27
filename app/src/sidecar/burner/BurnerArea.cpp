@@ -7,6 +7,7 @@
 #include "sidecar/burner/BurnerRules.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
 #include "sidecar/burner/MailFileSheet.hpp"
+#include "sidecar/burner/QuickLogin.hpp"
 
 namespace urnw::sidecar {
 
@@ -63,6 +64,12 @@ void AddBurner(Areas& areas) {
     areas.AddScreen(senders, burner::MakeCleanup);
   }
   areas.AddScreen(place::kBlocked, burner::MakeBlocked);
+  // a login for any program, whichever screen is in sight
+  areas.AddFollower([](Host& host, Notices&) -> std::shared_ptr<void> {
+    return std::make_shared<burner::QuickLogin>(host);
+  });
+  areas.AddScreen(place::kQuickLogin, burner::MakeQuickLogin);
+  areas.AddScreen(place::kPasskey, burner::MakePasskey);
 #ifdef UR_DEVELOPER_SHELL
   burner::AddPreviews(areas);
 #endif

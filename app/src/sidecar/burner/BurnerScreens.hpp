@@ -60,6 +60,8 @@ Screen* MakeRecords(const ScreenContext& context);
 Screen* MakeSearchScreen(const ScreenContext& context);
 Screen* MakeCleanup(const ScreenContext& context);
 Screen* MakeBlocked(const ScreenContext& context);
+Screen* MakeQuickLogin(const ScreenContext& context);
+Screen* MakePasskey(const ScreenContext& context);
 
 #ifdef UR_DEVELOPER_SHELL
 void AddPreviews(Areas& areas);
@@ -96,6 +98,7 @@ Screen* PreviewCopiedStep(const ScreenContext& context, const std::string& recor
 Screen* PreviewSearch(const ScreenContext& context, const std::string& search);
 Screen* PreviewCleanup(const ScreenContext& context, const std::string& cleanup);
 Screen* PreviewBlocked(const ScreenContext& context, const std::string& blocked);
+Screen* PreviewPasskey(const ScreenContext& context, const std::string& passkey);
 #endif
 
 }  // namespace urnw::sidecar::burner

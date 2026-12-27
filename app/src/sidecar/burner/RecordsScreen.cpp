@@ -527,6 +527,11 @@ class RecordsScreen : public Screen {
     tools_->SetGo();
     tools_->OnPress([this] { this->context().open({place::kMailTools}); });
     card->Add(*tools_);
+    auto* quick = Gtk::make_managed<Row>(T_("quick_login_title", "Find a login"));
+    quick->SetNote(T_("quick_login_line", "Use a login in any program"));
+    quick->SetGo();
+    quick->OnPress([this] { this->context().open({place::kQuickLogin}); });
+    card->Add(*quick);
     recordsTitle_ = column().AddTitle(T_("burner_records_title", "Mail records"));
     column().AddBlock(*read_);
     search_ = MakeSearch(T_("burner_search_title", "Search"), [this](const std::string& query) {

@@ -757,7 +757,9 @@ class CategoryScreen : public Screen {
            row.SetTitle(LoginTitle(login.name, login.username, login.address));
            row.ShowWhole();
            row.SetNote(JoinFacts({login.name.empty() ? "" : AddressText(login.username),
-                                  login.has_passkey ? T_("burner_category_passkey", "Passkey") : "",
+                                  login.has_passkey && archived
+                                      ? T_("burner_category_passkey", "Passkey")
+                                      : "",
                                   archived ? T_("burner_category_burned", "Burned") : ""}));
            row.SetMenu(LoginMenu(login));
          }});
@@ -777,6 +779,13 @@ class CategoryScreen : public Screen {
     }
     if (login.has_code && !archived) {
       AddSecret(rows, login.key, urnet::SidecarMailSecretCode, T_("burner_code", "Code"));
+    }
+    if (login.has_passkey && !archived) {
+      rows.push_back({login.key + "\npasskey", "", [this, key = login.key](Row& row) {
+                        row.SetTitle(T_("burner_category_passkey", "Passkey"));
+                        row.SetGo();
+                        row.OnPress([this, key] { context().open({place::kPasskey, key}); });
+                      }});
     }
     if (Locked(login.key, urnet::SidecarMailSecretNotes) ||
         (held_.reveal && held_.reveal->entry_id == login.key &&

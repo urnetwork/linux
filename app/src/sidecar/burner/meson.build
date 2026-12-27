@@ -21,7 +21,10 @@ sidecar_sources += files(
   'NewCategoryScreen.cpp',
   'NewGroupScreen.cpp',
   'OutboxScreen.cpp',
+  'PasskeyScreen.cpp',
   'PeoplePicker.cpp',
+  'QuickLogin.cpp',
+  'QuickShortcut.cpp',
   'RecordsScreen.cpp',
   'RulesScreen.cpp',
   'SearchScreen.cpp',
@@ -34,4 +37,5 @@ endif
 sidecar_test_sources += files(
   '../../../tests/SidecarBurnerTest.cpp',
   '../../../tests/SidecarMailIndexerTest.cpp',
+  '../../../tests/SidecarQuickLoginTest.cpp',
 )

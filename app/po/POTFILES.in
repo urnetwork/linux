@@ -141,7 +141,10 @@ src/sidecar/burner/MessageScreen.cpp
 src/sidecar/burner/NewCategoryScreen.cpp
 src/sidecar/burner/NewGroupScreen.cpp
 src/sidecar/burner/OutboxScreen.cpp
+src/sidecar/burner/PasskeyScreen.cpp
 src/sidecar/burner/PeoplePicker.cpp
+src/sidecar/burner/QuickLogin.cpp
+src/sidecar/burner/QuickShortcut.cpp
 src/sidecar/burner/RecordsScreen.cpp
 src/sidecar/burner/RuleWords.hpp
 src/sidecar/burner/RulesScreen.cpp

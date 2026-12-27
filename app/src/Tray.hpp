@@ -48,6 +48,8 @@ class Tray {
   void SetDeviceClock(const std::string& text);
   // Which recovery items the menu offers (failsafe_notice::TrayRecovery).
   void SetRecovery(bool forceTunnelOff, bool liftKillSwitch);
+  // Whether the menu offers Find a login (sidecar/burner/QuickLogin.hpp).
+  void SetFindLogin(bool offers);
   // The signed-in session the menu's network rows belong to, by its auth
   // epoch; nullopt signed out, when the menu shows today's items only. Any
   // change closes an open network menu.
@@ -67,6 +69,7 @@ class Tray {
   std::function<void()> on_toggle_connect;   // menu: Connect/Disconnect
   std::function<void()> on_show;             // menu: Show window
   std::function<void()> on_quit;             // menu: Quit
+  std::function<void()> on_find_login;       // menu: Find a login
   std::function<void()> on_force_tunnel_off;  // menu: Force the tunnel off (recovery)
   std::function<void()> on_lift_kill_switch;  // menu: Turn off the kill switch
   std::function<void(bool available)> on_availability_change;  // Available() flipped
@@ -157,6 +160,7 @@ class Tray {
   guint menu_revision_ = 1;
   std::string service_name_;  // org.kde.StatusNotifierItem-<pid>-1
   bool session_up_ = false;
+  bool find_login_ = false;
   bool has_status_ = false;
   bool proven_ = false;
   std::string status_;
