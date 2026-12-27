@@ -15,6 +15,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotWords.hpp"
+#include "sidecar/bot/compute/SearchPrice.hpp"
 #include "sidecar/bot/compute/TierParts.hpp"
 
 namespace urnw::sidecar::bot {
@@ -102,6 +103,80 @@ std::string ModelErrorWords(const std::string& act, const std::string& error) {
   if (act == urnet::SidecarModelActRemove)
     return T_("models_remove_failed", "The model wasn’t removed. Try again.");
   return T_("models_change_failed", "The change wasn’t saved. Try again.");
+}
+
+std::string SearchEngineName(const urnet::SidecarModelSearchEngineRow& row) {
+  if (row.id == urnet::SidecarModelSearchEngineAuto)
+    return T_("models_search_engine_auto", "Automatic");
+  return SanitizeExternalDisplayText(row.name.empty() ? row.id : row.name);
+}
+
+std::string SearchEngineNote(const std::vector<urnet::SidecarModelSearchEngineRow>& rows,
+                             size_t at) {
+  const auto& row = rows[at];
+  const auto alone = [](const std::string& name) {
+    return Format(T_("models_search_engine_one_note",
+                     "Searches go to {} alone. If it can't take one, there is no search."),
+                  InSentence(name));
+  };
+  const std::string name = SearchEngineName(row);
+  if (row.state_id == urnet::SidecarModelSearchEngineTeamOff)
+    return Format(
+        T_("models_search_engine_team_off", "Your team doesn't allow searches with {}."),
+        InSentence(name));
+  // nor can one be chosen that is off for a reason this version doesn't know
+  if (!row.state_id.empty())
+    return Format(T_("models_search_engine_not_offered", "{} isn't offered now."),
+                  InSentence(name));
+  if (row.id == urnet::SidecarModelSearchEngineAuto) {
+    std::vector<std::string> names;
+    for (const auto& each : rows) {
+      if (each.id != urnet::SidecarModelSearchEngineAuto && each.state_id.empty())
+        names.push_back(SearchEngineName(each));
+    }
+    if (names.empty()) return {};
+    if (names.size() == 1) return alone(names.front());
+    return Format(T_("models_search_engine_auto_note",
+                     "{0} first. {1} gets a search that {0} can't take, and then both may have "
+                     "read it."),
+                  InSentence(names[0]), InSentence(names[1]));
+  }
+  const std::optional<int64_t> price = NanoUsdOf(row.usd_per_search);
+  const std::string costs = price && *price > 0
+                                ? Format(T_("models_search_engine_price", "{} a search"),
+                                         MoneyText(*price, Money::Exact))
+                                : std::string();
+  return (costs.empty() ? "" : costs + "\n") + alone(name);
+}
+
+std::string SearchPassedWords(const urnet::SidecarThreadSearchPassed& passed,
+                              const std::string& next) {
+  const std::string first = InSentence(SanitizeExternalDisplayText(passed.provider_name));
+  const std::string then = InSentence(SanitizeExternalDisplayText(next));
+  const std::string& reason = passed.reason_id;
+  if (reason == urnet::SidecarThreadSearchPassedRefused)
+    return Format(T_("thread_search_passed_refused",
+                     "{0} refused the search, so {1} answered it. {0} may have read it too."),
+                  first, then);
+  if (reason == urnet::SidecarThreadSearchPassedRateLimited)
+    return Format(T_("thread_search_passed_busy",
+                     "{0} had too many searches at once, so {1} answered this one. {0} may have "
+                     "read it too."),
+                  first, then);
+  if (reason == urnet::SidecarThreadSearchPassedPrice ||
+      reason == urnet::SidecarThreadSearchPassedPayee)
+    return Format(T_("thread_search_passed_payment",
+                     "{0} asked for a payment that isn't allowed, so nothing was paid to it and "
+                     "{1} answered. {0} may have read the search too."),
+                  first, then);
+  if (reason == urnet::SidecarThreadSearchPassedClosed)
+    return Format(T_("thread_search_passed_closed",
+                     "Searches with {0} are turned off, so {1} answered this one. {0} may have "
+                     "read it too."),
+                  first, then);
+  return Format(T_("thread_search_passed_unavailable",
+                   "{0} didn't answer, so {1} did. {0} may have read the search too."),
+                first, then);
 }
 
 std::string ModelLocalNoneWords(const std::string& none) {

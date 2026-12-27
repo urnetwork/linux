@@ -38,6 +38,8 @@ std::string Unset(const std::string& key) {
     return OnOff(true);
   if (key == urnet::SidecarSettingModelsResidency)
     return bot::ModelRuleWords(urnet::SidecarModelResidencyAnywhere);
+  if (key == urnet::SidecarSettingModelsSearchEngine)
+    return T_("models_search_engine_auto", "Automatic");
   if (key == urnet::SidecarSettingModelsAnySeller || key == urnet::SidecarSettingDisclosures ||
       key == urnet::SidecarSettingIndexerGrant || key == urnet::SidecarSettingPrograms ||
       key == urnet::SidecarSettingInstructions)
@@ -58,6 +60,12 @@ std::string Word(const std::string& key, const std::string& word) {
     return OnOff(word == "allow");
   if (key == urnet::SidecarSettingCacheLonger && (word == "off" || word == "auto"))
     return OnOff(word == "auto");
+  if (key == urnet::SidecarSettingModelsSearchEngine) {
+    if (word == urnet::SidecarModelSearchEngineAuto) return Unset(key);
+    // the companies' own names
+    if (word == urnet::SidecarModelSearchEngineBrave) return "Brave";
+    if (word == urnet::SidecarModelSearchEngineParallel) return "Parallel";
+  }
   return Named(word);
 }
 
@@ -138,6 +146,8 @@ std::string ToConfirmLabel(const std::string& key) {
     return T_("settings_confirm_name_sign_in_mail", "Sign-in mail for agents");
   if (key == urnet::SidecarSettingCacheLonger)
     return T_("models_cache_longer", "Longer cache where it pays");
+  if (key == urnet::SidecarSettingModelsSearchEngine)
+    return T_("models_search_engine", "Web search engine");
   if (key == urnet::SidecarSettingDeadlines)
     return T_("settings_confirm_name_deadlines", "Deadlines");
   if (key == urnet::SidecarSettingDisclosures)

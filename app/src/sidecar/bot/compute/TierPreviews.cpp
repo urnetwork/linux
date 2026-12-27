@@ -69,6 +69,7 @@ Snapshot TiersOf(bool asks) {
                      {CompanyOf("Anthropic", urnet::SidecarModelTierCompanyModel),
                       CompanyOf("ChatGPT", urnet::SidecarModelTierCompanyPlan),
                       CompanyOf("Codex", urnet::SidecarModelTierCompanyHarness),
+                      CompanyOf("Brave", urnet::SidecarModelTierCompanySearch),
                       CompanyOf("Parallel", urnet::SidecarModelTierCompanySearch),
                       CompanyOf("", urnet::SidecarModelTierCompanyKey)});
   sample.tiers = urnet::SidecarModelTierRowList{enterprise, light, open};
@@ -79,8 +80,8 @@ Snapshot TiersOf(bool asks) {
 Snapshot TierCompanyOf() {
   Snapshot sample = TiersOf(true);
   auto& company = sample.company.emplace();
-  company.key = "search:Parallel";
-  company.name = "Parallel";
+  company.key = "search:Brave";
+  company.name = "Brave";
   company.kind_id = urnet::SidecarModelTierCompanySearch;
   company.tier_id = urnet::SidecarModelTierNotPrivate;
   company.read = SampleRead<urnet::SidecarReadState>("content");

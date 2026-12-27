@@ -42,4 +42,5 @@ sidecar_test_sources += files(
   '../../../../tests/SidecarCloudSignInTest.cpp',
   '../../../../tests/SidecarProviderKeysTest.cpp',
   '../../../../tests/SidecarProviderNoticesTest.cpp',
+  '../../../../tests/SidecarSearchEngineTest.cpp',
 )

@@ -63,6 +63,7 @@ class ModelSettingsScreen final : public BotScreen<urnet::SidecarModelSettingsVi
   void DrawDefault(const Snapshot& snapshot);
   void DrawRules(const Snapshot& snapshot);
   void DrawCache(const Snapshot& snapshot);
+  void DrawSearch(const Snapshot& snapshot);
   void DrawInner(const Snapshot* snapshot);
   void DrawPlaces(const Snapshot& snapshot);
   void DrawPlaceRows();
@@ -89,6 +90,8 @@ class ModelSettingsScreen final : public BotScreen<urnet::SidecarModelSettingsVi
   Gtk::Label* cacheNote_ = nullptr;
   KeyedGroup shares_;
   Choice* cache_ = nullptr;
+  Gtk::Label* searchTitle_ = nullptr;
+  KeyedGroup search_;
   Row* reset_ = nullptr;
 
   WaysView exits_;

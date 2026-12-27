@@ -17,6 +17,7 @@
 #include "sidecar/bot/GrowingText.hpp"
 #include "sidecar/bot/RunSecrets.hpp"
 #include "sidecar/bot/ThreadText.hpp"
+#include "sidecar/bot/compute/ModelWords.hpp"
 #include "sidecar/bot/compute/TierParts.hpp"
 #include "sidecar/bot/files/FileCard.hpp"
 #include "urnetwork_sdk.hpp"
@@ -565,6 +566,9 @@ class ToolPart : public FoldingPart {
       auto* who = Gtk::make_managed<Row>(Shown(search.provider_name));
       SetTier(*who, search.tier_id);
       Found(*who);
+      // another company may have read it before: said always, whatever else is folded or shown
+      for (const auto& passed : ValuesOf(search.passed_over))
+        Tell(SearchPassedWords(passed, search.provider_name));
     }
     const auto disclosure = links_.disclosure && !search.disclosure_id.empty()
                                 ? links_.disclosure(search.disclosure_id)
@@ -586,7 +590,10 @@ class ToolPart : public FoldingPart {
     }
     const std::string said = JoinFacts(
         {disclosure.value_or(""), search.nano_usd > 0 ? PriceText(search.nano_usd) : ""});
-    if (said.empty()) return;
+    if (!said.empty()) Tell(said);
+  }
+  // Small text on the card, whole.
+  void Tell(const std::string& said) {
     auto* note = Gtk::make_managed<Gtk::ListBoxRow>();
     auto* words = MakeNote(said);
     words->set_margin_top(8);

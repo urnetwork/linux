@@ -197,6 +197,8 @@ Snapshot Sample() {
   };
   add("support:urnetwork", "person", "", "What you send is read by URnetwork's support.",
       "acknowledged", false);
+  add("search:brave", "person", "Brave",
+      "The search provider sees what an agent searches for.", "needed", false);
   add("search:parallel", "person", "Parallel",
       "The search provider sees what an agent searches for.", "needed", true);
   add("inference:sample", "person", "No TEE", "A model provider sees the conversation.",

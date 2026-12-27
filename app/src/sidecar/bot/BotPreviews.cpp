@@ -181,6 +181,8 @@ urnet::SidecarThreadSnapshot LongThread() {
   search.search.emplace();
   search.search->disclosure_id = kSearchTool;
   search.search->provider_name = "Parallel";
+  search.search->passed_over = urnet::SidecarThreadSearchPassedList{
+      {"brave", "Brave", urnet::SidecarThreadSearchPassedRateLimited}};
   search.search->tier_id = urnet::SidecarModelTierNotPrivate;
   search.search->nano_usd = 4 * kCent / 10;
   search.search->results = urnet::SidecarThreadSearchResultList{

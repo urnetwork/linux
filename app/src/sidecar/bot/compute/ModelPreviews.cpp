@@ -146,6 +146,11 @@ urnet::SidecarModelSettingsSnapshot ModelSettingsOf() {
   cached.name = "claude-opus-4.8";
   cached.cached_basis_points = 8240;
   sample.cache_rows = urnet::SidecarModelCacheRowList{cached};
+  sample.search_engine = urnet::SidecarModelSearchEngineAuto;
+  sample.search_engines = urnet::SidecarModelSearchEngineRowList{
+      {urnet::SidecarModelSearchEngineAuto, "", "", ""},
+      {urnet::SidecarModelSearchEngineBrave, "Brave", "0.005", ""},
+      {urnet::SidecarModelSearchEngineParallel, "Parallel", "0.004", ""}};
   sample.allows_every = true;
   sample.model_count = 48;
   sample.residency = urnet::SidecarModelResidency{};
@@ -153,6 +158,17 @@ urnet::SidecarModelSettingsSnapshot ModelSettingsOf() {
   sample.places = urnet::StringList{"EU", "AT", "BE", "BR", "CA", "CH", "DE", "FR", "JP", "US"};
   sample.unnamed_holders = urnet::StringList{"Targon"};
   sample.no_tee_providers = urnet::StringList{"OpenRouter", "Groq"};
+  return sample;
+}
+
+// The Team allows one company alone, and the other isn't offered: neither can be chosen.
+urnet::SidecarModelSettingsSnapshot SearchOffOf() {
+  urnet::SidecarModelSettingsSnapshot sample = ModelSettingsOf();
+  sample.search_engine = "kagi";  // of a newer app
+  sample.search_engines->at(1).state_id = urnet::SidecarModelSearchEngineTeamOff;
+  sample.search_engines->at(2).state_id = urnet::SidecarModelSearchEngineNotOffered;
+  sample.error_act = urnet::SidecarModelActSearch;
+  sample.error_id = urnet::SidecarModelErrorRefused;
   return sample;
 }
 
@@ -346,6 +362,8 @@ void AddModelPreviews(Areas& areas) {
   });
   AddPage<ModelSettingsScreen, Settings>(areas, "compute-model-settings", Section::Account,
                                          ModelSettingsOf);
+  AddPage<ModelSettingsScreen, Settings>(areas, "compute-model-search-off", Section::Account,
+                                         SearchOffOf);
   AddPage<ModelSettingsScreen, Settings>(
       areas, "compute-model-places", Section::Account, ModelSettingsOf,
       [](ModelSettingsScreen& screen, const Settings& sample) { screen.ShowPlaces(sample); });

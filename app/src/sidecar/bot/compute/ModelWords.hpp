@@ -23,6 +23,15 @@ std::string ModelGroupWords(const std::string& group);
 std::string ModelWhyWords(const std::string& whyId);
 // Why a change wasn't made; "" for none.
 std::string ModelErrorWords(const std::string& act, const std::string& error);
+
+// Who web searches go to, as one of the choices: a company's own name, or "Automatic".
+std::string SearchEngineName(const urnet::SidecarModelSearchEngineRow& row);
+// What the choice at `at` means, or why it can't be chosen, and its price where it is known.
+std::string SearchEngineNote(const std::vector<urnet::SidecarModelSearchEngineRow>& rows,
+                             size_t at);
+// That a search was sent to one company and `next` answered it: the first may have read it.
+std::string SearchPassedWords(const urnet::SidecarThreadSearchPassed& passed,
+                              const std::string& next);
 // Why a download ended.
 std::string ModelFileErrorWords(const std::string& error);
 // Why this computer has no model of its own to pick, "" where it has one.

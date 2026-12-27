@@ -197,6 +197,8 @@ void ModelSettingsScreen::MakeList() {
         Act([mode](const Controller& c) { c.setCacheLonger(mode); });
       });
   content_.AddBlock(*cache_);
+  searchTitle_ = content_.AddTitle(T_("models_search_engine", "Web search engine"));
+  content_.AddCard(search_);
 
   auto* more = content_.AddGroup();
   auto* tuning = Gtk::make_managed<Row>(T_("tuning_title", "Tuning"));
@@ -340,6 +342,7 @@ void ModelSettingsScreen::DrawList(const Snapshot* snapshot) {
   DrawDefault(*snapshot);
   DrawRules(*snapshot);
   DrawCache(*snapshot);
+  DrawSearch(*snapshot);
   reset_->set_sensitive(snapshot->can_change);
 }
 
@@ -424,6 +427,35 @@ void ModelSettingsScreen::DrawCache(const Snapshot& snapshot) {
     row.SetNote(ModelLines(share.full_names,
                            {T_("models_cache_share", "Read from cache in the last 30 days")}));
     row.SetValue(PercentText(share.cached_basis_points / 100));
+  });
+}
+
+// Who reads what is searched for: each choice says to whom a search goes, and what it costs.
+void ModelSettingsScreen::DrawSearch(const Snapshot& snapshot) {
+  using Engine = urnet::SidecarModelSearchEngineRow;
+  std::vector<Engine> engines = ValuesOf(snapshot.search_engines);
+  // with an older service there is nothing to choose
+  searchTitle_->set_visible(!engines.empty());
+  const auto isChosen = [&](const Engine& engine) { return engine.id == snapshot.search_engine; };
+  if (!engines.empty() && std::none_of(engines.begin(), engines.end(), isChosen)) {
+    Engine newer;
+    newer.id = snapshot.search_engine;
+    newer.state_id = urnet::SidecarModelSearchEngineNotOffered;
+    engines.push_back(newer);
+  }
+  std::vector<std::string> keys;
+  for (const Engine& engine : engines) keys.push_back(engine.id);
+  search_.Show(keys, [&](Row& row, size_t at) {
+    const Engine& engine = engines[at];
+    row.ShowWhole();
+    row.SetNoteLines(-1);
+    row.SetTitle(SearchEngineName(engine));
+    row.SetNote(SearchEngineNote(engines, at));
+    row.SetChoice(isChosen(engine));
+    row.OnPress([this, id = engine.id] {
+      Act([id](const Controller& c) { c.setSearchEngine(id); });
+    });
+    row.set_sensitive(snapshot.can_change && engine.state_id.empty());
   });
 }
 
