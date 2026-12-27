@@ -52,13 +52,15 @@ UR_TEST(ApiKeysWiring_TheAccountRowFollowsSessions) {
       "kit::MakePaneTwoLineRowButton(T_(\"api_keys_title\", \"API keys\"), {}, kRowTall,\n"
       "                                             RowIcon(MdiGlyph::Api));";
   UR_EXPECT_TRUE_MSG("the API keys row with the api glyph", Contains(profile, row));
-  // the row built right after Sessions, and the last of the profile group
+  // the row built right after Sessions; after it only the own domain's, the group's last
   const size_t sessions = profile.find("T_(\"sessions_title\", \"Sessions\")");
   const size_t apiKeys = profile.find("T_(\"api_keys_title\", \"API keys\")");
   UR_EXPECT_TRUE(sessions != std::string::npos && apiKeys != std::string::npos && sessions < apiKeys);
   if (sessions != std::string::npos && apiKeys != std::string::npos && sessions < apiKeys) {
     UR_EXPECT_EQ(1u, CountOf(profile.substr(sessions, apiKeys - sessions), "kit::Make"));
-    UR_EXPECT_EQ(std::string::npos, profile.find("kit::Make", apiKeys));
+    const size_t domains = profile.find("T_(\"team_custom_domain\", \"Custom domain\")");
+    UR_EXPECT_TRUE(domains != std::string::npos && apiKeys < domains);
+    UR_EXPECT_EQ(1u, CountOf(profile.substr(apiKeys), "kit::Make"));
   }
   UR_EXPECT_TRUE(Contains(profile, "if (on_open_api_keys) {"));
   UR_EXPECT_TRUE(Contains(ReadCode("AccountPage.hpp"), "std::function<void()> on_open_api_keys;"));

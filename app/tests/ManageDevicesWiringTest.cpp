@@ -74,8 +74,13 @@ UR_TEST(ManageDevicesWiring_TheHostOpensTheListOnTheRightThing) {
   // and the window asks for the account's sign-in before it opens the account's list
   UR_EXPECT_TRUE(ManageDevicesInOrder(
       wiring::FunctionBody(wiring::ReadCode("MainWindow.cpp"), "void MainWindow::ShowManageDevicesSheet("),
-      {"if (!forSignIn && signedIn_ && !host_.HasAccountSignIn()) {", "OpenAccountSignIn(",
+      {"if (!forSignIn && signedIn_ && !host_.HasAccountSignIn()) {", "WithAccountSignIn(",
        "return;", "manageDevicesSheet_->Open(forSignIn, message);"}));
+  // which goes on only with a sign-in that is there or was kept
+  UR_EXPECT_TRUE(ManageDevicesInOrder(
+      wiring::FunctionBody(wiring::ReadCode("MainWindow.cpp"), "void MainWindow::WithAccountSignIn("),
+      {"if (!signedIn_ || host_.HasAccountSignIn()) {", "then();", "return;", "OpenAccountSignIn(",
+       "if (kept) then();"}));
   // the listener copies the handler, drops an older open's snapshot and takes
   // no lock of this host's (the list calls it from inside start too)
   const std::string start =
