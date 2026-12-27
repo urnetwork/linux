@@ -111,3 +111,16 @@ UR_TEST(SidecarMailIndexer_ADeviceWithoutANameIsToldOfToo) {
   UR_EXPECT_TRUE(wiring::Before(shows, "\"burner_indexer_restarted\"",
                                 "\"burner_indexer_restarted_unknown\""));
 }
+
+// A network with its own storage: what it needs is said to everybody, an Admin is sent to an
+// Owner and to nobody else, and a page with no way to choose has no empty card.
+UR_TEST(SidecarMailIndexer_ANetworkWithItsOwnStorageIsToldWhatItNeeds) {
+  const std::string setup =
+      wiring::FunctionBody(wiring::ReadCode("sidecar/burner/IndexerScreen.cpp"), "void DrawSetup(");
+  UR_EXPECT_TRUE(wiring::Contains(setup, "ownStorage = !held_.computer_ask.empty();"));
+  UR_EXPECT_TRUE(wiring::Contains(setup, "ownStorage_->set_visible(ownStorage);"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      setup, "askOwner_->set_visible(held_.computer_ask == urnet::SidecarBurnerAskOwner);"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      setup, "ask_->set_visible(!ownStorage && held_.ask == urnet::SidecarBurnerAskAdmin);"));
+}
