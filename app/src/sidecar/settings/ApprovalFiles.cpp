@@ -2,6 +2,7 @@
 #include "sidecar/settings/ApprovalFiles.hpp"
 
 #include <exception>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -17,11 +18,12 @@ constexpr int kPictureHeight = 480;
 
 // The sdk escaped the text. It is shown as it is, and can be selected.
 Gtk::Widget* DrawFile(const urnet::SidecarApprovalFile& file, const std::string& name) {
-  if (file.image.empty()) return MakeCode(file.text);
+  if (file.image.value_or("").empty()) return MakeCode(file.text.value_or(""));
   try {
+    const std::string image = Glib::Base64::decode(*file.image);
     auto* picture = Gtk::make_managed<Gtk::Picture>();
     picture->set_paintable(Gdk::Texture::create_from_bytes(
-        Glib::Bytes::create(file.image.data(), file.image.size())));
+        Glib::Bytes::create(image.data(), image.size())));
     picture->set_content_fit(Gtk::ContentFit::SCALE_DOWN);
     picture->set_size_request(-1, kPictureHeight);
     kit::SetAccessibleLabel(*picture, name);
@@ -61,8 +63,9 @@ void ApprovalFiles::Draw() {
   const auto& files = ValuesOf(files_.files);
   set_visible(!files.empty());
   // the core's own words for why this device takes no approval of them
-  withheld_->set_text(SanitizeExternalDisplayText(files_.withheld));
-  withheld_->set_visible(!files_.withheld.empty());
+  const std::string withheld = files_.withheld.value_or("");
+  withheld_->set_text(SanitizeExternalDisplayText(withheld));
+  withheld_->set_visible(!withheld.empty());
   std::vector<std::string> keys;
   for (const auto& file : files) keys.push_back(file.sha256 + "/" + std::to_string(file.index));
   rows_.Show(keys, [&](Row& row, size_t at) {
@@ -78,7 +81,7 @@ void ApprovalFiles::Draw() {
                                          "message here."))
                     : facts);
     // the text of the request holds it whole already
-    if (file.in_text) return;
+    if (file.in_text.value_or(false)) return;
     row.SetAction(Action{opened_.count(file.index) ? T_("approval_file_again", "Open again")
                                                    : T_("approval_file_open", "Open"),
                          [this, file] { Open(file); }, false, reading_ < 0});
