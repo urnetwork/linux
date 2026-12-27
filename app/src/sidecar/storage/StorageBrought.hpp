@@ -24,7 +24,7 @@ inline std::string DeviceIn(const std::string& name) {
 // Where bringing this computer's files in stands: what is asked, or what became of it. ""
 // while it works, which a bar says.
 inline std::string JoinText(const std::string& id, const std::string& holderKind,
-                            const std::string& holderName, bool someStays) {
+                            const std::string& holderName) {
   const std::string holder = DeviceIn(holderName);
   if (id == urnet::SidecarStorageJoinAway)
     return Format(T_("storage_join_away",
@@ -44,8 +44,9 @@ inline std::string JoinText(const std::string& id, const std::string& holderKind
                      "Now let this device in on {}. It shows the same number."),
                   holder);
   if (id == urnet::SidecarStorageJoinDone)
-    return someStays ? T_("storage_join_done_some", "The rest is in your network’s storage.")
-                     : T_("storage_join_done", "Everything is in your network’s storage.");
+    return T_("storage_join_done", "Everything is in your network’s storage.");
+  if (id == urnet::SidecarStorageJoinDoneSome)
+    return T_("storage_join_done_some", "The rest is in your network’s storage.");
   if (id == urnet::SidecarStorageJoinDeclined)
     return T_("storage_join_declined",
               "This device keeps its own storage. Your other devices don’t show its files.");

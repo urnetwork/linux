@@ -90,8 +90,7 @@ class StorageJoinScreen : public ControllerScreen<Controller, Snapshot> {
       return;
     }
     const Snapshot now = shown ? *snapshot : Snapshot{};
-    Set(*line_, JoinText(now.state_id, now.holder_kind_id, now.holder_name,
-                         !ValuesOf(now.stays).empty()));
+    Set(*line_, JoinText(now.state_id, now.holder_kind_id, now.holder_name));
     Set(*compare_, now.state_id == urnet::SidecarStorageJoinCompare
                        ? Format(T_("storage_join_compare",
                                    "Compare this number with the one on {}. If they match, your "
@@ -178,8 +177,7 @@ class StorageJoinScreen : public ControllerScreen<Controller, Snapshot> {
     });
     bothStay_->set_visible(now.can_answer);
 
-    const bool there = now.state_id == urnet::SidecarStorageJoinBringing ||
-                       now.state_id == urnet::SidecarStorageJoinDone;
+    const bool there = now.state_id == urnet::SidecarStorageJoinBringing || IsDone(now);
     std::string names;
     for (const auto& name : ValuesOf(now.names)) {
       const char* const text =
@@ -201,6 +199,11 @@ class StorageJoinScreen : public ControllerScreen<Controller, Snapshot> {
       row.SetNoteLines(-1);
       row.SetNote(StaysText(stays[at].reason_id));
     });
+  }
+
+  static bool IsDone(const Snapshot& now) {
+    return now.state_id == urnet::SidecarStorageJoinDone ||
+           now.state_id == urnet::SidecarStorageJoinDoneSome;
   }
 
   void DrawFoot(const Snapshot& now) {
@@ -225,7 +228,7 @@ class StorageJoinScreen : public ControllerScreen<Controller, Snapshot> {
       foot.push_back({ButtonKind::Primary,
                       {T_("storage_join_bring", "Bring them in"), answer(true), false, !acts},
                       now.act_id == urnet::SidecarStorageJoinActAnswer});
-    } else if (state == urnet::SidecarStorageJoinDone) {
+    } else if (IsDone(now)) {
       foot.push_back({ButtonKind::Primary,
                       {T_("done", "Done"),
                        [this] { Act([](const Controller& c) { c.done(); }); }, false, !acts},
@@ -329,6 +332,7 @@ void AddPreviews(Areas& areas) {
   stay.kind_id = urnet::SidecarStorageBroughtRepositories;
   stay.name = "client-site";
   stay.reason_id = urnet::SidecarStorageStaysNotAdmin;
+  done.state_id = urnet::SidecarStorageJoinDoneSome;
   done.stays = std::vector<urnet::SidecarStorageStayedRow>{stay};
   add("storage-join-done-some", done);
   add("storage-join-declined", Sample(urnet::SidecarStorageJoinDeclined));

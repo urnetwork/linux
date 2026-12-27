@@ -64,15 +64,26 @@ UR_TEST(SidecarStorageBringBack_TicksAreTheSdks) {
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(Back(), "now_.can_bring"));
 }
 
-// Taking the holder's place loses what only the holder had, so it is asked first, with the
-// time until which the copy has everything.
-UR_TEST(SidecarStorageCopies_TakingOverIsAskedWithItsTime) {
+// Taking the holder's place loses what the copy doesn't have, so the sdk's question lists it
+// over the button, and the yes names the question that was read.
+UR_TEST(SidecarStorageCopies_TakingOverIsAskedWithWhatIsLost) {
   const std::string page = Copies();
-  const std::string asks = wiring::FunctionBody(page, "void AskTakeOver(");
-  UR_EXPECT_TRUE(wiring::Contains(asks, "MomentText(copy.current_at_millis)"));
-  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.takeOver(key)"));
-  UR_EXPECT_TRUE(wiring::Contains(asks, "c.takeOver(key)"));
-  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.remove(key)"));
+  const std::string asks = wiring::FunctionBody(page, "void DrawQuestion(");
+  UR_EXPECT_TRUE(wiring::Contains(asks, "face.id = asked.question_version;"));
+  UR_EXPECT_TRUE(wiring::Contains(asks, "face.act->approves = true;"));
+  UR_EXPECT_TRUE(wiring::Before(asks, "version = asked.question_version", "c.confirmTakeOver(version)"));
+  UR_EXPECT_TRUE(wiring::Before(asks, "if (!asked.missing_known) {", "ValuesOf(asked.missing_names)"));
+  for (const char* call : {"c.askTakeOver(key)", "c.confirmTakeOver(", "c.cancelTakeOver()",
+                           "c.remove(key)"})
+    UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, call));
+}
+
+// "Everything is in your network's storage" stands under one state alone.
+UR_TEST(SidecarStorageJoin_NothingIsCalledWholeThatIsNot) {
+  const std::string words = wiring::ReadCode("sidecar/storage/StorageBrought.hpp");
+  UR_EXPECT_TRUE(wiring::Before(words, "id == urnet::SidecarStorageJoinDone)", "\"storage_join_done\""));
+  UR_EXPECT_TRUE(
+      wiring::Before(words, "id == urnet::SidecarStorageJoinDoneSome)", "\"storage_join_done_some\""));
 }
 
 // Never "safe", "backed up" or "complete".

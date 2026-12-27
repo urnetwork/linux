@@ -9,6 +9,7 @@
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/account/AccountParts.hpp"
 #include "sidecar/storage/Storage.hpp"
 #include "sidecar/storage/StorageBrought.hpp"
 #include "urnetwork_sdk.hpp"
@@ -30,9 +31,9 @@ std::string StateText(const Copy& copy) {
     return Format(T_("storage_copy_copying", "Copying, {0} of {1}"),
                   SizeInSentence(copy.done_byte_count), SizeInSentence(copy.total_byte_count));
   if (id == urnet::SidecarStorageCopyCurrent)
-    return Format(T_("storage_copy_current", "Has everything until {}"), until);
+    return Format(T_("storage_copy_current", "Copied until {}"), until);
   if (id == urnet::SidecarStorageCopyBehind)
-    return Format(T_("storage_copy_behind", "Catching up. Has everything until {}"), until);
+    return Format(T_("storage_copy_behind", "Catching up. Copied until {}"), until);
   if (id == urnet::SidecarStorageCopyFull)
     return Format(T_("storage_copy_full", "No room left on {}"), DeviceIn(copy.device_name));
   if (id == urnet::SidecarStorageCopyDamaged)
@@ -88,6 +89,7 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
                       : std::string());
     DrawTakeOver(now);
     DrawRows(now);
+    DrawQuestion(now);
   }
 
  private:
@@ -153,7 +155,7 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
                      [this, key] { Act([key](const Controller& c) { c.add(key); }); }});
     } else if (copy.action_id == urnet::SidecarStorageCopyActionTakeOver) {
       const Action takeOver{T_("storage_copy_take_over", "Use this copy"),
-                            [this, copy, holder = now.holder_name] { AskTakeOver(copy, holder); },
+                            [this, key] { Act([key](const Controller& c) { c.askTakeOver(key); }); },
                             true};
       if (copy.can_remove) {
         row.SetMenu({takeOver, remove});
@@ -176,18 +178,63 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
             [this, key] { Act([key](const Controller& c) { c.remove(key); }); });
   }
 
-  // What was saved only on the holder after the copy's time is gone with this.
-  void AskTakeOver(const Copy& copy, const std::string& holder) {
-    const std::string device = DeviceIn(copy.device_name);
-    Confirm(*this,
-            {Format(T_("storage_copy_take_over_title", "Use the copy on {}?"), device),
-             Format(T_("storage_copy_take_over_body",
-                       "{0} keeps your network’s storage from now on. The copy has everything "
-                       "until {1}. What was saved only on {2} after that is gone, and {2} can’t "
-                       "be used for storage again."),
-                    device, InSentence(MomentText(copy.current_at_millis)), DeviceIn(holder)),
-             T_("storage_copy_take_over", "Use this copy"), true},
-            [this, key = copy.key] { Act([key](const Controller& c) { c.takeOver(key); }); });
+  // What the copy doesn't have is gone with this, so all of it stands over the button, and
+  // another list is another question.
+  void DrawQuestion(const Snapshot& now) {
+    if (!now.take_over_question) {
+      question_.Show(std::nullopt);
+      return;
+    }
+    const auto& asked = *now.take_over_question;
+    const std::string device = DeviceIn(asked.device_name);
+    const std::string old = DeviceIn(asked.old_name);
+    account::ActSheet::Face face;
+    face.id = asked.question_version;
+    face.phase = "asks";
+    face.title = Format(T_("storage_copy_take_over_title", "Use the copy on {}?"), device);
+    face.act = Action{T_("storage_copy_take_over", "Use this copy"),
+                      [this, version = asked.question_version] {
+                        Act([version](const Controller& c) { c.confirmTakeOver(version); });
+                      },
+                      true, asked.can_confirm};
+    face.act->approves = true;
+    face.left = [this] { Act([](const Controller& c) { c.cancelTakeOver(); }); };
+    if (!question_.Show(face)) return;
+    Gtk::Box& words = question_.column();
+    words.append(*MakeParagraph(
+        Format(T_("storage_copy_take_over_body",
+                  "{0} keeps your network’s storage from now on, and {1} can’t be used for "
+                  "storage again."),
+               device, old)));
+    words.append(*MakeParagraph(
+        0 < asked.current_at_millis
+            ? Format(T_("storage_copy_take_over_time",
+                        "The copy is from {0}. What was saved only on {1} after that is gone."),
+                     InSentence(MomentText(asked.current_at_millis)), old)
+            : std::string(T_("storage_copy_take_over_unfinished",
+                             "This copy was never finished. What it doesn’t have is gone."))));
+    if (!asked.missing_known) {
+      words.append(*MakeParagraph(
+          T_("storage_copy_take_over_checking", "Checking what this copy doesn’t have")));
+      words.append(*MakeSkeletonRows(1));
+      return;
+    }
+    if (asked.missing_count <= 0) return;
+    words.append(*MakeParagraph(Format(
+        TN_("storage_copy_take_over_missing",
+            "{} repository isn’t in this copy. If you use the copy, it’s gone.",
+            "{} repositories aren’t in this copy. If you use the copy, they’re gone.",
+            asked.missing_count),
+        CountText(asked.missing_count))));
+    std::string names;
+    for (const std::string& name : ValuesOf(asked.missing_names))
+      names += (names.empty() ? "" : "\n") + account::Outside(name);
+    if (!names.empty()) words.append(*MakeParagraph(names));
+    if (0 < asked.more_count)
+      words.append(*MakeParagraph(
+          Format(TN_("storage_copy_take_over_missing_more", "{} more repository",
+                     "{} more repositories", asked.more_count),
+                 CountText(asked.more_count))));
   }
 
   MessageCard notice_;
@@ -199,6 +246,7 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
   KeyedGroup copies_;
   Gtk::Label* otherTitle_ = nullptr;
   KeyedGroup other_;
+  account::ActSheet question_{*this};
 };
 
 #ifdef UR_DEVELOPER_SHELL
@@ -249,6 +297,19 @@ void AddPreviews(Areas& areas) {
   lost.rows->at(0).action_id = urnet::SidecarStorageCopyActionTakeOver;
   lost.rows->at(0).can_remove = true;
   add("storage-copies-lost", lost);
+  auto& asked = lost.take_over_question.emplace();
+  asked.question_version = 1;
+  asked.device_name = "sam-laptop";
+  asked.old_name = "nas";
+  add("storage-copies-asks-checking", lost);
+  asked.question_version = 2;
+  asked.current_at_millis = 1'766'000'000'000;
+  asked.missing_known = asked.can_confirm = true;
+  asked.missing_count = 53;
+  asked.missing_names = std::vector<std::string>(50, "projects/a-website");
+  asked.more_count = 3;
+  add("storage-copies-asks", lost);
+  lost.take_over_question.reset();
   lost.away_since_millis = 0;
   lost.holder_removed = true;
   lost.take_over_id = urnet::SidecarStorageTakeOverRunning;
