@@ -57,6 +57,8 @@ inline constexpr const char* kForward = "forward";
 inline constexpr const char* kFromLink = "from-link";  // a message's id, its link's number
 inline constexpr const char* kKept = "kept";           // its key in the Outbox
 inline constexpr const char* kOutbox = "outbox";
+inline constexpr const char* kQuickLogin = "quick-login";
+inline constexpr const char* kPasskey = "passkey";  // a login's key
 }  // namespace place
 
 // The parts of a route's one argument, a line each. None of them has a line break:

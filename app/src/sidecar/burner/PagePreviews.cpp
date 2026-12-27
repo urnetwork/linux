@@ -785,6 +785,14 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   add("spam-agree", spam, PreviewSpam, spamOf(R"(,"reports_wait":true)"));
   add("spam-refused", spam, PreviewSpam,
       spamOf(R"(,"refused_model_id":"s","refused_id":"no_balance")"));
+  const Route passkey{place::kPasskey, "login-1"};
+  add("passkey", passkey, PreviewPasskey,
+      With(
+          R"("site":"shop.example","username":"mara@lee.ur.xyz","url":"https://shop.example/login","ready":true)"));
+  add("passkey-connect", passkey, PreviewPasskey,
+      With(
+          R"("site":"shop.example","username":"mara@lee.ur.xyz","url":"https://shop.example","can_connect":true)"));
+  add("passkey-gone", passkey, PreviewPasskey, Only(kEmpty));
 
   const Route indexer{place::kIndexer};
   add("indexer-setup", indexer, PreviewIndexer, Setup({}));

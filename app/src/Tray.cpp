@@ -110,6 +110,7 @@ enum : int {
   // Devices' one row until a host opens the menu
   kIdDevicesState = 12,
   kIdPrograms = 13,
+  kIdFindLogin = 14,
   // The network rows take ids from tray_network_menu::Row::kFirstId (100) up,
   // each kept while its row reads the same.
 };
@@ -317,6 +318,9 @@ Tray::MenuItem Tray::BuildMenu() const {
     items.emplace_back(kIdLiftKillSwitch, Kind::Action, T_(copy.key, copy.english));
   }
   items.emplace_back(kIdSep, Kind::Separator);
+  if (find_login_) {
+    items.emplace_back(kIdFindLogin, Kind::Action, T_("quick_login_title", "Find a login"));
+  }
   items.emplace_back(kIdShow, Kind::Action, T_("show_urnetwork", "Show URnetwork"));
   items.emplace_back(kIdQuit, Kind::Action, T_("quit", "Quit"));
   return root;
@@ -488,6 +492,8 @@ void Tray::HandleMenuEvent(int id, const char* event, const char* sender) {
       on_toggle_connect();
     } else if (id == kIdShow && on_show) {
       on_show();
+    } else if (id == kIdFindLogin && find_login_ && on_find_login) {
+      on_find_login();
     } else if (id == kIdQuit && on_quit) {
       on_quit();
     } else if (id == kIdForceTunnelOff && offersForceTunnelOff() && on_force_tunnel_off) {
@@ -752,6 +758,12 @@ void Tray::SetRecovery(bool forceTunnelOff, bool liftKillSwitch) {
   if (forceTunnelOff == force_tunnel_off_ && liftKillSwitch == lift_kill_switch_) return;
   force_tunnel_off_ = forceTunnelOff;
   lift_kill_switch_ = liftKillSwitch;
+  EmitMenuLayoutUpdated();
+}
+
+void Tray::SetFindLogin(bool offers) {
+  if (offers == find_login_) return;
+  find_login_ = offers;
   EmitMenuLayoutUpdated();
 }
 
