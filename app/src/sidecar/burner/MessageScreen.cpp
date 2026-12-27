@@ -126,6 +126,9 @@ class MessageScreen : public Screen {
     notice_->onReport = [this](int64_t number, bool report) {
       Act([number, report](const Mail& mail) { mail.answerSpamReport(number, report); });
     };
+    notice_->onApproval = [this](const std::string& id) {
+      this->context().open(Route{"pending_approvals", id});
+    };
     foot_.append(*notice_);
     bar_.set_homogeneous(true);
     foot_.append(bar_);
@@ -199,8 +202,8 @@ class MessageScreen : public Screen {
                            ? Format(T_("burner_replies_from", "Replies go out from {}"),
                                     AddressText(message.reply_from))
                        : message.reply_blocked == urnet::SidecarMailReplyNoAddress
-                           ? T_("burner_no_reply", "There’s no address to reply from.")
-                           : "");
+                           ? std::string(T_("burner_no_reply", "There’s no address to reply from."))
+                           : ReplyBlockedText(message.reply_blocked));
     replies_->set_visible(!replies_->get_text().empty());
     menu_ = ActsOf(snapshot->menu);
     DrawMenu();

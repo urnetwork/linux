@@ -103,6 +103,9 @@ std::string WhenText(int64_t millis);
 std::string StartsAtText(int64_t millis);
 // That mail is off (MailOffWords), and who turns it on again where `asks`: somebody who may not.
 std::string MailOffText(bool turnedOff, bool asks);
+// Why nothing can be answered from a category's address, for a message and its answer alike;
+// "" for any other id.
+std::string ReplyBlockedText(const std::string& why);
 
 // Blocks that stand together inside a page's column or a ReadBox: spaced as the page's
 // own, with no room of their own around them.
@@ -317,17 +320,26 @@ class NoticeBar : public Gtk::Box {
   // The person's answer to whether this spam is reported to URnetwork. A sheet that is
   // closed answers nothing.
   std::function<void(int64_t, bool)> onReport;
+  // The approval that a report waits for.
+  std::function<void(const std::string&)> onApproval;
   // Whether there is one to see.
   bool Show(const std::optional<urnet::SidecarMailNotice>& notice);
 
  private:
   void Wait();
+  bool Stays() const;
   void AskReport();
+  void Report(bool yes);
 
   std::unique_ptr<Sheet> report_;
+  std::optional<urnet::SidecarMailNotice> now_;
+  int64_t asked_ = 0;  // the notice whose question was opened
   Gtk::Label words_;
   Gtk::Label more_;
+  Gtk::Label state_;  // what became of a report
   Gtk::Button* undo_ = nullptr;
+  Gtk::Button* tell_ = nullptr;
+  Gtk::Button* review_ = nullptr;
   int64_t number_ = 0;
   bool held_ = false;
   sigc::connection waiting_;

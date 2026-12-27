@@ -1,5 +1,6 @@
 sidecar_sources += files(
   'AgentAccess.cpp',
+  'AgentAddress.cpp',
   'AgentScreen.cpp',
   'ApprovalParts.cpp',
   'AttachedParts.cpp',

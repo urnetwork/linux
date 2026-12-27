@@ -129,6 +129,7 @@ src/sidecar/burner/CleanupScreen.cpp
 src/sidecar/burner/ComposeScreen.cpp
 src/sidecar/burner/ComposeWords.cpp
 src/sidecar/burner/EditInboxSheet.cpp
+src/sidecar/burner/ForwardingScreen.cpp
 src/sidecar/burner/GroupScreen.cpp
 src/sidecar/burner/HomeScreen.cpp
 src/sidecar/burner/IndexerNotice.cpp
@@ -155,6 +156,7 @@ src/sidecar/burner/SentBody.cpp
 src/sidecar/burner/SpamScreen.cpp
 # the sidecar's Bot
 src/sidecar/bot/AgentAccess.cpp
+src/sidecar/bot/AgentAddress.cpp
 src/sidecar/bot/AgentScreen.cpp
 src/sidecar/bot/ApprovalParts.cpp
 src/sidecar/bot/AttachedParts.cpp

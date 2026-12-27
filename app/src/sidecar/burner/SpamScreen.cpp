@@ -87,6 +87,7 @@ class SpamScreen : public Screen {
                       "lets through. It never reads mail with sign-in codes, from your contacts, "
                       "or from people you wrote to lately."));
     auto* reports = page_->AddGroup();
+    reports_ = reports;
     report_ = Gtk::make_managed<Row>(T_("burner_spam_report", "Report spam to URnetwork"));
     report_->SetNoteLines(-1);
     reports->Add(*report_);
@@ -97,6 +98,9 @@ class SpamScreen : public Screen {
                           "The provider gets the whole message and your address. You approve "
                           "each report before it goes."));
     reports->Add(*provider_);
+    tap_ = page_->AddNote(T_("burner_spam_report_tap",
+                             "Marking a message as spam reports nothing. It’s reported when you "
+                             "choose Report spam."));
     // back from the text that had to be accepted first
     signal_map().connect([this] {
       if (const std::string id = std::exchange(asksAgain_, {}); !id.empty())
@@ -212,6 +216,9 @@ class SpamScreen : public Screen {
   }
 
   void DrawReports(const SpamSnapshot& snapshot) {
+    // none on a device that reads its mail through another one
+    reports_->set_visible(snapshot.has_reports);
+    tap_->set_visible(snapshot.has_reports);
     const std::string notice = T_("burner_spam_report_notice",
                                   "When you report spam that was sent through URnetwork, this "
                                   "device sends URnetwork the message’s headers, never its text "
@@ -245,6 +252,8 @@ class SpamScreen : public Screen {
   Column* page_ = nullptr;
   ReadBox* read_ = nullptr;
   KeyedRows models_;
+  Group* reports_ = nullptr;
+  Gtk::Label* tap_ = nullptr;
   Row* report_ = nullptr;
   Row* provider_ = nullptr;
 };

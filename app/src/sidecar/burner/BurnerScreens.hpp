@@ -57,6 +57,9 @@ Screen* MakeRules(const ScreenContext& context);
 Screen* MakeSpam(const ScreenContext& context);
 // What looks for spam, as the row that opens that page says it.
 std::string SpamChosenWords(const urnet::SidecarMailSpamSnapshot& snapshot);
+Screen* MakeForwarding(const ScreenContext& context);
+// Off, On or Paused, as that row says it; "" until it is known.
+std::string ForwardingWords(const std::string& id);
 // `link` is what the Bot's screens share: the plans offer the network's own machine there.
 Screen* MakeIndexer(const ScreenContext& context, const std::shared_ptr<bot::BotLink>& link);
 Screen* MakeRecords(const ScreenContext& context);
@@ -107,6 +110,7 @@ Screen* PreviewCopiedStep(const ScreenContext& context, const std::string& recor
 Screen* PreviewSearch(const ScreenContext& context, const std::string& search);
 Screen* PreviewCleanup(const ScreenContext& context, const std::string& cleanup);
 Screen* PreviewSpam(const ScreenContext& context, const std::string& spam);
+Screen* PreviewForwarding(const ScreenContext& context, const std::string& forwarding);
 Screen* PreviewBlocked(const ScreenContext& context, const std::string& blocked);
 Screen* PreviewPasskey(const ScreenContext& context, const std::string& passkey);
 #endif

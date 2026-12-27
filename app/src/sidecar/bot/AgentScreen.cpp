@@ -64,6 +64,12 @@ AgentScreen::AgentScreen(const ScreenContext& context, BotLinkPtr link)
                   });
   column().AddBlock(shared_);
   ShowAccess(nullptr);
+  mail_.SetUnder(0);
+  address_.emplace(*this, mail_, [this](std::function<void(const AgentAddress::Controller&)> act) {
+    if (addressHolder_) addressHolder_->Act(std::move(act));
+  });
+  column().AddBlock(mail_);
+  ShowAddress(nullptr);
   // apart from what it has, and the last
   column().AddCard(end_);
 
@@ -83,6 +89,11 @@ AgentScreen::AgentScreen(const ScreenContext& context, BotLinkPtr link)
       },
       [this](const AgentAccess::Snapshot* access) { ShowAccess(access); },
       [name = name_](const AgentAccess::Controller& c) { c.openPage(name); });
+  addressHolder_ = &Hold<AgentAddress::Controller, AgentAddress::Snapshot>(
+      [name = name_](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        return sidecar.openAgentMailAddressViewController(api, name);
+      },
+      [this](const AgentAddress::Snapshot* address) { ShowAddress(address); });
   // the rows' times
   minute_ = Glib::signal_timeout().connect_seconds(
       [this] {
@@ -105,6 +116,7 @@ void AgentScreen::Draw(const Snapshot* snapshot) {
   if (snapshot && snapshot->facts) {
     DrawFacts();
     DrawParts();
+    DrawAddress();
     if (reads) DrawEnd();
   } else if (!part_.empty()) {
     // what it had goes with it
@@ -131,6 +143,17 @@ void AgentScreen::Draw(const Snapshot* snapshot) {
 void AgentScreen::ShowAccess(const AgentAccess::Snapshot* access) {
   access_->Show(access);
   shared_.set_visible(access_->isShown());
+}
+
+void AgentScreen::ShowAddress(const AgentAddress::Snapshot* address) {
+  addressShown_ = address ? std::optional<AgentAddress::Snapshot>(*address) : std::nullopt;
+  DrawAddress();
+}
+
+void AgentScreen::DrawAddress() {
+  address_->Show(addressShown_ ? &*addressShown_ : nullptr,
+                 shown_ && shown_->facts && shown_->facts->retired);
+  mail_.set_visible(address_->isShown());
 }
 
 void AgentScreen::DrawFacts() {
@@ -415,12 +438,14 @@ void AgentScreen::DrawThread() {
 
 #ifdef UR_DEVELOPER_SHELL
 void AgentScreen::ShowSample(const Snapshot& sample, const std::string& part,
-                             const AgentAccess::Snapshot* access) {
+                             const AgentAccess::Snapshot* access,
+                             const AgentAddress::Snapshot* address) {
   ShowsWithoutSidecar();
   urnet::SidecarAgentSnapshot page = sample;
   page.open_thread_key.clear();
   Draw(&page);
   if (access) ShowAccess(access);
+  if (address) ShowAddress(address);
   if (!part.empty()) OpenPart(part);
   if (sample.open_thread_key.empty()) return;
   // over a window that is there

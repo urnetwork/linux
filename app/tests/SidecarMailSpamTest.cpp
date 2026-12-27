@@ -4,6 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 #include "WiringSource.hpp"
+#include "sidecar/burner/BurnerRules.hpp"
 
 #include <string>
 
@@ -35,4 +36,23 @@ UR_TEST(SidecarMailSpam_SaysWhatAReportSendsAndWaits) {
         size_t{1},
         wiring::CountOf(wiring::ReadCode("sidecar/burner/" + std::string(file) + ".cpp"),
                         "mail.answerSpamReport(number, report)"));
+}
+
+// Marking as spam reports nothing: a report goes out by the person's own press, and never
+// before the notice of it could be read to its end.
+UR_TEST(SidecarMailSpam_AReportIsThePersonsPress) {
+  const std::string parts = wiring::ReadCode("sidecar/burner/BurnerParts.cpp");
+  const std::string ask = wiring::FunctionBody(parts, "void NoticeBar::AskReport()");
+  UR_EXPECT_TRUE(wiring::Contains(ask, "report_->SetAccept(*yes, notice, true);"));
+  UR_EXPECT_TRUE(wiring::Contains(ask, "if (number == number_) Report(yes);"));
+  UR_EXPECT_TRUE(wiring::CountOf(parts, "Report(true);") == 1);
+  UR_EXPECT_TRUE(wiring::Before(parts, "now_->report_notice_seen) {", "Report(true);"));
+}
+
+UR_TEST(SidecarMailSpam_EachStateOfAReportHasWords) {
+  using urnw::sidecar::burner::ReportWords;
+  for (const char* state : {"sending", "sent", "waiting", "failed", "refused", "nobody"})
+    UR_EXPECT_TRUE_MSG(state, ReportWords(state).english != nullptr);
+  UR_EXPECT_TRUE(ReportWords("").english == nullptr);
+  UR_EXPECT_TRUE(std::string(urnw::sidecar::burner::ActWords("report").english) == "Report spam");
 }

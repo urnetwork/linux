@@ -9,6 +9,7 @@ sidecar_sources += files(
   'ComposeScreen.cpp',
   'ComposeWords.cpp',
   'EditInboxSheet.cpp',
+  'ForwardingScreen.cpp',
   'GroupScreen.cpp',
   'HomeScreen.cpp',
   'IndexerNotice.cpp',
@@ -39,6 +40,7 @@ endif
 sidecar_test_sources += files(
   '../../../tests/SidecarBrowsersTest.cpp',
   '../../../tests/SidecarBurnerTest.cpp',
+  '../../../tests/SidecarMailForwardingTest.cpp',
   '../../../tests/SidecarMailIndexerTest.cpp',
   '../../../tests/SidecarMailSpamTest.cpp',
   '../../../tests/SidecarQuickLoginTest.cpp',

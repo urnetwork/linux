@@ -461,6 +461,15 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
 
   const Route message{place::kMessage, "m2"};
   add("message", message, PreviewMessage, Message({}));
+  const auto toldOf = [](const std::string& rest) {
+    return Message(R"(,"notice":{"number":1,"state":"done",)" + rest + "}");
+  };
+  add("message-spam-asks", message, PreviewMessage,
+      toldOf(R"("change":"spam","can_undo":true,"asks_report":true,"report_to":"provider")"));
+  add("message-spam-report", message, PreviewMessage,
+      toldOf(R"("change":"spam","can_undo":true,"asks_report":true,"report_to":"network","report_notice_seen":true)"));
+  add("message-spam-report-waits", message, PreviewMessage,
+      toldOf(R"("change":"report","report_state":"waiting","report_approval_id":"a1","report_notice_seen":true)"));
   add("message-code", message, PreviewMessage,
       Message(
           R"(,"code":"418302","code_text":"418 302","category":"p4k2.lee.ur.xyz","category_name":"shop.example","can_block_sender":true)"));
@@ -541,10 +550,21 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
           std::string(kTo) + kFields + kFiles +
           R"(,"can_send":true,"attach_error_id":"files_too_large","attach_error_name":"the whole film.mp4","files":[
       {"id":"a1","name":"tickets.pdf","kind":"document","format":"PDF","byte_count":240000}])"));
-  add("compose-files-elsewhere", {place::kFromLink, JoinParts({"m2", "2"})}, PreviewCompose,
+  add("compose-files-not-copied", {place::kForward, "m2"}, PreviewCompose,
+      Form(std::string(kTo) + kFields + kFiles +
+           R"(,"can_copy_files_again":true,"files":[
+      {"id":"a1","name":"tickets.pdf","kind":"document","format":"PDF","byte_count":240000},
+      {"id":"a3","name":"the way to the platform.png","missing":true}])"));
+  add("compose-as-category", {place::kReply, "m2"}, PreviewCompose,
+      Form(std::string(kTo) + kFields + R"(,"from_category":true,"can_send":true)"));
+  add("compose-category-paused", {place::kReply, "m2"}, PreviewCompose,
+      With(R"("kind":"reply","state":"category_paused")"));
+  add("compose-category-ended", {place::kReply, "m2"}, PreviewCompose,
+      With(R"("kind":"reply","state":"category_ended")"));
+  add("compose-from-link", {place::kFromLink, JoinParts({"m2", "2"})}, PreviewCompose,
       Form(
           std::string(kTo) + kFields +
-          R"(,"kept":true,"from_link":true,"files_on_receiver":true,"receiver":"sam-laptop","can_send":true)"));
+          R"(,"kept":true,"from_link":true,"can_send":true)"));
   add("compose-gone", {place::kReply, "m2"}, PreviewCompose,
       With(R"("kind":"reply","state":"gone")"));
   add("compose-sent", compose, PreviewCompose,
@@ -770,7 +790,7 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
 
   const Route spam{place::kSpam};
   const auto spamOf = [](const std::string& rest) {
-    return R"({"read":{"state":"content","stale":"none"},"choices":[)"
+    return R"({"read":{"state":"content","stale":"none"},"has_reports":true,"choices":[)"
            R"({"key":"filter","version":1,"kind_id":"filter","selected":true,"can_choose":true},)"
            R"({"key":"device","version":1,"id":"d","kind_id":"device","model_name":"Qwen3 4B",)"
            R"("can_choose":true},)"
@@ -785,6 +805,27 @@ void AddPagePreviews(Areas& areas, const Areas::Factory& home) {
   add("spam-agree", spam, PreviewSpam, spamOf(R"(,"reports_wait":true)"));
   add("spam-refused", spam, PreviewSpam,
       spamOf(R"(,"refused_model_id":"s","refused_id":"no_balance")"));
+  const Route forwarding{place::kForwarding};
+  const auto forwardingOf = [](const std::string& rest) {
+    return R"({"read":{"state":"content","stale":"none"},"list":)" + List(3) + R"(,"sources":[
+      {"key":"s1","version":1,"kind":"address","address":"sam@lee.ur.xyz","on":true},
+      {"key":"s2","version":1,"kind":"address","name":"Family","address":"family@lee.ur.xyz"},
+      {"key":"s3","version":1,"kind":"category","name":"Shops","address":"k3v9@lee.ur.xyz"}])" +
+           rest + "}";
+  };
+  add("forwarding", forwarding, PreviewForwarding,
+      forwardingOf(R"(,"state_id":"off","address":"sam@example.com","can_send_code":true)"));
+  add("forwarding-address-wrong", forwarding, PreviewForwarding,
+      forwardingOf(R"(,"state_id":"off","address":"sam@lee.ur.xyz","address_invalid":true)"));
+  add("forwarding-code", forwarding, PreviewForwarding,
+      forwardingOf(
+          R"(,"state_id":"off","address":"sam@example.com","code_to":"sam@example.com","tries_left":3,"can_confirm":true,"task":{"state":"refused","error_id":"MAIL_FORWARD_CODE"},"task_kind":"confirm")"));
+  add("forwarding-on", forwarding, PreviewForwarding,
+      forwardingOf(
+          R"(,"state_id":"on","to":"sam@example.com","address":"sam@example.com","today_count":200,"limit_count":200,"left_count":12,"can_save":true,"can_turn_off":true)"));
+  add("forwarding-paused", forwarding, PreviewForwarding,
+      forwardingOf(
+          R"(,"state_id":"paused","to":"sam@example.com","address":"sam@example.com","paused_reason_id":"refused","can_send_code":true,"can_turn_off":true)"));
   const Route passkey{place::kPasskey, "login-1"};
   add("passkey", passkey, PreviewPasskey,
       With(

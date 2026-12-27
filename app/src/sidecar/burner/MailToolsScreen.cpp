@@ -55,6 +55,7 @@ class MailToolsScreen : public Screen {
         Act([](const Tools& tools) {
           tools.countCleanup();
           tools.countRules();
+          tools.readForwarding();
         });
       }
     });
@@ -150,6 +151,10 @@ class MailToolsScreen : public Screen {
     spam_->OnPress([this] { this->context().open({place::kSpam}); });
     spam_->set_visible(false);
     ruling_->Add(*spam_);
+    sending_ = page_->AddGroup();
+    forwarding_ = Gtk::make_managed<Row>(T_("burner_forwarding", "Forwarding"));
+    forwarding_->OnPress([this] { this->context().open({place::kForwarding}); });
+    sending_->Add(*forwarding_);
 
     page_->AddTitle(T_("calendar_links_title", "Calendars"));
     calendars_ = Gtk::make_managed<KeyedRows>();
@@ -198,6 +203,8 @@ class MailToolsScreen : public Screen {
     senders_->set_visible(snapshot.can_clean);
     if (snapshot.can_clean) DrawWizard(snapshot);
     ruling_->set_visible(snapshot.can_rule);
+    sending_->set_visible(snapshot.can_forward);
+    forwarding_->SetGo(ForwardingWords(snapshot.forwarding_id));
     rules_->SetGo(snapshot.rules_on_count == 0
                       ? std::string()
                       : Format(TN_("burner_rules_on", "{} on", "{} on", snapshot.rules_on_count),
@@ -273,6 +280,8 @@ class MailToolsScreen : public Screen {
   Group* ruling_ = nullptr;
   Row* rules_ = nullptr;
   Row* spam_ = nullptr;
+  Group* sending_ = nullptr;
+  Row* forwarding_ = nullptr;
   KeyedRows* calendars_ = nullptr;
   Drawn<std::string> drawnWizard_;
 };

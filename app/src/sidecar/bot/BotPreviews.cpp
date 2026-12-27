@@ -891,6 +891,30 @@ void AddBotPreviews(Areas& areas) {
                }});
   };
 
+  // its email address: none, its own, and why it can't have one
+  const auto addressed = [&areas](const char* name, const char* state, const char* address) {
+    areas.AddPreview(name, {Section::Bot, {}, [state, address](ScreenContext context) -> Screen* {
+                              const urnet::SidecarAgentSnapshot sample = AgentOf();
+                              context.route = AgentRoute(sample.name);
+                              auto* screen = Gtk::make_managed<AgentScreen>(
+                                  context, std::make_shared<BotLink>());
+                              urnet::SidecarAgentMailAddressSnapshot shown;
+                              shown.read = SampleRead<urnet::SidecarReadState>("content");
+                              shown.state_id = state;
+                              shown.address = address;
+                              shown.can_create =
+                                  shown.state_id == urnet::SidecarAgentMailAddressNone;
+                              shown.can_delete =
+                                  shown.state_id == urnet::SidecarAgentMailAddressOwn;
+                              screen->ShowSample(sample, "", nullptr, &shown);
+                              return screen;
+                            }});
+  };
+  addressed("bot-agent-address", urnet::SidecarAgentMailAddressNone, "writer@lee.ur.xyz");
+  addressed("bot-agent-address-own", urnet::SidecarAgentMailAddressOwn, "writer@lee.ur.xyz");
+  addressed("bot-agent-address-taken", urnet::SidecarAgentMailAddressTaken, "writer@lee.ur.xyz");
+  addressed("bot-agent-address-refused", urnet::SidecarAgentMailAddressRefused, "");
+
   run("bot-run", [] { return Running(ShortThread()); });
   run("bot-run-mail", [] { return Running(MailThread()); });
   run("bot-run-calendar", [] { return Running(CalendarThread()); });
