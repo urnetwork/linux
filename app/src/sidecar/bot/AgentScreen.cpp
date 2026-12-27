@@ -42,7 +42,7 @@ AgentScreen::AgentScreen(const ScreenContext& context, BotLinkPtr link)
   summary_->SetNoteLines(2);
   threads_ = part(T_("bot_agent_threads", "Threads"));
   children_ = part(Format(T_("bot_agents_started_by", "Started by {}"), InSentence(Shown(name_))));
-  runs_ = part(T_("bot_runs", "Runs"));
+  runs_ = part(T_("bot_sessions_title", "Sessions"));
   reviewer_ = part(T_("delivery_review_title", "Independent review before delivery"));
   reviewer_->SetGo();
   reviewer_->OnPress([this] { this->context().open(ReviewerRoute(name_)); });
@@ -81,7 +81,7 @@ AgentScreen::~AgentScreen() { minute_.disconnect(); }
 void AgentScreen::Draw(const Snapshot* snapshot) {
   shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
   read_.Show(
-      ReadViewFor(snapshot, ReadWords{T_("bot_agent_gone", "This agent is no longer available"),
+      ReadViewFor(snapshot, ReadWords{T_("bot_agent_gone", "This is no longer available"),
                                       T_("something_went_wrong", "Something went wrong.")}));
   if (snapshot && snapshot->facts) {
     DrawFacts();
@@ -166,7 +166,7 @@ void AgentScreen::DrawEnd() {
       row.SetTitle(why);
       return;
     }
-    row.SetTitle(T_("bot_agent_end", "End agent"));
+    row.SetTitle(T_("bot_agent_end", "End"));
     row.SetNote(why);
     row.SetDanger(true);
     row.OnPress([this] { AskEnd(); });
@@ -182,7 +182,7 @@ void AgentScreen::AskEnd() {
                      "This can’t be undone. Its work on this device stops, and it leaves your "
                      "lists. What it wrote stays. A session in another program, such as Claude "
                      "Code, goes on without it.");
-  question.act = T_("bot_agent_end", "End agent");
+  question.act = T_("bot_agent_end", "End");
   question.danger = true;
   Confirm(*this, question, [this] { Act([](const Controller& c) { c.end(); }); });
 }
@@ -259,7 +259,7 @@ void AgentScreen::DrawRuns(const std::string& unavailable) {
   SetPart(*runs_, kRuns, shown_->run_count,
           state == urnet::SidecarReadLoading ? T_("loading", "Loading...")
           : state == urnet::SidecarReadContent || state == urnet::SidecarReadEmpty
-              ? T_("bot_agent_no_runs", "No runs yet")
+              ? T_("bot_agent_no_runs", "No sessions yet")
               : unavailable);
 }
 
@@ -281,7 +281,7 @@ std::string AgentScreen::PartTitle(const std::string& part) const {
     return counted(Format(T_("bot_agents_started_by", "Started by {}"), InSentence(Shown(name_))),
                    shown_->child_count, ValuesOf(shown_->children).size());
   }
-  return counted(T_("bot_runs", "Runs"), shown_->run_count, ValuesOf(shown_->runs).size());
+  return counted(T_("bot_sessions_title", "Sessions"), shown_->run_count, ValuesOf(shown_->runs).size());
 }
 
 void AgentScreen::OpenPart(const std::string& part) {

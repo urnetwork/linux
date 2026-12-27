@@ -29,7 +29,7 @@ class ProgramCard : public KeyedGroup {
 };
 
 std::string KindWords(const std::string& kind) {
-  if (kind == urnet::SidecarProgramKindPrompt) return T_("programs_prompt", "From a prompt");
+  if (kind == urnet::SidecarProgramKindPrompt) return T_("programs_prompt", "From a session");
   if (kind == urnet::SidecarProgramKindTemplate) return T_("templates", "Templates");
   if (kind == urnet::SidecarProgramKindImport) return T_("programs_imported", "Imported");
   return T_("programs_derived", "From another program");

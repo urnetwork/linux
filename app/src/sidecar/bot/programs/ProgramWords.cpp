@@ -58,7 +58,7 @@ std::string ProgramGroupWords(const std::string& id) {
 
 std::string ProgramFromWords(const std::string& kind, const std::string& source) {
   std::string from;
-  if (kind == urnet::SidecarProgramKindPrompt) from = T_("programs_prompt", "From a prompt");
+  if (kind == urnet::SidecarProgramKindPrompt) from = T_("programs_prompt", "From a session");
   if (kind == urnet::SidecarProgramKindImport) from = T_("programs_imported", "Imported");
   if (kind == urnet::SidecarProgramKindDerived)
     from = T_("programs_derived", "From another program");

@@ -310,16 +310,16 @@ void RunHead::ShowAgents() {
     SetPill(agents_, T_("support_agents", "Your agents"));
     return;
   }
-  const std::string words = wide_ ? Format(TN_("bot_harnesses_agents", "{} agent", "{} agents",
+  const std::string words = wide_ ? Format(TN_("bot_harnesses_sessions", "{} session",
+                                               "{} sessions",
                                                static_cast<unsigned long>(agentCount_)),
                                            agentCount_)
                                   : CountText(agentCount_);
   SetPill(agents_, words,
           Format(agentsWait_
-                     ? T_("bot_run_agents_waiting", "Active agents: {}. One is waiting for you.")
+                     ? T_("bot_run_agents_waiting", "Active sessions: {}. One is waiting for you.")
                      : T_("bot_run_agents_active",
-                          "Active "
-                          "agents: {}"),
+                          "Active sessions: {}"),
                  agentCount_),
           agentsWait_);
 }

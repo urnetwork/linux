@@ -34,6 +34,11 @@ std::string OfText(int64_t done, int64_t total);
 
 // A model as every screen names it; its full id where the sdk has no name for it.
 std::string NameOfModel(const std::string& name, const std::string& id);
+// "2 agents": those inside one session.
+std::string AgentsText(int64_t count);
+// "3 sessions" of a harness, by how it stands (SidecarHarness*). That there are none is known
+// only of one that answers: "" for every other.
+std::string SessionsText(int64_t count, const std::string& status);
 // Whether this computer keeps folders whose work isn't saved, or couldn't be asked
 // (SidecarLeftOpenKept*). "" where there is nothing to say of it.
 std::string KeptWords(const std::string& keptId);

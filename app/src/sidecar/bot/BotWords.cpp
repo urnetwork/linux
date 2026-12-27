@@ -115,6 +115,22 @@ std::string NameOfModel(const std::string& name, const std::string& id) {
   return SanitizeExternalDisplayText(name.empty() ? id : name);
 }
 
+std::string AgentsText(int64_t count) {
+  return Format(
+      TN_("bot_harnesses_agents", "{} agent", "{} agents", static_cast<unsigned long>(count)),
+      CountText(count));
+}
+
+std::string SessionsText(int64_t count, const std::string& status) {
+  if (count > 0)
+    return Format(TN_("bot_harnesses_sessions", "{} session", "{} sessions",
+                      static_cast<unsigned long>(count)),
+                  CountText(count));
+  const bool answers =
+      status == urnet::SidecarHarnessReady || status == urnet::SidecarHarnessWorking;
+  return answers ? T_("bot_harnesses_no_sessions", "No sessions") : "";
+}
+
 std::string KeptWords(const std::string& keptId) {
   if (keptId == urnet::SidecarLeftOpenKeptWork) return T_("kept_title", "Unsaved work");
   if (keptId == urnet::SidecarLeftOpenKeptUnread)

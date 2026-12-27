@@ -24,12 +24,6 @@ constexpr const char* kMachine = "network-server-symbolic";
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
 
-std::string AgentsText(int64_t count) {
-  return Format(
-      TN_("bot_harnesses_agents", "{} agent", "{} agents", static_cast<unsigned long>(count)),
-      CountText(count));
-}
-
 std::string HarnessName(const urnet::SidecarHarnessRow& row) {
   return row.name.empty() ? std::string(T_("remote_harnesses_unnamed", "Unnamed device"))
                           : Shown(row.name);
@@ -152,7 +146,7 @@ void HarnessesScreen::Draw(const Snapshot* snapshot) {
 void HarnessesScreen::DrawHere(const Snapshot* snapshot) {
   const auto* here = snapshot && snapshot->here ? &*snapshot->here : nullptr;
   const bool open = here && here->status != urnet::SidecarHarnessNotOpen;
-  here_->SetNote(open ? AgentsText(here->agent_count) : "");
+  here_->SetNote(open ? SessionsText(here->agent_count, here->status) : "");
   if (!here) {
     here_->SetValue("");
   } else if (here->status == urnet::SidecarHarnessWorking) {
@@ -180,7 +174,7 @@ void HarnessesScreen::DrawHere(const Snapshot* snapshot) {
   key_->set_sensitive(open);
 }
 
-// One harness: its name, how many agents are there, how it stands. A press opens them.
+// One harness: its name, how many sessions are there, how it stands. A press opens them.
 void HarnessesScreen::DrawRow(Row& row, const RowT& value) {
   const auto count = static_cast<int64_t>(ValuesOf(value.agents).size());
   row.SetIcon(value.kind == urnet::SidecarHarnessEnclave ? kMachine : kComputer);
@@ -188,7 +182,7 @@ void HarnessesScreen::DrawRow(Row& row, const RowT& value) {
   row.SetNoteLines(-1);
   SetTier(row, value.tier_id);
   const std::string facts =
-      JoinFacts({count == 0 ? "" : AgentsText(count), DeniedWords(value.denied_by)});
+      JoinFacts({SessionsText(count, value.status), DeniedWords(value.denied_by)});
   const std::string off = TierOffWords(value.tier_off);
   row.SetNote(facts + (facts.empty() || off.empty() ? "" : "\n") + off);
   if (value.status == urnet::SidecarHarnessWorking) {
@@ -239,7 +233,9 @@ void HarnessesScreen::DrawAgents() {
           const auto& agent = agents[index];
           row.SetTitle(Shown(agent.name.empty() ? agent.agent_id : agent.name));
           row.SetNoteLines(-1);
-          row.SetNote(NameOfModel(agent.model_name, agent.model));
+          row.SetNote(JoinFacts({NameOfModel(agent.model_name, agent.model),
+                                 agent.agent_count > 1 ? AgentsText(agent.agent_count)
+                                                       : std::string()}));
           // an agent that says nothing here has nothing to do
           const bool known = agent.status == urnet::SidecarHarnessAgentWorking ||
                              agent.status == urnet::SidecarHarnessAgentWaiting ||

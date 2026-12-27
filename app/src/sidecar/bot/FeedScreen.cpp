@@ -248,9 +248,9 @@ void AgentStrip::Scrolled() {
 // ---- the page -----------------------------------------------------------------------------
 
 FeedScreen::FeedScreen(const ScreenContext& context, BotLinkPtr link)
-    : BotScreen(context, T_("bot_agents_title", "Agents"), std::move(link)),
+    : BotScreen(context, T_("bot_feed_title", "Active sessions"), std::move(link)),
       writeTo_(context.route.argument),
-      rows_(ListWindow::Newest::Top, T_("bot_agents_title", "Agents")),
+      rows_(ListWindow::Newest::Top, T_("bot_feed_title", "Active sessions")),
       toConfirm_(context),
       waits_(*this, context, link_, true) {
   ShowsNetwork();

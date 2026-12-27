@@ -28,6 +28,11 @@ bool ShowEnclaveState(Row& row, const urnet::SidecarBridgeDeviceRow& device);
 // it by itself.
 std::string EnclaveFormWhy(const std::string& whyFormId);
 
+// One harness of a device, or in `session` one session of such a harness, by its own text: the
+// sheet that lists them bears the harness's name. `open` hears a press, where one opens something.
+void ShowBridgeHarness(Row& row, const urnet::SidecarBridgeHarness& harness, bool session,
+                       const std::function<void(const urnet::SidecarBridgeHarness&)>& open);
+
 // The enclave and the harnesses of the open device (BR2), over its public names.
 class DeviceNetwork {
  public:

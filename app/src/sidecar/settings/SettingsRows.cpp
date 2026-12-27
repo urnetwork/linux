@@ -25,7 +25,7 @@ std::string RowTitle(const std::string& id) {
   if (id == "recovery_code") return T_("recovery_code", "Recovery code");
   if (id == "connected_services") return T_("settings_connected_services", "Connected services");
   if (id == "calendars") return T_("calendar_links_title", "Calendars");
-  if (id == "agents") return T_("bot_agents_title", "Agents");
+  if (id == "agents") return T_("bot_harness_title", "Harness");
   if (id == "models") return T_("models_title", "Models");
   if (id == "model_providers") return T_("overrun_title", "Model providers");
   if (id == "memory") return T_("amp_memory", "Memory");

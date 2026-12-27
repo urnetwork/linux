@@ -94,7 +94,7 @@ ReadView ViewOf(const std::optional<urnet::SidecarReadState>& read) {
 }  // namespace
 
 AgentSettingsScreen::AgentSettingsScreen(const ScreenContext& context, BotLinkPtr link)
-    : BotScreen(context, T_("bot_agents_title", "Agents"), std::move(link)) {
+    : BotScreen(context, T_("bot_harness_title", "Harness"), std::move(link)) {
   column().AddCard(notice_);
   column().AddBlock(read_);
   read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });

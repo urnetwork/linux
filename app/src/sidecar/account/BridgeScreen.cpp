@@ -14,6 +14,7 @@
 #include "sidecar/account/FileLinks.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "sidecar/bot/BotLink.hpp"
+#include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/compute/Plans.hpp"
 #include "sidecar/bot/compute/TierParts.hpp"
 #include "sidecar/bot/compute/TiersPage.hpp"
@@ -428,6 +429,9 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
                        {Route{"T2"}, bot::RemoteRoute({harness.harness_key, harness.agent_id,
                                                        harness.run_id, openName_,
                                                        harness.name})});
+    } else if (harness.open_id == urnet::SidecarBridgeOpenSessions) {
+      openSessions_ = harness.key;
+      ShowSessions();
     } else if (harness.open_id == urnet::SidecarBridgeOpenAgents) {
       context().follow(Section::Bot, {Route{"T2", harness.harness_key}});
     } else if (harness.open_id == urnet::SidecarBridgeOpenAttached) {
@@ -435,6 +439,46 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     } else if (harness.open_id == urnet::SidecarBridgeOpenAttachedRuns) {
       context().follow(Section::Bot, {bot::AttachedRunsRoute()});
     }
+  }
+
+  // The sessions of a connected harness that has more than one, in the order of the snapshot.
+  // It follows the row it was opened from, and closes once that has nothing to choose from.
+  void ShowSessions() {
+    const DeviceNetwork::Harness* of = nullptr;
+    for (const auto& harness : harnesses_) {
+      if (harness.key == openSessions_ && ValuesOf(harness.sessions).size() > 1) of = &harness;
+    }
+    if (!of) openSessions_.clear();
+    bot::Keep(
+        sessionsSheet_, of != nullptr,
+        [&] {
+          auto sheet = std::make_unique<LiveSheet>(*this, Outside(of->name), [this] {
+            openSessions_.clear();
+            ShowSessionsLater();
+          });
+          sessions_ = Gtk::make_managed<KeyedGroup>();
+          sheet->column().append(*sessions_);
+          return sheet;
+        },
+        [&](LiveSheet&) {
+          const auto& sessions = ValuesOf(of->sessions);
+          std::vector<std::string> keys;
+          for (const auto& session : sessions) keys.push_back(session.key);
+          sessions_->Show(keys, [&](Row& row, size_t index) {
+            ShowBridgeHarness(row, sessions[index], true,
+                              [this](const DeviceNetwork::Harness& session) {
+                                openSessions_.clear();
+                                ShowSessionsLater();
+                                OpenHarness(session);
+                              });
+          });
+        });
+  }
+  // a sheet can't go while its own button or row is still being pressed
+  void ShowSessionsLater() {
+    Glib::signal_idle().connect_once([this, alive = alive()] {
+      if (!alive.expired()) ShowSessions();
+    });
   }
 
   // ---- the endpoints of a device (BR2), or of everyone (BR3) ----
@@ -524,6 +568,10 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     updated_->set_text(updated);
     updated_->set_visible(!updated.empty());
     network_.Show(device ? snapshot : nullptr);
+    harnesses_ = device ? ValuesOf(snapshot->harnesses) : std::vector<DeviceNetwork::Harness>{};
+    // the sessions of another device's harness are another list
+    if (another) openSessions_.clear();
+    ShowSessions();
     ShowLocal(open ? snapshot->local : std::nullopt);
     truncated_->set_visible(device && device->truncated);
     none_->set_text(snapshot && (!snapshot->query.empty() || !snapshot->filter_id.empty())
@@ -1055,6 +1103,10 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
   ActSheet change_;
   ActSheet stop_;
   DeviceNetwork network_;
+  std::vector<DeviceNetwork::Harness> harnesses_;  // the open device's
+  std::string openSessions_;                       // whose sessions the sheet shows
+  std::unique_ptr<LiveSheet> sessionsSheet_;
+  KeyedGroup* sessions_ = nullptr;
   NewEnclave new_;
   Gtk::Box newFoot_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box newSlot_{Gtk::Orientation::VERTICAL, 0};
@@ -1267,6 +1319,21 @@ void AddPreviews(Areas& areas) {
   harness.status_id = urnet::SidecarHarnessWorking;
   harness.tier_id = urnet::SidecarModelTierNotPrivate;
   harness.open_id = urnet::SidecarBridgeOpenAttached;
+  enclave.harnesses->push_back(harness);
+  // the same harness with two sessions: the row opens them
+  harness.key = "h3";
+  harness.name = "Claude Code";
+  harness.text.clear();
+  harness.agent_count = 2;
+  harness.open_id = urnet::SidecarBridgeOpenSessions;
+  for (const char* text : {"site-pages", "api-tests"}) {
+    auto session = enclave.harnesses->front();
+    session.key = text;
+    session.name = harness.name;
+    session.text = text;
+    if (!harness.sessions) harness.sessions.emplace();
+    harness.sessions->push_back(session);
+  }
   enclave.harnesses->push_back(harness);
   harness = {};
   harness.key = "h2";

@@ -262,23 +262,28 @@ void DeviceNetwork::ShowHarnesses(const std::vector<Harness>& harnesses) {
   std::vector<std::string> keys;
   for (const auto& harness : harnesses) keys.push_back(harness.key);
   harnesses_.Show(keys, [&](Row& row, size_t index) {
-    const Harness& harness = harnesses[index];
-    const bool own = harness.name.empty();
-    row.SetTitle(own ? std::string(T_("bridge_harness", "Harness")) : Outside(harness.name));
-    bot::SetTier(row, harness.tier_id);
-    row.SetNote(JoinFacts(
-        {Outside(harness.text),
-         own && harness.agent_count > 0
-             ? Format(TN_("bot_harnesses_agents", "{} agent", "{} agents", harness.agent_count),
-                      CountText(harness.agent_count))
-             : std::string()}));
-    const bool opens = !harness.open_id.empty();
-    ShowHarnessState(row, harness.status_id, opens);
-    row.OnPress(opens ? std::function<void()>([this, harness] {
-      if (onHarness) onHarness(harness);
-    })
-                      : std::function<void()>());
+    ShowBridgeHarness(row, harnesses[index], false, onHarness);
   });
+}
+
+void ShowBridgeHarness(Row& row, const urnet::SidecarBridgeHarness& harness, bool session,
+                       const std::function<void(const urnet::SidecarBridgeHarness&)>& open) {
+  const bool own = harness.name.empty();
+  const std::string name =
+      own ? std::string(T_("bridge_harness", "Harness")) : Outside(harness.name);
+  const std::string text = Outside(harness.text);
+  row.SetTitle(session && !text.empty() ? text : name);
+  bot::SetTier(row, harness.tier_id);
+  // a connected one with a single session says which: a count would say no more
+  row.SetNote(session ? std::string()
+                      : JoinFacts({text, own || harness.agent_count > 1
+                                             ? bot::SessionsText(harness.agent_count,
+                                                                 harness.status_id)
+                                             : std::string()}));
+  const bool opens = open && !harness.open_id.empty();
+  ShowHarnessState(row, harness.status_id, opens);
+  row.OnPress(opens ? std::function<void()>([open, harness] { open(harness); })
+                    : std::function<void()>());
 }
 
 // ---- New enclave ----
