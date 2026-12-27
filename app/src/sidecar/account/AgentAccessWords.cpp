@@ -80,20 +80,23 @@ std::string AgentCopyAsked(const std::string& harness) {
                 HarnessIn(harness));
 }
 
-std::string AgentCopyYours(const std::string& harness, const std::string& folder) {
-  return Format(T_("agent_access_copy_yours",
-                   "What teammates ask for is worked on by URnetwork's harness, on a copy that "
-                   "is made when you show this session: the conversation so far, which it can "
-                   "quote in an answer. It doesn't use {}, and your session and your files stay "
-                   "as they are."),
-                HarnessIn(harness)) +
-         "\n" +
-         (folder.empty()
-              ? T_("agent_access_copy_no_folder",
-                   "No files are copied: this device knows no folder of the session.")
-              : Format(T_("agent_access_copy_folder",
-                          "The files that git tracks in {} are copied too."),
-                       InSentence(Outside(folder))));
+std::string AgentCopyYours(const std::string& harness, const std::string& folder, bool shown) {
+  std::string copy =
+      Format(T_("agent_access_copy_yours",
+                "What teammates ask for is worked on by URnetwork's harness, on a copy that "
+                "is made when you show this session: the conversation so far, which it can "
+                "quote in an answer. It doesn't use {}, and your session and your files stay "
+                "as they are."),
+             HarnessIn(harness));
+  if (!folder.empty())
+    copy += "\n" + Format(T_("agent_access_copy_folder",
+                             "The files that git tracks in {} are copied too."),
+                          InSentence(Outside(folder)));
+  else if (!shown)
+    copy += std::string("\n") +
+            T_("agent_access_copy_no_folder",
+               "No files are copied: this device knows no folder of the session.");
+  return copy;
 }
 
 std::string AgentCantYours() {

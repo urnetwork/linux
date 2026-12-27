@@ -38,8 +38,9 @@ std::string AgentCopyAsked(const std::string& harness);
 // The program that a session is in, within a sentence.
 std::string HarnessIn(const std::string& harness);
 // What the copy gets, for its own person before they show the session: the folder's path is
-// whole. `folder` "": no file is copied.
-std::string AgentCopyYours(const std::string& harness, const std::string& folder);
+// whole. `folder` "": no file is copied, which is said only before the session is `shown`. While it
+// is, the folder is also "" after the session itself is over, and its copy goes on with its files.
+std::string AgentCopyYours(const std::string& harness, const std::string& folder, bool shown);
 // That it is done on another device alone: which, where that is known.
 std::string AgentOnlyOn(const std::string& device);
 // Why it was not done, or that nobody knows yet. "" for "".

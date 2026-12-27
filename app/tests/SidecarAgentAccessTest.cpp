@@ -153,13 +153,16 @@ UR_TEST(SidecarAgentAccess_ACopyIsReadBeforeItIsMade) {
   const std::string part = Own();
   const std::string shown = wiring::FunctionBody(part, "void AgentAccess::ShowShown(");
   UR_EXPECT_TRUE(wiring::Contains(shown, "if (can && page->is_copied) {"));
-  UR_EXPECT_TRUE(wiring::Contains(shown, "AgentCopyYours(page->harness_name, page->folder)"));
+  UR_EXPECT_TRUE(
+      wiring::Contains(shown, "AgentCopyYours(page->harness_name, page->folder, page->shown)"));
   UR_EXPECT_TRUE(wiring::Before(part, "into.AddCard(shown_);", "copied_ = into.AddNote("));
   const std::string words = wiring::ReadCode("sidecar/account/AgentAccessWords.cpp");
   const std::string yours = wiring::FunctionBody(words, "std::string AgentCopyYours(");
   // whole: neither cut nor made one line of
   UR_EXPECT_TRUE(wiring::Contains(yours, "Outside(folder)"));
   UR_EXPECT_TRUE(!wiring::Contains(yours, "OneLineOf(folder)"));
+  // a copy that goes on after its session has files, and no folder is known
+  UR_EXPECT_TRUE(wiring::Before(yours, "else if (!shown)", "agent_access_copy_no_folder"));
   const std::string terms = wiring::FunctionBody(Approvals(), "SessionTermsOf(const SessionAsk&");
   UR_EXPECT_TRUE(wiring::Before(terms, "AgentCopyAsked(agent.harness_name)", "AgentCantYours()"));
   UR_EXPECT_TRUE(wiring::CountOf(Team(), "AgentCopyTheirs(") == 2);
