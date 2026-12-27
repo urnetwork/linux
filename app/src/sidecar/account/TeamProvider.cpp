@@ -215,6 +215,53 @@ std::string LateLine(const LatePerson& person) {
            : std::string()});
 }
 
+namespace {
+
+// What the removal does to people's access, and once it is done what it did. Whose access
+// stays open is read before the yes.
+void AddRemoval(Gtk::Box& column, const urnet::SidecarTeamProviderRemoval& removal) {
+  std::vector<std::string> says;
+  if (0 < removal.open_count)
+    says.push_back(Format(T_("team_idp_open",
+                             "People whose access stays open without it: {}. Remove anyone it had "
+                             "already shut out."),
+                          CountText(removal.open_count)));
+  if (0 < removal.bounded_count)
+    says.push_back(Format(T_("team_idp_bounded",
+                             "People who have to sign in through the next identity provider before "
+                             "their deadline: {}"),
+                          CountText(removal.bounded_count)));
+  if (0 < removal.over_count)
+    says.push_back(Format(T_("team_idp_over",
+                             "People whose deadline has passed and who stay out: {}"),
+                          CountText(removal.over_count)));
+  if (removal.ends_sync)
+    says.push_back(T_("team_idp_sync_ends", "Directory sync ends with it."));
+  for (const std::string& text : says) column.append(*MakeParagraph(text));
+  const auto& people = ValuesOf(removal.people);
+  if (!people.empty()) {
+    auto* card = Gtk::make_managed<Group>();
+    for (const urnet::SidecarTeamProviderPerson& person : people) {
+      auto* row = Gtk::make_managed<Row>();
+      row->SetTitle(PersonName(person.email));
+      row->ShowWhole();
+      row->SetNoteLines(-1);
+      row->SetNote(JoinFacts(
+          {PersonId(person.email, person.member_id), TeamRole(person.role_id),
+           0 < person.end_millis ? InOwnDigits(LocalDate(person.end_millis / 1000))
+                                 : std::string()}));
+      card->Add(*row);
+    }
+    column.append(*card);
+  }
+  if (removal.has_more)
+    column.append(*MakeNote(T_("team_idp_open_more",
+                               "More people keep their access than are named here. The team’s log "
+                               "names all of them.")));
+}
+
+}  // namespace
+
 ProviderChangeSheet::ProviderChangeSheet(
     Gtk::Widget& over, Acts acts, std::function<std::string(const std::string& errorId)> refusal)
     : acts_(std::move(acts)), refusal_(std::move(refusal)), sheet_(over) {}
@@ -245,12 +292,16 @@ void ProviderChangeSheet::Show(const std::optional<ProviderChange>& change) {
   const bool failed = change->state_id == urnet::SidecarTeamStepFailed;
   // whether it was made isn't known: it is not sent a second time
   const bool unknown = failed && change->error_id == urnet::SidecarTeamErrorUnknown;
-  const bool over = done || unknown;
+  // what a removal does to people's access is read first
+  const bool checks = change->state_id == urnet::SidecarTeamStepChecking;
+  const bool unread =
+      failed && change->act_id == urnet::SidecarTeamSignInRemove && !change->removal;
+  const bool over = done || unknown || unread;
   ActSheet::Face face;
   const int64_t id = face.id = change->id;
-  face.phase = over ? "over" : "ask";
+  face.phase = over ? "over" : checks ? "checks" : "ask";
   face.title = words.title;
-  if (!over) {
+  if (!over && !checks) {
     face.act = Action{words.act, [this, id] { acts_.confirm(id); },
                       change->act_id == urnet::SidecarTeamSignInRemove, change->can_send};
     face.busy = change->state_id == urnet::SidecarTeamStepSending;
@@ -262,7 +313,12 @@ void ProviderChangeSheet::Show(const std::optional<ProviderChange>& change) {
     failed_ = false;
     Gtk::Box& column = sheet_.column();
     if (over) {
-      column.append(*MakeParagraph(unknown ? Refusal(*change) : words.done));
+      column.append(*MakeParagraph(unknown || unread ? Refusal(*change) : words.done));
+      if (done && change->removal) AddRemoval(column, *change->removal);
+      return;
+    }
+    if (checks) {
+      column.append(*MakeSkeletonRows(2));
       return;
     }
     column.append(*MakeParagraph(
@@ -271,6 +327,7 @@ void ProviderChangeSheet::Show(const std::optional<ProviderChange>& change) {
                   T_("team_provider_remove_ends_required",
                      "Signing in through a provider is no longer required.")
             : words.effect));
+    if (change->removal) AddRemoval(column, *change->removal);
     if (change->act_id == urnet::SidecarTeamSignInRenew) {
       secret_ = Gtk::make_managed<LineField>(T_("team_auth_client_secret", "Client secret"),
                                              LineField::Kind::Secret);

@@ -481,6 +481,14 @@ void ErasureSheet::Show(const urnet::SidecarSupportErasure& erasure) {
     words =
         Format(T_("support_erase_failed", "Your record of #{} couldn’t be erased."), erasure.entry);
   }
+  if (erasure.waits)
+    words += "\n\n" + std::string(T_("support_record_waiting",
+                                     "Waiting. Your device tries again by itself."));
+  // said once it is done too, since those entries stay
+  if (0 < erasure.unread_count)
+    words += "\n\n" + std::string(T_("support_record_unread",
+                                     "This device couldn't read some entries, so they are still "
+                                     "in your vault."));
   words_->set_text(words);
   team_->set_visible(erasure.team_keeps_row);
   if (!offered && !failed) {

@@ -112,6 +112,8 @@ std::string FieldWords(const std::string& key) {
   if (key == urnet::SidecarSkillFieldRepository) return T_("programs_repository", "Repository");
   if (key == urnet::SidecarSkillFieldIdleStop)
     return T_("skills_idle", "Stop after idle minutes");
+  if (key == urnet::SidecarSkillFieldSetupMinutes)
+    return T_("skills_setup_minutes", "Setup time limit in minutes");
   if (key == urnet::SidecarSkillFieldBudget) return T_("skills_limit", "Monthly limit");
   if (key == urnet::SidecarSkillChangePrice)
     return T_("skills_hour", "Per hour while running. Nothing while stopped.");
@@ -183,6 +185,8 @@ void AddValueRows(Group& card, const urnet::SidecarSkillPreview& preview) {
   }
   AddRow(card, T_("skills_idle", "Stop after idle minutes"), {},
          MinutesText(values.idle_stop_minutes));
+  AddRow(card, T_("skills_setup_minutes", "Setup time limit in minutes"), {},
+         MinutesText(values.setup_minutes));
 }
 
 void AddOfferRows(Group& card, const urnet::SidecarSkillPreview& preview) {

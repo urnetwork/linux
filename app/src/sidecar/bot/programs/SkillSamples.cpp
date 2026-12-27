@@ -54,6 +54,7 @@ urnet::SidecarSkillPreview PreviewOf() {
   values.egress = "hosts";
   values.runtime_hosts = urnet::StringList{"files.example.org"};
   values.idle_stop_minutes = 15;
+  values.setup_minutes = 20;
   values.budget_month_nano_usd = 20 * kDollar;
   values.licences = urnet::SidecarSkillLicenceList{
       {".", "Apache-2.0", "Copyright 2026 the authors of the skill", "", ""}};

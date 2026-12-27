@@ -507,6 +507,23 @@ Snapshot SampleChange(const char* act, const char* step, const char* error = "")
   change.can_send = std::string(act) != urnet::SidecarTeamSignInRenew;
   change.needs_secret = !change.can_send;
   change.ends_required = std::string(act) == urnet::SidecarTeamSignInRemove;
+  if (change.ends_required && std::string(step) != urnet::SidecarTeamStepChecking) {
+    auto& removal = change.removal.emplace();
+    removal.open_count = 2;
+    removal.over_count = 1;
+    removal.ends_sync = removal.has_more = true;
+    for (const auto& [email, access] :
+         {std::pair{"dana@example.com", urnet::SidecarTeamProviderAccessOpen},
+          {"kim@example.com", urnet::SidecarTeamProviderAccessOver}}) {
+      urnet::SidecarTeamProviderPerson person;
+      person.member_id = email;
+      person.email = email;
+      person.role_id = urnet::SidecarTeamRoleMember;
+      person.access_id = access;
+      if (!removal.people) removal.people.emplace();
+      removal.people->push_back(person);
+    }
+  }
   if (std::string(act) == urnet::SidecarTeamSignInReadmit) {
     change.people = {snapshot.late->at(0), snapshot.late->at(1)};
     change.let_in_count = 2;
@@ -554,6 +571,10 @@ void AddPreviews(Areas& areas) {
       SampleChange(urnet::SidecarTeamSignInRenew, urnet::SidecarTeamStepConfirm));
   add("team-provider-remove",
       SampleChange(urnet::SidecarTeamSignInRemove, urnet::SidecarTeamStepConfirm));
+  add("team-provider-remove-checks",
+      SampleChange(urnet::SidecarTeamSignInRemove, urnet::SidecarTeamStepChecking));
+  add("team-provider-removed",
+      SampleChange(urnet::SidecarTeamSignInRemove, urnet::SidecarTeamStepDone));
   add("team-provider-require",
       SampleChange(urnet::SidecarTeamSignInRequire, urnet::SidecarTeamStepFailed,
                    urnet::SidecarTeamErrorOwnSignInFirst));
