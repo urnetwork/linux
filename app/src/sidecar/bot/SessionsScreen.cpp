@@ -7,6 +7,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "sidecar/bot/BotWords.hpp"
+#include "sidecar/settings/RecordErase.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -343,6 +344,9 @@ void SessionsScreen::DrawRow(Gtk::Widget& card, const RowT& value) {
     row.SetValue("");
   }
   row.OnPress(press);
+  row.SetMore(value.key, {{T_("record_erase_menu", "Erase…"), [this, key = value.key] {
+                             context().open(settings::RecordEraseSessionRoute(key));
+                           }}});
   row.SetSelected(join_ && join_->key == value.key);
 
   for (const auto& file : ValuesOf(value.files)) {

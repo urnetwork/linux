@@ -19,6 +19,7 @@ void AddSettings(Areas& areas) {
   settings::AddConnections(areas);
   settings::AddMemory(areas);
   settings::AddPrivacy(areas);
+  settings::AddRecordErase(areas);
   settings::AddPrivateInput(areas);
 }
 

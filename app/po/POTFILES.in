@@ -379,6 +379,8 @@ src/sidecar/settings/OtherDevicesScreen.cpp
 src/sidecar/settings/PrivacyParts.cpp
 src/sidecar/settings/PrivacyScreen.cpp
 src/sidecar/settings/PrivateInput.cpp
+src/sidecar/settings/RecordEraseScreen.cpp
+src/sidecar/settings/RecordEraseWords.cpp
 src/sidecar/settings/RemovedAccess.cpp
 src/sidecar/settings/RemovedDeletionsScreen.cpp
 src/sidecar/settings/SettingsRows.cpp

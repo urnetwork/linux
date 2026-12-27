@@ -52,6 +52,9 @@ struct ThreadLinks : std::enable_shared_from_this<ThreadLinks> {
   using Files = std::vector<urnet::FileEditorNamed>;
   std::function<const Files*(const std::string& text, std::function<void()> came)> files;
   std::function<void(const std::string& path)> openFile;
+  // Opens the page that asks whether a message goes from the record: its run and the entries
+  // that hold it. Nothing is erased by this.
+  std::function<void(const std::string& run, const std::string& entries)> erase;
   std::function<void()> calendars;  // the person's linked calendars
   // The cards of the events that a step proposed (CalendarOffers), managed. Without this the
   // step names them.
@@ -76,8 +79,12 @@ class ThreadRow : public Gtk::Box {
   void Grow(const std::string& piece);
 
  private:
+  void ShowMore(const urnet::SidecarThreadRow& row);
+
   const std::shared_ptr<ThreadLinks> links_;
   RowPart* part_ = nullptr;
+  Gtk::MenuButton* more_ = nullptr;
+  std::string moreOf_;  // the run and the entries that its menu is of
   std::string kind_;  // of the part
   std::string text_;
 };

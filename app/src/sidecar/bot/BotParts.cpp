@@ -87,6 +87,10 @@ button.ur-bot-name-button {
   min-height: 0; min-width: 0; padding: 0;
 }
 .ur-bot-told > button:hover { background-color: $liftHover; }
+/* a message's own menu: quiet until the message is under the pointer, and no line higher */
+.ur-bot-more { opacity: .6; margin-bottom: -4px; }
+.ur-bot-more.ur-sc-iconbutton > button { min-height: 24px; min-width: 24px; }
+.ur-bot-row:hover .ur-bot-more, .ur-bot-more:focus-within { opacity: 1; }
 button.ur-bot-name-button:hover { background-color: $liftHover; }
 button.ur-bot-name-button:active { background-color: $liftPress; }
 

@@ -12,6 +12,7 @@
 #include "sidecar/account/Account.hpp"
 #include "sidecar/settings/ApprovalKey.hpp"
 #include "sidecar/settings/PrivacyParts.hpp"
+#include "sidecar/settings/RecordErase.hpp"
 #include "sidecar/settings/Settings.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -100,6 +101,17 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     savedTitle_ = column().AddTitle(T_("private_saved", "Saved secrets"));
     column().AddCard(savedNone_);
     column().AddCard(saved_);
+    // always there: nothing on this page has to be read for it
+    eraseRow_.Show({"erase"}, [this](Row& row, size_t) {
+      row.SetTitle(T_("record_erase_title", "Erase from the record"));
+      row.SetNote(T_("record_erase_line",
+                     "Erases for good what your record holds of a session or a message, on every "
+                     "device that has it."));
+      row.SetNoteLines(-1);
+      row.SetGo();
+      row.OnPress([this] { this->context().open(RecordEraseRoute()); });
+    });
+    column().AddCard(eraseRow_);
     column().AddCard(filesRow_);
     column().AddBlock(key_);
     flagsTitle_ = column().AddTitle(T_("private_flags_title", "Flagged in the Team’s record"));
@@ -362,7 +374,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     OpenInner(kFiles, T_("private_files_title", "Files of your harnesses"), Leave());
   }
 
-  // Whole and to copy, as nothing here erases it: the ur program does.
+  // Whole, and for who may erase it the way to the page that asks for it.
   void ShowFlag(const Flag& flag) {
     ShowPartsOf(&flag_);
     while (Gtk::Widget* child = flag_.get_first_child()) flag_.remove(*child);
@@ -373,15 +385,13 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
       flag_.append(*MakeParagraph(T_("private_flag_others",
                                      "An Owner or Admin of the Team can erase it with ur.")));
     } else {
-      flag_.append(*MakeParagraph(
-          T_("private_flag_erase",
-             "To erase this entry, run this command in a terminal on a computer that has ur:")));
-      flag_.append(*MakeCode(flag.EraseCommand));
-      auto* copy = MakeButton(ButtonKind::Secondary, {T_("copy", "Copy"), {}});
-      copy->signal_clicked().connect(
-          [copy, command = flag.EraseCommand] { CopyText(*copy, command); });
-      copy->set_halign(Gtk::Align::START);
-      flag_.append(*copy);
+      auto* erase = MakeButton(
+          ButtonKind::Secondary,
+          {T_("record_erase_menu", "Erase…"), [this, log = flag.LogId, entry = flag.EntryId] {
+             context().open(RecordEraseTeamRoute(log, entry));
+           }});
+      erase->set_halign(Gtk::Align::START);
+      flag_.append(*erase);
     }
     OpenInner(kFlag + flag.EntryId, FlagName(flag), Leave());
   }
@@ -507,6 +517,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* savedTitle_ = nullptr;
   MessageCard savedNone_;
   KeyedGroup saved_;
+  KeyedGroup eraseRow_;
   KeyedGroup filesRow_;
   Gtk::Label* flagsTitle_ = nullptr;
   KeyedGroup flags_;
@@ -616,7 +627,7 @@ Snapshot SampleFiles() {
   flag.EntryId = "0192f0c4-0000-7000-8000-000000000001";
   flag.Fields = urnet::StringList{"text", "title"};
   flag.CanErase = true;
-  flag.EraseCommand = "ur record erase --log=team --entry=" + flag.EntryId;
+  flag.LogId = "0192f0c4-0000-7000-8000-0000000000aa";
   now.TeamFlags = urnet::SidecarPrivacyTeamFlagList{flag};
   now.TeamFlagCount = 1;
   return snapshot;

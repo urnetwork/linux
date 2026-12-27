@@ -73,6 +73,15 @@ UR_TEST(SidecarTeamOwnRole_RightsAreReviewedBeforeTheyAreSigned) {
                                   "found && found->reason_id.empty() && became_.empty()"));
 }
 
+// Whoever leaves the group that a role follows loses the role: it is said where the role is
+// changed, and before the change is signed.
+UR_TEST(SidecarTeamOwnRole_TheGroupThatItFollowsIsNamed) {
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode(kPage),
+                                  "FollowsGroupWords(role.name, role.follows_group)"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/account/TeamRulesChange.cpp"),
+                                  "FollowsGroupWords(item.group, item.follows_group)"));
+}
+
 UR_TEST(SidecarTeamOwnRole_ItsPagesWaitForTheAccountsSignIn) {
   // as the pages that they open from do
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/account/Account.hpp"),

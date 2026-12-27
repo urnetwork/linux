@@ -19,6 +19,7 @@
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/CalendarOffers.hpp"
 #include "sidecar/bot/SentDraft.hpp"
+#include "sidecar/settings/RecordErase.hpp"
 #include "sidecar/settings/Settings.hpp"
 #include "sidecar/settings/ToConfirm.hpp"
 
@@ -166,6 +167,9 @@ void RunScreen::MakeParts() {
   links_->redact = [this]() -> std::function<void(const Glib::ustring&)> {
     if (!secrets_ || !secrets_->canRedact()) return {};
     return [this](const Glib::ustring& selected) { secrets_->Preview(selected); };
+  };
+  links_->erase = [this](const std::string& run, const std::string& entries) {
+    this->context().open(settings::RecordEraseMessageRoute(run, entries));
   };
   links_->plan = [this] { context().open(PlanRoute(agent_, run_)); };
   links_->model = open("T4");
@@ -757,7 +761,10 @@ void RunScreen::DrawUnfinished() {
 }
 
 void RunScreen::DrawMenu() {
-  const std::string id = !partsShown_ ? "none" : agent_.empty() ? "no session" : "session";
+  const std::string id = !partsShown_     ? "none"
+                         : agent_.empty() ? "no session"
+                         : run_.empty()   ? "session"
+                                          : "session with a run";
   if (id == menuId_) return;
   menuId_ = id;
   if (!partsShown_) {
@@ -773,12 +780,17 @@ void RunScreen::DrawMenu() {
     SetMenu({programs, {T_("amp_title", "Amplifiers: get more from your AI"), details}});
     return;
   }
-  SetMenu({{T_("bot_run_new_session", "New session"), [this] { NewSession(); }},
-           {T_("bot_run_compact", "Compact"), [this] { OpenCompact(); }},
-           programs,
-           {T_("burner_details", "Details"), details},
-           {T_("amp_title", "Amplifiers: get more from your AI"),
-            [this] { context().open({"T31", agent_}); }}});
+  std::vector<Action> menu = {{T_("bot_run_new_session", "New session"), [this] { NewSession(); }},
+                              {T_("bot_run_compact", "Compact"), [this] { OpenCompact(); }},
+                              programs,
+                              {T_("burner_details", "Details"), details},
+                              {T_("amp_title", "Amplifiers: get more from your AI"),
+                               [this] { context().open({"T31", agent_}); }}};
+  if (!run_.empty())
+    menu.push_back({T_("record_erase_menu", "Erase…"), [this] {
+                      context().open(settings::RecordEraseSessionRoute(run_));
+                    }});
+  SetMenu(menu);
 }
 
 void RunScreen::DrawTranscriptHead() {
