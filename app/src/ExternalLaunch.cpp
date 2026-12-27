@@ -270,7 +270,8 @@ bool OpenSignInPage(const std::string& url) {
   return ask->Wait(kMainLoopWait);
 }
 
-bool OpenFile(const std::string& path) {
+// Hands `path` to one of the portal's methods that take a file.
+static bool OpenThroughPortal(const char* method, const std::string& path) {
   const int file = open(path.c_str(), O_RDONLY | O_CLOEXEC);
   if (file < 0) {
     g_warning("external launch: a file to open is not there");
@@ -283,7 +284,7 @@ bool OpenFile(const std::string& path) {
     GVariantBuilder options;
     g_variant_builder_init(&options, G_VARIANT_TYPE_VARDICT);
     g_dbus_connection_call_with_unix_fd_list(
-        bus, kPortalName, kPortalPath, kPortalOpenUri, "OpenFile",
+        bus, kPortalName, kPortalPath, kPortalOpenUri, method,
         g_variant_new("(sha{sv})", "", 0, &options), G_VARIANT_TYPE("(o)"),
         G_DBUS_CALL_FLAGS_NONE, kPortalTimeoutMillis, files, nullptr,
         +[](GObject* source, GAsyncResult* result, gpointer) {
@@ -306,6 +307,10 @@ bool OpenFile(const std::string& path) {
   if (bus != nullptr) g_object_unref(bus);
   return portal;
 }
+
+bool OpenFile(const std::string& path) { return OpenThroughPortal("OpenFile", path); }
+
+bool OpenFolderOf(const std::string& path) { return OpenThroughPortal("OpenDirectory", path); }
 
 bool RunCommand(const std::vector<std::string>& argv) {
   if (argv.empty()) return false;

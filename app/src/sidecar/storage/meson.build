@@ -9,6 +9,7 @@ sidecar_sources += files(
   'StorageMoveScreen.cpp',
   'StoragePairScreen.cpp',
   'StorageScreen.cpp',
+  'TakeoutScreen.cpp',
 )
 # tests/, one line each: GTK-free, in the unit binary
 sidecar_test_sources += files(
@@ -17,4 +18,5 @@ sidecar_test_sources += files(
   '../../../tests/SidecarStorageStatesTest.cpp',
   '../../../tests/SidecarRepositoriesTest.cpp',
   '../../../tests/SidecarStorageTest.cpp',
+  '../../../tests/SidecarTakeoutTest.cpp',
 )

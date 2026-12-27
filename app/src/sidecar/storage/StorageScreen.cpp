@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "I18n.hpp"
+#include "Ui.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/storage/GoCompiler.hpp"
@@ -13,6 +14,7 @@
 #include "sidecar/storage/RepositoryAccess.hpp"
 #include "sidecar/storage/Storage.hpp"
 #include "sidecar/storage/StorageWords.hpp"
+#include "sidecar/storage/Takeout.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::storage {
@@ -24,6 +26,8 @@ using LeftController = urnet::SidecarKeptStorageViewController;
 using LeftSnapshot = urnet::SidecarKeptStorageSnapshot;
 using CompilerController = urnet::SidecarGoCompilerViewController;
 using CompilerSnapshot = urnet::SidecarGoCompilerSnapshot;
+using TakeoutController = urnet::SidecarTakeoutViewController;
+using TakeoutSnapshot = urnet::SidecarTakeoutSnapshot;
 using AccessController = urnet::SidecarTeamProjectsViewController;
 using Repository = urnet::SidecarStorageRepository;
 
@@ -263,6 +267,15 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
           return sidecar.openGoCompilerViewController(api);
         },
         [this](const CompilerSnapshot* compiler) { ShowCompiler(compiler); });
+    // its state alone, for its row: the page itself counts what there is
+    Hold<TakeoutController, TakeoutSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openTakeoutViewController(api);
+        },
+        [this](const TakeoutSnapshot* takeout) {
+          takeoutLine_ = TakeoutLine(takeout);
+          if (shown_) DrawMore(*shown_);
+        });
   }
 
 #ifdef UR_DEVELOPER_SHELL
@@ -434,6 +447,8 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     if (storage.can_pair) keys.push_back("pair");
     if (storage.can_choose_indexer) keys.push_back("indexer");
     if (storage.can_export) keys.push_back("export");
+    // on every plan, and after one has ended
+    keys.push_back("takeout");
     more_.Show(keys, [this, &storage, &keys](Row& row, size_t index) {
       if (keys[index] == "unsent") {
         row.ShowWhole();
@@ -464,6 +479,12 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
         row.SetGo(holder.empty() ? T_("none", "None") : SanitizeExternalDisplayText(holder));
         // Burner's, where an indexer is set up
         row.OnPress([this] { context().follow(Section::Burner, {Route{"B10"}}); });
+      } else if (keys[index] == "takeout") {
+        row.SetTitle(T_("takeout_title", "Take everything out"));
+        row.SetNoteLines(-1);
+        row.SetNote(takeoutLine_);
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{kTakeout}); });
       } else {
         row.SetTitle(T_("programs_export", "Export"));
         row.SetNote(ExportLine(storage));
@@ -683,7 +704,13 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
           } catch (const Glib::Error&) {
             return;  // closed without a choice
           }
-          if (alive.expired() || path.empty()) return;
+          if (alive.expired()) return;
+          // one on a phone or a server that has no path here
+          if (path.empty()) {
+            ShowToast(*this, T_("takeout_error_folder",
+                                "The folder can’t be written to. Choose another one."));
+            return;
+          }
           Act([path](const Controller& c) { c.startExport(path); });
         });
   }
@@ -692,6 +719,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   Page page_ = Page::Home;
   int64_t chosen_ = 0;
   std::optional<int64_t> capWas_;
+  std::string takeoutLine_ = TakeoutLine(nullptr);
 
   MessageCard notice_;
   MessageCard moving_;

@@ -18,6 +18,7 @@
 #include "sidecar/account/TeamLeave.hpp"
 #include "sidecar/account/TeamRepair.hpp"
 #include "sidecar/account/TeamWords.hpp"
+#include "sidecar/storage/Storage.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::account {
@@ -101,7 +102,8 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
                           [this] {
                             if (const auto& backUp = this->context().host.window().backUpKey)
                               backUp();
-                          }}) {
+                          },
+                          [this] { this->context().open(Route{storage::kTakeout}); }}) {
     read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
     column().AddBlock(read_);
     column().AddCard(short_);

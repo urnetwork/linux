@@ -24,6 +24,7 @@ class TeamDeleteSheet {
     std::function<void(int64_t id)> confirm;
     std::function<void(int64_t id)> cancel;
     std::function<void()> backUpKey;
+    std::function<void()> takeOut;
   };
   TeamDeleteSheet(Gtk::Widget& over, Acts acts);
 
@@ -38,6 +39,7 @@ class TeamDeleteSheet {
   // the sheet's, while it asks
   LineField* name_ = nullptr;
   Gtk::Button* backUp_ = nullptr;
+  Gtk::Button* takeOut_ = nullptr;
 };
 
 }  // namespace urnw::sidecar::account

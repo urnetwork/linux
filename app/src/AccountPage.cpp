@@ -2147,6 +2147,15 @@ class AccountDeleteSheet : public Gtk::Window {
       line->set_visible(false);
       box->append(*line);
     }
+    // where the page of the readable copy can open, beside the words that lead to it
+    takeOut_ = Gtk::make_managed<Gtk::Button>(
+        T_("takeout_before_delete", "Take everything out first"));
+    takeOut_->set_halign(Gtk::Align::START);
+    takeOut_->set_visible(false);
+    takeOut_->signal_clicked().connect([this] {
+      if (on_take_out) on_take_out();
+    });
+    box->append(*takeOut_);
 
     // the store subscriptions that will bill the network again, the sdk's
     // (ApplySubscriptions), and a cancel page that did not open
@@ -2245,6 +2254,8 @@ class AccountDeleteSheet : public Gtk::Window {
   std::function<void()> on_back_up_first;
   // Opens a Team by its network's id. Empty where there is no page to open.
   std::function<void(const std::string& networkId)> on_open_team;
+  // Opens the page of the readable copy, and leaves this sheet. Empty where there is none.
+  std::function<void()> on_take_out;
 
   // `keyNeedsBackup`: the network's one-tap key isn't backed up, and the
   // deletion warns, with Back up first.
@@ -2261,6 +2272,7 @@ class AccountDeleteSheet : public Gtk::Window {
     erasing_ = false;
     cancel_->set_sensitive(true);
     backUpFirst_->set_sensitive(true);
+    takeOut_->set_sensitive(true);
     name_.clear();
     deletedNetworkId_.clear();
     confirm_->set_text("");
@@ -2472,7 +2484,15 @@ class AccountDeleteSheet : public Gtk::Window {
     const std::string lost = snapshot.checking ? std::string() : LostWords(snapshot.storage);
     lost_->set_text(lost);
     lost_->set_visible(!lost.empty());
+    saveFirst_->set_text(on_take_out
+                             ? T_("delete_account_take_out_first",
+                                  "Take out what you want to keep first. Once the account is gone, "
+                                  "nobody can open what is left here.")
+                             : T_("delete_account_save_first",
+                                  "Save what you want to keep first. An exported copy stays "
+                                  "encrypted, and nothing can open it once the account is gone."));
     saveFirst_->set_visible(!lost.empty());
+    takeOut_->set_visible(!lost.empty() && on_take_out);
     ApplyTeams(snapshot);
     while (Gtk::Widget* child = subscriptions_->get_first_child()) subscriptions_->remove(*child);
     if (snapshot.checking) {
@@ -2660,6 +2680,7 @@ class AccountDeleteSheet : public Gtk::Window {
     erasing_ = true;
     deleteButton_->set_sensitive(false);
     backUpFirst_->set_sensitive(false);
+    takeOut_->set_sensitive(false);
     cancel_->set_sensitive(false);
     confirm_->set_sensitive(false);
     SetToned(*error_, kUrTextMuted, T_("deleted_network_erasing", "Erasing…"));
@@ -2684,6 +2705,7 @@ class AccountDeleteSheet : public Gtk::Window {
   AccountFlow deleteFlow_;  // the commit
   Gtk::Label* lost_ = nullptr;
   Gtk::Label* saveFirst_ = nullptr;
+  Gtk::Button* takeOut_ = nullptr;
   Gtk::Label* nameLine_ = nullptr;
   Gtk::Entry* confirm_ = nullptr;
   Gtk::Label* error_ = nullptr;
@@ -5047,6 +5069,12 @@ void AccountPage::ShowDeleteAccountSheet() {
   }
   // the Team's pages come and go with the shell's sections
   deleteSheet_->on_open_team = team_pages && team_pages() ? on_open_team : nullptr;
+  deleteSheet_->on_take_out = nullptr;
+  if (team_pages && team_pages() && on_take_out)
+    deleteSheet_->on_take_out = [this] {
+      deleteSheet_->set_visible(false);
+      on_take_out();
+    };
   // the deletion warns while the network's one-tap key isn't backed up, which
   // the store answers off the main loop
   const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt();

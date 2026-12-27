@@ -12,11 +12,14 @@ namespace urnw::sidecar::storage {
 inline constexpr const char* kMoveForTeam = "team";
 // The same as Storage opens it for a person on UR Pro, whose plan includes some of it.
 inline constexpr const char* kMoveForPro = "pro";
+// The page of the readable copy of everything. No route says what is copied, or where to.
+inline constexpr const char* kTakeout = "ST21";
 
-void AddStorageHome(Areas& areas);    // ST2 to ST5
-void AddStorageMove(Areas& areas);    // ST7 to ST16
-void AddPairedDevices(Areas& areas);  // ST18
-void AddOldVersions(Areas& areas);    // ST19
+void AddStorageHome(Areas& areas);       // ST2 to ST5
+void AddStorageMove(Areas& areas);       // ST7 to ST16
+void AddPairedDevices(Areas& areas);     // ST18
+void AddOldVersions(Areas& areas);       // ST19
 void AddStorageConflicts(Areas& areas);  // ST20
+void AddTakeout(Areas& areas);           // ST21
 
 }  // namespace urnw::sidecar::storage

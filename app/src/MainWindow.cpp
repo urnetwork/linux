@@ -55,6 +55,7 @@
 #include "sidecar/NoticeTarget.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/JoinedInvite.hpp"
+#include "sidecar/storage/Storage.hpp"
 
 // meson passes the release's version to both binaries; the same fallback as in SdkHost.cpp
 #ifndef UR_APP_VERSION
@@ -3216,6 +3217,11 @@ void MainWindow::BuildHome() {
                       {sidecar::Route{"account"},
                        here ? sidecar::Route{sidecar::account::kTeam}
                             : sidecar::Route{sidecar::account::kTeamNetworks, networkId}});
+  };
+  accountPage_->on_take_out = [this] {
+    if (!sections_) return;
+    sections_->Follow(sidecar::Section::Account,
+                      {sidecar::Route{"account"}, sidecar::Route{sidecar::storage::kTakeout}});
   };
   accountPage_->on_deletion_sent = [this] {
     deletingHere_ = true;

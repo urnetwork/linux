@@ -244,6 +244,10 @@ bool OpenSignInPage(const std::string& url);
 // already logged; a later failure as OpenUri's.
 bool OpenFile(const std::string& path);
 
+// Shows the file or folder at `path` in the file manager, in the folder it is in, through the
+// portal's OpenDirectory alone. As OpenFile otherwise.
+bool OpenFolderOf(const std::string& path);
+
 // Starts `argv` (argv[0] found on PATH) outside the GUI's scope, through
 // systemd-run only. false: refused, already logged.
 bool RunCommand(const std::vector<std::string>& argv);

@@ -10386,6 +10386,11 @@ msgctxt "burner_indexer"
 msgid "Indexer"
 msgstr ""
 
+#. Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). When that computer last answered this device. It says nothing about what runs on it: never say checked or verified.
+msgctxt "burner_indexer_answered"
+msgid "It last answered this device {}."
+msgstr ""
+
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. For people who may not set one up. Owner and Admin are roles in the network.
 msgctxt "burner_indexer_ask"
 msgid "Ask an Owner or Admin of this network to set one up."
@@ -10431,6 +10436,11 @@ msgctxt "burner_indexer_keeper_refused"
 msgid "That device can’t be the keeper."
 msgstr ""
 
+#. Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. Before the person chooses its keeper, their own device that starts it again. Owner and Admin are roles in the network.
+msgctxt "burner_indexer_keeper_terms"
+msgid "If Cathedral loses this computer, {} starts a new one by itself, at most twice a week. Owners and Admins are told each time."
+msgstr ""
+
 #. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it stopped because the rented machine failed or disappeared.
 msgctxt "burner_indexer_lost"
 msgid "Stopped: its machine was lost"
@@ -10444,6 +10454,11 @@ msgstr ""
 #. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The question before this member's mailbox is given to it: what it can do then.
 msgctxt "burner_indexer_mail_allow_line"
 msgid "It can then read and search everything in your mailbox, now and later."
+msgstr ""
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. On the Indexer status screen (B11): this member let it search their saved mail.
+msgctxt "burner_indexer_mail_shared"
+msgid "You let it search your saved mail"
 msgstr ""
 
 #. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. The menu action that takes this member's mailbox away from it, the title of the question before it, and its button.
@@ -10461,14 +10476,29 @@ msgctxt "burner_indexer_move"
 msgid "Move your mail to another device"
 msgstr ""
 
+#. Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). That computer hasn't answered this device since it was set up.
+msgctxt "burner_indexer_not_answered"
+msgid "It hasn’t answered this device yet."
+msgstr ""
+
 #. A status title on Burner home (B1 in DESIGN-UI.md). The network's Inbox Status explicitly confirms that no mail indexer is configured. It says nothing about whether a device can receive mail. The title appears above any role-specific setup guidance.
 msgctxt "burner_indexer_not_set_up"
 msgid "No mail indexer is set up"
 msgstr ""
 
+#. Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Its title.
+msgctxt "burner_indexer_notice"
+msgid "A cloud computer receives this network’s mail"
+msgstr ""
+
 #. Status of a search indexer on Burner’s Indexer status screen (B11 in DESIGN-UI.md). This is the state of a device that can answer search requests.
 msgctxt "burner_indexer_online"
 msgid "Indexer online"
+msgstr ""
+
+#. Burner, a product name, is the app's private email and password manager. Why the network can't rent a cloud computer for its mail: a network on the free plan, or on Pro without a compute plan, keeps its files on its own devices.
+msgctxt "burner_indexer_own_storage"
+msgid "Your network keeps its own storage, so its mail needs a computer of yours that stays on."
 msgstr ""
 
 #. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After a change to it was accepted: another device of the person's network still has to do its part, which may take a while.
@@ -10481,9 +10511,24 @@ msgctxt "burner_indexer_problem"
 msgid "It can’t receive mail right now."
 msgstr ""
 
+#. Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Also shown before the person starts one, and before they let it search their saved mail. It is the warning: who can read the mail there. The account key is URnetwork's own key at Cathedral. Never say that the computer is genuine, checked or secure.
+msgctxt "burner_indexer_readers_cathedral"
+msgid "Cathedral and anyone with URnetwork’s account key there can read this mail, including password reset messages."
+msgstr ""
+
 #. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. On its page: the domains it receives mail for, separated by commas.
 msgctxt "burner_indexer_receives"
 msgid "Receives mail for {}"
+msgstr ""
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). In a Team it begins 24 hours after it was set up. The time is a date with an hour.
+msgctxt "burner_indexer_receives_from"
+msgid "It receives everybody’s new mail from {}."
+msgstr ""
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). It has begun.
+msgctxt "burner_indexer_receives_now"
+msgid "It receives everybody’s new mail as it arrives."
 msgstr ""
 
 #. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. A switch: its cost for the next 30 days is set aside from the balance each time a month begins.
@@ -10501,14 +10546,44 @@ msgctxt "burner_indexer_reserved"
 msgid "Reserved until {}"
 msgstr ""
 
+#. Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Only Owners and Admins see this: the network's keeper, a device that restarts it after a loss, or another device started it on a new computer.
+msgctxt "burner_indexer_restarted"
+msgid "{} started it on a new computer."
+msgstr ""
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Under the line that names the device which started it on a new computer. Only Owners and Admins see it.
+msgctxt "burner_indexer_restarted_unknown"
+msgid "If you don’t know this device, remove it and stop the indexer."
+msgstr ""
+
 #. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. Its state: it is on.
 msgctxt "burner_indexer_running"
 msgid "Running"
 msgstr ""
 
+#. Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Saved mail is what the person already has. Each member decides for themselves.
+msgctxt "burner_indexer_saved_mail"
+msgid "It can search your saved mail only if you let it."
+msgstr ""
+
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The link, for people who may set one up.
 msgctxt "burner_indexer_set_up"
 msgid "Set up"
+msgstr ""
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Who set it up, and when. The name is a member's.
+msgctxt "burner_indexer_set_up_by"
+msgid "{0} set it up on {1}."
+msgstr ""
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). The person reading it set it up themselves.
+msgctxt "burner_indexer_set_up_by_me"
+msgid "You set it up on {}."
+msgstr ""
+
+#. Burner, a product name, is the app's private email and password manager. Its indexer is a cloud computer that the network rents from the company Cathedral through URnetwork. It receives the network's mail. The notice that every member of the network sees on Burner home (B1 in DESIGN-UI.md) once it is set up, and always on the Indexer status screen (B11). Nobody's name is known for who set it up.
+msgctxt "burner_indexer_set_up_on"
+msgid "It was set up on {}."
 msgstr ""
 
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. One is set up, and how it is doing is not known.
@@ -13923,6 +13998,16 @@ msgctxt "compute_launch_changed"
 msgid "The seller’s terms changed. Check them, then continue."
 msgstr ""
 
+#. Before a cloud computer is rented from the network's balance: the person chose to set 30 days aside for it, and the balance is lower than that. Nothing was started.
+msgctxt "compute_launch_credit_first"
+msgid "Your balance doesn’t cover the 30 days to set aside. Add credit, or start without setting them aside."
+msgstr ""
+
+#. Before a cloud computer is rented: it counts as one of the devices that the plan lets connect at the same time, and there is no room for one more. Nothing was started and nothing was paid.
+msgctxt "compute_launch_device_limit"
+msgid "A cloud computer counts as a device. Your plan allows {} at once, and all are in use. Disconnect one, or change your plan."
+msgstr ""
+
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: starting an enclave (a private server) didn't go through, and it isn't certain that nothing started.
 msgctxt "compute_launch_failed"
 msgid "That didn’t go through. Check your enclaves, then try again."
@@ -16421,6 +16506,11 @@ msgstr ""
 #. Delete account sheet: shown while the app checks whether the account has a store subscription that will bill again, before the delete confirmation (the sdk's AccountDeletionViewController, checking). The delete button waits meanwhile.
 msgctxt "delete_account_subscriptions_checking"
 msgid "Checking your subscriptions…"
+msgstr ""
+
+#. The page that deletes the person's account, right after each of the three sentences delete_account_storage_*, in place of delete_account_save_first where the app has takeout_title's page.
+msgctxt "delete_account_take_out_first"
+msgid "Take out what you want to keep first. Once the account is gone, nobody can open what is left here."
 msgstr ""
 
 #. The page that deletes the person's account, before the delete button (DESIGN-UI.md, TM1). The deletion isn't held up by it. {team} is a Team's name, as a person wrote it. The button beside it opens that Team.
@@ -39853,188 +39943,6 @@ msgctxt "storage_unread"
 msgid "Your storage couldn’t be read."
 msgstr ""
 
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The question before a choice, under its name and the file's: this device's version is deleted for good.
-msgctxt "storage_unsent_ask_mine_lost"
-msgid "The version on this device exists only here. You can’t get it back."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The question before a choice, under its name and the file's: Put the file back. A repository is a folder of files with their versions, which others may use too.
-msgctxt "storage_unsent_ask_put_back"
-msgid "The file was deleted on another device. It comes back for everyone who uses this repository."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The question before a choice, under its name and the file's: this device's version goes into the storage, and the one there can still be found.
-msgctxt "storage_unsent_ask_theirs_kept"
-msgid "The other version stays among the file’s old versions."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The question before a choice, under its name and the file's: this device's version replaces the one in the storage, which keeps no old versions of the file, or the app can't tell.
-msgctxt "storage_unsent_ask_theirs_lost"
-msgid "This replaces the other version, and you may not get it back."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. After Save mine as a copy. The placeholder {file} is the new file's name, such as notes (copy).md.
-msgctxt "storage_unsent_done_copy"
-msgid "Your version is now {}."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. After a choice that was made while the device that holds the storage is off.
-msgctxt "storage_unsent_done_waits"
-msgid "It’s sent once the device that holds your storage is online."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The choice wasn't made, because a version changed after the person had seen it. The page shows the new ones.
-msgctxt "storage_unsent_error_moved"
-msgid "The file has changed again. Look at both versions once more."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The choice wasn't made.
-msgctxt "storage_unsent_error_offline"
-msgid "The device that holds your storage is offline. Nothing was changed."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. A choice, or saving as a file, didn't work.
-msgctxt "storage_unsent_error_refused"
-msgid "That didn’t work. What you wrote is still here."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The answer was lost, so the app doesn't know whether the choice was made. The list is read again.
-msgctxt "storage_unsent_error_unsure"
-msgid "No answer came. The list shows how it is now."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The choice can't be made yet: the person or an agent changed the file here again, and that newer change hasn't been sent.
-msgctxt "storage_unsent_error_waits"
-msgid "A newer change to this file hasn’t been sent yet. Decide after that."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button on a deletion that the storage refused: takes it from this list. The file stays in the storage. A verb.
-msgctxt "storage_unsent_forget"
-msgid "Forget this deletion"
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button that leaves the file in the storage as it is, although it was deleted on this device. A verb.
-msgctxt "storage_unsent_keep_file"
-msgid "Keep the file"
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button that leaves the file deleted, as another device did, and deletes this device's version. A verb.
-msgctxt "storage_unsent_leave_deleted"
-msgid "Leave it deleted"
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The heading of one version of the file, with its time and size beside it: the one that the person wrote on this device.
-msgctxt "storage_unsent_mine"
-msgid "Your version, on this device"
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The heading of one version of the file, with its time and size beside it: the one that an agent of the person's wrote on this device. The placeholder {agent} is the agent's name.
-msgctxt "storage_unsent_mine_agent"
-msgid "{}’s version, on this device"
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The heading of one version of the file, with its time and size beside it: the one that an agent wrote on this device, whose name isn't known any more.
-msgctxt "storage_unsent_mine_some_agent"
-msgid "An agent’s version, on this device"
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. After Open, for a file that isn't text or is too large to show. The button Save as a file is beside it.
-msgctxt "storage_unsent_no_preview"
-msgid "This file can’t be shown here. Save it as a file to open it."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The list is empty.
-msgctxt "storage_unsent_none"
-msgid "Nothing here waits for your decision."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. Under the title.
-msgctxt "storage_unsent_note"
-msgid "You or an agent made these changes on this device, and they aren’t in your storage. They stay only here until you decide."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button beside a version: shows its text. A verb.
-msgctxt "storage_unsent_open"
-msgid "Open"
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button that puts this device's version into the storage, where the file was deleted on another device meanwhile. A verb.
-msgctxt "storage_unsent_put_back"
-msgid "Put the file back"
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: both devices changed the file.
-msgctxt "storage_unsent_reason_changed"
-msgid "The file was changed on another device too."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: sending it failed several times, or the storage refused it without a reason that the app knows.
-msgctxt "storage_unsent_reason_failed"
-msgid "It couldn’t be sent to the storage."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: the storage was full.
-msgctxt "storage_unsent_reason_no_room"
-msgid "The storage had no room for it."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: the person has no right to write to the repository any more.
-msgctxt "storage_unsent_reason_not_allowed"
-msgid "You can’t write there any more."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: a file with this name or in this folder can't be stored.
-msgctxt "storage_unsent_reason_not_storable"
-msgid "The storage can’t hold a file with this name."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. On a file of the list, why the change isn't in the storage: its repository, a folder of files with their versions, isn't there for the person any more.
-msgctxt "storage_unsent_reason_repository_gone"
-msgid "The repository was deleted, or isn’t shared with you any more."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The row in Storage that opens the page, shown only while there are such changes: how many.
-msgctxt "storage_unsent_row"
-msgid "{} change isn’t in your storage"
-msgid_plural "{} changes aren’t in your storage"
-msgstr[0] ""
-msgstr[1] ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The button that writes the versions there are as files outside the storage. It decides nothing. A verb.
-msgctxt "storage_unsent_save"
-msgid "Save as a file"
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. After Save as a file.
-msgctxt "storage_unsent_saved"
-msgid "Saved. The change still waits for your decision."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The heading of one version of the file, with its time and size beside it: the one in the storage. The placeholder {device} is the name of the device that wrote it.
-msgctxt "storage_unsent_theirs"
-msgid "The version from {}"
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. In place of the other version, and in the question before this device's version is deleted without having seen the other one.
-msgctxt "storage_unsent_theirs_offline"
-msgid "The other version is on a device that’s offline, so you can’t see it now."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The heading of one version of the file, with its time and size beside it: the one in the storage, where the name of the device that wrote it isn't known.
-msgctxt "storage_unsent_theirs_other"
-msgid "The version from another device"
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. In place of the other version, and in the question before this device's version is deleted without having seen the other one.
-msgctxt "storage_unsent_theirs_unread"
-msgid "The other version can’t be read right now."
-msgstr ""
-
-#. Account > Storage, the page Changes that weren't sent (T45 in DESIGN-UI.md). The person's storage is on one of their devices. A file was changed on this device while that one was off, and the change didn't get into the storage: the file was changed there too, or the storage refused it. The person decides which version stays. The page's title.
-msgctxt "storage_unsent_title"
-msgid "Changes that weren’t sent"
-msgstr ""
-
 #. A button beside one of two storages that this device keeps: from then on the device uses this one.
 msgctxt "storage_use"
 msgid "Use this storage"
@@ -40752,6 +40660,284 @@ msgstr ""
 #. The answer of the page "Go back to the old device" to a wrong passphrase, on a computer.
 msgctxt "take_back_wrong_pass"
 msgid "That isn’t the passphrase the old device had."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): the page's first text.
+msgctxt "takeout_about"
+msgid "Copies your files, repositories, mail, sessions and programs into files that open with ordinary programs. Nothing here is changed or deleted."
+msgstr ""
+
+#. The page that deletes the person's account, a button beside the delete button that opens takeout_title's page.
+msgctxt "takeout_before_delete"
+msgid "Take everything out first"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): the page's one button. It opens the system's folder picker first.
+msgctxt "takeout_begin"
+msgid "Take everything out"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): it is done.
+msgctxt "takeout_done"
+msgid "Your copy is ready"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): under takeout_done; {size} is the copy's size.
+msgctxt "takeout_done_line"
+msgid "{}. Start with the file README.txt."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), an error: a copy runs already, in another window or by ur.
+msgctxt "takeout_error_busy"
+msgid "A copy is being made already."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), an error: anything else.
+msgctxt "takeout_error_failed"
+msgid "The copy stopped. Try again."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), an error: the chosen place can't be written.
+msgctxt "takeout_error_folder"
+msgid "The folder can’t be written to. Choose another one."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), an error: the place of a stopped copy isn't there, as a disk that was unplugged.
+msgctxt "takeout_error_folder_gone"
+msgid "The folder of this copy isn’t there. Connect the disk, or start a new copy."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), an error: the person chose another folder to go on in.
+msgctxt "takeout_error_folder_other"
+msgid "This folder has no unfinished copy of yours. Choose the one you started in, or start a new copy."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), an error: the app's own network is locked or signed out.
+msgctxt "takeout_error_locked"
+msgid "Unlock the app first."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), an error: nothing could be read for a long time.
+msgctxt "takeout_error_network"
+msgid "Your storage can’t be reached. Go on when you’re connected."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), an error: the disk is full.
+msgctxt "takeout_error_no_room"
+msgid "There’s no more room there. Make some and go on, or start a new copy elsewhere."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), an error: something else than the person's own app or terminal asked.
+msgctxt "takeout_error_person_only"
+msgid "Only you can start this, in the app or in a terminal."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), an error: the word typed under takeout_type_word is another one.
+msgctxt "takeout_error_typed"
+msgid "That isn’t the word."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), an error: this device can't do it now.
+msgctxt "takeout_error_unavailable"
+msgid "This isn’t available here right now."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), an error: the person didn't unlock.
+msgctxt "takeout_error_unlock"
+msgid "Nothing was copied, because your device wasn’t unlocked."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): a copy that stopped goes on.
+msgctxt "takeout_go_on"
+msgid "Go on"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), takeout_left_title: calendars are only linked.
+msgctxt "takeout_left_calendars"
+msgid "Calendars. They’re only linked here, so export them where you keep them."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), takeout_left_title: folders that only another device of the person has, or that can't be opened here.
+msgctxt "takeout_left_elsewhere"
+msgid "{} folder that this device can’t open"
+msgid_plural "{} folders that this device can’t open"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Account > Storage, Take everything out (takeout_title), takeout_left_title: while the switch takeout_logins is off.
+msgctxt "takeout_left_logins"
+msgid "Saved logins, unless you include them"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), takeout_left_title: this place can't ask who the person is well enough to write passwords.
+msgctxt "takeout_left_logins_here"
+msgid "Saved logins. Take them out in an app that can ask for your device’s unlock."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), takeout_left_title: another device of the person receives and keeps the mail.
+msgctxt "takeout_left_mail_elsewhere"
+msgid "Your mail is kept on another device. Take it out there too."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), takeout_left_title: the copy has each file as it is now.
+msgctxt "takeout_left_old_versions"
+msgid "{} older version of a file"
+msgid_plural "{} older versions of files"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Account > Storage, Take everything out (takeout_title), takeout_left_title: passkeys can't leave.
+msgctxt "takeout_left_passkeys"
+msgid "Passkeys. They can’t be copied, so add another way to sign in at those sites first."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), takeout_left_title: things of the person's Team that they can open. {count} is how many folders.
+msgctxt "takeout_left_team"
+msgid "{} folder of your Team. Its Owner can take it out."
+msgid_plural "{} folders of your Team. Its Owner can take them out."
+msgstr[0] ""
+msgstr[1] ""
+
+#. Account > Storage, Take everything out (takeout_title): over the list of what the copy leaves out.
+msgctxt "takeout_left_title"
+msgid "Not in the copy"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title), takeout_left_title: things that couldn't be read, after the copy ran.
+msgctxt "takeout_left_unread"
+msgid "{} thing that couldn’t be read"
+msgid_plural "{} things that couldn’t be read"
+msgstr[0] ""
+msgstr[1] ""
+
+#. Account > Storage, Take everything out (takeout_title): a switch, off at first.
+msgctxt "takeout_logins"
+msgid "Include saved logins"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): under the switch takeout_logins, always shown.
+msgctxt "takeout_logins_warning"
+msgid "Your passwords are written as plain text. Anyone who has the file can sign in as you. Delete it once you’ve moved them."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): it counts what there is, before the person can start.
+msgctxt "takeout_measuring"
+msgid "Counting what you have"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): the room the copy needs and what is free in the chosen place.
+msgctxt "takeout_needs"
+msgid "Needs {0}. {1} is free there."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): the chosen place is too full. The button stays off.
+msgctxt "takeout_no_room"
+msgid "There isn’t enough room there. The copy needs {0}, and {1} is free."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): opens the finished copy in the system's file manager.
+msgctxt "takeout_open_folder"
+msgid "Open the folder"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): a part of the copy, the person's files.
+msgctxt "takeout_part_files"
+msgid "Files"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): a part of the copy, user names and passwords.
+msgctxt "takeout_part_logins"
+msgid "Saved logins"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): a part of the copy.
+msgctxt "takeout_part_mail"
+msgid "Mail"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): a part of the copy, the person's programs for agents.
+msgctxt "takeout_part_programs"
+msgid "Programs"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): a part of the copy, git repositories.
+msgctxt "takeout_part_repositories"
+msgid "Repositories"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): a part of the copy, the conversations with the person's agents.
+msgctxt "takeout_part_sessions"
+msgid "Sessions"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): a part of the copy, what the person's agents remember and the settings.
+msgctxt "takeout_part_settings"
+msgid "Notes and settings"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): where the copy can't be a folder, on phones and in a browser. {size} is the most one file has.
+msgctxt "takeout_parts"
+msgid "It’s saved as ZIP files of up to {}. Unpack them all into the same folder."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): a caution above the button, before the person chooses where the copy goes.
+msgctxt "takeout_plain"
+msgid "The copy isn’t encrypted. Anyone who has it can read all of it."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): the row's line where the plan has ended or isn't paid, and the network can only be read.
+msgctxt "takeout_plan_ended"
+msgid "Your plan has ended. You can still read and take out everything here."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): how far it is, and the row's line while it runs.
+msgctxt "takeout_progress"
+msgid "{0} of {1}"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): under the row's title.
+msgctxt "takeout_row_line"
+msgid "A copy you can read without the app"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): it runs; {part} is one of takeout_part_*.
+msgctxt "takeout_running"
+msgid "Copying: {}"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): how large a part or the whole copy is, where it is known only roughly.
+msgctxt "takeout_size_about"
+msgid "About {}"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): beside takeout_go_on, begins a new copy and leaves the old one as it is.
+msgctxt "takeout_start_over"
+msgid "Start a new copy"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): it stopped before its end.
+msgctxt "takeout_stopped"
+msgid "The copy isn’t finished"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): under takeout_stopped.
+msgctxt "takeout_stopped_line"
+msgid "What’s there stays. If you go on, only the rest is copied."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): the row's and the page's title. It copies everything that the person has into plain files.
+msgctxt "takeout_title"
+msgid "Take everything out"
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): this computer can't ask for the person's unlock, so they type a word. {word} is an English word, in every language, as the person has to type it.
+msgctxt "takeout_type_word"
+msgid "This computer can’t ask for your password. Type {} to go on. Saved logins stay out of the copy."
+msgstr ""
+
+#. Account > Storage, Take everything out (takeout_title): the network or the device that holds the storage can't be reached. It goes on by itself.
+msgctxt "takeout_waiting"
+msgid "Waiting for the connection"
 msgstr ""
 
 #. A TAO amount with its unit (the gas key balance).
@@ -42128,11 +42314,6 @@ msgstr ""
 #. The Team plan (A4 in DESIGN-UI.md): for a team nobody pays for. Keep Community as it is.
 msgctxt "team_plan_none"
 msgid "This team has no plan. It has the limits of Community."
-msgstr ""
-
-#. The Team plan (A4 in DESIGN-UI.md): where the store sells only the first seats. Keep ur.io as it is.
-msgctxt "team_plan_on_web"
-msgid "More seats are sold on ur.io."
 msgstr ""
 
 #. The Team plan (A4 in DESIGN-UI.md): why this network can't become a team.

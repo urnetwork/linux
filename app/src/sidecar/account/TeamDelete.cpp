@@ -13,7 +13,7 @@ TeamDeleteSheet::TeamDeleteSheet(Gtk::Widget& over, Acts acts)
 void TeamDeleteSheet::Show(const std::optional<Deletion>& deletion, bool keyAtRisk) {
   if (!deletion) {
     name_ = nullptr;
-    backUp_ = nullptr;
+    backUp_ = takeOut_ = nullptr;
     sheet_.Show(std::nullopt);
     return;
   }
@@ -35,7 +35,7 @@ void TeamDeleteSheet::Show(const std::optional<Deletion>& deletion, bool keyAtRi
   face.left = [this, id] { acts_.cancel(id); };
   if (sheet_.Show(face)) {
     name_ = nullptr;
-    backUp_ = nullptr;
+    backUp_ = takeOut_ = nullptr;
     if (failed) {
       sheet_.column().append(*MakeParagraph(
           T_("team_delete_failed",
@@ -51,7 +51,9 @@ void TeamDeleteSheet::Show(const std::optional<Deletion>& deletion, bool keyAtRi
     }
   }
   if (name_) name_->set_sensitive(step == urnet::SidecarTeamStepConfirm);
-  if (backUp_) backUp_->set_sensitive(!face.busy);
+  for (Gtk::Button* leads : {backUp_, takeOut_}) {
+    if (leads) leads->set_sensitive(!face.busy);
+  }
 }
 
 void TeamDeleteSheet::Ask(const Deletion& deletion, bool keyAtRisk) {
@@ -66,6 +68,13 @@ void TeamDeleteSheet::Ask(const Deletion& deletion, bool keyAtRisk) {
       T_("team_delete_storage",
          "The Team’s mail, saved logins, bot sessions and files on URnetwork are deleted for "
          "good. Nobody can bring them back.")));
+  takeOut_ = MakeButton(ButtonKind::Secondary,
+                        {T_("takeout_before_delete", "Take everything out first"),
+                         [this, id = deletion.id] {
+                           acts_.cancel(id);
+                           acts_.takeOut();
+                         }});
+  words.append(*takeOut_);
   if (keyAtRisk) {
     words.append(*MakeParagraph(
         T_("team_delete_key_warning",
