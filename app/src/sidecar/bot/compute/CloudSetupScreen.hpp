@@ -9,6 +9,7 @@
 #include <vector>
 
 #include "sidecar/bot/BotScreen.hpp"
+#include "sidecar/bot/compute/CloudParts.hpp"
 #include "sidecar/bot/compute/CloudWords.hpp"
 #include "sidecar/bot/compute/TiersPage.hpp"
 #include "urnetwork_sdk.hpp"
@@ -41,6 +42,8 @@ class CloudSetupScreen final
   std::string purpose_;
 
   MessageCard notice_;
+  CloudPartsCard left_;
+  MessageCard testVersion_;
   HeadRead read_;
 
   struct Cloud {
@@ -64,6 +67,7 @@ class CloudSetupScreen final
   KeyedGroup store_;
 
   KeyedGroup place_;
+  FactsCard prices_;
   std::string picking_;  // "region", "size", "disk", or "" for none
   std::unique_ptr<CloudPick> pick_;
   Gtk::Label* compareNote_ = nullptr;
@@ -71,6 +75,9 @@ class CloudSetupScreen final
 
   MessageCard waits_;
   AttentionCard console_;
+  CloudLink linkPart_{[this](const std::string& link) {
+    Act([link](const urnet::SidecarCloudSetupViewController& c) { c.setConsoleLink(link); });
+  }};
   AttentionCard approval_;
   MessageCard failed_;
   KeyedGroup makes_;
