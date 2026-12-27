@@ -149,6 +149,7 @@ src/sidecar/burner/RuleWords.hpp
 src/sidecar/burner/RulesScreen.cpp
 src/sidecar/burner/SearchScreen.cpp
 src/sidecar/burner/SentBody.cpp
+src/sidecar/burner/SpamScreen.cpp
 # the sidecar's Bot
 src/sidecar/bot/AgentAccess.cpp
 src/sidecar/bot/AgentScreen.cpp
@@ -169,6 +170,7 @@ src/sidecar/bot/LeftOpenNotice.cpp
 src/sidecar/bot/LeftOpenScreen.cpp
 src/sidecar/bot/QuestionParts.cpp
 src/sidecar/bot/RemoteScreen.cpp
+src/sidecar/bot/RunActs.cpp
 src/sidecar/bot/RunCards.cpp
 src/sidecar/bot/RunComposer.cpp
 src/sidecar/bot/RunDeadline.cpp

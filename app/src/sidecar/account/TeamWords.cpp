@@ -83,8 +83,32 @@ std::string TeamReason(const std::string& id) {
   return T_("sidecar_state_unavailable", "Not available right now");
 }
 
+std::string InvitationRefusal(const std::string& errorId) {
+  if (errorId == urnet::SidecarTeamErrorInviteInvalid)
+    return T_("team_invitation_invalid",
+              "This invitation doesn’t exist any more, or the link isn’t whole. Ask for a new "
+              "one.");
+  if (errorId == urnet::SidecarTeamErrorInviteExpired)
+    return T_("team_invitation_expired", "This invitation has ended. Ask for a new one.");
+  if (errorId == urnet::SidecarTeamErrorInviteOtherEmail)
+    return T_("team_invitation_other_email",
+              "This invitation is for another email address. Sign in with the one it was sent "
+              "to.");
+  if (errorId == urnet::SidecarTeamErrorInviteInviterSignIn)
+    return T_("team_invitation_inviter_sign_in",
+              "The person who invited you has to sign in again first.");
+  if (errorId == urnet::SidecarTeamErrorInviteAlreadyMember)
+    return T_("team_invitation_already_member", "You’re in this team already.");
+  if (errorId == urnet::SidecarTeamErrorInviteKeysUsed)
+    return T_("team_invitation_keys_used",
+              "This invitation was used on too many devices. Ask for a new one.");
+  return {};
+}
+
 std::string RefusalText(const std::string& errorId, const std::string& message) {
   if (errorId.empty()) return {};
+  if (const std::string invitation = InvitationRefusal(errorId); !invitation.empty())
+    return invitation;
   if (errorId == urnet::SidecarViewUpdateRequired) return NewerVersion();
   if (!message.empty()) return Outside(message);
   if (errorId == urnet::SidecarTeamErrorUnknown)

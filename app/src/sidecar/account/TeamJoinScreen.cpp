@@ -28,6 +28,8 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
     column().AddCard(joined_);
     column().AddCard(role_);
     column().AddBlock(invite_);
+    column().AddCard(unread_);
+    column().AddCard(invitation_);
     column().AddCard(as_);
     invite_.onEdit = [this](const std::string& text) {
       Act([text](const Controller& c) { c.setInvite(text); });
@@ -65,6 +67,7 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
     invite_.set_sensitive(!sending);
     invite_.SetWrong(shown && !snapshot->invite_error_id.empty(),
                      T_("team_join_invalid", "This isn’t an invitation to a team."));
+    DrawInvitation(shown && !joined ? snapshot->invitation : std::nullopt);
     std::string addresses;
     if (shown && !joined) {
       for (const std::string& address : ValuesOf(snapshot->addresses))
@@ -93,6 +96,63 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
  private:
+  // What it is for, before the person says yes to it.
+  void DrawInvitation(const std::optional<urnet::SidecarTeamInvitation>& invitation) {
+    const std::string state = invitation ? invitation->state_id : std::string();
+    std::string unread;
+    std::optional<Action> again;
+    if (state == urnet::SidecarTeamInvitationReading) {
+      unread = T_("team_invitation_reading", "Reading the invitation…");
+    } else if (state == urnet::SidecarTeamInvitationRefused) {
+      unread = InvitationRefusal(invitation->error_id);
+      if (unread.empty()) unread = T_("team_invitation_invalid",
+                                      "This invitation doesn’t exist any more, or the link "
+                                      "isn’t whole. Ask for a new one.");
+    } else if (state == urnet::SidecarTeamInvitationFailed) {
+      unread = invitation->error_id == "rate_limited"
+                   ? T_("team_invitation_limited",
+                        "Too many tries. Wait a few minutes and try again.")
+                   : T_("team_invitation_failed", "Couldn’t read the invitation.");
+      again = Action{T_("try_again", "Try again"),
+                     [this] { Act([](const Controller& c) { c.refresh(); }); }};
+    }
+    unread_.Show(unread, again);
+    std::vector<std::string> keys;
+    if (state == urnet::SidecarTeamInvitationReady) {
+      keys = {"to"};
+      if (0 < invitation->name_changed_millis) keys.push_back("changed");
+      keys.push_back("role");
+      if (!invitation->inviter_email.empty()) keys.push_back("from");
+      keys.push_back("until");
+    }
+    invitation_.Show(keys, [&](Row& row, size_t at) {
+      row.ShowWhole();
+      if (keys[at] == "to") {
+        row.SetTitle(Format(T_("team_invitation_to",
+                               "You’re invited to {}"), InSentence(Outside(invitation->team_name))));
+      } else if (keys[at] == "changed") {
+        row.SetIcon("dialog-warning-symbolic");
+        row.SetTitle(Format(T_("team_invitation_name_changed",
+                               "This name changed hands on {}. Make sure that it’s the team "
+                               "you mean."),
+                            InSentence(DayText(invitation->name_changed_millis))));
+      } else if (keys[at] == "role") {
+        row.SetTitle(T_("team_join_role", "Your role"));
+        row.SetValue(TeamRole(invitation->role_id));
+      } else if (keys[at] == "from") {
+        row.SetTitle(Format(T_("team_invitation_from", "Invited by {}"),
+                            InSentence(Outside(invitation->inviter_email))));
+      } else {
+        row.SetTitle(invitation->accepted
+                         ? std::string(T_("team_invitation_accepted",
+                                          "You’ve accepted this invitation. Joining again adds "
+                                          "this device."))
+                         : Format(T_("team_invitation_until", "Until {}"),
+                                  InSentence(DayText(invitation->expires_millis))));
+      }
+    });
+  }
+
   void Join() {
     invited_.Keep(invite_.text());
     Act([text = invite_.text()](const Controller& c) { c.join(text); });
@@ -142,6 +202,8 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
   MessageCard joined_;
   FactsCard role_;
   LineField invite_;
+  MessageCard unread_;
+  KeyedGroup invitation_;
   KeyedGroup as_;
   JoinedInvite invited_;  // what the person joined with
   bool canJoin_ = false;
@@ -163,6 +225,21 @@ void AddPreviews(Areas& areas) {
     areas.AddPreview(name, {Section::Account, {}, MakesSample<TeamJoinScreen>(sample)});
   };
   add("team-join", Sample(urnet::SidecarTeamStepEdit));
+  Snapshot read = Sample(urnet::SidecarTeamStepEdit);
+  read.has_invite = read.can_join = true;
+  read.invitation = urnet::SidecarTeamInvitation{};
+  read.invitation->state_id = urnet::SidecarTeamInvitationReady;
+  read.invitation->team_name = "northwind";
+  read.invitation->role_id = urnet::SidecarTeamRoleMember;
+  read.invitation->inviter_email = "dana@northwind.example";
+  read.invitation->expires_millis = g_get_real_time() / 1000 + int64_t{5} * 24 * 3600 * 1000;
+  read.invitation->name_changed_millis = g_get_real_time() / 1000 - int64_t{9} * 24 * 3600 * 1000;
+  add("team-join-invitation", read);
+  Snapshot ended = Sample(urnet::SidecarTeamStepEdit);
+  ended.invitation = urnet::SidecarTeamInvitation{};
+  ended.invitation->state_id = urnet::SidecarTeamInvitationRefused;
+  ended.invitation->error_id = urnet::SidecarTeamErrorInviteExpired;
+  add("team-join-ended", ended);
   Snapshot wrong = Sample(urnet::SidecarTeamStepEdit);
   wrong.invite_error_id = "invalid";
   add("team-join-wrong", wrong);

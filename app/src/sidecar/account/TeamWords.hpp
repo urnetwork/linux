@@ -39,6 +39,8 @@ std::string TeamReason(const std::string& id);
 std::string NewerVersion();
 // What a refusal says: the server's words where it gave some, else the app's own. "" for
 // none.
+// Why an invitation doesn't let anybody in, "" for every other refusal.
+std::string InvitationRefusal(const std::string& errorId);
 std::string RefusalText(const std::string& errorId, const std::string& message);
 
 // The words of a page over the Team's own read, which failed for `errorId`.
