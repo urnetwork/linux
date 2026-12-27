@@ -42,7 +42,8 @@ std::string StateText(const Copy& copy) {
   if (id == urnet::SidecarStorageCopyLeaving) return T_("storage_copy_leaving", "Being deleted");
   if (id == urnet::SidecarStorageCopyAhead)
     return T_("storage_copy_ahead",
-              "Has changes that your network’s storage doesn’t have, so it stays as it is");
+              "Has changes that your network’s storage doesn’t have, so it stays as it is. “Bring "
+              "files back” on that device can add them");
   return {};
 }
 
