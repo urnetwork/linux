@@ -157,6 +157,10 @@ class ReengageHost {
   // The app begins to end: a connection still up is recorded, and nothing is
   // posted from here on.
   void Ending();
+  // The welcome back, the offer or the product-updates prompt is up.
+  bool SheetOpen() const {
+    return autoConnectOffer_ || productUpdatesPrompt_ || (welcomeBack_ && welcomeBack_->IsOpen());
+  }
 
   // ---- what it asks of the window -------------------------------------------
   // The welcome-back sheet's Connect: the app's own one-tap connect.

@@ -49,6 +49,7 @@
 #include "HotspotProxyPresentation.hpp"
 #include "ProFeaturesNotice.hpp"
 #include "ProvideLifecycle.hpp"
+#include "ReadingOrder.hpp"
 #include "RowConnectCoalescer.hpp"
 #include "RpcSession.hpp"
 #include "SessionLimitNotice.hpp"
@@ -93,6 +94,20 @@ inline ApiFailure ApiFailureOf(const std::optional<std::string>& err) {
   failure.kind = urnet::apiErrorKindFor(err);
   failure.retryAfterMillis = urnet::apiErrorRetryAfterMillisFor(err);
   return failure;
+}
+
+// What a sheet that adds an email or phone to this account says when its code
+// did not verify (ApiFailureText.hpp VerifyFailureLine): a refused code, or why
+// the code was not checked, never the server's words or the call's. {"", ""}
+// when it verified. Call it in authVerify's callback, as ApiFailureOf. The
+// session cap's refusal has its own line, which the sheets show first.
+inline ApiLine AddedSignInVerifyLine(const std::optional<urnet::AuthVerifyResult>& result,
+                                     const std::optional<std::string>& err) {
+  const bool refused = result && result->error;
+  if (!err && result && !refused) return ApiLine{"", ""};
+  return VerifyFailureLine(urnet::verifyRefusalKindForError(
+      err, result.has_value(), refused ? SdkText(result->error->code) : std::string(),
+      refused ? SdkText(result->error->message) : std::string()));
 }
 
 struct AuthResult {
@@ -273,6 +288,9 @@ enum class DrawerEvent {
   // presentation): a setting, the row's chips, the carriers, Fixed IP's
   // backup, a row's reason, the exit filter's status, or the speed check
   AdvancedPanel,
+  // the Optimize row's controller changed its snapshot (open with the
+  // presentation): its state, a run's progress or a result
+  Optimize,
   // the split rules screen's controller changed its snapshot (open with the
   // presentation): a rule, the editor's modes, the presets or the counts
   SplitRules,
@@ -335,6 +353,9 @@ struct LiveStats {
 // time, so no field of one reading can describe a different moment than
 // another field of the same reading, and no reading can outlive its producer.
 struct ConnectReading {
+  // When it began, among all readings (ReadingOrder.hpp): one that began before
+  // the reading a surface holds is not drawn, however late it arrives.
+  uint64_t readSequence = 0;
   // The connect controller's OWN status, latched to the last KNOWN value for
   // the life of the session (a freshly reopened controller reports
   // Disconnected until its first window-monitor event). Unknown = no status
@@ -386,7 +407,8 @@ struct ConnectReading {
 
   // Value equality, so a consumer can skip a rebuild when nothing moved. It
   // compares EVERY field on purpose: a partial comparison would be one more
-  // place that can decide two different readings are the same one.
+  // place that can decide two different readings are the same one. Not
+  // readSequence, which says when it was read and not what was read.
   bool operator==(const ConnectReading& o) const {
     return sdk == o.sdk && rawStatus == o.rawStatus &&
            destinationSelected == o.destinationSelected && tunnelBound == o.tunnelBound &&
@@ -413,8 +435,8 @@ struct ConnectReading {
 };
 
 // ONE consistent reading of the SDK's smart-routing (reliability) state: the
-// exit window, the destination->exit routing table, the knob set, the counters
-// and the probe suite. Taken under a single SdkHost lock hold so the parts can
+// exit window, the destination->exit routing table, the settings in effect and
+// the counters. Taken under a single SdkHost lock hold so the parts can
 // never describe different sessions — separate reads can straddle a device
 // teardown and then join a destination ip against an exit that belonged to a
 // device which no longer exists.
@@ -422,13 +444,11 @@ struct ConnectReading {
 // EVERY field distinguishes UNKNOWN from a real answer, because on this
 // surface a fabricated zero is the failure mode:
 //   * `settings`/`metrics` nullopt = "nothing was read". It is NOT "every knob
-//     is off / every counter is zero". A default-constructed ReliabilitySettings
-//     written back would disable the whole reliability stack (that bug shipped
-//     once on Windows) — never round-trip a nullopt read as a struct.
-//   * the three list fields nullopt = "never read, or the getter threw"; an
+//     is off / every counter is zero". The app never writes the settings.
+//   * the two list fields nullopt = "never read, or the getter threw"; an
 //     EMPTY list is a real answer ("this device has no exits"). A caller must
 //     render the two differently — "unknown" and "none" are different facts.
-//   * the two bools have no third state to carry: a read that threw reads as
+//   * remoteConnected has no third state to carry: a read that threw reads as
 //     false, which is why the getter failure is also logged (g_warning).
 struct ReliabilitySnapshot {
   bool haveDevice = false;       // a DeviceRemote existed when the read ran
@@ -437,15 +457,13 @@ struct ReliabilitySnapshot {
   std::optional<urnet::ReliabilityMetrics> metrics;
   std::optional<urnet::ExitList> exits;
   std::optional<urnet::DestinationExitList> destinationExits;
-  bool probeSuiteRunning = false;
-  std::optional<urnet::ProbeResultList> probeResults;
 };
 
 // How much of the snapshot to pay for. Each field is one SYNCHRONOUS device
-// rpc, so the scope is the difference between a 3-rpc poll and a 7-rpc one.
+// rpc, so the scope is the difference between a 3-rpc poll and a 5-rpc one.
 enum class ReliabilityRead {
   ExitsOnly,  // remoteConnected + the two exit tables (Home's Advanced inspector)
-  Full,       // + settings/metrics/probe suite (the Developer destination)
+  Full,       // + settings/metrics
 };
 
 // ---- the kill switch -------------------------------------------------------
@@ -819,12 +837,19 @@ class SdkHost {
   void SignInWithSso(const std::string& provider, std::function<void(AuthResult)> done);
 
   // ---- the single sign-on stack (SsoStack.hpp) ------------------------------
-  // What the sign-in screen and the add sheet show: the sdk's
-  // DefaultSignInMethods this build runs (urnet::signInStack with no api list
-  // over sso::BuildSignInMethods). Nothing reads the api's list (GET
-  // /auth/sign-in-methods): opening a sign-in screen pings no api (owner
-  // 2026-12-07: "we can't ping the api when the app opens").
+  // What the add sheet shows: the sdk's DefaultSignInMethods this build runs
+  // (urnet::signInStack with no api list over sso::BuildSignInMethods). Nothing
+  // is asked: an app that is signed in reads no list of the api's (owner
+  // 2026-12-07: "we can't ping the api when the app opens"), and the server
+  // refuses a service that is off.
   static std::vector<std::string> DefaultSignInStack();
+
+  // The sign-in screen's buttons over the network space in use, for the
+  // providers this build runs (sso::BuildSignInMethods). Opening it asks the
+  // server nothing: its start does, and only the screen's showing starts it
+  // (SignInMethodsFeed). None before Initialize, or when the sdk made none.
+  // Never waits on mutex_.
+  std::optional<urnet::SignInMethodsViewController> OpenSignInMethods();
 
   // The same bridge as a plain SIGNER (no sign-in): fetch a wallet challenge for
   // `walletAddress` (empty = whichever wallet the bridge picks), open the bridge
@@ -1027,6 +1052,17 @@ class SdkHost {
   void SetCreateNetworkName(const std::string& networkName);
   urnet::NetworkNameCheckSnapshot CreateNetworkNameCheck();
   void SetCreateNetworkNameListener(std::function<void()> changed);
+
+  // ---- crash reports ---------------------------------------------------------
+  // The crashes a former run left are taken at the start (Initialize), and the
+  // sdk's CrashReportViewController decides whether to ask to send them. The
+  // window starts it once its first screen shows; it goes on over the network
+  // space in use. `changed` runs on the main loop after each change, and the
+  // window reads CrashReportPromptShows then. The answer is given once: false
+  // forgets the reports, unsent. Main loop.
+  void StartCrashReports(std::function<void()> changed);
+  bool CrashReportPromptShows();
+  void AnswerCrashReportPrompt(bool send);
 
   // ---- balance plumbing ------------------------------------------------------
   // Offline claims from the stored jwt (Pro / GuestMode / network name).
@@ -1422,13 +1458,17 @@ class SdkHost {
   // A location Fixed IP's backup may be (the sdk's rule).
   static bool CanBeFixedIpBackup(const urnet::ConnectLocation& location);
   // The connect options as a profile: the sdk builds it from them and the
-  // advanced settings (LocalState BuildPerformanceProfile: Auto's most,
-  // residential, the carrier, Fixed IP's backup), then it is saved and applied
+  // advanced settings and saves it in one step (LocalState
+  // SaveConnectOptionsPerformanceProfile: Auto's most, residential, the
+  // carrier, Fixed IP's backup, post-quantum encryption), then it is applied
   // as SetPerformanceProfile does. On the command queue, so it reads the
   // advanced settings every edit before it left. The connect page calls it at
   // each option and at each AdvancedSettings event.
-  void SetConnectOptions(const std::string& windowType, bool fixedIp, bool allowDirect,
-                         bool postQuantumEncryption);
+  void SetConnectOptions(const std::string& windowType, bool fixedIp, bool allowDirect);
+  // The no-post-quantum-exits notice's second choice: the Advanced editor's
+  // switch off (LocalState SetPostQuantumEncryption). The AdvancedSettings
+  // event it tells builds the profile again.
+  void TurnOffPostQuantum();
   // Whether a profile keeps one exit (the Fixed IP switch's reading).
   static bool IsFixedIpProfile(const std::optional<urnet::PerformanceProfile>& profile);
   // Whether Fixed IP can be on for a window type (sdk 1a47a783 CanUseFixedIp:
@@ -1455,6 +1495,20 @@ class SdkHost {
   // editor's writes were; nothing with no controller. The snapshot follows
   // from what it changed.
   void AdvancedPanelAction(std::function<void(const urnet::AdvancedSettingsViewController&)> action);
+
+  // ---- the connect page's Optimize row (sdk OptimizeViewController) ----------
+  // One tap tests the connected providers and removes the slow ones (owner,
+  // 2026-12-26). The run is the device's, in the daemon: it starts by itself
+  // for each new window, with this window shown or not, and goes on when the
+  // controller closes. The controller only reads it, is open with the
+  // presentation while a device is there, and shows a run already going from
+  // its first snapshot; each change is DrawerEvent::Optimize (read again).
+  // The snapshot its listener last told, else as read (ToldValue.hpp); a zero
+  // one (Shown false) with no controller, and from a daemon that has no
+  // Optimize.
+  urnet::OptimizeSnapshot Optimize();
+  // The row's tap, queued behind the commands; nothing with no controller.
+  void StartOptimize();
 
   // ---- Settings' earnings email row (sdk earnings_email.go) ------------------
   // The switch beside product updates (owner 2026-12-09: "Keep it, add a
@@ -1540,6 +1594,13 @@ class SdkHost {
   // are UI-thread callers that already take this lock through the other feed
   // accessors (BlockActions, SelectedLocation, ContractRows).
   ConnectReading CurrentConnectReading();
+  // The reading of no session, a signed-out window's, numbered as of now: a
+  // reading that began before the sign-out is older than it.
+  ConnectReading SignedOutReading() {
+    ConnectReading reading;
+    reading.readSequence = readNumbers_.Next();
+    return reading;
+  }
   // The daemon reported the tunnel gone. Latches until the next start_tunnel;
   // a plain field on a copied reading is self-reverting, because the next SDK
   // push re-derives tunnelBound from getters that cannot see the daemon.
@@ -2847,6 +2908,11 @@ class SdkHost {
   void RenewStartGateLocked();
   std::mutex startGateMutex_;
   std::shared_ptr<urnet::ConnectStartGate> startGate_;  // guarded by startGateMutex_
+  // OpenSignInMethods(): a handle of its own on the current space, taken by
+  // RenewSignInSpaceLocked, which requires mutex_ (it reads networkSpace_)
+  void RenewSignInSpaceLocked();
+  std::mutex signInSpaceMutex_;
+  std::shared_ptr<urnet::NetworkSpace> signInSpace_;  // guarded by signInSpaceMutex_
   // After api_, so it closes its controller before the Api goes (~SdkHost).
   std::unique_ptr<CryptoInvoiceHost> cryptoInvoice_;
   // The storage root Initialize was given, and the host of the network space
@@ -2908,6 +2974,28 @@ class SdkHost {
   // The sign-up name check over the api in use now (api_), with the form's
   // listener; it closes the last one. Caller holds mutex_.
   void OpenNetworkNameVcLocked();
+  // the crashes kept on this device; set once, by Initialize
+  std::optional<urnet::CrashReportStore> crashReports_;
+  // the window's handler (StartCrashReports), copied out under its own lock by
+  // the sdk thread that calls it. Declared before the Sub below, so the Sub is
+  // destroyed first.
+  std::mutex crashReportsChangedMutex_;
+  std::function<void()> crashReportsChanged_;
+  // guards crashReportVc_ and crashReportSub_: the window reads and answers on
+  // the main loop, which should not wait on mutex_. Taken after mutex_, never
+  // before.
+  std::mutex crashReportVcMutex_;
+  std::optional<urnet::CrashReportViewController> crashReportVc_;
+  std::optional<urnet::Sub> crashReportSub_;
+  // Takes the crashes a former run left in the log directory. It throws
+  // nothing: the app starts without them.
+  void TakeCrashReports(const std::string& storageDir, const std::string& logDir);
+  // Tells the window to read again. Any thread.
+  void CrashReportsChanged();
+  // The controller over the api in use now (api_), once the window started it;
+  // it closes the last one. Caller holds mutex_.
+  void OpenCrashReportVcLocked();
+  void CloseCrashReportVc();
   std::optional<urnet::LocationsViewController> locationsVc_;  // provider chooser feed
   std::optional<urnet::PeerViewController> peerVc_;  // connected provide-enabled peers
   // post quantum identity feed: own identity key hash + verified provider identities
@@ -3435,10 +3523,15 @@ class SdkHost {
   // SetConnectOptions' builds, counted as they are asked for: the last one's
   // profile answers the main loop's reads (main loop)
   uint64_t connectOptionsGeneration_ = 0;
-  // the Advanced panel's controller (mutex_) and its listener, with the
-  // presentation while a device is there
+  // the Advanced panel's controller (mutex_) and its listener: the device's,
+  // with the presentation, or with no device the saved settings'
   std::optional<urnet::AdvancedSettingsViewController> advancedPanelVc_;
   std::optional<urnet::Sub> advancedPanelSub_;
+  bool advancedPanelStored_ = false;
+  // the Optimize row's controller and its listener (Optimize)
+  std::optional<urnet::OptimizeViewController> optimizeVc_;
+  std::optional<urnet::Sub> optimizeSub_;
+  ToldValue<urnet::OptimizeSnapshot> toldOptimize_;
 
   // ---- split tunnel ----
   // The two screens' controllers and the adapter's enforcement (mutex_), and
@@ -3482,9 +3575,12 @@ class SdkHost {
   void ReconcileStoredLaunchers();
 
   // the Advanced panel's controller, opened with the presentation while a
-  // device is there and closed with it. Require mutex_.
+  // device is there and closed with it; with no device open over the space's
+  // saved settings, from its first read on. Require mutex_.
   void OpenAdvancedPanelLocked();
   void CloseAdvancedPanelLocked();
+  void OpenOptimizeLocked();
+  void CloseOptimizeLocked();
 
   // Settings' earnings email row: the handler, then its controller, the Api
   // handle it was opened on and its listener, under accountPreferencesMutex_,
@@ -3527,6 +3623,8 @@ class SdkHost {
   // network-level failure (urnet::isCantReachError, the SDK's one rule).
   void NoteApiError(const std::optional<std::string>& err);
   ConnectReadingHandler onReading_;
+  // Numbers every connect reading as it begins (ReadConnectFacts).
+  reading_order::Numbers readNumbers_;
   // The last KNOWN connect-controller status of the CURRENT session, held as
   // the enum's integer value. A controller reopened on window re-show reports
   // Disconnected until its first window-monitor event
@@ -3535,11 +3633,12 @@ class SdkHost {
   // the window is shown. It is SESSION-scoped, not sticky: ReadConnectReading
   // clears it the moment the session stops being up, so it can never outlive
   // the thing it describes.
-  std::atomic<int> lastKnownSdk_{static_cast<int>(health::SdkStatus::Unknown)};
+  // Kept by the reading's number (ReadingOrder.hpp).
+  reading_order::Kept<health::SdkStatus> lastKnownSdk_{health::SdkStatus::Unknown};
   // ...and its display state (ConnectSnapshot.DisplayState), latched the same
   // way for the same reason: the session's last word stands while the window
   // is hidden, and a reopened controller cannot regress it.
-  std::atomic<int> lastKnownDisplay_{static_cast<int>(health::Display::Unknown)};
+  reading_order::Kept<health::Display> lastKnownDisplay_{health::Display::Unknown};
   // The daemon stopped the tunnel underneath us (PollDaemonHealth saw it).
   // Forces tunnelBound false in EVERY subsequent reading until a new
   // start_tunnel clears it — see ReadConnectReading. Atomic because the poll

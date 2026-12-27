@@ -77,6 +77,7 @@ src/LicensesSheet.cpp
 src/ReleaseNotesSheet.cpp
 src/OfferCard.cpp
 src/Onboarding.cpp
+src/OptimizeRow.cpp
 src/PlanPicker.cpp
 src/ReferralPanel.cpp
 src/ReferralsPage.cpp
@@ -95,3 +96,4 @@ src/BittensorConvertScreen.cpp
 src/ClaimRelay.cpp
 src/ReengageHost.cpp
 src/WelcomeBackSheet.cpp
+src/CrashReportPrompt.cpp

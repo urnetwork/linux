@@ -1897,14 +1897,16 @@ void SettingsPage::BuildConnectionsSection(Gtk::Box& host) {
                       "on ports 465 and 587 stays in the VPN and must establish TLS."),
                    kProsePadY)
                    .root);
-  // What the safety rules keep off the providers leaves from this device's
-  // own address while the switch is off, and is blocked while it is on.
+  // Some of what the safety rules keep off the providers leaves from this
+  // device's own address while the switch is off, and all of it is blocked
+  // while it is on.
   host.append(*MakeProseRow(
                    T_("kill_switch_exception_unrecognized_encrypted",
-                      "When the kill switch is off, traffic that URnetwork safety rules keep off the "
-                      "network, such as unrecognized encrypted protocols, bypasses the VPN and "
-                      "uses your local public IP. With the kill switch on, that traffic is "
-                      "blocked."),
+                      "When the kill switch is off, some traffic that URnetwork safety rules keep "
+                      "off the network, such as SSH, FTP and unrecognized encrypted protocols, "
+                      "bypasses the VPN and uses your local public IP. Other traffic these rules "
+                      "refuse is blocked while you're connected. With the kill switch on, all of "
+                      "it is blocked."),
                    kProsePadY)
                    .root);
 
@@ -2064,8 +2066,7 @@ Gtk::Switch* SettingsPage::AddAdvancedModeToggle(Gtk::Box& host) {
   Gtk::Switch* toggle = AddToggleRow(
       host, T_("adv_advanced_mode", "Advanced mode"),
       T_("adv_advanced_mode_note",
-         "Show raw values, identifiers, the connection inspector and the reliability "
-         "tuning surface across the app."));
+         "Show raw values, identifiers and the connection inspector across the app."));
   toggle->set_active(host_.CurrentAdvancedMode());
   toggle->property_active().signal_changed().connect(
       [this, toggle] { OnAdvancedModeToggled(*toggle); });

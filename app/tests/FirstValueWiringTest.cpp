@@ -114,7 +114,7 @@ UR_TEST(FirstValue_AnUnreadValueIsToldFromAReadOne) {
   UR_EXPECT_FALSE(snapshots.Has("profile", 1));
 }
 
-// The four connect options are saved as one profile, so a change of one before
+// The connect options are saved as one profile, so a change of one before
 // the profile was read saved the defaults of the others.
 UR_TEST(FirstValueWiring_TheConnectOptionsAreNotSavedBeforeTheyAreRead) {
   const std::string page = ReadCode("ConnectPage.cpp");

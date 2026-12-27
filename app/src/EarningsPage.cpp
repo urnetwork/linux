@@ -8578,6 +8578,7 @@ void EarningsPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::HotspotProxyDevices:
     case DrawerEvent::AdvancedSettings:
     case DrawerEvent::AdvancedPanel:
+    case DrawerEvent::Optimize:
     case DrawerEvent::SplitRules:
     case DrawerEvent::AppSplit:
       // the connect page's, the settings page's and the window's surfaces

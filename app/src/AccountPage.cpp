@@ -746,10 +746,11 @@ class AccountAddAuthSheet : public Gtk::Window {
             if (result && result->error && session_limit::Refused(result->error->code)) {
               // the account's session cap refused the session the verification mints
               error = T_(session_limit::kSignedInBody.key, session_limit::kSignedInBody.english);
-            } else if (err || !result || result->error) {
-              error = FirstMessage(
-                  result && result->error ? result->error->message : std::string(), err);
-              if (error.empty()) error = T_("something_went_wrong", "Something went wrong.");
+            } else if (const ApiLine line = AddedSignInVerifyLine(result, err); line.key[0] != '\0') {
+              if (err) {
+                g_message("account: a verify failed: %s", logtext::WithoutAddresses(*err).c_str());
+              }
+              error = T_(line.key, line.english);
             }
             PostToMain([epoch, seen, done, error] {
               if (*epoch == seen) done(error);
