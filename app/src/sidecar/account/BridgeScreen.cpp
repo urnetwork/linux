@@ -802,23 +802,25 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     ShowRule(snapshot);
   }
 
-  // The public names of a device's ports. An enclave's have none, and the row says so.
+  // The public names of a device's ports. An enclave that isn't running has none, and the row
+  // says so.
   void ShowPublicNames(const Device* device) {
     const std::string can = device ? device->publish_name_id : std::string();
-    const bool enclave = can == urnet::SidecarBridgePublishNameEnclave;
-    const bool shows = enclave || can == urnet::SidecarBridgePublishNameCan;
+    const bool stopped = can == urnet::SidecarBridgePublishNameEnclave;
+    const bool shows = stopped || can == urnet::SidecarBridgePublishNameCan;
     publishDevice_.Show(shows ? std::vector<std::string>{device->key} : std::vector<std::string>{},
                         [&](Row& row, size_t) {
                           row.SetTitle(T_("publish_name_title", "Public names"));
                           row.SetNoteLines(-1);
-                          row.SetNote(enclave ? T_("publish_name_no_enclave",
-                                                   "An enclave’s ports can’t have public names.")
+                          row.SetNote(stopped ? T_("publish_name_enclave_stopped",
+                                                   "This enclave isn’t running, so its ports "
+                                                   "have no public names.")
                                               : "");
                           row.SetGo();
                           row.OnPress([this, key = device->key] {
                             context().open(Route{kPublicNames, "0 " + key});
                           });
-                          row.set_sensitive(!enclave);
+                          row.set_sensitive(!stopped);
                         });
   }
 

@@ -166,5 +166,5 @@ UR_TEST(SidecarBotGit_CloudComputersGoByTheList) {
     ++calls;
   UR_EXPECT_EQ(calls, size_t{2});
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(sheet, "void GitSheet::MakeRepository("),
-                                  "\"approval_note_does_git_cloud\""));
+                                  "\"git_repository_cloud_note\""));
 }

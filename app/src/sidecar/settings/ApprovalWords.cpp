@@ -535,6 +535,10 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
     return T_("approval_note_does_git_cloud",
               "Agents on your cloud computers can read this repository from now on. What they read "
               "there can reach the internet.");
+  if (id == "does_git_away")
+    return T_("approval_note_does_git_away",
+              "A cloud computer needs this repository now. Your SSH key stays on your devices, "
+              "and none of them answered. Keep the app open after you approve.");
   if (id == "does_git_list")
     return T_("approval_note_does_git_list",
               "Your agents can read this repository from now on, until you remove it from your "

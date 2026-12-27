@@ -35,6 +35,13 @@ using Form = urnet::SidecarPublishNameForm;
 using Name = urnet::SidecarPublishedName;
 using Record = urnet::SidecarPublishNameRecord;
 
+// Beside every name of an enclave's: its agents can change what the address leads to.
+const char* CloudText() {
+  return T_("publish_name_cloud_note",
+            "Whoever may open an address of this enclave reaches the program on it, which its "
+            "agents can change.");
+}
+
 // ---- words -------------------------------------------------------------------------------
 
 // Why the device's names can't be read, "" where only the common line is true.
@@ -51,7 +58,8 @@ std::string UnavailableText(const std::string& id) {
     return T_("publish_name_old_device",
               "Update URnetwork on this computer to give its ports public names.");
   if (id == urnet::SidecarPublishNameUnavailableEnclave)
-    return T_("publish_name_no_enclave", "An enclave’s ports can’t have public names.");
+    return T_("publish_name_enclave_stopped",
+              "This enclave isn’t running, so its ports have no public names.");
   return T_("publish_name_none",
             "This device can’t give its ports public names. A computer with this app or with ur "
             "can.");
@@ -85,6 +93,9 @@ std::string EndedText(const std::string& id) {
               "The name was taken meanwhile, so nothing was opened.");
   if (id == urnet::SidecarPublishNameEndedCertificate)
     return T_("publish_name_ended_certificate", "No certificate came, so nothing was opened.");
+  if (id == urnet::SidecarPublishNameEndedNoInternet)
+    return T_("publish_name_ended_no_internet",
+              "Ended. This enclave’s internet access was turned off.");
   return T_("publish_name_ended_failed", "It couldn’t be opened. Nobody can reach it.");
 }
 
@@ -247,6 +258,10 @@ std::string ErrorText(const std::string& id, int64_t until = 0) {
   if (id == urnet::SidecarPublishNameErrorNotReached)
     return T_("publish_name_error_not_reached",
               "The computer didn’t answer. Check the list before you try again.");
+  if (id == urnet::SidecarPublishNameErrorNoInternet)
+    return T_("publish_name_error_no_internet",
+              "This enclave has no internet access. Choose another way under “Internet access” "
+              "first.");
   // an address on an own domain
   if (id == urnet::SidecarPublishNameErrorOwnTaken)
     return T_("publish_name_error_own_taken",
@@ -350,6 +365,7 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
     device_ = column().AddNote({});
     column().AddCard(unavailable_);
     column().AddBlock(read_);
+    cloud_ = column().AddNote(CloudText());
     column().AddCard(names_);
 
     inner().AddCard(state_);
@@ -402,6 +418,7 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
         snapshot, ReadWords{T_("publish_name_empty", "No port of this computer has a public name."),
                             failed, failed}));
     read_.set_visible(unavailable.empty() && read_.get_visible());
+    cloud_->set_visible(shows && now.cloud_computer);
     // opened from a port's page: its form, once
     if (shows && !std::exchange(started_, true) && 0 < place_.port)
       Act([port = place_.port](const Controller& c) { c.openForm(port); });
@@ -674,6 +691,7 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
                                       InSentence(Outside(form->also_host)))
                              : std::string());
     ShowWays(*form, host);
+    formCloud_->set_visible(held_.cloud_computer);
     const auto& audiences = ValuesOf(form->audience_ids);
     who_->Show(audiences, [&](Row& row, size_t at) {
       row.ShowWhole();
@@ -874,6 +892,8 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
     words.append(*ways_);
     wayCaution_ = bot::MakeWords({}, "ur-sc-warned");
     words.append(*wayCaution_);
+    formCloud_ = MakeNote(CloudText());
+    words.append(*formCloud_);
     words.append(*MakeSectionTitle(T_("go_app_publish_who", "Who may open it?")));
     who_ = Gtk::make_managed<KeyedGroup>();
     words.append(*who_);
@@ -947,6 +967,7 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Widget* wayTitle_ = nullptr;
   KeyedGroup* ways_ = nullptr;
   Gtk::Label* wayCaution_ = nullptr;
+  Gtk::Label* formCloud_ = nullptr;
   KeyedGroup* who_ = nullptr;
   KeyedGroup* howLong_ = nullptr;
   Gtk::Label* warned_ = nullptr;
