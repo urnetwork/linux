@@ -2,12 +2,12 @@
 // leaves (NativeCrashHandler.cpp), and that the process still ends as it did
 // without the handler.
 // SPDX-License-Identifier: MPL-2.0
+#include <dlfcn.h>
 #include <signal.h>
 #include <sys/wait.h>
 #include <unistd.h>
 
 #include <cstdlib>
-#include <cstring>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -66,13 +66,15 @@ int EndOf(const LogDir& logDir, const std::function<void()>& before,
 
 bool EndedBy(int status, int signum) { return WIFSIGNALED(status) && WTERMSIG(status) == signum; }
 
-[[noreturn]] void OnTrapExit(int) { _exit(42); }
+[[noreturn]] void OnIllExit(int) { _exit(42); }
 
-// a fault in the C library, where the test's own code is not; volatile, or the
-// compiler leaves out a write that nobody reads
+// a fault in the C library, where the test's own code is not. Its memset is
+// looked up behind the test's own binary, which has one too when the toolchain
+// puts it there.
 void FaultInTheLibrary() {
-  void* (*volatile set)(void*, int, size_t) = std::memset;
-  set(nullptr, 1, 64);
+  void* const set = dlsym(RTLD_NEXT, "memset");
+  if (set == nullptr) _exit(1);
+  reinterpret_cast<void* (*)(void*, int, size_t)>(set)(nullptr, 1, 64);
 }
 
 // as the Go runtime has the faults: with the signal's information, on the
@@ -103,17 +105,19 @@ UR_TEST(NativeCrashHandler_AnAbortLeavesARecordAndEndsTheProcess) {
   UR_EXPECT_EQ(1u, logDir.FileCount());
 }
 
-// Who had the signal before still gets it.
+// Who had the signal before still gets it. SIGILL and not SIGTRAP: under an
+// emulator, as an x86-64 build on an arm64 machine runs these tests, a raised
+// SIGTRAP can end the process even where it is ignored.
 UR_TEST(NativeCrashHandler_TheSignalGoesToWhoHadIt) {
   LogDir logDir;
   const int status = EndOf(
-      logDir, [] { signal(SIGTRAP, OnTrapExit); }, [] { raise(SIGTRAP); });
+      logDir, [] { signal(SIGILL, OnIllExit); }, [] { raise(SIGILL); });
   UR_EXPECT_TRUE(WIFEXITED(status) && WEXITSTATUS(status) == 42);
-  UR_EXPECT_TRUE(logDir.Record().find("\nsignal: 5\n") != std::string::npos);
+  UR_EXPECT_TRUE(logDir.Record().find("\nsignal: 4\n") != std::string::npos);
 
   LogDir ignoring;
   const int ignored = EndOf(
-      ignoring, [] { signal(SIGTRAP, SIG_IGN); }, [] { raise(SIGTRAP); });
+      ignoring, [] { signal(SIGILL, SIG_IGN); }, [] { raise(SIGILL); });
   UR_EXPECT_TRUE(WIFEXITED(ignored) && WEXITSTATUS(ignored) == 0);
   UR_EXPECT_EQ(0u, ignoring.FileCount());
 }
