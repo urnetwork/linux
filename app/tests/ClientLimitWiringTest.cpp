@@ -262,7 +262,7 @@ UR_TEST(ClientLimitWiring_TheNoticeOffersTheUpgradePathAndRetry) {
 }
 
 // The free plan's body names the free plan's limit (owner 2026-12-21: "Your free
-// plan connects 2 devices at once."): one lookup, a plural with the limit as its
+// plan connects 4 devices at once."): one lookup, a plural with the limit as its
 // count, and every surface that shows a body renders it there. The body has no
 // English of its own (ClientLimitNotice.hpp), so a surface that still read
 // T_(body.key, body.english) would look up nothing; none is left.

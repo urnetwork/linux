@@ -5,7 +5,7 @@
 // sign-in opens.
 //
 // The free plan's body names the free plan's limit, so it is a plural (owner
-// 2026-12-21: "Your free plan connects 2 devices at once."), looked up with TN_
+// 2026-12-21: "Your free plan connects 4 devices at once."), looked up with TN_
 // and its two English forms, the catalog's msgid and msgid_plural byte for byte
 // (CatalogLookupTest). Every other body is T_ of its key and English.
 //

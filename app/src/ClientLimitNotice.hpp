@@ -33,7 +33,7 @@ namespace client_limit {
 // The free plan's limit of devices connected at once, which the free plan's
 // body names: config/all/pro.yml free.concurrent_clients. Nothing hands the app
 // that number, so change the two together.
-inline constexpr int kFreePlanDeviceLimit = 2;
+inline constexpr int kFreePlanDeviceLimit = 4;
 
 // A line the GUI shows: a store key and its English (the gettext msgid). Every
 // surface renders a body (these, and session_limit's) with ClientLimitText.hpp

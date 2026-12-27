@@ -2,6 +2,7 @@
 #include "sidecar/burner/ComposeWords.hpp"
 
 #include "I18n.hpp"
+#include "sidecar/LimitWords.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 
 namespace urnw::sidecar::burner {
@@ -53,6 +54,10 @@ Said SendLineText(const urnet::SidecarMailSendLine& line) {
 Said OutcomeText(const urnet::SidecarMailSentDomain& domain) {
   const std::string name = AddressText(domain.domain);
   const std::string& outcome = domain.outcome;
+  // not an answer of the domain's server
+  if (domain.limit)
+    return {LimitText(domain.limit),
+            outcome == urnet::SidecarMailOutcomeDeferred ? Tone::Caution : Tone::Danger};
   if (outcome == urnet::SidecarMailOutcomeSent)
     return {T_("burner_state_sent", "Sent"), Tone::Good};
   // this app sends it itself, while it is open

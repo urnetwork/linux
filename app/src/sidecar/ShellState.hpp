@@ -89,6 +89,8 @@ struct ShellState {
   std::string action;
   std::string busy;
   std::string actionError;
+  // the limit of the network behind actionError, in words, "" for another reason
+  std::string actionLimit;
   // why the person signed in now has none, as Support's form names it; "" with one
   std::string helpReason;
   KeyLock lock;
@@ -106,6 +108,7 @@ struct ShellState {
   bool operator==(const ShellState& other) const {
     return open == other.open && state == other.state && reason == other.reason &&
            action == other.action && busy == other.busy && actionError == other.actionError &&
+           actionLimit == other.actionLimit &&
            helpReason == other.helpReason && lock == other.lock && inApp == other.inApp &&
            badges == other.badges && working == other.working && needing == other.needing &&
            settingsRows == other.settingsRows && bar == other.bar &&

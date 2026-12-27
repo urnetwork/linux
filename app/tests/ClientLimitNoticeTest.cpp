@@ -90,13 +90,13 @@ UR_TEST(ClientLimitNotice_TheWordsAreTheStoresKeys) {
 }
 
 // The free plan's body names the free plan's limit (owner 2026-12-21: "Your
-// free plan connects 2 devices at once."): config/all/pro.yml
-// free.concurrent_clients, 2. It is a plural with no English here, which
+// free plan connects 4 devices at once."): config/all/pro.yml
+// free.concurrent_clients, 4. It is a plural with no English here, which
 // ClientLimitText.hpp BodyText looks up with TN_. A Pro plan, which the sdk
 // never offers the upgrade, keeps its own words with no count, on every surface:
 // the notice, the notification and a refused sign-in.
 UR_TEST(ClientLimitNotice_TheFreePlansBodyNamesItsLimit) {
-  UR_EXPECT_EQ(2, cl::kFreePlanDeviceLimit);
+  UR_EXPECT_EQ(4, cl::kFreePlanDeviceLimit);
   UR_EXPECT_TRUE(cl::kUpgradeBody.english == nullptr);
   for (const cl::Prompt free : {cl::Prompt::Upgrade, cl::Prompt::None}) {
     UR_EXPECT_TRUE(SameText(cl::BodyFor(free), cl::kUpgradeBody));
