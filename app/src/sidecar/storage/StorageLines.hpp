@@ -18,15 +18,17 @@ using SaidLine = urnet::SidecarStorageLine;
 using StorageButton = urnet::SidecarStorageButton;
 
 // The text of a line or a button; "" for one that this version has no words for. `place` is
-// where the storage goes to.
-std::string LineText(const SaidLine& line, const std::string& place = {});
+// where the storage goes to, and `from` where it comes from.
+std::string LineText(const SaidLine& line, const std::string& place = {},
+                     const std::string& from = {});
 std::string ButtonText(const std::string& wordId);
 
 // The lines, each drawn by its tone. A page that has the first title as its own leaves it out.
 class LinesView : public Gtk::Box {
  public:
   LinesView();
-  void Show(const std::vector<SaidLine>& lines, const std::string& place = {});
+  void Show(const std::vector<SaidLine>& lines, const std::string& place = {},
+            const std::string& from = {});
 
  private:
   std::string shown_;

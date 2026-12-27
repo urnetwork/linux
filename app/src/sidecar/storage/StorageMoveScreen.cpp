@@ -305,13 +305,14 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     const std::vector<SaidLine>& lines = move ? ValuesOf(move->lines) : kNoLines;
     const SaidLine* title = TitleOf(lines);
     place_ = move ? PlaceName(move->to) : std::string();
-    const std::string words = title ? LineText(*title, place_) : std::string();
+    const std::string from = move ? PlaceName(move->from) : std::string();
+    const std::string words = title ? LineText(*title, place_, from) : std::string();
     SetTitle(words.empty() ? T_("storage_move_title", "Move storage") : words);
     const std::vector<SaidLine> rest(lines.begin() + (title ? 1 : 0), lines.end());
     const bool asks = AsksForYes();
     ShowBody(asks ? nullptr : &list());
     offerLines_.Show(asks ? rest : kNoLines, place_);
-    lines_.Show(asks ? kNoLines : rest, place_);
+    lines_.Show(asks ? kNoLines : rest, place_, from);
   }
 
   // The filled button and the way out stand at the foot, the others under the lines.

@@ -15,7 +15,8 @@ namespace {
 
 // The shared words by their key: the English, its plural where it counts, and which field of
 // the line each place in the text takes, in their order:
-// B size, T total, C count, N name, S names, D duration, Y day, W time, U money, K button, P place.
+// B size, T total, C count, N name, S names, D duration, Y day, W time, U money, K button,
+// P where it goes, F where it comes from.
 struct LineWords {
   const char* key;
   const char* one;
@@ -241,6 +242,12 @@ constexpr LineWords kWords[] = {
      nullptr, "N"},
     {"storage_move_done_by_phone",
      "{} does the moving. Keep URnetwork open there.",
+     nullptr, "N"},
+    {"storage_move_freeing",
+     "Freeing {0} on {1}",
+     nullptr, "NF"},
+    {"storage_move_freeing_here",
+     "Freeing {} on this device",
      nullptr, "N"},
     {"storage_move_heard",
      "Last heard from it: {}",
@@ -509,7 +516,8 @@ std::string NamesOf(const std::optional<urnet::StringList>& names) {
   return text;
 }
 
-std::string ValueOf(char place, const SaidLine& line, const std::string& to) {
+std::string ValueOf(char place, const SaidLine& line, const std::string& to,
+                    const std::string& from) {
   switch (place) {
     case 'B':
       return SizeInSentence(line.byte_count);
@@ -531,6 +539,8 @@ std::string ValueOf(char place, const SaidLine& line, const std::string& to) {
       return InSentence(MoneyText(line.nano_usd, Money::Balance));
     case 'K':
       return InSentence(ButtonText(line.button_word_id));
+    case 'F':
+      return InSentence(from);
     default:
       return InSentence(to);
   }
@@ -538,12 +548,12 @@ std::string ValueOf(char place, const SaidLine& line, const std::string& to) {
 
 }  // namespace
 
-std::string LineText(const SaidLine& line, const std::string& place) {
+std::string LineText(const SaidLine& line, const std::string& place, const std::string& from) {
   const LineWords* words = WordsOf(line.word_id);
   if (!words) return {};
   std::vector<std::string> values;
   for (const char* each = words->places; *each; ++each)
-    values.push_back(ValueOf(*each, line, place));
+    values.push_back(ValueOf(*each, line, place, from));
   return InAppDirection(FormatArgs(TextOf(*words, line.count), values));
 }
 
@@ -554,7 +564,8 @@ std::string ButtonText(const std::string& wordId) {
 
 LinesView::LinesView() : Gtk::Box(Gtk::Orientation::VERTICAL, kGapTight) { set_visible(false); }
 
-void LinesView::Show(const std::vector<SaidLine>& lines, const std::string& place) {
+void LinesView::Show(const std::vector<SaidLine>& lines, const std::string& place,
+                     const std::string& from) {
   struct Part {
     std::string text;
     std::string tone;
@@ -563,7 +574,7 @@ void LinesView::Show(const std::vector<SaidLine>& lines, const std::string& plac
   std::vector<Part> parts;
   std::string shown, news;
   for (const SaidLine& line : lines) {
-    Part part{LineText(line, place), line.tone_id, {}};
+    Part part{LineText(line, place, from), line.tone_id, {}};
     if (part.text.empty()) continue;
     shown += line.tone_id + "\n" + part.text + "\n";
     if (line.tone_id == urnet::SidecarStorageLineToneProgress) {
