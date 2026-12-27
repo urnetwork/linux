@@ -41281,7 +41281,7 @@ msgstr ""
 
 #. The page that deletes the person's account, in place of the button takeout_before_delete while they are signed in to a Team: the deletion takes their personal network, and a copy made here would be the Team's.
 msgctxt "takeout_before_delete_personal"
-msgid "You’re signed in to a Team. Switch to your personal network first and take everything out there: a copy made here has nothing from it."
+msgid "If you have a personal network, switch to it first and take everything out there: a copy made here has nothing from it."
 msgstr ""
 
 #. Account > Storage, Take everything out (takeout_title): the page's one button. It opens the system's folder picker first.
@@ -41362,6 +41362,11 @@ msgstr ""
 #. Account > Storage, Take everything out (takeout_title): a copy that stopped goes on.
 msgctxt "takeout_go_on"
 msgid "Go on"
+msgstr ""
+
+#. Account > Storage, the row of takeout_title, in place of takeout_done: the finished copy lacks something that belongs in it. The page behind the row says what.
+msgctxt "takeout_incomplete"
+msgid "This copy isn’t complete"
 msgstr ""
 
 #. ur.io, Take everything out (takeout_title), under the bar while the copy runs. In a browser a copy can't go on after its page was closed.

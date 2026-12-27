@@ -2160,8 +2160,8 @@ class AccountDeleteSheet : public Gtk::Window {
     // deletion takes the personal network
     takeOutThere_ = MakeSizedLabel(
         T_("takeout_before_delete_personal",
-           "You’re signed in to a Team. Switch to your personal network first and take everything "
-           "out there: a copy made here has nothing from it."),
+           "If you have a personal network, switch to it first and take everything out there: a "
+           "copy made here has nothing from it."),
         13, "ur-body");
     takeOutThere_->set_visible(false);
     box->append(*takeOutThere_);
