@@ -144,6 +144,7 @@ src/sidecar/burner/RulesScreen.cpp
 src/sidecar/burner/SearchScreen.cpp
 src/sidecar/burner/SentBody.cpp
 # the sidecar's Bot
+src/sidecar/bot/AgentAccess.cpp
 src/sidecar/bot/AgentScreen.cpp
 src/sidecar/bot/ApprovalParts.cpp
 src/sidecar/bot/AttachedParts.cpp
@@ -260,6 +261,7 @@ src/sidecar/support/SupportSheets.cpp
 src/sidecar/support/SupportWords.cpp
 # the sidecar's Account
 src/sidecar/account/AccountParts.cpp
+src/sidecar/account/AgentAccessWords.cpp
 src/sidecar/account/BridgeNetwork.cpp
 src/sidecar/account/BridgeScreen.cpp
 src/sidecar/account/BridgeSignInScreen.cpp
@@ -277,6 +279,7 @@ src/sidecar/account/SignOutAsk.cpp
 src/sidecar/account/TakeBackScreen.cpp
 src/sidecar/account/TeamAccessScreen.cpp
 src/sidecar/account/TeamAccessWords.cpp
+src/sidecar/account/TeamAgentsScreen.cpp
 src/sidecar/account/TeamAskScreen.cpp
 src/sidecar/account/TeamAuditScreen.cpp
 src/sidecar/account/TeamCheckPart.cpp

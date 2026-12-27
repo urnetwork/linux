@@ -83,6 +83,15 @@ std::string LeftText(const Left& left) {
     return Format(TN_("takeout_left_team", "{} folder of your Team. Its Owner can take it out.",
                       "{} folders of your Team. Its Owner can take them out.", left.count),
                   count);
+  if (id == "members")
+    return Format(
+        TN_("takeout_left_members", "{} folder or repository that another member keeps to themselves",
+            "{} folders and repositories that other members keep to themselves", left.count),
+        count);
+  if (id == "drafts")
+    return Format(TN_("takeout_left_drafts", "{} branch that only one device keeps",
+                      "{} branches that only one device keeps", left.count),
+                  count);
   if (id == "unread") return UnreadText(left.count);
   return {};
 }

@@ -6061,8 +6061,8 @@ msgstr "Adressen"
 
 #. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The button at the end of the page, and in the question it opens. A verb.
 msgctxt "bot_agent_end"
-msgid "End agent"
-msgstr "Agent beëindigen"
+msgid "End"
+msgstr "Beëindigen"
 
 #. The Bot tab's page of one agent (T8 in DESIGN-UI.md). An agent is an AI worker of the person's; its name is a lowercase word such as limiter-fix and is never translated. The person can end an agent of theirs for good: it can't be undone. The question before it ends: what happens. Claude Code is another company's program, whose sessions the app can't stop.
 msgctxt "bot_agent_end_body"
@@ -6099,10 +6099,10 @@ msgctxt "bot_agent_end_unsure"
 msgid "No answer came. {} may have ended."
 msgstr "Er kwam geen antwoord. {} is mogelijk beëindigd."
 
-#. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On an agent's card when the agent can no longer be read, for example after signing in to another network.
+#. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. On the page of an agent or of the session it leads, which is one page and so names neither, when it can no longer be read, for example after signing in to another network.
 msgctxt "bot_agent_gone"
-msgid "This agent is no longer available"
-msgstr "Deze agent is niet meer beschikbaar"
+msgid "This is no longer available"
+msgstr "Dit is niet meer beschikbaar"
 
 #. Label for the software environment that runs the selected agent, such as Codex.
 msgctxt "bot_agent_harness"
@@ -6124,10 +6124,10 @@ msgctxt "bot_agent_model"
 msgid "Model"
 msgstr "Model"
 
-#. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under Runs on an agent's card when this device's harness holds no run of the agent.
+#. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under Sessions on an agent's card when this device's harness holds none of its sessions.
 msgctxt "bot_agent_no_runs"
-msgid "No runs yet"
-msgstr "Nog geen uitvoeringen"
+msgid "No sessions yet"
+msgstr "Nog geen sessies"
 
 #. Shown when the agent service returns an empty list of readable summaries.
 msgctxt "bot_agent_no_summaries"
@@ -6243,7 +6243,7 @@ msgctxt "bot_agent_threads"
 msgid "Threads"
 msgstr "Gesprekken"
 
-#. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under the title: how many of the agents are active.
+#. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. Under the title, Active sessions (bot_feed_title): how many sessions are active. In a language with genders it agrees with the word for session.
 msgctxt "bot_agents_active"
 msgid "{} active"
 msgid_plural "{} active"
@@ -6342,7 +6342,7 @@ msgctxt "bot_agents_summary_tag"
 msgid "Summary"
 msgstr "Samenvatting"
 
-#. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The feed's title.
+#. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. A heading over the agents inside one thing (a program, an import, an archive) and over the rows of Settings about agents (Harness, Models, Default mentor, Memory). The feed's own title is bot_feed_title.
 msgctxt "bot_agents_title"
 msgid "Agents"
 msgstr "Agents"
@@ -6486,6 +6486,11 @@ msgstr "Opslag {0} / {1}"
 msgctxt "bot_deadline_tried"
 msgid "Tried, not kept"
 msgstr "Geprobeerd, niet behouden"
+
+#. Bot (T5 in DESIGN-UI.md). The title of the feed of what is at work now on all of the person's devices, and the pill at the head of Bot that opens it while the number isn't known. The list of all sessions, old ones too, is bot_sessions_title.
+msgctxt "bot_feed_title"
+msgid "Active sessions"
+msgstr "Actieve sessies"
 
 #. Bot file editor (T43–T46). Can’t be edited here yet
 msgctxt "bot_file_cant_edit"
@@ -6704,12 +6709,17 @@ msgctxt "bot_harness_strong"
 msgid "Strong harness"
 msgstr "Sterke uitvoeringsomgeving"
 
+#. Settings › Harness: the screen's title and its row in Settings. It holds the rules for every session on this device: the person's instructions, deadlines, folders and git. The same word as bridge_harness.
+msgctxt "bot_harness_title"
+msgid "Harness"
+msgstr "Uitvoeringsomgeving"
+
 #. The Bot run and model picker. A weak harness gives a model less structure.
 msgctxt "bot_harness_weak"
 msgid "Weak harness"
 msgstr "Zwakke uitvoeringsomgeving"
 
-#. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. Beside this device's harness: how many agents it holds now.
+#. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. How many agents one session has, the one that leads it and its helpers, or a folded box of a program's graph. A harness's number of sessions is bot_harnesses_sessions.
 msgctxt "bot_harnesses_agents"
 msgid "{} agent"
 msgid_plural "{} agents"
@@ -6766,6 +6776,11 @@ msgctxt "bot_harnesses_no_match"
 msgid "No matching harnesses."
 msgstr "Geen overeenkomende harnesses."
 
+#. Bot's list of harnesses (T2 in DESIGN-UI.md) and Account › Bridge. In place of the number of sessions beside a harness that has none now, which is normal. The same word for session as in bot_sessions_title.
+msgctxt "bot_harnesses_no_sessions"
+msgid "No sessions"
+msgstr "Geen sessies"
+
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. This device's harness is not open (the run screen opens it).
 msgctxt "bot_harnesses_not_ready"
 msgid "Not ready"
@@ -6780,6 +6795,13 @@ msgstr "Gereed"
 msgctxt "bot_harnesses_search"
 msgid "Search harnesses and sessions"
 msgstr "Harnesses en sessies zoeken"
+
+#. Bot (T1 and T2 in DESIGN-UI.md) and Account › Bridge. Beside a harness: how many sessions are open there now. On the pill at the head of Bot: how many are active on all devices. A session is the work of one agent and its helpers, which a person starts, opens and stops; the same word as in bot_sessions_title.
+msgctxt "bot_harnesses_sessions"
+msgid "{} session"
+msgid_plural "{} sessions"
+msgstr[0] "{} sessie"
+msgstr[1] "{} sessies"
 
 #. Android Bot Harnesses (T2 in DESIGN-UI.md), opened from the harness pill of the Bot's run screen. A harness is where agents run (this device, another of the person's devices, or an enclave); keep it as in models_harnesses. The screen's title.
 msgctxt "bot_harnesses_title"
@@ -6806,15 +6828,15 @@ msgctxt "bot_question_answer_by"
 msgid "Answer by {}"
 msgstr "Antwoord uiterlijk {}"
 
-#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the agents pill, which shows only a number: how many of the person's agents are active now. {count} is the number.
+#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the pill that shows only a number: how many of the person's sessions are active now. A session is the work of one agent and its helpers; the same word as in bot_sessions_title. {count} is the number.
 msgctxt "bot_run_agents_active"
-msgid "Active agents: {}"
-msgstr "Actieve agents: {}"
+msgid "Active sessions: {}"
+msgstr "Actieve sessies: {}"
 
-#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the agents pill when a dot shows on it: how many agents are active, and that one of them waits for the person's answer. {count} is the number.
+#. The Bot tab's run screen (T1 in DESIGN-UI.md): the person gives an AI agent on this device work to do and watches it happen, like a terminal. Read aloud for the pill with the number of sessions when a dot shows on it: how many are active, and that one of them waits for the person's answer. A session is the work of one agent and its helpers; the same word as in bot_sessions_title. {count} is the number.
 msgctxt "bot_run_agents_waiting"
-msgid "Active agents: {}. One is waiting for you."
-msgstr "Actieve agents: {}. Eén wacht op jou."
+msgid "Active sessions: {}. One is waiting for you."
+msgstr "Actieve sessies: {}. Eén wacht op jou."
 
 #. An answer of a run whose AI model failed: it asks next which other model goes on. Also the title of that list.
 msgctxt "bot_run_another_model"
@@ -26345,10 +26367,10 @@ msgctxt "programs_profile_tools"
 msgid "From its profile"
 msgstr "Uit zijn profiel"
 
-#. Android Programs, T13 through T18. From a prompt
+#. Android Programs, T13 through T18. Where a program comes from: it was drawn from what the person typed into a session of Bot. The same word for session as in bot_sessions_title.
 msgctxt "programs_prompt"
-msgid "From a prompt"
-msgstr "Uit een opdracht"
+msgid "From a session"
+msgstr "Uit een sessie"
 
 #. Android Programs, T13 through T18. Propose changes
 msgctxt "programs_propose"
@@ -34665,10 +34687,10 @@ msgctxt "team_domain_records_unread"
 msgid "Its DNS records couldn’t be read."
 msgstr "De DNS-records konden niet worden gelezen."
 
-#. Team, domains (TM9). Under the question whether to remove a domain.
+#. Own domains, a Team's or a person's (TM9). Under the question whether to remove a domain.
 msgctxt "team_domain_remove_effect"
-msgid "The team stops using this domain, and its sites and mail stop working."
-msgstr "Het team gebruikt dit domein niet meer; de sites en e-mail ervan werken niet meer."
+msgid "This domain’s sites and mail stop working."
+msgstr "De sites en e-mail van dit domein werken dan niet meer."
 
 #. Team, domains (TM9). A role that sees only the verified domains, not the ones still being checked.
 msgctxt "team_domains_verified_only"
