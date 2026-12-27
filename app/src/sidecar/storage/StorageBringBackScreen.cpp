@@ -292,6 +292,12 @@ class BringBackScreen : public ControllerScreen<Controller, Snapshot> {
                       {T_("storage_export_choose", "Choose a folder"), [this] { Pick(true); },
                        false, now_.can_pick && !acts},
                       now_.act_id == urnet::SidecarStorageBringBackActCheck});
+      // a full copy here, with changes that the storage doesn't have: no file is chosen
+      if (now_.can_pick_copy)
+        foot.push_back({ButtonKind::Secondary,
+                        {T_("storage_back_copy", "Use the copy on this device"),
+                         [this] { Act([](const Controller& c) { c.checkCopy(); }); }, false,
+                         !acts}});
     } else if (At(urnet::SidecarStorageBringBackWords)) {
       foot.push_back({ButtonKind::Primary,
                       {T_("continue_txt", "Continue"), [this] { SendWords(); }, false, MaySend()},
@@ -439,6 +445,7 @@ void AddPreviews(Areas& areas) {
     areas.AddPreview(name, {Section::Account, {}, MakesSample<BringBackScreen>(sample)});
   };
   Snapshot pick = Sample(urnet::SidecarStorageBringBackPick);
+  pick.can_pick_copy = true;
   add("storage-back", pick);
   pick.error_id = urnet::SidecarStorageBringBackErrorFiles;
   add("storage-back-files", pick);
