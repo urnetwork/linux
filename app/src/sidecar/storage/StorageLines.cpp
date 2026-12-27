@@ -105,6 +105,10 @@ constexpr LineWords kWords[] = {
     {"storage_end_today",
      "The last day has come. URnetwork can delete your mail, sessions and files at any moment.",
      nullptr, ""},
+    {"storage_end_what",
+     "That’s your files and mail, your agents’ sessions and notes, and the passwords and keys you "
+     "saved. Your account, devices and settings stay.",
+     nullptr, ""},
     {"storage_export_open_app",
      "It runs while the app is open, and goes on when you open it again.",
      nullptr, ""},
@@ -466,6 +470,10 @@ constexpr LineWords kWords[] = {
     {"storage_move_wait_session_more",
      "This device changes over once these sessions are paused or finished: {0} and {1} more",
      nullptr, "NC"},
+    {"storage_move_whole_arrival",
+     "While these move, you can read them, and changes to them wait until all of it has arrived: "
+     "{}",
+     nullptr, "S"},
     {"takeout_title",
      "Take everything out",
      nullptr, ""},
