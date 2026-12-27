@@ -124,3 +124,16 @@ UR_TEST(SidecarTeamRuleEdit_ASaveSaysWhatItDoesToTheChangesOfOthers) {
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(sheet, "void AddRecords("),
                                   "SubjectTitle(*record.signer)"));
 }
+
+// Whose repositories move, and which cloud computers an SSH rule lets nobody into, are read
+// before the save: each number that isn't 0, and what to do about the rule.
+UR_TEST(SidecarTeamRuleEdit_ASaveSaysWhichRepositoriesItMoves) {
+  const std::string sheet = wiring::ReadCode("sidecar/account/TeamRulesChange.cpp");
+  const std::string asked = wiring::FunctionBody(sheet, "void RulesChangeSheet::FillAsked(");
+  UR_EXPECT_TRUE(wiring::Contains(asked, "AddRepos(words, change.repos);"));
+  UR_EXPECT_TRUE(wiring::Contains(asked, "ValuesOf(change.closed_enclaves)"));
+  UR_EXPECT_TRUE(wiring::Contains(asked, "\"team_rules_closed_enclaves_why\""));
+  const std::string repos = wiring::FunctionBody(sheet, "void AddRepos(");
+  for (const char* count : {"added_count", "removed_count", "unseated_count"})
+    UR_EXPECT_TRUE_MSG(count, wiring::Contains(repos, std::string("add(repo.") + count));
+}

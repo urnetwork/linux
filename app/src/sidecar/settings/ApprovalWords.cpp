@@ -183,6 +183,7 @@ std::string ApprovalFieldLabel(const std::string& label, bool calendar) {
   if (label == "provider") return T_("approval_field_provider", "Provider");
   if (label == "protection") return T_("approval_field_protection", "Protection");
   if (label == "region") return T_("approval_field_region", "Region");
+  if (label == "price") return T_("approval_field_price", "Price");
   if (label == "price_per_hour") return T_("approval_field_price_per_hour", "Price per hour");
   if (label == "month_kept") return T_("approval_field_month_kept", "A month set aside");
   if (label == "amount_kept") return T_("approval_field_amount_kept", "Set aside");
@@ -798,6 +799,11 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
     return T_(
         "approval_note_import_online",
         "It runs in its own enclave and uses your network’s internet, like your other enclaves.");
+  // the price itself stands under it
+  if (id == "import_price")
+    return T_("approval_note_import_price", "It runs on a model with this price.");
+  if (id == "import_price_unread")
+    return T_("approval_note_import_price_unread", "This device can’t read its model’s price.");
   if (id == "import_reads_all")
     return T_(
         "approval_note_import_reads_all",

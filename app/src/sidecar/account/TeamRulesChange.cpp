@@ -239,6 +239,31 @@ void AddRecords(Gtk::Box& words, const char* title, const char* about,
 
 }  // namespace
 
+// The first repositories whose readers the save moves, and those without a place for a device.
+void AddRepos(Gtk::Box& words, const std::optional<urnet::SidecarTeamRulesRepoList>& repos) {
+  if (ValuesOf(repos).empty()) return;
+  words.append(*MakeSectionTitle(T_("team_rules_repos_moved", "Repositories this changes")));
+  auto* card = Gtk::make_managed<Group>();
+  for (const urnet::SidecarTeamRulesRepo& repo : ValuesOf(repos)) {
+    std::string note;
+    const auto add = [&note](int64_t count, const std::string& line) {
+      if (count != 0) note += (note.empty() ? "" : "\n") + line;
+    };
+    add(repo.added_count, Format(T_("team_rules_repo_gains",
+                                    "Devices that can read it from then on: {}"),
+                                 CountText(repo.added_count)));
+    add(repo.removed_count,
+        Format(T_("team_rules_repo_loses", "Devices that can’t read it any more: {}"),
+               CountText(repo.removed_count)));
+    add(repo.unseated_count,
+        Format(T_("team_rules_repo_unseated",
+                  "Devices that may read it and get no key, because all its places are taken: {}"),
+               CountText(repo.unseated_count)));
+    AddLine(*card, {}, note)->SetExact(repo.repo_id);
+  }
+  words.append(*card);
+}
+
 // What the save does to the addresses of the Team's devices. One that moves connects again.
 void AddAddresses(Gtk::Box& words, const urnet::SidecarTeamAddressMoves& addresses) {
   words.append(*MakeSectionTitle(T_("team_addresses_title", "Addresses")));
@@ -435,11 +460,20 @@ void RulesChangeSheet::FillAsked(const Change& change) {
     words.append(*MakeNote(Format(
         T_("team_rules_repos", "Repositories that other devices can read after this: {}"),
         CountText(change.repo_count))));
+  AddRepos(words, change.repos);
 
-  for (const urnet::SidecarTeamRulePart& enclave : ValuesOf(change.closed_enclaves))
-    words.append(*MakeParagraph(
-        Format(T_("team_role_enclave", "The SSH rule to {} lets nobody into an enclave yet."),
-               InSentence(PartTitle(enclave)))));
+  if (const auto& closed = ValuesOf(change.closed_enclaves); !closed.empty()) {
+    words.append(*MakeSectionTitle(T_("team_rules_closed_enclaves",
+                                      "An SSH rule lets nobody into these cloud computers")));
+    auto* card = Gtk::make_managed<Group>();
+    for (const urnet::SidecarTeamRulePart& enclave : closed) AddLine(*card, PartTitle(enclave));
+    words.append(*card);
+    auto* why = MakeParagraph(T_("team_rules_closed_enclaves_why",
+                                 "The rule asks for a sign-in check, and cloud computers can’t "
+                                 "make one. Take the check out of the rule to let people in."));
+    why->add_css_class("ur-sc-warned");
+    words.append(*why);
+  }
 
   for (const urnet::SidecarTeamRulesChangeItem& item : ValuesOf(change.items))
     AddItem(words, item);

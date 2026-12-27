@@ -997,6 +997,17 @@ void AddEditingPreviews(const Add& add) {
     changed.signer = SampleSubject(email);
     return changed;
   };
+  urnet::SidecarTeamRulesRepo moved;
+  moved.repo_id = "0192f0c4-0000-7000-8000-000000000001";
+  moved.added_count = 2;
+  moved.removed_count = moved.unseated_count = 1;
+  change.repos = urnet::SidecarTeamRulesRepoList{moved};
+  change.repo_count = 1;
+  urnet::SidecarTeamRulePart closed;
+  closed.text = "tag:enclave";
+  closed.kind_id = urnet::SidecarTeamAccessTag;
+  closed.name = "enclave";
+  change.closed_enclaves = urnet::SidecarTeamRulePartList{closed};
   change.pending = urnet::SidecarTeamLeftOutList{record("policy.hujson", "ana@northwind.example"),
                                                  record("bridge/block", "ana@northwind.example")};
   change.left_out =
