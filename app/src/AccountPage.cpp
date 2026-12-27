@@ -2156,6 +2156,15 @@ class AccountDeleteSheet : public Gtk::Window {
       if (on_take_out) on_take_out();
     });
     box->append(*takeOut_);
+    // in its place while a Team is signed in: a copy made here would be the Team's, and the
+    // deletion takes the personal network
+    takeOutThere_ = MakeSizedLabel(
+        T_("takeout_before_delete_personal",
+           "You’re signed in to a Team. Switch to your personal network first and take everything "
+           "out there: a copy made here has nothing from it."),
+        13, "ur-body");
+    takeOutThere_->set_visible(false);
+    box->append(*takeOutThere_);
 
     // the store subscriptions that will bill the network again, the sdk's
     // (ApplySubscriptions), and a cancel page that did not open
@@ -2350,6 +2359,8 @@ class AccountDeleteSheet : public Gtk::Window {
     CloseSubscriptions();
     urnet::AccountDeletionSnapshot failed{};
     failed.check_failed = true;
+    // whose network this is isn't known, as in the sdk's own words for it
+    failed.other_network = true;
     if (!CanAct()) {
       ApplySubscriptions(failed);
       return;
@@ -2492,7 +2503,9 @@ class AccountDeleteSheet : public Gtk::Window {
                                   "Save what you want to keep first. An exported copy stays "
                                   "encrypted, and nothing can open it once the account is gone."));
     saveFirst_->set_visible(!lost.empty());
-    takeOut_->set_visible(!lost.empty() && on_take_out);
+    const bool takesOut = !lost.empty() && on_take_out;
+    takeOut_->set_visible(takesOut && !snapshot.other_network);
+    takeOutThere_->set_visible(takesOut && snapshot.other_network);
     ApplyTeams(snapshot);
     while (Gtk::Widget* child = subscriptions_->get_first_child()) subscriptions_->remove(*child);
     if (snapshot.checking) {
@@ -2706,6 +2719,7 @@ class AccountDeleteSheet : public Gtk::Window {
   Gtk::Label* lost_ = nullptr;
   Gtk::Label* saveFirst_ = nullptr;
   Gtk::Button* takeOut_ = nullptr;
+  Gtk::Label* takeOutThere_ = nullptr;
   Gtk::Label* nameLine_ = nullptr;
   Gtk::Entry* confirm_ = nullptr;
   Gtk::Label* error_ = nullptr;

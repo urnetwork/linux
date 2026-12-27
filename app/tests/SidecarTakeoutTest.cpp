@@ -99,10 +99,42 @@ UR_TEST(SidecarTakeout_SaysWhatItIsBeforeTheButton) {
   UR_EXPECT_TRUE(wiring::Before(made, "\"takeout_about\"", "ask_.AddCard(parts_);"));
   UR_EXPECT_TRUE(wiring::Before(made, "ask_.AddCard(parts_);", "\"takeout_left_title\""));
   UR_EXPECT_TRUE(wiring::Before(made, "\"takeout_left_title\"", "ask_.AddCard(logins_);"));
+  // what a copy made now goes without, where it can't be missed
+  UR_EXPECT_TRUE(wiring::Before(made, "ask_.AddCard(parts_);", "\"takeout_missing_now\""));
+  UR_EXPECT_TRUE(wiring::Before(made, "ask_.AddCard(missingNow_);", "\"takeout_left_title\""));
   UR_EXPECT_TRUE(wiring::Before(made, "ask_.AddCard(logins_);", "\"takeout_plain\""));
   // in the tone of a warning, and folded by nothing
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "\"takeout_plain\""));
   UR_EXPECT_TRUE(wiring::Contains(made, "MakeAttention("));
+}
+
+// A copy that goes without something of the person's is called ready nowhere: somebody may
+// delete the account after it.
+UR_TEST(SidecarTakeout_ACopyThatIsNotWholeIsNotCalledReady) {
+  const std::string page = Page();
+  UR_EXPECT_TRUE(wiring::Contains(page, "missesNow_->set_visible(now_.missing_count > 0);"));
+  const std::string done = wiring::FunctionBody(page, "void DrawDone(");
+  UR_EXPECT_TRUE(wiring::Contains(done, "const bool misses = now_.missing_count > 0;"));
+  UR_EXPECT_TRUE(wiring::Contains(done, "missesDone_->set_visible(misses);"));
+  UR_EXPECT_TRUE(wiring::Contains(done, "doneTitle_->set_visible(!misses);"));
+  // those beyond the list are said too
+  UR_EXPECT_TRUE(wiring::Contains(done, "\"takeout_missing_more\""));
+  UR_EXPECT_EQ(size_t{2}, wiring::CountOf(page, "T_(\"takeout_done\""));
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(page, "std::string TakeoutLine("),
+                                "if (now->missing_count > 0) return UnreadText(",
+                                "\"takeout_done\""));
+}
+
+// The deletion of the account takes the personal network. Signed in to a Team, a copy made
+// here would be the Team's, so no button leads to it.
+UR_TEST(SidecarTakeout_ATeamsCopyIsNotOfferedForThePersonsOwn) {
+  const std::string account = wiring::ReadCode("AccountPage.cpp");
+  UR_EXPECT_TRUE(
+      wiring::Contains(account, "takeOut_->set_visible(takesOut && !snapshot.other_network);"));
+  UR_EXPECT_TRUE(
+      wiring::Contains(account, "takeOutThere_->set_visible(takesOut && snapshot.other_network);"));
+  UR_EXPECT_TRUE(wiring::Contains(account, "failed.other_network = true;"));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(account, "takeOut_->set_visible(takesOut"));
 }
 
 // What it is called there tells what somebody keeps.
