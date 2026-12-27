@@ -41,7 +41,9 @@ UR_TEST(SidecarLastingApprovals_EachNewerKindSaysWhatIsLost) {
                                   {"SidecarStandingKindGroupAddress",
                                    "\"approvals_lasting_ask_address\""},
                                   {"SidecarStandingKindSpendingLimit",
-                                   "\"approvals_lasting_ask_limit\""}};
+                                   "\"approvals_lasting_ask_limit\""},
+                                  {"SidecarStandingKindMailServer",
+                                   "\"approvals_lasting_ask_mail_server\""}};
   for (const auto& kind : kinds) {
     UR_EXPECT_TRUE(wiring::Contains(titles, kind[0]));
     UR_EXPECT_TRUE(wiring::Before(asks, kind[0], kind[1]));

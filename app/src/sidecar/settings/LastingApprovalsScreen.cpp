@@ -54,6 +54,7 @@ std::string KindTitle(const Approval& approval) {
     return T_("approval_field_internet", "Internet access");
   if (kind == urnet::SidecarStandingKindGroupAddress) return act("alias_create");
   if (kind == urnet::SidecarStandingKindSpendingLimit) return act("compute_budget_raise");
+  if (kind == urnet::SidecarStandingKindMailServer) return act("mail_tls_unauthenticated");
   return act("access_request");
 }
 
@@ -206,6 +207,9 @@ std::vector<std::string> QuestionWords(const Approval& approval) {
   if (kind == urnet::SidecarStandingKindSpendingLimit)
     return {T_("approvals_lasting_ask_limit",
                "The earlier limit counts again. What was already spent stays spent.")};
+  if (kind == urnet::SidecarStandingKindMailServer)
+    return {T_("approvals_lasting_ask_mail_server",
+               "Mail to this domain is sent only when its mail server can be authenticated.")};
   // the device that loses it
   const std::string& device =
       approval.device_name.empty() ? approval.target_device_name : approval.device_name;
@@ -583,6 +587,8 @@ std::vector<Approval> EveryKind() {
                "team@northwind.example"),
       SampleOf(urnet::SidecarStandingKindSpendingLimit, urnet::SidecarStandingGroupRepeated,
                "$20.00"),
+      SampleOf(urnet::SidecarStandingKindMailServer, urnet::SidecarStandingGroupDevices,
+               "old-mail.example"),
       SampleOf("one-of-a-later-version", "another-group", "printer")};
   all[0].host_name = "share.northwind.example";
   all[0].expires_at_millis = kNow + int64_t{30} * 86'400'000;
