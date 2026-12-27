@@ -13,6 +13,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/LetIn.hpp"
+#include "sidecar/settings/ApprovalWords.hpp"
 #include "sidecar/settings/RemovedAccess.hpp"
 #include "sidecar/settings/RemovedDeletions.hpp"
 #include "sidecar/settings/Settings.hpp"
@@ -322,6 +323,11 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
                                    "Another admin must approve. Until then the device would be "
                                    "paused and receive nothing new."));
     lost_ = planHead_.AddNote(LostEffect());
+    // no other device had that sign-in, so only the company can end it
+    planHead_.AddNote(T_("plans_lost_device",
+                         "If you signed in to ChatGPT or Grok on this device, also remove "
+                         "URnetwork in that account’s settings."));
+    signsOut_ = planHead_.AddNote(SignsOutText());
     plan_.SetHead(planHead_);
     plan_.failed = T_("other_device_plan_failed", "Couldn’t load more.");
     plan_.onOlder = [this] { Act([](const Controller& c) { c.loadMorePlan(); }); };
@@ -681,6 +687,8 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     presence_->set_visible(revocation.no_presence);
     cosign_->set_visible(revocation.signature_count > 1);
     lost_->set_visible(!used);
+    signsOut_->set_visible(revocation.signs_out);
+    signs_ = revocation.signs_out;
     // each effect with how much it reaches, over its rows
     for (const char* effect : {urnet::SidecarRevokeEffectVoid, urnet::SidecarRevokeEffectPark,
                                urnet::SidecarRevokeEffectReseal, urnet::SidecarRevokeEffectStands,
@@ -742,10 +750,11 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     Confirm(*this,
             {removed ? std::string(T_("other_device_was_gone", "It was lost or stolen"))
                      : Format(T_("other_device_confirm", "Revoke {}?"), InSentence(title_)),
-             removed ? GoneEffect()
-                     : std::string(T_("other_device_confirm_body",
-                                      "This can’t be undone. To use the device again, it has to "
-                                      "be added anew.")),
+             (removed ? GoneEffect()
+                      : std::string(T_("other_device_confirm_body",
+                                       "This can’t be undone. To use the device again, it has to "
+                                       "be added anew."))) +
+                 (signs_ ? "\n" + SignsOutText() : std::string()),
              T_("agent_prefs_revoke", "Revoke"), true},
             // the version of the plan the person read
             [this, version] { Act([version](const Controller& c) { c.revoke(version); }); });
@@ -791,6 +800,8 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
   FactsCard facts_;
   Gtk::Label* cosign_ = nullptr;
   Gtk::Label* lost_ = nullptr;
+  Gtk::Label* signsOut_ = nullptr;
+  bool signs_ = false;  // removing it signs the app on it out too
   std::map<std::string, Glib::ustring> effects_;
   WindowedList<Line> plan_;
 };

@@ -628,7 +628,8 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
                              deciding == urnet::SidecarDecisionApprove};
     const FootButton revoke{
         ButtonKind::Primary,
-        {T_("agent_prefs_revoke", "Revoke"), [this, version] { AskRevoke(version); }, true, idle},
+        {T_("agent_prefs_revoke", "Revoke"), [this, version, signsOut = detail.signs_out] { AskRevoke(version, signsOut); }, true,
+         idle},
         deciding == urnet::SidecarDecisionRevoke};
     std::vector<FootButton> buttons;
     if (detail.can_revoke) {
@@ -676,12 +677,13 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     reasons_.Show(reasons);
   }
 
-  void AskRevoke(int64_t version) {
+  void AskRevoke(int64_t version, bool signsOut) {
     Confirm(*this,
             {T_("approval_revoke_title", "Revoke this device?"),
-             T_("other_device_lost_effect",
-                "The device will receive nothing new and cannot act for you. It keeps what it "
-                "already downloaded."),
+             std::string(T_("other_device_lost_effect",
+                            "The device will receive nothing new and cannot act for you. It keeps "
+                            "what it already downloaded.")) +
+                 (signsOut ? "\n" + SignsOutText() : std::string()),
              T_("agent_prefs_revoke", "Revoke"), true},
             [this, version] { Decide(version, urnet::SidecarDecisionRevoke); });
   }

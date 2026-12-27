@@ -48,4 +48,7 @@ std::string ApprovalKeyWords(const std::string& key);
 // with the approval key while that is asked too.
 std::string ApprovalAskWords(const std::string& code, bool key);
 
+// That removing a device signs the app on it out of the account too, where the sdk says so.
+std::string SignsOutText();
+
 }  // namespace urnw::sidecar::settings

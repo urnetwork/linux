@@ -35,6 +35,8 @@ std::string ApprovalActWords(std::string_view action) {
   if (action == "restore") return T_("approval_act_restore", "Restore files");
   if (action == "mail_tls_unauthenticated")
     return T_("approval_act_mail_tls_unauthenticated", "Send mail to an unverified server");
+  if (action == "assistant_use")
+    return T_("approval_act_assistant_use", "Connect an assistant");
   if (action == "enclave_create") return T_("approval_act_enclave_create", "Create an enclave");
   if (action == "enclave_egress_direct")
     return T_("approval_act_enclave_egress_direct", "Direct internet for an enclave");
@@ -167,6 +169,13 @@ std::string ApprovalFieldLabel(const std::string& label, bool calendar) {
   if (label == "budget") return T_("approval_field_budget", "Budget");
   if (label == "budget_now") return T_("approval_field_budget_now", "Budget now");
   if (label == "budget_period") return T_("approval_field_budget_period", "The budget is for");
+  if (label == "assistant") return T_("approval_field_assistant", "Assistant");
+  if (label == "assistant_address") return T_("approval_field_assistant_address", "Address");
+  if (label == "assistant_changes") return T_("approval_field_assistant_changes", "Changes");
+  if (label == "assistant_code") return T_("approval_field_assistant_code", "Code");
+  if (label == "assistant_days") return T_("approval_field_assistant_days", "Ends after days");
+  if (label == "assistant_reads") return T_("approval_field_assistant_reads", "Reads");
+  if (label == "assistant_site") return T_("approval_field_assistant_site", "Returns to");
   if (label == "enclave") return T_("approval_field_enclave", "Enclave");
   if (label == "size") return T_("approval_field_size", "Machine size");
   if (label == "provider") return T_("approval_field_provider", "Provider");
@@ -517,6 +526,14 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
               "This goes to a service you connected, as your account.");
   if (id == "does_create_address")
     return T_("approval_note_does_create_address", "Approving creates this address.");
+  if (id == "does_assistant_change")
+    return T_("approval_note_does_assistant_change",
+              "It can also change files, sessions and settings there without asking. What reaches "
+              "other people still asks you.");
+  if (id == "does_assistant_read")
+    return T_("approval_note_does_assistant_read",
+              "This assistant can read these parts of your network from now on, and its company "
+              "gets what it reads.");
   if (id == "does_create_enclave")
     return T_("approval_note_does_create_enclave", "This creates a private machine in the cloud.");
   if (id == "does_delete_enclave")
@@ -871,6 +888,18 @@ std::string ApprovalValueWords(const std::string& id) {
   if (id == "friday") return T_("approval_word_friday", "Friday");
   if (id == "from_container")
     return T_("approval_word_from_container", "It comes from a container in an enclave");
+  if (id == "assistant_also_changes")
+    return T_("approval_word_assistant_also_changes", "Also changes things");
+  if (id == "assistant_files")
+    return T_("approval_word_assistant_files", "Files and repositories");
+  if (id == "assistant_mail")
+    return T_("approval_word_assistant_mail", "Mail and calendar");
+  if (id == "assistant_network")
+    return T_("approval_word_assistant_network", "Devices and network");
+  if (id == "assistant_reads_only")
+    return T_("approval_word_assistant_reads_only", "Only reads");
+  if (id == "assistant_sessions")
+    return T_("approval_word_assistant_sessions", "Sessions and agents");
   if (id == "from_enclave") return T_("approval_word_from_enclave", "It comes from an enclave");
   if (id == "goes_on") return T_("approval_word_goes_on", "An agent goes on with this run");
   if (id == "in_enclave") return T_("approval_word_in_enclave", "Enclave");
@@ -1125,6 +1154,12 @@ std::string ApprovalAskWords(const std::string& code, bool key) {
     words += T_("approval_key_touch", "Put your finger on the security key when it blinks.");
   }
   return words;
+}
+
+std::string SignsOutText() {
+  return T_("other_device_signs_out",
+            "It’s also signed out of URnetwork. Its VPN and providing stop until you sign in "
+            "there again.");
 }
 
 }  // namespace urnw::sidecar::settings
