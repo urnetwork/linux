@@ -80,4 +80,10 @@ UR_TEST(SidecarNetworkShares_AFailedStepIsSaidWhereItWasPressed) {
   UR_EXPECT_TRUE(wiring::Contains(page, "inner().AddCard(innerWaiting_);"));
   UR_EXPECT_TRUE(wiring::Contains(page, "SayInSheet(*draftWhy_, draft_, told_);"));
   UR_EXPECT_TRUE(wiring::Contains(page, "SayInSheet(*lookWhy_, look_, told_);"));
+  // but never of another share, nor of an act on a share as the reason of a sheet's failure
+  UR_EXPECT_TRUE(wiring::Contains(page, "now.notice->share->key == open;"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "innerNotice_.Show(ofOpen ? outcome : std::string(), gotIt);"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "now.waiting->key == open ? waits"));
+  UR_EXPECT_TRUE(
+      wiring::Contains(page, "told_ = now.notice && !now.notice->share ? outcome : std::string();"));
 }

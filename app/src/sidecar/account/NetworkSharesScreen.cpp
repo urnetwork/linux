@@ -309,25 +309,34 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
     } else if (now.selected) {
       goneShown_ = false;
     }
-    told_ = now.notice ? NoticeText(now.notice->outcome_id) : std::string();
-    const std::string said =
-        told_.empty() && goneShown_
-            ? std::string(T_("netshare_selected_gone", "This share isn’t there any more"))
-            : told_;
-    for (MessageCard* card : {&notice_, &innerNotice_})
-      card->Show(said, Action{T_("got_it", "Got it"), [this] {
-                                goneShown_ = false;
-                                notice_.Show({});
-                                innerNotice_.Show({});
-                                Act([](const Controller& c) { c.dismissNotice(); });
-                              }});
+    const std::string outcome =
+        now.notice ? NoticeText(now.notice->outcome_id) : std::string();
+    const Action gotIt{T_("got_it", "Got it"), [this] {
+                         goneShown_ = false;
+                         notice_.Show({});
+                         innerNotice_.Show({});
+                         Act([](const Controller& c) { c.dismissNotice(); });
+                       }};
+    notice_.Show(outcome.empty() && goneShown_
+                     ? std::string(T_("netshare_selected_gone", "This share isn’t there any more"))
+                     : outcome,
+                 gotIt);
     const std::string waits =
         now.waiting ? std::string(T_("netshare_waiting_approval", "This has to be approved first"))
                     : std::string();
-    for (MessageCard* card : {&waiting_, &innerWaiting_})
-      card->Show(waits, Action{T_("other_device_review", "Review"), [this] {
-                                 this->context().open(Route{"pending_approvals"});
-                               }});
+    const Action review{T_("other_device_review", "Review"),
+                        [this] { this->context().open(Route{"pending_approvals"}); }};
+    waiting_.Show(waits, review);
+    // the list says all of it; a share's page only what is about that share, and a sheet only
+    // what came of its own step, which names no share
+    const std::string open = now.selected ? now.selected->key : std::string();
+    const bool ofOpen = now.notice && now.notice->share && !open.empty() &&
+                        now.notice->share->key == open;
+    innerNotice_.Show(ofOpen ? outcome : std::string(), gotIt);
+    innerWaiting_.Show(now.waiting && !open.empty() && now.waiting->key == open ? waits
+                                                                                : std::string(),
+                       review);
+    told_ = now.notice && !now.notice->share ? outcome : std::string();
     // opened from the page of one device or service: once, and only where they may share
     if (shows && !std::exchange(started_, true) && now.may_share && !route().argument.empty())
       Act([key = route().argument](const Controller& c) { c.startShareOf(key); });
@@ -695,7 +704,7 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
   // the same two on the open share's page
   MessageCard innerNotice_;
   MessageCard innerWaiting_;
-  std::string told_;  // what came of the last act
+  std::string told_;  // what came of the last step in a sheet
   HeadRead read_;
   Gtk::Label* blocked_ = nullptr;
   Gtk::Label* givenTitle_ = nullptr;
@@ -842,7 +851,9 @@ void AddPreviews(Areas& areas) {
   open.selected = ready;
   add("network-share-taken", open);
   open.notice = told.notice;
+  open.notice->share = ready;
   open.waiting = told.waiting;
+  open.waiting->key = ready.key;
   add("network-share-waits", open);
   Snapshot draft = all;
   draft.draft.emplace();
