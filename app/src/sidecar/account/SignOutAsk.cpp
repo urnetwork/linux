@@ -190,9 +190,9 @@ Face FaceOf(const Snapshot& now, const Acts& acts) {
                   : "",
               WhereItStays(now),
               now.losses_unread
-                  ? T_("sign_out_losses_unknown",
-                       "This device can’t tell whether shared inboxes or projects would lose "
-                       "their keys with it.")
+                  ? T_("sign_out_lost_unread",
+                       "This device can’t tell whether something will be lost with it, as before "
+                       "it was online for the first time.")
                   : ""});
     for (const std::string& loss : InboxLossLines(now.lost_inboxes)) face.Say({loss});
     face.act = {T_("sign_out", "Sign out"), acts.signOut, true};

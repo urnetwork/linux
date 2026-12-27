@@ -204,8 +204,8 @@ class NameScreen : public ControllerScreen<Controller, Snapshot> {
       row.SetTitle(Outside(now.name));
       row.SetNoteLines(-1);
       if (now.binding_id == urnet::SidecarNameBindingX) {
-        row.SetNote(std::string(T_("name_claimed_with_x",
-                                   "Claimed with X")) + "\n" + Outside(now.handle));
+        row.SetNote(Format(T_("name_claimed_with_x_handle", "Claimed with X: {}"),
+                           InSentence(Outside(now.handle))));
       } else if (now.binding_id == urnet::SidecarNameBindingDecision) {
         row.SetNote(T_("name_decided", "Given to you by a decision"));
       } else {

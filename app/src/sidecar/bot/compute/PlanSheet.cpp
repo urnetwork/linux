@@ -727,7 +727,10 @@ void PlanSheet::DrawInForce(const Snapshot& snapshot, bool shows) {
     }
     row.SetTitle(market);
     // the store's own page is on the device that it was bought on
-    row.SetNote(Shown(snapshot.paid_device_name));
+    row.SetNote(snapshot.paid_device_name.empty()
+                    ? std::string()
+                    : Format(T_("compute_monthly_device", "You change it on {}."),
+                             InSentence(Shown(snapshot.paid_device_name))));
     row.SetGo();
     row.OnPress([this, id = snapshot.paid_market] {
       actions_.act([id](const Controller& c) { c.manageRenewal(id); });

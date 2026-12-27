@@ -29,11 +29,10 @@ UR_TEST(SidecarInboxLoss_EachCaseHasWordsOfItsOwn) {
     const std::string words = account::InboxLossWords(urnet::SidecarInboxKindMoved, keys);
     UR_EXPECT_TRUE_MSG(keys, !words.empty() && said.insert(words).second);
   }
-  // an inbox gets somebody added, the record an Owner or Admin
+  // the record is read by people as an inbox is: what helps is the same
   UR_EXPECT_TRUE(
-      said.insert(account::InboxLossWords(urnet::SidecarInboxKindRecord,
-                                          urnet::SidecarInboxKeysNobody))
-          .second);
+      account::InboxLossWords(urnet::SidecarInboxKindRecord, urnet::SidecarInboxKeysNobody) ==
+      account::InboxLossWords(urnet::SidecarInboxKindGroup, urnet::SidecarInboxKeysNobody));
 }
 
 UR_TEST(SidecarInboxLoss_LinesNameWhatIsLost) {

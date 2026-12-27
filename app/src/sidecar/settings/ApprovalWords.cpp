@@ -925,6 +925,8 @@ std::string ApprovalValueWords(const std::string& id) {
   if (id == "everyone") return T_("approval_word_everyone", "Public");
   if (id == "feature") return T_("approval_word_feature", "Idea");
   if (id == "friday") return T_("approval_word_friday", "Friday");
+  if (id == "from_assistant")
+    return T_("approval_word_from_assistant", "An assistant outside URnetwork asks");
   if (id == "from_container")
     return T_("approval_word_from_container", "It comes from a container in an enclave");
   if (id == "assistant_also_changes")

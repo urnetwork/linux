@@ -410,6 +410,11 @@ void RulesChangeSheet::FillAsked(const Change& change) {
         T_("team_rules_repos", "Repositories that other devices can read after this: {}"),
         CountText(change.repo_count))));
 
+  for (const urnet::SidecarTeamRulePart& enclave : ValuesOf(change.closed_enclaves))
+    words.append(*MakeParagraph(
+        Format(T_("team_role_enclave", "The SSH rule to {} lets nobody into an enclave yet."),
+               InSentence(PartTitle(enclave)))));
+
   for (const urnet::SidecarTeamRulesChangeItem& item : ValuesOf(change.items))
     AddItem(words, item);
   const auto rules = [&words](const char* title, const std::optional<urnet::StringList>& list) {

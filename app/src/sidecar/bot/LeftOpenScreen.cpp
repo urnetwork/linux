@@ -119,6 +119,30 @@ std::string BlockedWords(const urnet::SidecarLeftOpenReview& review) {
                ? T_("bot_thr_blocked_practice", "Choose how this repository’s work is finished.")
                : T_("bot_thr_one_repository", "Choose a practice in each repository first");
   }
+  if (blocked == "approval")
+    return T_("bot_thr_blocked_approval", "Decide its request first.");
+  if (blocked == "changed")
+    return T_("bot_thr_blocked_changed",
+              "This changed since it was found. Open it alone to see how.");
+  if (blocked == "unreadable")
+    return T_("bot_thr_blocked_unreadable", "Its repository can’t be read on this device now.");
+  const std::string where = InSentence(Shown(review.blocked_text));
+  if (blocked == "returning")
+    return Format(T_("bot_thr_blocked_returning",
+                     "It’s on its way back to {}, which goes on with it by itself."),
+                  where);
+  if (blocked == "enclave")
+    return Format(T_("bot_thr_blocked_enclave", "The enclave {} can’t be reached now."), where);
+  if (blocked == "other_device")
+    return Format(T_("bot_thr_blocked_other_device", "Only {} can restore this. Do it there."),
+                  where);
+  if (blocked == "needs_branch")
+    return Format(T_("bot_thr_blocked_needs_branch",
+                     "The changes in {} aren’t on a branch of their own, so they can’t be merged "
+                     "yet."),
+                  where);
+  if (blocked == "other_first")
+    return Format(T_("bot_thr_blocked_other_first", "Other work goes into {} first."), where);
   return T_("sidecar_state_unavailable", "Not available right now");
 }
 
@@ -177,6 +201,16 @@ std::string NoteWords(const urnet::SidecarLeftOpenNote& note) {
   }
   if (id == "standing")
     return Format(T_("bot_thr_note_standing", "{} finishes without asking."), text);
+  if (id == "archive_partial")
+    return T_("bot_thr_note_archive_partial",
+              "The repository is too large to archive whole. To restore this, you need the "
+              "repository too.");
+  if (id == "enclave_ends")
+    return Format(T_("bot_thr_note_enclave_ends",
+                     "You can restore this only until the enclave {} is stopped."),
+                  text);
+  if (id == "stays_open")
+    return Format(T_("bot_thr_note_stays_open", "{} stays open. Open it alone to see why."), text);
   std::string words = id;
   for (char& letter : words) {
     if (letter == '_') letter = ' ';

@@ -1134,6 +1134,7 @@ void RunScreen::DrawSheets() {
 void RunScreen::OpenCommand(const urnet::SidecarBotRunOpen& open) {
   if (open.id == urnet::SidecarBotCommandModel) context().open({"T4"});
   if (open.id == urnet::SidecarBotCommandOpen) context().open({"T9", open.text});
+  if (open.id == urnet::SidecarBotOpenFile) context().open(FilesRoute(agent_, open.text));
   if (open.id == urnet::SidecarBotCommandSkills) context().open({"T54", open.text});
   if (open.id == urnet::SidecarBotCommandTemplates) context().open({"T50", open.text});
 }

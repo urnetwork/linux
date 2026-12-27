@@ -35,6 +35,8 @@ std::string AgentCantYours();
 std::string AgentCopyTheirs(const std::string& person, const std::string& device,
                             const std::string& harness);
 std::string AgentCopyAsked(const std::string& harness);
+// The program that a session is in, within a sentence.
+std::string HarnessIn(const std::string& harness);
 // What the copy gets, for its own person before they show the session: the folder's path is
 // whole. `folder` "": no file is copied.
 std::string AgentCopyYours(const std::string& harness, const std::string& folder);

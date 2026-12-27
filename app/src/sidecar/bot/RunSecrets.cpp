@@ -172,12 +172,15 @@ RunSecrets::RunSecrets(Gtk::Widget& over, const ScreenContext& context)
     if (reading_ && reading_->Run != run_) reading_.reset();
     Draw();
     DrawPreview();
+    DrawReach();
   });
   // with nothing found this is hidden, so the page says when it is in sight
   holder_->SetShown(over_.get_mapped());
   sight_ = std::make_unique<InSight>(over_, [this](bool shown) {
     holder_->SetShown(shown);
-    if (!shown) preview_.reset();
+    if (shown) return;
+    preview_.reset();
+    reach_.reset();
   });
   connections_.push_back(context_.host.signal_sidecar().connect([this] { Follow(); }));
 }
@@ -202,6 +205,8 @@ void RunSecrets::Follow() {
   reading_.reset();
   preview_.reset();
   previewDigest_.clear();
+  reach_.reset();
+  reachTold_ = false;
   Draw();
   const Attached& attached = context_.host.attached();
   if (run_.empty() || !attached.sidecar) {
@@ -339,6 +344,12 @@ void RunSecrets::DrawPreview() {
   std::vector<std::string> lines = {
       Format(T_("private_counts", "Matches {0} · Runs {1} · Exports {2}"),
              CountText(now.PlaceCount), CountText(now.RunCount), CountText(now.ExportCount)),
+      now.MemoryCount + now.ThreadCount + now.OtherCount > 0
+          ? Format(T_("private_counts_more",
+                      "{0} memory notes · {1} threads · {2} other records"),
+                   CountText(now.MemoryCount), CountText(now.ThreadCount),
+                   CountText(now.OtherCount))
+          : "",
       // a count that is not whole is never said as one that is
       now.Complete ? "" : T_("private_incomplete", "Only some history could be checked.")};
   for (const std::string& repository : ValuesOf(now.FileRepositories)) {
@@ -363,6 +374,26 @@ void RunSecrets::DrawPreview() {
   }
   preview_->primary()->set_sensitive(!reading_->Busy);
   if (opens) preview_->present();
+}
+
+// What was redacted, and what no program reaches: once for each answer.
+void RunSecrets::DrawReach() {
+  if (!reading_ || reading_->Unreached.empty()) {
+    reach_.reset();
+    reachTold_ = false;
+    return;
+  }
+  if (reachTold_) return;
+  reachTold_ = true;
+  std::vector<std::string> lines = {
+      T_("private_unreached",
+         "Earlier terminal output and logs, paste buffers, notifications, screenshots and pasted "
+         "copies may still contain the text.")};
+  AddCopies(lines, reading_->Caveats);
+  reach_ = std::make_unique<LiveSheet>(over_, T_("private_redacted", "Redacted"), [] {});
+  for (const std::string& line : lines) reach_->column().append(*MakeWords(line));
+  reach_->SetFoot(Action{T_("close", "Close"), [this] { reach_->close(); }});
+  reach_->present();
 }
 
 void RunSecrets::ShowSample(const Reading& sample, const std::string& name) {

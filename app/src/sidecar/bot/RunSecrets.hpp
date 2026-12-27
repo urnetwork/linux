@@ -49,6 +49,7 @@ class RunSecrets : public Gtk::Box {
   void Follow();
   void Draw();
   void DrawPreview();
+  void DrawReach();
   void DrawQuestion(AttentionCard& card, const urnet::SidecarPrivacyRow& row, int64_t index);
   void Decide(int64_t index, bool keep, bool all);
   void Answer(bool confirm);
@@ -70,6 +71,8 @@ class RunSecrets : public Gtk::Box {
   Gtk::Button* page_ = nullptr;
 
   std::unique_ptr<LiveSheet> preview_;
+  std::unique_ptr<LiveSheet> reach_;
+  bool reachTold_ = false;
   Gtk::Box* previewWords_ = nullptr;
   std::string previewDigest_;
   std::unique_ptr<Holder> holder_;

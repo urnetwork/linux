@@ -162,6 +162,12 @@ void PrivateInputSheet::AddRequest(const PrivateRequest& request) {
     column().append(part);
     read_ += text + "\n";
   };
+  if (request.unverified) {
+    // the same request again: the check on this device was not passed
+    const std::string again =
+        T_("private_unverified", "Not confirmed. Nothing was sent. Try again.");
+    add(*MakeWarning(again), again);
+  }
   if (request.tainted) {
     const std::string outside =
         T_("private_outside", "This run read outside content. Check the destination.");
@@ -198,11 +204,22 @@ void PrivateInputSheet::AddRequest(const PrivateRequest& request) {
     exact->set_direction(Gtk::TextDirection::LTR);
     add(*exact, address);
   }
-  const std::string flag = AddressWords(request.destination_flag);
+  const std::string flag =
+      request.resembles.empty()
+          ? AddressWords(request.destination_flag)
+          : Format(T_("private_address_resembles", "This address looks like {}, but it isn’t."),
+                   InSentence(Shown(request.resembles)));
   if (!flag.empty()) add(*MakeWarning(flag), flag);
   const std::string facts = JoinFacts(
       {Shown(request.provider), ProtectionWords(request.label), EgressWords(request.egress)});
   if (!facts.empty()) add(*MakeNote(facts), facts);
+  if (request.in_enclave) {
+    const std::string stays = T_("private_in_enclave",
+                                 "What this command stores stays in the enclave, where your "
+                                 "agents can use and read it.");
+    add(*MakeWarning(stays), stays);
+  }
+  destination_ = Shown(request.destination);
 }
 
 void PrivateInputSheet::AddField(const urnet::SidecarHumanInputField& field, size_t index) {
@@ -220,9 +237,13 @@ void PrivateInputSheet::AddField(const urnet::SidecarHumanInputField& field, siz
         *MakeParagraph(T_("private_saved_check", "Use this saved secret for this run?")));
   } else {
     if (!field.saved_for.empty())
-      lines->append(*MakeNote(Format(T_("private_saved_for",
-                                        "You saved one for {}. It isn’t used here."),
-                                     InSentence(Shown(field.saved_for)))));
+      lines->append(*MakeNote(
+          Format(Shown(field.saved_for) == destination_
+                     ? T_("private_saved_other_connection",
+                          "Your saved {0} is for another connection to {1} and isn’t used here.")
+                     : T_("private_saved_elsewhere",
+                          "Your saved {0} is for {1} and isn’t used here."),
+                 InSentence(name), InSentence(Shown(field.saved_for)))));
     auto* typed = Gtk::make_managed<Gtk::PasswordEntry>();
     typed->set_show_peek_icon(false);
     typed->add_css_class("ur-input");
@@ -468,8 +489,14 @@ void AddPreviews(Areas& areas) {
   saved.fields->at(0).can_use_for_run = saved.fields->at(0).can_save = false;
   add("private-input-saved", saved);
   PrivateRequest other = Sample();
-  other.fields->at(0).saved_for = "another connection to api.example.com";
+  other.fields->at(0).saved_for = "https://api.example.com:443";
   add("private-input-saved-for", other);
+  PrivateRequest twice = Sample();
+  twice.fields->at(0).saved_for = twice.destination;
+  twice.unverified = twice.in_enclave = true;
+  twice.destination_flag = urnet::SidecarHumanInputAddressLookalike;
+  twice.resembles = "docker.com";
+  add("private-input-again", twice);
   PrivateRequest odd = Sample();
   odd.destination = "http://192.0.2.7:8080";
   odd.destination_flag = urnet::SidecarHumanInputAddressPlainHttp;

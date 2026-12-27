@@ -59,15 +59,10 @@ std::string AgentCant(const std::string& person, const std::string& device) {
                 AgentPerson(person, device));
 }
 
-namespace {
-
-// The program that a session is in, within a sentence.
 std::string HarnessIn(const std::string& harness) {
   const std::string name = OneLineOf(harness);
   return name.empty() ? T_("agent_access_other_harness", "another program") : InSentence(name);
 }
-
-}  // namespace
 
 std::string AgentCopyTheirs(const std::string& person, const std::string& device,
                             const std::string& harness) {

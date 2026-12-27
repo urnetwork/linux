@@ -103,6 +103,12 @@ void AgentAccess::ShowShown(const Page* page) {
   if (page && !elsewhere && !page->can_show &&
       page->show_reason_id == urnet::SidecarAgentShowClosed)
     said = account::AgentAccessError(urnet::SidecarTeamAgentErrorRules, {});
+  if (page && !elsewhere && !page->can_show &&
+      page->show_reason_id == urnet::SidecarAgentShowHarness)
+    said = Format(T_("agent_access_for_team_harness",
+                     "A session of {} can't be shared yet, because what a teammate's tasks cost "
+                     "there can't be limited."),
+                  account::HarnessIn(page->harness_name));
   std::string copied;
   if (can && page->is_copied) {
     copied = account::AgentCopyYours(page->harness_name, page->folder);

@@ -65,6 +65,13 @@ bool Asks(const Found& found) { return found.CanKeep || found.CanRedact; }
 
 std::string Text(const std::string& text) { return SanitizeExternalDisplayText(text); }
 
+// Where no program reaches, after a value was redacted.
+const char* UnreachedWords() {
+  return T_("private_unreached",
+            "Earlier terminal output and logs, paste buffers, notifications, screenshots and "
+            "pasted copies may still contain the text.");
+}
+
 // What a redaction leaves as it is, before it and after it (T39).
 const char* NoteWords(const std::string& id) {
   if (id != urnet::SidecarPrivacyNoteCommits) return "";
@@ -161,7 +168,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   // What is still to be done, in full: an earlier copy is never said to be gone.
   void ShowNotices() {
     const Reading& now = shown_->now;
-    const std::array<std::pair<bool, const char*>, 5> notices = {{
+    const std::array<std::pair<bool, const char*>, 6> notices = {{
         {*NoteWords(now.NoteId) != 0, NoteWords(now.NoteId)},
         {now.DeviceOnly, T_("private_local", "Only on this device")},
         {now.RewritePending,
@@ -169,6 +176,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
         {now.RescanPending, T_("private_rescan", "Checking older history on this device.")},
         {now.TeamDeliveryPending,
          T_("private_team_pending", "Team notices are pending. No notice has been sent.")},
+        {!now.Unreached.empty(), UnreachedWords()},
     }};
     for (size_t i = 0; i < notices.size(); ++i) {
       notices_[i]->set_text(notices[i].second);
@@ -359,7 +367,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   std::string open_;
   MessageCard unread_;
   Gtk::Widget* reading_ = nullptr;
-  std::array<Gtk::Label*, 5> notices_{};
+  std::array<Gtk::Label*, 6> notices_{};
   Gtk::Label* foundTitle_ = nullptr;
   MessageCard foundNone_;
   KeyedGroup found_;

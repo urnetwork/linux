@@ -58,6 +58,7 @@ class PrivateInputSheet : public LiveSheet {
 
   const Answers answers_;
   std::string read_;  // all that the person decides by
+  std::string destination_;
   std::vector<Slot> slots_;
   Gtk::Button* submit_ = nullptr;
   Gtk::Label* pending_ = nullptr;
