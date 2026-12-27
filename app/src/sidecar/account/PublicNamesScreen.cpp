@@ -934,6 +934,7 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
   bool started_ = false;  // the form that the page was opened for
   std::string open_;      // the name whose page is open
   Gtk::Label* device_ = nullptr;
+  Gtk::Label* cloud_ = nullptr;
   MessageCard unavailable_;
   HeadRead read_;
   KeyedGroup names_;

@@ -45,6 +45,7 @@ class Widget;
 namespace urnet {
 class Api;
 class Sidecar;
+class Device;
 class SidecarDaemon;
 class SidecarSignOutViewController;
 }  // namespace urnet

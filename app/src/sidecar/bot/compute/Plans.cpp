@@ -4,6 +4,7 @@
 #include <utility>
 
 #include "ExternalLaunch.hpp"
+#include "NetworkSpaceConfig.hpp"
 #include "sidecar/ScreenWindow.hpp"
 
 namespace urnw::sidecar::bot {
