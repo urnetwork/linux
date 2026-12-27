@@ -108,6 +108,16 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
       ++*opened;
       return controller;
     });
+    automaticHolder_ = &Hold<AutomaticController, AgentsSheet::Automatic>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openSupportAutomaticViewController(api);
+        },
+        [this](const AgentsSheet::Automatic* now) {
+          automatic_ = now ? std::optional<AgentsSheet::Automatic>(*now) : std::nullopt;
+          if (!shown_) return;
+          ShowAgentsMenu(HasAgentSettings());
+          ShowSheets();
+        });
     signal_map().connect([this] {
       formHolder_.SetShown(true);
       TakeLeftText();
@@ -164,7 +174,7 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
     GoWhereAsked(*snapshot);
     if (busy != ValuesOf(shown_->busy_ids) || wrote != Writes()) list_.RedrawRows();
     ShowComposer(*snapshot);
-    ShowAgentsMenu(snapshot->agents && snapshot->agents->known);
+    ShowAgentsMenu(HasAgentSettings());
     ShowSheets();
     Sweep();
   }
@@ -477,6 +487,12 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
 
   // ---- the sheets ----
 
+  // What the person's agents may do here, and the failure reports that go by themselves.
+  bool HasAgentSettings() const {
+    return (shown_ && shown_->agents && shown_->agents->known) ||
+           (automatic_ && automatic_->shown);
+  }
+
   void ShowAgentsMenu(bool shows) {
     if (shows == hasMenu_) return;
     hasMenu_ = shows;
@@ -550,13 +566,18 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
     });
     if (bundle_) bundle_->Show(*now.bundle);
 
-    ShowWhile(agents_, wantsAgents_ && now.agents && now.agents->known, [&] {
-      return std::make_unique<AgentsSheet>(*this, Asking(), [this] {
-        wantsAgents_ = false;
-        Later();
-      });
+    ShowWhile(agents_, wantsAgents_ && HasAgentSettings(), [&] {
+      return std::make_unique<AgentsSheet>(
+          *this, Asking(),
+          [this](bool on) {
+            automaticHolder_->Act([on](const AutomaticController& c) { c.set(on); });
+          },
+          [this] {
+            wantsAgents_ = false;
+            Later();
+          });
     });
-    if (agents_) agents_->Show(now);
+    if (agents_) agents_->Show(now, automatic_);
 
     ShowWhile(erasure_, now.erasure && !now.erasure->state_id.empty(), [&] {
       return std::make_unique<ErasureSheet>(
@@ -706,6 +727,9 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
   bool wantsNotice_ = false;
   bool noticeAsked_ = false;  // the notice that is open asks to be agreed to
   bool wantsAgents_ = false;
+  using AutomaticController = urnet::SidecarSupportAutomaticViewController;
+  ControllerHolder<AutomaticController, AgentsSheet::Automatic>* automaticHolder_ = nullptr;
+  std::optional<AgentsSheet::Automatic> automatic_;
   std::unique_ptr<NoticeSheet> notice_;
   std::unique_ptr<AttachSheet> attach_;
   std::unique_ptr<DeviceLogsSheet> logs_;  // over attach_, so it goes first

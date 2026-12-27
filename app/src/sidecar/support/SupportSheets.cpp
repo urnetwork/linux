@@ -420,21 +420,51 @@ void BundleSheet::Show(const urnet::SidecarSupportBundle& bundle) {
 
 // ---- agents ----------------------------------------------------------------------
 
-AgentsSheet::AgentsSheet(Gtk::Widget& over, Asks ask, std::function<void()> left)
-    : LiveSheet(over, T_("support_agents", "Your agents"), std::move(left)), ask_(std::move(ask)) {
+AgentsSheet::AgentsSheet(Gtk::Widget& over, Asks ask, std::function<void(bool on)> setAutomatic,
+                         std::function<void()> left)
+    : LiveSheet(over, T_("support_agents", "Your agents"), std::move(left)),
+      ask_(std::move(ask)),
+      setAutomatic_(std::move(setAutomatic)) {
   MakeError(error_);
   column().append(error_);
   column().append(may_);
+  column().append(reports_);
   SetFoot(foot_);
   foot_.Show({CloseButton(*this)});
 }
 
-void AgentsSheet::Show(const Snapshot& snapshot) {
-  if (!snapshot.agents) return;
-  const urnet::SidecarSupportAgents agents = *snapshot.agents;
-  SetLine(error_, snapshot.failed_act_id == urnet::SidecarSupportActAgents
+void AgentsSheet::Show(const Snapshot& snapshot, const std::optional<Automatic>& automatic) {
+  const bool reports = automatic && automatic->shown;
+  SetLine(error_, snapshot.failed_act_id == urnet::SidecarSupportActAgents ||
+                          (reports && automatic->failed)
                       ? T_("support_not_saved", "That wasn’t saved")
                       : "");
+  reports_.Show(reports ? std::vector<std::string>{"automatic"} : std::vector<std::string>{},
+                [&](Row& row, size_t) {
+                  row.SetTitle(T_("support_automatic", "Send failure reports automatically"));
+                  row.ShowWhole();
+                  row.SetNoteLines(-1);
+                  std::string note = Format(
+                      T_("support_automatic_detail",
+                         "When the app or an agent fails, support gets the failure's code, how "
+                         "often it happened, and the app's version, with no text, names, or "
+                         "files. Stops after {} days."),
+                      CountText(automatic->day_count));
+                  if (automatic->on && 0 < automatic->until_millis)
+                    note += "\n" + Format(T_("support_automatic_until", "On until {}"),
+                                          InSentence(DayText(automatic->until_millis)));
+                  if (automatic->network_off && !automatic->on)
+                    note += "\n" + std::string(T_("support_agents_policy",
+                                                  "Your network’s policy keeps this off."));
+                  row.SetNote(note);
+                  row.SetSwitch(automatic->on, setAutomatic_);
+                  row.set_sensitive(automatic->can_set);
+                });
+  if (!snapshot.agents || !snapshot.agents->known) {
+    may_.Show({}, {});
+    return;
+  }
+  const urnet::SidecarSupportAgents agents = *snapshot.agents;
   may_.Show({"write", "attach"}, [&](Row& row, size_t index) {
     const bool write = index == 0;
     const bool off = write ? agents.network_write_off : agents.network_attach_off;

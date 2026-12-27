@@ -413,6 +413,7 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
     // ...and a sidecar that was not there is looked for again
     sidecar_->SetForeground(windowVisible_);
     computeFeed_->SetShown(windowVisible_);
+    clockWatch_->SetShown(windowVisible_);
     // ...records a connection that is up, and a showing signed in asks about
     // the welcome back (once per run), then the product-updates prompt
     // (ReengageHost)
@@ -1923,6 +1924,7 @@ MainWindow::~MainWindow() {
   sections_.reset();
   signOut_.reset();
   computeFeed_.reset();
+  clockWatch_.reset();
   sidecar_.reset();
   // the Pro features controller's posts carry `this`: none lands after it
   CloseProFeatures();
@@ -2374,6 +2376,16 @@ void MainWindow::PushDeviceClock() {
     trayClockText_ = trayText;
     on_tray_clock(trayText);
   }
+  ShowClockLine();
+}
+
+void MainWindow::ShowClockLine() {
+  if (!shell_) return;
+  const device_clock::Notice& notice = deviceClock_.notice();
+  const int64_t ahead = notice.Shows() ? notice.skewMillis : signedIn_ ? sidecarClockAhead_ : 0;
+  const bool said = notice.Shows() && shell_->CurrentTag() == "connect";
+  shell_->SetClockLine(ahead == 0 || said ? std::string() : DeviceClockSentence(ahead),
+                       !DateTimeSettingsCommand().empty());
 }
 
 const std::vector<std::string>& MainWindow::DateTimeSettingsCommand() {
@@ -3214,6 +3226,7 @@ void MainWindow::BuildHome() {
   // Back up first, from the sign-out and account-deletion warnings
   accountPage_->on_back_up_bittensor_key = [this] { OpenEarningsKeyScreen(); };
   accountPage_->team_pages = [this] { return sections_ != nullptr; };
+  accountPage_->sections_host = [this]() -> const sidecar::Host* { return sidecar_.get(); };
   accountPage_->on_open_team = [this](const std::string& networkId) {
     if (!sections_) return;
     const auto claims = host_.ParseByJwt();
@@ -3296,8 +3309,10 @@ void MainWindow::BuildHome() {
   };
   // the windows tag->load mapping: each destination loads on selection (and
   // again on auth change, through ApplyAuthState)
+  shell_->on_clock_open = [this] { OpenDateTimeSettings(); };
   shell_->on_navigate = [this](const std::string& tag) {
     RefreshAccountSignIn();
+    ShowClockLine();
     // A destination's load must never take the window down: the SDK surface
     // throws urnet::Error on a no-session read, and the preview harness runs
     // with no session by design.
@@ -3351,6 +3366,11 @@ void MainWindow::BuildHome() {
   sidecar_->SetComputeBar(&computeBar_);
   computeBar_.open = [this](Gtk::Widget& bar) { OpenComputeBalance(bar); };
   computeFeed_ = std::make_unique<sidecar::ComputeBarFeed>(*sidecar_, computeBar_);
+  clockWatch_ = std::make_unique<sidecar::ClockWatch>(*sidecar_, [this](int64_t ahead) {
+    sidecarClockAhead_ = ahead;
+    ShowClockLine();
+  });
+  clockWatch_->SetShown(windowVisible_);
   deletedNetwork_ = std::make_unique<sidecar::account::DeletedNetworkPane>(
       *sidecar_, [this] { ShowDeletedNetwork(); });
   deletedNetwork_->SetShown(windowVisible_);

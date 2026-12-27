@@ -52,6 +52,20 @@ HomeShell::HomeShell() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   modeNotice_.set_wrap(true);
   modeNotice_.set_visible(false);
   contentColumn_.append(modeNotice_);
+  clockWords_.set_xalign(0);
+  clockWords_.set_wrap(true);
+  clockWords_.set_hexpand(true);
+  clockOpen_ = Gtk::make_managed<Gtk::Button>(T_("device_clock_settings", "Date and time"));
+  clockOpen_->add_css_class("flat");
+  clockOpen_->set_valign(Gtk::Align::CENTER);
+  clockOpen_->signal_clicked().connect([this] {
+    if (on_clock_open) on_clock_open();
+  });
+  clockLine_.add_css_class("ur-mode-notice");
+  clockLine_.append(clockWords_);
+  clockLine_.append(*clockOpen_);
+  clockLine_.set_visible(false);
+  contentColumn_.append(clockLine_);
 
   // Sized by the page on screen, not by the widest of the seven: a homogeneous
   // stack carried the Account page's wide-layout minimum (825) under every
@@ -350,6 +364,12 @@ void HomeShell::ApplyCompact(NavItem& item) {
 void HomeShell::SetModeNotice(const Glib::ustring& message) {
   modeNotice_.set_text(message);
   modeNotice_.set_visible(!message.empty());
+}
+
+void HomeShell::SetClockLine(const Glib::ustring& message, bool opensSettings) {
+  clockWords_.set_text(message);
+  clockOpen_->set_visible(opensSettings);
+  clockLine_.set_visible(!message.empty());
 }
 
 void HomeShell::SetStatusState(const Glib::ustring& word, const std::string& dotHex) {

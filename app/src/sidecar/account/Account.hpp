@@ -77,10 +77,13 @@ inline constexpr const char* kNameAddresses = "name_addresses";
 
 // The sites that the person signed in to.
 inline constexpr const char* kConnectedApps = "A5";
+// The applications that may use the account without asking each time.
+inline constexpr const char* kApplications = "applications";
 
 // Whom a public name lets in, "" for one that is not known.
 std::string BridgeAudience(const std::string& id);
 
+void AddApplications(Areas& areas);
 void AddConnectedApps(Areas& areas);
 void AddSetUp(Areas& areas);
 void AddRestore(Areas& areas);

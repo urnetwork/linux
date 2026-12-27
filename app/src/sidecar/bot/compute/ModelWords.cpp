@@ -279,7 +279,7 @@ std::string ModelMemberWords(const urnet::SidecarModelMember& member, bool named
   std::string from;
   if (!strength.empty()) {
     from = member.harness_measured ? DayOf(member.harness_measured_on)
-                                   : T_("models_default", "Default");
+                                   : T_("bot_harness_unmeasured", "Not yet measured");
   }
   return JoinFacts({named ? Shown(member.name) : std::string(), Shown(member.provider_name),
                     WithoutTier(member.tier_id, Shown(member.label)),

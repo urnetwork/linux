@@ -18,6 +18,7 @@ void AddNames(Areas& areas) {
 }  // namespace account
 
 void AddAccount(Areas& areas) {
+  account::AddApplications(areas);
   account::AddConnectedApps(areas);
   account::AddSetUp(areas);
   account::AddRestore(areas);

@@ -18,6 +18,7 @@
 
 using urnw::testing::wiring::Before;
 using urnw::testing::wiring::Contains;
+using urnw::testing::wiring::CountOf;
 using urnw::testing::wiring::FunctionBody;
 using urnw::testing::wiring::ReadCode;
 
@@ -57,7 +58,11 @@ UR_TEST(DeleteAccountSubscriptionsWiring_TheSheetOpensTheSdksController) {
 UR_TEST(DeleteAccountSubscriptionsWiring_ThePrimaryWaitsForTheCheck) {
   const std::string sheet = DeleteSheet();
   UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void Gate()"),
-                          "deleteButton_->set_sensitive(!deleting_ && !checking_ && !name_.empty() && typed == name_);"));
+                          "const bool named = !deleting_ && !checking_ && !name_.empty() && "
+                          "typed == name_;"));
+  // and while the sign-ins at other companies are read, or one still stands
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void Gate()"),
+                          "deleteButton_->set_sensitive(named && signIns_->can_delete());"));
   UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void Submit()"), "if (deleting_ || checking_ || name_.empty() ||"));
   const std::string apply =
       FunctionBody(sheet, "void ApplySubscriptions(const urnet::AccountDeletionSnapshot& snapshot)");
@@ -109,4 +114,17 @@ UR_TEST(DeleteAccountSubscriptionsWiring_TheCancelPageIsTheControllers) {
   UR_EXPECT_FALSE(Contains(page, "stripeCreateCustomerPortal"));
   UR_EXPECT_FALSE(Contains(page, "launchError->message"));
   UR_EXPECT_FALSE(Contains(sheet, "getSubscriptionDetails"));
+}
+
+// The sign-ins at other companies end before the account does: nothing else asks for the
+// deletion, and one that still stands holds it until the person goes on without it.
+UR_TEST(DeleteAccountSubscriptionsWiring_TheSignInsEndFirst) {
+  const std::string sheet = DeleteSheet();
+  const std::string submit = FunctionBody(sheet, "void Submit()");
+  UR_EXPECT_TRUE(Before(submit, "signIns_->can_delete()", "signIns_->End(goesAnyway_,"));
+  UR_EXPECT_TRUE(Before(submit, "if (mayDelete) {", "Commit();"));
+  UR_EXPECT_FALSE(Contains(submit, "networkDelete("));
+  UR_EXPECT_TRUE(Contains(FunctionBody(sheet, "void Commit()"), "host_.api().networkDelete("));
+  UR_EXPECT_TRUE(CountOf(sheet, "Commit();") == 1);
+  UR_EXPECT_TRUE(Contains(sheet, "signal_hide().connect([this] { signIns_->Close(); });"));
 }

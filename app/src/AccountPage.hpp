@@ -67,6 +67,7 @@
 #include "Ui.hpp"
 
 namespace urnw::sidecar {
+class Host;
 class ComputeBarSource;
 }
 
@@ -301,6 +302,9 @@ class AccountPage : public Gtk::Box {
   // it has the Team's pages now
   std::function<void(const std::string& networkId)> on_open_team;
   std::function<bool()> team_pages;
+  // The sections' host, whose sidecar ends the sign-ins at other companies before the
+  // account is deleted. Null before there is one
+  std::function<const sidecar::Host*()> sections_host;
   // The page of the readable copy, from the account-deletion warning, where team_pages
   std::function<void()> on_take_out;
   // The window asks a guest that has paid before the sign-out goes on, and

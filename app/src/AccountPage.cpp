@@ -50,6 +50,7 @@
 #include "Ui.hpp"
 #include "UrTheme.hpp"
 #include "sidecar/ComputeBar.hpp"
+#include "sidecar/account/DeleteSignIns.hpp"
 
 // The installed data dir (meson passes -DUR_PKGDATADIR); the fallback keeps
 // this TU self-contained the way SettingsPage.cpp's version stamp does.
@@ -2157,6 +2158,11 @@ class AccountDeleteSheet : public Gtk::Window {
     pageError_->set_visible(false);
     box->append(*pageError_);
 
+    // the sign-ins at other companies that end with the account, the sdk's: before Delete
+    // they are read, and with it they are ended first
+    signIns_ = Gtk::make_managed<sidecar::account::DeleteSignIns>([this] { Gate(); });
+    box->append(*signIns_);
+
     // the Teams that still need the person's signature, the sdk's (ApplyTeams): each with
     // what helps first. The deletion doesn't wait for it.
     teams_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
@@ -2213,7 +2219,20 @@ class AccountDeleteSheet : public Gtk::Window {
     deleteButton_ = Gtk::make_managed<Gtk::Button>(T_("delete_account_2", "Delete account"));
     deleteButton_->add_css_class("destructive-action");  // red IS the confirmation context
     deleteButton_->set_sensitive(false);
-    deleteButton_->signal_clicked().connect([this] { Submit(); });
+    deleteButton_->signal_clicked().connect([this] {
+      goesAnyway_ = false;
+      Submit();
+    });
+    // where a sign-in still stands, or couldn't be read
+    anywayButton_ = Gtk::make_managed<Gtk::Button>(
+        T_("delete_account_connections_anyway", "Delete anyway"));
+    anywayButton_->add_css_class("destructive-action");
+    anywayButton_->set_visible(false);
+    anywayButton_->signal_clicked().connect([this] {
+      goesAnyway_ = true;
+      Submit();
+    });
+    actions->append(*anywayButton_);
     actions->append(*deleteButton_);
     box->append(*actions);
 
@@ -2223,6 +2242,7 @@ class AccountDeleteSheet : public Gtk::Window {
     set_default_widget(*cancel_);
     // the subscriptions' controller lives while the sheet shows
     signal_hide().connect([this] { CloseSubscriptions(); });
+    signal_hide().connect([this] { signIns_->Close(); });
     // the account is gone and its sign-out comes: nothing is left to cancel
     signal_close_request().connect([this] { return erasing_; }, false);
   }
@@ -2238,6 +2258,8 @@ class AccountDeleteSheet : public Gtk::Window {
   std::function<void(const std::string& networkId)> on_open_team;
   // Opens the page of the readable copy, and leaves this sheet. Empty where there is none.
   std::function<void()> on_take_out;
+  // The sections' host, whose sidecar holds the sign-ins at other companies. Null for none.
+  std::function<const sidecar::Host*()> sections_host;
 
   // `keyNeedsBackup`: the network's one-tap key isn't backed up, and the
   // deletion warns, with Back up first.
@@ -2259,6 +2281,8 @@ class AccountDeleteSheet : public Gtk::Window {
     Gate();
     ReadName();
     OpenSubscriptions();
+    signIns_->Open(sections_host ? sections_host() : nullptr);
+    Gate();
     present();
   }
 
@@ -2312,7 +2336,10 @@ class AccountDeleteSheet : public Gtk::Window {
   void Gate() {
     const std::string typed = TrimSpace(confirm_->get_text().raw());
     // the subscriptions' warning comes before the confirmation
-    deleteButton_->set_sensitive(!deleting_ && !checking_ && !name_.empty() && typed == name_);
+    const bool named = !deleting_ && !checking_ && !name_.empty() && typed == name_;
+    deleteButton_->set_sensitive(named && signIns_->can_delete());
+    anywayButton_->set_visible(signIns_->can_delete_anyway());
+    anywayButton_->set_sensitive(named && signIns_->can_delete_anyway());
   }
 
   // Opens the sdk's AccountDeletionViewController on the Api, which checks
@@ -2553,6 +2580,7 @@ class AccountDeleteSheet : public Gtk::Window {
         TrimSpace(confirm_->get_text().raw()) != name_) {
       return;
     }
+    if (!(goesAnyway_ ? signIns_->can_delete_anyway() : signIns_->can_delete())) return;
     // ...and so is the SESSION (§7: the gate is IsLoggedIn() EVERYWHERE). This
     // modal outlives the session under it whenever the tray signs out or the
     // SDK's auth-invalid handler fires: name_ and the typed text are untouched
@@ -2567,8 +2595,28 @@ class AccountDeleteSheet : public Gtk::Window {
     }
     deleting_ = true;
     deleteButton_->set_sensitive(false);
+    anywayButton_->set_sensitive(false);
     error_->set_visible(false);
+    // no answer after the sheet closed: then nothing is deleted
+    signIns_->End(goesAnyway_, [this](bool mayDelete) {
+      if (mayDelete) {
+        Commit();
+        return;
+      }
+      // what still stands is said over the buttons
+      deleting_ = false;
+      Gate();
+    });
+  }
 
+  // The deletion itself, once no sign-in stands in its way.
+  void Commit() {
+    // the sign-in may have gone meanwhile
+    if (!CanAct()) {
+      deleting_ = false;
+      ApplyName(AccountFieldState::NoSession, {});
+      return;
+    }
     auto epoch = epoch_;
     const uint64_t seen = *epoch_;
     // 20 s. A destructive modal that never answers is the worst hang on this
@@ -2639,6 +2687,7 @@ class AccountDeleteSheet : public Gtk::Window {
   void Erase() {
     erasing_ = true;
     deleteButton_->set_sensitive(false);
+    anywayButton_->set_sensitive(false);
     backUpFirst_->set_sensitive(false);
     takeOut_->set_sensitive(false);
     cancel_->set_sensitive(false);
@@ -2660,6 +2709,9 @@ class AccountDeleteSheet : public Gtk::Window {
   Gtk::Entry* confirm_ = nullptr;
   Gtk::Label* error_ = nullptr;
   Gtk::Button* deleteButton_ = nullptr;
+  Gtk::Button* anywayButton_ = nullptr;
+  bool goesAnyway_ = false;  // the press was Delete anyway
+  sidecar::account::DeleteSignIns* signIns_ = nullptr;
   Gtk::Button* cancel_ = nullptr;
   Gtk::Label* keyWarning_ = nullptr;
   Gtk::Button* backUpFirst_ = nullptr;
@@ -5021,6 +5073,7 @@ void AccountPage::ShowDeleteAccountSheet() {
   }
   // the Team's pages come and go with the shell's sections
   deleteSheet_->on_open_team = team_pages && team_pages() ? on_open_team : nullptr;
+  deleteSheet_->sections_host = sections_host;
   deleteSheet_->on_take_out = nullptr;
   if (team_pages && team_pages() && on_take_out)
     deleteSheet_->on_take_out = [this] {

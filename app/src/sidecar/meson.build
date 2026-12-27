@@ -5,6 +5,7 @@ sidecar_sources = files(
   'Areas.cpp',
   'CodeText.cpp',
   'ComputeBar.cpp',
+  'ClockWatch.cpp',
   'ComputeBarFeed.cpp',
   'HandedFile.cpp',
   'Host.cpp',

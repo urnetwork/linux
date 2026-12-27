@@ -69,6 +69,7 @@
 #include "UpgradeSheet.hpp"
 #include "UrMotion.hpp"
 #include "sidecar/ComputeBar.hpp"
+#include "sidecar/ClockWatch.hpp"
 #include "sidecar/ComputeBarFeed.hpp"
 #include "sidecar/Host.hpp"
 #include "sidecar/ScreenWindow.hpp"
@@ -329,6 +330,11 @@ class MainWindow : public Gtk::ApplicationWindow {
   void ApplyDeviceClock(bool turnedWrongOnStall);
   // The message's words and the page's view of them, from the tracker.
   void PushDeviceClock();
+  // The same over every other tab, also while the sidecar alone knows of it. The Connect
+  // page says it itself, so it is never there twice.
+  void ShowClockLine();
+  std::unique_ptr<sidecar::ClockWatch> clockWatch_;
+  int64_t sidecarClockAhead_ = 0;
   // A tap on the message: the desktop's date and time settings
   // (device_clock::SettingsCommand), outside the GUI's scope.
   void OpenDateTimeSettings();

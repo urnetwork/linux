@@ -659,12 +659,16 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     const bool saving = shown_->act_id == urnet::SidecarStorageActCap;
     capUsed_->set_text(
         Format(T_("storage_used_now", "{} used now"), SizeInSentence(part.used_byte_count)));
-    const std::vector<int64_t> choices = ValuesOf(part.cap_choices);
+    std::vector<int64_t> choices = ValuesOf(part.cap_choices);
+    if (part.has_usual_cap) choices.insert(choices.begin(), urnet::SidecarStorageCapUsual);
     std::vector<std::string> keys;
     for (const int64_t size : choices) keys.push_back(std::to_string(size));
     sizes_.Show(keys, [this, &choices, saving](Row& row, size_t index) {
       const int64_t size = choices[index];
-      row.SetTitle(size == 0 ? std::string(T_("storage_cap_none", "No cap")) : Size(size));
+      row.SetTitle(size == urnet::SidecarStorageCapUsual
+                       ? std::string(T_("storage_cache_default", "The usual size"))
+                   : size == 0 ? std::string(T_("storage_cap_none", "No cap"))
+                               : Size(size));
       row.SetChoice(size == chosen_);
       row.OnPress([this, size] {
         chosen_ = size;

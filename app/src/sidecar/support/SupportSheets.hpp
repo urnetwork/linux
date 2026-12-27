@@ -104,13 +104,18 @@ class BundleSheet : public LiveSheet {
 // What the person's agents may do here (COMPUTE 28.6).
 class AgentsSheet : public LiveSheet {
  public:
-  AgentsSheet(Gtk::Widget& over, Asks ask, std::function<void()> left);
-  void Show(const Snapshot& snapshot);
+  using Automatic = urnet::SidecarSupportAutomaticSnapshot;
+  AgentsSheet(Gtk::Widget& over, Asks ask, std::function<void(bool on)> setAutomatic,
+              std::function<void()> left);
+  // `automatic`: the reports that go by themselves, where the switch shows here.
+  void Show(const Snapshot& snapshot, const std::optional<Automatic>& automatic);
 
  private:
   const Asks ask_;
+  const std::function<void(bool on)> setAutomatic_;
   Gtk::Label error_;
   KeyedGroup may_;
+  KeyedGroup reports_;
   Foot foot_;
 };
 
