@@ -5290,6 +5290,7 @@ publish_name_asking
 publish_name_domain
 publish_name_domain_add
 publish_name_domain_role
+publish_name_domain_sign_in
 publish_name_domain_unread
 publish_name_empty
 publish_name_ended_certificate

@@ -24675,10 +24675,10 @@ msgctxt "models_search_engine_team_off"
 msgid "Your team doesn't allow searches with {}."
 msgstr "ทีมของคุณไม่อนุญาตให้ค้นหาด้วย {}"
 
-#. Settings of the bot's models, the row that says which company web searches go to. Under a company, {provider}, whose privacy tier the person or their team turned off on the page Who can read your work: no search goes to it.
+#. Settings of the bot's models, the row that says which company web searches go to. Under a company whose privacy tier the person or their team turned off, so that no search goes to it. {tier} is that tier's name, as in 'Off while Not private is off'. 'Who can read your work' is the name of the page with the tiers' switches (model_tiers_title).
 msgctxt "models_search_engine_tier_off"
-msgid "{} gets no searches while its privacy tier is off."
-msgstr "{} จะไม่ได้รับการค้นหาใด ๆ ขณะที่ระดับความเป็นส่วนตัวของรายนี้ปิดอยู่"
+msgid "Off while {} is off. The setting is in Who can read your work."
+msgstr "ปิดอยู่ตราบใดที่ “{}” ปิดอยู่ การตั้งค่านี้อยู่ใน “ใครอ่านงานของคุณได้บ้าง”"
 
 #. The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.
 msgctxt "models_seller_prices"

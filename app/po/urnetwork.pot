@@ -25083,9 +25083,9 @@ msgctxt "models_search_engine_team_off"
 msgid "Your team doesn't allow searches with {}."
 msgstr ""
 
-#. Settings of the bot's models, the row that says which company web searches go to. Under a company, {provider}, whose privacy tier the person or their team turned off on the page Who can read your work: no search goes to it.
+#. Settings of the bot's models, the row that says which company web searches go to. Under a company whose privacy tier the person or their team turned off, so that no search goes to it. {tier} is that tier's name, as in 'Off while Not private is off'. 'Who can read your work' is the name of the page with the tiers' switches (model_tiers_title).
 msgctxt "models_search_engine_tier_off"
-msgid "{} gets no searches while its privacy tier is off."
+msgid "Off while {} is off. The setting is in Who can read your work."
 msgstr ""
 
 #. The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.
@@ -30782,6 +30782,11 @@ msgstr ""
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, under the domain. Owner and Admin are roles in a Team.
 msgctxt "publish_name_domain_role"
 msgid "Only an Owner or Admin can use the network’s own domains."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, under the domain, with the button Sign in: this app has no sign-in to the network’s account.
+msgctxt "publish_name_domain_sign_in"
+msgid "To use your own domain, sign in to your account again."
 msgstr ""
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, under the domain, with Retry.
