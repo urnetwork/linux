@@ -30,8 +30,8 @@ std::string AgentUpTo(const std::string& limit);
 // agreed to, and are shown whole.
 std::string AgentCant(const std::string& person, const std::string& device);
 std::string AgentCantYours();
-// That a request is answered on another device: which, where that is known.
-std::string AgentAnsweredElsewhere(const std::string& device);
+// That it is done on another device alone: which, where that is known.
+std::string AgentOnlyOn(const std::string& device);
 // Why it was not done, or that nobody knows yet. "" for "".
 std::string AgentAccessError(const std::string& errorId, const std::string& answeredOn);
 // What came of one act. "" for one that the page itself shows.

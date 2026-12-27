@@ -67,11 +67,11 @@ std::string AgentCantYours() {
             "sessions run later. You read its answer first and decide whether they get it.");
 }
 
-std::string AgentAnsweredElsewhere(const std::string& device) {
-  return device.empty()
-             ? std::string(T_("bot_run_request_elsewhere",
-                              "This can be answered on another device"))
-             : Format(T_("bot_run_answer_on_one", "Answer on {}"), InSentence(OneLineOf(device)));
+std::string AgentOnlyOn(const std::string& device) {
+  return device.empty() ? std::string(T_("bot_run_request_elsewhere",
+                                         "This can be answered on another device"))
+                        : Format(T_("repo_access_error_elsewhere", "This can only be done on {}."),
+                                 InSentence(OneLineOf(device)));
 }
 
 std::string AgentAccessError(const std::string& errorId, const std::string& answeredOn) {

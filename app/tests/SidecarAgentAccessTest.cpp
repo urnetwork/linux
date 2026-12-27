@@ -96,6 +96,8 @@ UR_TEST(SidecarAgentAccess_AnotherDeviceOnlySaysWhere) {
   UR_EXPECT_TRUE(wiring::Contains(own, "ShowAnswers(manages ? ValuesOf(page->answers)"));
   UR_EXPECT_TRUE(wiring::Contains(own, "people = manages ? ValuesOf(page->access)"));
   UR_EXPECT_TRUE(wiring::Contains(own, "can = page && page->can_manage && page->can_show;"));
+  const std::string shown = wiring::FunctionBody(own, "void AgentAccess::ShowShown(");
+  UR_EXPECT_TRUE(wiring::Before(shown, "account::AgentOnlyOn(", "row.SetSwitch("));
 }
 
 // No way in but the pages: neither a link, a menu, a notification nor a tool has one of the

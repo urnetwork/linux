@@ -307,7 +307,7 @@ void RunHead::ShowOpen() {
 void RunHead::ShowAgents() {
   agents_.mark->set_visible(counted_ && !wide_);
   if (!counted_) {
-    SetPill(agents_, T_("support_agents", "Your agents"));
+    SetPill(agents_, T_("bot_feed_title", "Active sessions"));
     return;
   }
   const std::string words = wide_ ? Format(TN_("bot_harnesses_sessions", "{} session",

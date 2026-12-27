@@ -51,9 +51,14 @@ std::string GivenText(const Agent& agent) {
 std::string StateText(const Agent& agent) {
   const std::string& id = agent.state_id;
   if (id == urnet::SidecarTeamAgentOwn) return T_("bot_file_yours", "Yours");
-  if (id == urnet::SidecarTeamAgentWaiting)
-    return Format(T_("repo_access_waiting", "You asked. It can be answered until {}."),
-                  InSentence(DayAndTime(agent.answer_until_millis)));
+  if (id == urnet::SidecarTeamAgentWaiting) {
+    const std::string asked = Format(
+        T_("repo_access_waiting", "You asked. It can be answered until {}."),
+        InSentence(DayAndTime(agent.answer_until_millis)));
+    // who asks for more keeps what they have until the answer
+    const std::string given = agent.can_open ? GivenText(agent) : std::string();
+    return given.empty() ? asked : given + "\n" + asked;
+  }
   if (id == urnet::SidecarTeamAgentApproved)
     return T_("repo_access_approved", "Approved. It opens here in a moment.");
   if (id == urnet::SidecarTeamAgentAllowed) return GivenText(agent);

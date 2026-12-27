@@ -74,11 +74,18 @@ void AgentAccess::Show(const Snapshot* snapshot) {
 // cost no limit holds, or the team's rules.
 void AgentAccess::ShowShown(const Page* page) {
   const bool can = page && page->can_manage && page->can_show;
-  shown_.Show(can ? std::vector<std::string>{"shown"} : std::vector<std::string>{},
+  const bool elsewhere = page && !page->can_manage;
+  shown_.Show(can         ? std::vector<std::string>{"shown"}
+              : elsewhere ? std::vector<std::string>{"elsewhere"}
+                          : std::vector<std::string>{},
               [&](Row& row, size_t) {
                 row.SetTitle(T_("agent_access_for_team", "Show this session to the team"));
                 row.ShowWhole();
                 row.SetNoteLines(-1);
+                if (elsewhere) {
+                  row.SetNote(account::AgentOnlyOn(page->answered_on_name));
+                  return;
+                }
                 row.SetNote(page->shown
                                 ? T_("agent_access_for_team_on",
                                      "Your team sees its name and the device it runs on. "
@@ -91,14 +98,14 @@ void AgentAccess::ShowShown(const Page* page) {
                 row.SetBusy(page->is_changing);
               });
   std::string said;
-  if (page && !page->can_manage) {
-    said = account::AgentAnsweredElsewhere(page->answered_on_name);
-  } else if (page && !page->can_show && page->show_reason_id == urnet::SidecarAgentShowHarness) {
+  if (page && !elsewhere && !page->can_show &&
+      page->show_reason_id == urnet::SidecarAgentShowHarness) {
     said = Format(T_("agent_access_for_team_harness",
                      "A session of {} can't be shared yet, because what a teammate's tasks "
                      "cost there can't be limited."),
                   InSentence(account::OneLineOf(page->harness_name)));
-  } else if (page && !page->can_show && page->show_reason_id == urnet::SidecarAgentShowClosed) {
+  } else if (page && !elsewhere && !page->can_show &&
+             page->show_reason_id == urnet::SidecarAgentShowClosed) {
     said = account::AgentAccessError(urnet::SidecarTeamAgentErrorRules, {});
   }
   said_->set_text(said);
