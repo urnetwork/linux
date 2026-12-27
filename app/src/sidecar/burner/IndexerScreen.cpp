@@ -254,6 +254,9 @@ class IndexerScreen : public Screen {
     read_ = Gtk::make_managed<ReadBox>(*page_, 4);
     read_->OnRetry([this] { Refresh(); });
     column().AddBlock(*read_);
+    off_ = Gtk::make_managed<MessageCard>();
+    off_->set_visible(false);
+    column().AddCard(*off_);
     unknown_ = Gtk::make_managed<MessageCard>();
     // never offers another: a person could buy a second one
     unknown_->Say(T_("burner_indexer_unknown", "Couldn’t check for an indexer"),
@@ -280,10 +283,22 @@ class IndexerScreen : public Screen {
       store_.Drop();
       keeper_.Drop();
       review_.Drop();
+      off_->set_visible(false);
       read_->Show(ViewOf(std::nullopt, {}));
       return;
     }
     held_ = *snapshot;
+    // without mail there is nothing to receive or search, whatever the read says
+    if (snapshot->mail_off) {
+      store_.Drop();
+      keeper_.Drop();
+      review_.Drop();
+      read_->set_visible(false);
+      ShowOff();
+      return;
+    }
+    off_->set_visible(false);
+    read_->set_visible(true);
     ReadWords words;
     words.empty = T_("burner_indexer_unknown", "Couldn’t check for an indexer");
     words.failed = T_("burner_indexer_unknown", "Couldn’t check for an indexer");
@@ -299,6 +314,27 @@ class IndexerScreen : public Screen {
   }
 
  private:
+  // The network's mail is off, and who can turn it on.
+  void ShowOff() {
+    const bool turnedOff = held_.mail_turned_off;
+    std::string text = turnedOff ? T_("burner_mail_turned_off",
+                                      "An Owner or Admin turned off mail for this network.")
+                                 : T_("burner_mail_off", "Mail isn’t on for this network yet");
+    std::optional<Action> act;
+    if (held_.mail_off_ask == urnet::SidecarBurnerAskSetUp) {
+      act = Action{turnedOff ? T_("burner_mail_turn_on_again", "Turn on mail again")
+                             : T_("burner_records_enable", "Turn on mail"),
+                   [this] { context().open(Route{place::kRecords}); }};
+    } else if (held_.mail_off_ask == urnet::SidecarBurnerAskAdmin) {
+      text += "\n";
+      text += turnedOff
+                  ? T_("burner_mail_turned_off_ask", "An Owner or Admin can turn it on again.")
+                  : T_("burner_mail_off_ask", "An Owner or Admin can turn it on.");
+    }
+    off_->Say(text, act);
+    off_->set_visible(true);
+  }
+
   void Act(std::function<void(const Indexer&)> act) {
     if (indexer_) indexer_->Act(std::move(act));
   }
@@ -736,6 +772,7 @@ class IndexerScreen : public Screen {
   IndexerSnapshot held_;
   Column* page_ = nullptr;
   ReadBox* read_ = nullptr;
+  MessageCard* off_ = nullptr;
   MessageCard* unknown_ = nullptr;
   Column* setup_ = nullptr;
   Gtk::Label* receiver_ = nullptr;
