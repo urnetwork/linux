@@ -9,8 +9,10 @@
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/account/AgentAccessWords.hpp"
 #include "sidecar/account/RepoAccessWords.hpp"
 #include "sidecar/account/TeamWords.hpp"
+#include "sidecar/bot/BotLink.hpp"
 #include "sidecar/settings/ApprovalLines.hpp"
 #include "sidecar/settings/ApprovalWords.hpp"
 #include "sidecar/settings/Settings.hpp"
@@ -49,6 +51,11 @@ bool IsTainted(const Field& field) {
 // What the item warns of. What one of its events warns of stands with the event.
 std::vector<ApprovalSentence> WarningsOf(const Detail& detail) {
   std::vector<ApprovalSentence> warnings = ApprovalSentencesOf(detail.warnings);
+  if (detail.agent && detail.agent->agent_name.empty())
+    warnings.insert(warnings.begin(),
+                    ApprovalSentence{T_("agent_access_agent_unknown",
+                                        "This device doesn't know this session"),
+                                     {}});
   const auto& fields = ValuesOf(detail.fields);
   if (std::any_of(fields.begin(), fields.end(), IsTainted)) {
     warnings.insert(
@@ -142,10 +149,70 @@ std::vector<ApprovalSentence> ReplacesOf(const Access& access) {
   return sentences;
 }
 
+using SessionAsk = urnet::SidecarApprovalAgent;
+
+// A teammate's request for one of the person's sessions. What it asks is `detail.agent`:
+// without that there is nothing to say yes to.
+bool AsksSession(const Detail& detail) {
+  return detail.kind_id == urnet::SidecarApprovalKindAgentRequest ||
+         detail.action_id == urnet::SidecarApprovalKindAgentRequest;
+}
+
+// Whether one of the request's own lines says what the page says better.
+bool SaysSession(const Detail& detail, const Field& field) {
+  if (!detail.agent) return false;
+  if (field.label_id == urnet::SidecarApprovalFieldAccess)
+    return !account::AgentLevelText(detail.agent->level_id).empty();
+  if (field.label_id == urnet::SidecarApprovalFieldUntil) return detail.agent->until_millis > 0;
+  return field.label_id == urnet::SidecarApprovalFieldReason && !detail.agent->reason.empty();
+}
+
+// What a teammate asks for in a session: yes or no to all of it. The reason is their own
+// words, never a link.
+void AddSession(std::vector<ApprovalLine>& lines, const SessionAsk& agent) {
+  AddLine(lines, T_("agent_access_agent", "Session"), Name(agent.agent_name));
+  const std::string level = account::AgentLevelText(agent.level_id);
+  AddLine(lines, T_("approval_field_access", "Access"),
+          level.empty() ? Name(agent.level_id) : level);
+  if (!agent.limit_text.empty()) {
+    ApprovalLine limit{T_("agent_access_limit", "Spending limit"),
+                       {ApprovalLine::Value{Name(agent.limit_text)},
+                        ApprovalLine::Value{T_("agent_access_limit_note_yours",
+                                               "Only AI models that you pay for by use cost "
+                                               "money here. Models on your plans aren't used "
+                                               "for them.")}}};
+    limit.under = true;
+    lines.push_back(std::move(limit));
+  }
+  AddLine(lines, T_("approval_field_until", "Until"),
+          agent.until_millis > 0 ? account::DayAndTime(agent.until_millis) : std::string());
+  if (agent.reason.empty()) return;
+  ApprovalLine reason{T_("approval_field_reason", "Reason"),
+                      {ApprovalLine::Value{"“" + Name(agent.reason) + "”"}}};
+  reason.under = true;
+  lines.push_back(std::move(reason));
+}
+
+// What stands directly over Approve: what they have now, which it ends, and what the session
+// does and doesn't do for them. The second only a look alone goes without.
+std::vector<ApprovalSentence> SessionTermsOf(const SessionAsk& agent) {
+  std::vector<ApprovalSentence> terms;
+  if (agent.replaces)
+    terms.push_back({Format(T_("agent_access_replaces_theirs",
+                               "They have access until {}. If you approve, the new access "
+                               "replaces it."),
+                            InSentence(account::DayAndTime(agent.replaces_until_millis))),
+                     {}});
+  if (agent.level_id != urnet::SidecarAgentLevelLook)
+    terms.push_back({account::AgentCantYours(), {}});
+  return terms;
+}
+
 // What the request holds, between what it is and how it came.
 std::vector<ApprovalLine> AboutOf(const Detail& detail) {
   std::vector<ApprovalLine> lines;
   if (IsNamed(detail)) AddAccess(lines, *detail.access);
+  if (detail.agent) AddSession(lines, *detail.agent);
   AddLine(lines, T_("approval_field_act", "Action"),
           UnnamedApprovalAct(detail.kind_id, detail.action_id));
   if (detail.template_ || detail.use_count > 1)
@@ -153,7 +220,9 @@ std::vector<ApprovalLine> AboutOf(const Detail& detail) {
   ApprovalFields fields = detail.fields;
   if (fields)
     fields->erase(std::remove_if(fields->begin(), fields->end(),
-                                 [&](const Field& field) { return SaysAccess(detail, field); }),
+                                 [&](const Field& field) {
+                                   return SaysAccess(detail, field) || SaysSession(detail, field);
+                                 }),
                   fields->end());
   for (ApprovalLine& line : LinesOf(fields, false, OfCalendar(detail)))
     lines.push_back(std::move(line));
@@ -161,7 +230,11 @@ std::vector<ApprovalLine> AboutOf(const Detail& detail) {
     AddLine(lines, T_("approval_field_confirm", "Confirmation"),
             T_("other_device_presence_required", "Presence check required"));
   }
-  AddLine(lines, T_("device", "Device"), Name(detail.device_name));
+  // who asks stands in the first line, but where the session has no name to say there
+  const std::string person = detail.agent && detail.agent->agent_name.empty()
+                                 ? Name(detail.agent->person_name)
+                                 : std::string();
+  AddLine(lines, T_("device", "Device"), JoinFacts({person, Name(detail.device_name)}));
   if (detail.at_millis)
     AddLine(lines, T_("approval_field_raised", "Requested"), AgoText(detail.at_millis));
   return lines;
@@ -216,6 +289,15 @@ std::string RequestOf(const Detail& detail) {
     add(access.one_device ? "one" : "all");
     add(ApprovalDigest(ReplacesOf(access)));
   }
+  if (detail.agent) {
+    const SessionAsk& agent = *detail.agent;
+    for (const std::string& part : {agent.agent_name, agent.person_name, agent.device_name,
+                                    agent.level_id, agent.limit_text, agent.reason})
+      add(part);
+    add(std::to_string(agent.until_millis));
+    add(agent.replaces_level_id);
+    add(ApprovalDigest(SessionTermsOf(agent)));
+  }
   for (const auto& event : ValuesOf(detail.events)) {
     add(event.operation_id);
     add(event.title);
@@ -236,6 +318,8 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     head().AddCard(outcome_);
     head().AddCard(toConfirm_);
     if (planRequests) head().AddBlock(*planRequests(*this, this->context()));
+    // what a session answered a teammate, over the requests: its own page has all of it
+    head().AddCard(answers_);
     head().AddBlock(read());
     list().MakeCards([this](Row& row, const Item& item) {
       row.SetTitle(ApprovalTitle(item.kind_id, item.action_id));
@@ -282,6 +366,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
                     T_("approvals_failed", "Couldn’t load approvals.")};
     words.emptyMustBeNew = true;
     ShowRows(snapshot, words);
+    ShowAnswers(snapshot);
     // the one request that the page was opened for, once; one that went meanwhile is told of
     if (snapshot && snapshot->read && WasRead(*snapshot->read) &&
         !std::exchange(started_, true) && !route().argument.empty())
@@ -326,6 +411,29 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
                          snapshot->outcome_alarm_id + "/" + snapshot->outcome_device_key});
   }
 
+  // One row for each answer that waits for the person's word. It opens the session's page,
+  // where the whole answer is read before it goes out: nothing is sent from here.
+  void ShowAnswers(const Snapshot* snapshot) {
+    static const std::vector<urnet::SidecarTeamAgentWaitingAnswer> none;
+    const auto& answers = snapshot ? ValuesOf(snapshot->answers) : none;
+    std::vector<std::string> keys;
+    for (const auto& answer : answers) keys.push_back(answer.id);
+    answers_.Show(keys, [&](Row& row, size_t at) {
+      const auto& answer = answers[at];
+      row.ShowWhole();
+      row.SetTitle(Format(T_("agent_access_answer_ready", "{0} has an answer for {1}"),
+                          InSentence(account::OneLineOf(answer.agent_name)),
+                          account::AgentPerson(answer.person_name, {})));
+      row.SetGo();
+      row.OnPress(
+          [this, name = answer.agent_name] { context().open(bot::AgentRoute(name)); });
+    });
+    // "Nothing waits" is not so then
+    if (!answers.empty() && snapshot->read &&
+        snapshot->read->state == urnet::SidecarReadEmpty)
+      read().set_visible(false);
+  }
+
   void ShowDetail(const Detail& detail, const std::string& deciding) {
     const bool idle = deciding.empty();
     std::vector<ApprovalSentence> meanings = ApprovalSentencesOf(detail.meanings);
@@ -335,6 +443,13 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
                               InSentence(AsksOf(*detail.access)),
                               InSentence(Name(detail.access->project_name))),
                        {}});
+    if (detail.agent && !detail.agent->agent_name.empty())
+      meanings.insert(
+          meanings.begin(),
+          {Format(T_("agent_access_wants", "{0} asks to use your session {1}"),
+                  account::AgentPerson(detail.agent->person_name, detail.agent->device_name),
+                  InSentence(account::OneLineOf(detail.agent->agent_name))),
+           {}});
     meanings_.Show(meanings);
     warnings_.Show(WarningsOf(detail));
     about_.Show(AboutOf(detail));
@@ -476,6 +591,8 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
   void ShowDecisions(const Detail& detail, const std::string& deciding) {
     const bool idle = deciding.empty();
     const int64_t version = detail.version;
+    // a request for a session whose facts aren't there takes no yes, whatever else is said of it
+    const bool offers = detail.offers_approve && (!AsksSession(detail) || detail.agent);
     const FootButton deny{ButtonKind::Secondary,
                           {T_("bot_run_deny", "Deny"),
                            [this, version] { Decide(version, urnet::SidecarDecisionDeny); }, false,
@@ -500,14 +617,14 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     if (detail.can_revoke) {
       if (detail.can_deny) {
         buttons.push_back(deny);
-      } else if (detail.offers_approve) {
+      } else if (offers) {
         buttons.push_back(approve);
         buttons.back().kind = ButtonKind::Secondary;
       }
       buttons.push_back(revoke);
     } else {
       if (detail.can_deny) buttons.push_back(deny);
-      if (detail.offers_approve) buttons.push_back(approve);
+      if (offers) buttons.push_back(approve);
     }
     std::vector<ApprovalSentence> reasons = ApprovalReasonsOf(detail);
     // the buttons stay what they are: whether it can be decided is the core's
@@ -516,6 +633,10 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     if (detail.access && detail.offers_approve) {
       std::vector<ApprovalSentence> replaces = ReplacesOf(*detail.access);
       reasons.insert(reasons.begin(), replaces.begin(), replaces.end());
+    }
+    if (detail.agent && offers) {
+      std::vector<ApprovalSentence> terms = SessionTermsOf(*detail.agent);
+      reasons.insert(reasons.begin(), terms.begin(), terms.end());
     }
     // the system's prompt, which follows Approve, has the same code
     if (detail.asks_unlock && detail.offers_approve) {
@@ -553,6 +674,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
   int64_t shown_ = 0;  // the open item's version, 0 for none
   MessageCard outcome_;
   ToConfirmRow toConfirm_;
+  KeyedGroup answers_;  // of the person's sessions, for teammates
   MessageCard innerOutcome_;
   ApprovalSentences meanings_;
   ApprovalSentences warnings_{true};
@@ -880,6 +1002,42 @@ void AddPreviews(Areas& areas) {
   access.replaces_access_id = urnet::SidecarAccessWriter;
   access.replaces_until_millis = 0;
   add("approval-access-replaces", asks);
+
+  Snapshot session = Sample(5);
+  session.detail = SampleDetail(urnet::SidecarApprovalKindAgentRequest,
+                                urnet::SidecarApprovalKindAgentRequest);
+  session.detail->device_name = "ana-laptop";
+  auto& wants = session.detail->agent.emplace();
+  wants.agent_name = "site-pages";
+  wants.person_name = "ana@example.com";
+  wants.device_name = "ana-laptop";
+  wants.level_id = urnet::SidecarAgentLevelLook;
+  wants.until_millis = 1'798'300'000'000;
+  wants.reason = "I wait for the new page.\nSee https://example.com/ first.";
+  add("approval-session", session);
+  wants.level_id = urnet::SidecarAgentLevelPrompt;
+  wants.limit_text = "$10.00";
+  add("approval-session-tasks", session);
+  wants.replaces = true;
+  wants.replaces_level_id = urnet::SidecarAgentLevelLook;
+  wants.replaces_until_millis = 1'798'200'000'000;
+  add("approval-session-replaces", session);
+  wants.agent_name.clear();
+  add("approval-session-unknown", session);
+  Snapshot answers = Sample(2);
+  answers.answers.emplace();
+  for (const char* id : {"a1", "a2"}) {
+    urnet::SidecarTeamAgentWaitingAnswer answer;
+    answer.id = id;
+    answer.agent_name = "site-pages";
+    answer.person_name = id == std::string("a1") ? "ana@example.com" : "";
+    answers.answers->push_back(answer);
+  }
+  add("approvals-answers", answers);
+  answers.rows.reset();
+  answers.list.reset();
+  answers.read = SampleRead<urnet::SidecarReadState>("empty");
+  add("approvals-answers-alone", answers);
 
   Snapshot retired = Sample(5);
   retired.rows->front().retired = true;

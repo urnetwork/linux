@@ -29,6 +29,7 @@ std::string ApprovalActWords(std::string_view action) {
   if (action == "dns_delete") return T_("approval_act_dns_delete", "Delete a DNS record");
   if (action == "mail_send") return T_("approval_act_mail_send", "Send an email");
   if (action == "access_request") return T_("approval_act_access_request", "Access request");
+  if (action == "agent_request") return T_("approval_act_agent_request", "Session request");
   if (action == "payment") return T_("approval_act_payment", "Make a payment");
   if (action == "restore") return T_("approval_act_restore", "Restore files");
   if (action == "mail_tls_unauthenticated")
@@ -74,6 +75,7 @@ std::string ApprovalTitle(const std::string& kind, const std::string& action) {
   if (kind == "recovery_unseen")
     return T_("approval_kind_recovery_unseen", "Device added by recovery");
   if (kind == "access_request") return T_("approval_act_access_request", "Access request");
+  if (kind == "agent_request") return T_("approval_act_agent_request", "Session request");
   if (kind == "revocation_proposal")
     return T_("approval_kind_revocation_proposal", "Device removal needs your signature");
   if (kind == "admissions_near_cap")
