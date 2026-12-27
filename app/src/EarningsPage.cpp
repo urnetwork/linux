@@ -39,6 +39,7 @@
 #include "Top200SignSheet.hpp"
 #include "UrTheme.hpp"
 #include "WalletBridgeRoute.hpp"
+#include "sidecar/Kit.hpp"
 
 namespace urnw {
 // Claim now's codes for a call whose outcome is unknown, or that ran nothing,
@@ -4548,13 +4549,21 @@ void EarningsPage::RebuildHistory() {
 }
 
 void EarningsPage::RebuildLeaderboard() {
+  constexpr int kRowMenuWidth = 40;
   RemoveAllChildren(*leaderboardRows_);
   const std::vector<int> weights{1, 5, 2};
-  leaderboardRows_->append(*kit::MakePaneTableHeader(
+  auto* header = kit::MakePaneTableHeader(
       weights,
       {T_("current_ranking", "Current Ranking"), T_("network", "Network"),
        T_("net_provided", "Net Provided")},
-      2));
+      2);
+  // over the rows' menus, and as wide
+  if (auto* line = dynamic_cast<Gtk::Box*>(header)) {
+    auto* room = Gtk::make_managed<Gtk::Box>();
+    room->set_size_request(kRowMenuWidth, -1);
+    line->append(*room);
+  }
+  leaderboardRows_->append(*header);
   int rank = 0;
   for (const auto& earner : leaderboard_) {
     ++rank;
@@ -4574,6 +4583,21 @@ void EarningsPage::RebuildLeaderboard() {
         cell->add_css_class("ur-value-on");
       }
       row.root->add_css_class("ur-earn-own-row");
+    }
+    if (auto* line = dynamic_cast<Gtk::Box*>(row.cells.back()->get_parent())) {
+      auto* room = Gtk::make_managed<Gtk::Box>();
+      room->set_size_request(kRowMenuWidth, -1);
+      if (!isOwn && !masked) {
+        auto* menu = sidecar::MakeMenuButton(
+            {{T_("name_report", "Report this name"), [this, name = earner.network_name] {
+                if (on_report_name) on_report_name(name);
+              }}});
+        menu->set_hexpand(true);
+        menu->set_halign(Gtk::Align::END);
+        menu->set_valign(Gtk::Align::CENTER);
+        room->append(*menu);
+      }
+      line->append(*room);
     }
     leaderboardRows_->append(*row.root);
   }

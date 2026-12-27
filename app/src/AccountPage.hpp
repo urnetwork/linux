@@ -286,6 +286,12 @@ class AccountPage : public Gtk::Box {
   // the Custom domain row, there while the sdk lists it for this network: a Team's stands in
   // Team
   std::function<void()> on_open_domains;
+  // The page of the network's name, from its row; the form that changes the name stays here.
+  std::function<void()> on_open_name;
+  void EditName() { OpenNameEditor(); }
+  void ShowNewName(const std::string& name) { ApplyNetworkName(name); }
+  // Over everything of the page: somebody claims the network's name.
+  void SetNameBanner(Gtk::Widget& banner);
   void SetDomainsRow(bool shown);
   // Back up first, from the sign-out and account-deletion warnings: the window
   // opens Earnings on the one-tap key's Key screen

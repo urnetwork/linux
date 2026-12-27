@@ -212,6 +212,11 @@ class Host {
     // The rows of the person's own pages that come and go, by the sdk's ids: those on the page
     // Account, which reads nothing of a sidecar itself. None while they aren't known.
     std::function<void(const std::vector<std::string>& ids)> accountPageRows;
+    // The network has another name now, by a claim or a decision: it is shown everywhere,
+    // and the sign-in, which has the name in it, is read again.
+    std::function<void(const std::string& name)> nameChanged;
+    // The form that changes the name, on the page Account.
+    std::function<void()> editName;
   };
   void SetWindow(Window window) { window_ = std::move(window); }
   const Window& window() const { return window_; }

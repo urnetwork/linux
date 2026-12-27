@@ -301,6 +301,8 @@ class EarningsPage : public Gtk::Box {
   std::function<void(bool open)> on_sheet_open_changed;
   // Fallback snackbar surface for the folds where both pane bars are hidden.
   std::function<void(const Glib::ustring& message, bool error)> on_snackbar;
+  // "Report this name" on another network's row of the leaderboard.
+  std::function<void(const std::string& networkName)> on_report_name;
 
  private:
   // Per-panel fetch state. NoSession is LEADERBOARD-ONLY ("we never asked" is

@@ -7,6 +7,8 @@
 #include "I18n.hpp"
 #include "ProtocolBoardPresentation.hpp"
 #include "sidecar/Icons.hpp"
+#include "sidecar/account/Account.hpp"
+#include "sidecar/account/NameParts.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar {
@@ -135,6 +137,8 @@ AccountList::AccountList(const ScreenContext& context)
   connections_.push_back(host.signal_state().connect([this] { Follow(); }));
   // before the one there was closes, so nothing of it is held
   connections_.push_back(host.signal_sidecar().connect([this] { Follow(); }));
+  column().AddBlock(*Gtk::make_managed<account::NameBanner>(
+      host, [this] { this->context().open(Route{account::kName}); }));
   Draw(nullptr);
   Open();
 }

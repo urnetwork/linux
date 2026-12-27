@@ -59,8 +59,18 @@ class StepSheet {
     if (!std::exchange(presented_, true)) sheet_->present();
     cancel->grab_focus();
   }
+  // Nothing to say yes to: one button, which closes it.
+  void SetClose(const Glib::ustring& label) {
+    act_ = nullptr;
+    auto* close = MakeButton(ButtonKind::Secondary, {label, [this] { sheet_->close(); }});
+    close->set_hexpand(true);
+    sheet_->SetFoot(*close);
+    if (!std::exchange(presented_, true)) sheet_->present();
+    close->grab_focus();
+  }
   // `request`: what the act says yes to, whose end has to be seen first. "" for none.
   void ShowAct(bool can, bool busy, std::function<void()> run, const std::string& request = {}) {
+    if (!act_) return;
     run_ = std::move(run);
     SetButtonBusy(*act_, busy);
     sheet_->SetAccept(*act_, request, can && !busy);

@@ -312,6 +312,11 @@ void WalletConnect::HandleOAuthReturn(const std::string& url) {
     if (on_api_return) on_api_return(sso::kProviderMicrosoft, url);
     return;
   }
+  // before the sign-in with X, whose return begins the same
+  if (urnet::isSidecarNameReturnUrl(url)) {
+    if (on_name_return) on_name_return(url);
+    return;
+  }
   if (urnet::isXSignInReturnUrl(url)) {
     if (on_api_return) on_api_return(sso::kProviderX, url);
     return;

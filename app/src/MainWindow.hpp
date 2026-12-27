@@ -264,6 +264,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   void TellSidecarSignIn(std::optional<uint64_t> signIn);
   void OpenComputeBalance(Gtk::Widget& bar);
   void LeaveComputePage(sidecar::Section section, std::vector<sidecar::Route> routes);
+  // The network's name, a claim on it or a report of another's: in the sections where they
+  // are, and else in a window of its own, since a name needs no sidecar.
+  void OpenName(const sidecar::Route& route);
   // Settings, whose update row says how this install gets the newest version, after a look.
   void ShowUpdate();
   void ApplySidecarSettings();
@@ -590,6 +593,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   sidecar::ComputeBarSource computeBar_;
   std::unique_ptr<sidecar::ComputeBarFeed> computeFeed_;
   std::unique_ptr<sidecar::ScreenWindow> computePage_;
+  std::unique_ptr<sidecar::ScreenWindow> namePage_;
+  Gtk::Widget* nameBanner_ = nullptr;
   // While nobody is signed in: the page of an account or Team that was deleted and still
   // has its data here (S19). It stands in the sign-in page's place while it has something
   // to say, and names the network by the sign-in that the server ended.

@@ -2334,6 +2334,12 @@ class SdkHost {
     DaemonUnreachableReason unreachableReason = DaemonUnreachableReason::None;
     std::string version;
   };
+  // The browser came back from X for a claim on a network's name (WalletConnect.hpp). The
+  // address has a code in it: it goes to the name's page alone.
+  void SetNameReturnHandler(std::function<void(const std::string& url)> handler) {
+    wallet_.on_name_return = std::move(handler);
+  }
+
   void SetServiceSessionHandler(std::function<void(const ServiceSession&)> handler) {
     onServiceSession_ = std::move(handler);
   }

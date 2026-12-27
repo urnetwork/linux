@@ -313,23 +313,6 @@ ValueActionRow AddValueActionRow(Gtk::Box& host, const Glib::ustring& label,
   return out;
 }
 
-// §3.1.2 — the network-name row's trailing glyph is a PENCIL (windows U+E70F),
-// not the chevron the kit draws on a row that navigates away: this row edits
-// IN PLACE, and a row that looks exactly like "Referral network", "Manage
-// Subscription", "Sign out" and "Delete account" teaches that it opens
-// something else. The kit's row button takes no glyph parameter yet
-// (TODO(kit): MakePaneTwoLineRowButton(glyph)), so the row is still BUILT by
-// the kit — metrics, hairline, pressed feedback and accessible name all come
-// from there — and only its trailing image is retargeted here. Hand-building
-// the row would fork the row species for one icon.
-void RetargetRowGlyph(Gtk::Button& row, const char* iconName) {
-  auto* grid = dynamic_cast<Gtk::Box*>(row.get_child());
-  if (grid == nullptr) return;
-  if (auto* image = dynamic_cast<Gtk::Image*>(grid->get_last_child())) {
-    image->set_from_icon_name(iconName);
-  }
-}
-
 // A body-face line at an explicit size (sheet headings, values, warnings).
 Gtk::Label* MakeSizedLabel(const Glib::ustring& text, int sizePx, const char* cssClass) {
   auto* label = Gtk::make_managed<Gtk::Label>(text);
@@ -3908,18 +3891,20 @@ void AccountPage::SetAppearance(theme::Appearance appearance) {
   applyingAppearance_ = false;
 }
 
+void AccountPage::SetNameBanner(Gtk::Widget& banner) { paneB_.content->prepend(banner); }
+
 void AccountPage::BuildProfileGroup(Gtk::Box& host) {
   host.append(*kit::MakePaneGroupHeader(T_("profile", "Profile")).root);
 
   // 1. the network-name VIEW row. Exactly one of {row, edit panel} shows. Its
   //    icon is the profile's (android nav_list_item_user, apple
   //    ur.symbols.user.circle: a user in a circle).
-  nameRow_ = kit::MakePaneTwoLineRowButton(T_("network_name_label", "Network name"), {},
-                                           kRowTall, RowIcon(MdiGlyph::AccountCircle));
-  // §3.1.2 + the spec's glyph map: U+E70F pencil, NOT the chevron every other
-  // row on this pane carries. This row is the only one that edits in place.
-  RetargetRowGlyph(*nameRow_.root, "document-edit-symbolic");
-  nameRow_.root->signal_clicked().connect([this] { OpenNameEditor(); });
+  //    It leads to the page of the name, whose Edit opens the panel here.
+  nameRow_ = kit::MakePaneTwoLineRowButton(T_("name_title", "Network name"), {}, kRowTall,
+                                           RowIcon(MdiGlyph::AccountCircle));
+  nameRow_.root->signal_clicked().connect([this] {
+    if (on_open_name) on_open_name();
+  });
   host.append(*nameRow_.root);
 
   // 2. the EDIT panel (collapsed by default). #151515 like the windows panel —

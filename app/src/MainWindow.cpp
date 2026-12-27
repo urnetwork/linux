@@ -54,6 +54,7 @@
 #include "sidecar/NoticeTarget.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/JoinedInvite.hpp"
+#include "sidecar/account/NameParts.hpp"
 #include "sidecar/storage/Storage.hpp"
 
 // meson passes the release's version to both binaries; the same fallback as in SdkHost.cpp
@@ -298,7 +299,8 @@ MainWindow::MainWindow(SdkHost& host) : host_(host), balance_(host), reengage_(*
   };
   reengage_.sheet_showing = [this] {
     return sheetOpen_ || (onboarding_ && onboarding_->get_visible()) ||
-           (computePage_ && computePage_->get_visible());
+           (computePage_ && computePage_->get_visible()) ||
+           (namePage_ && namePage_->get_visible());
   };
   // The product-updates prompt opens over Connect only, and its Open Settings
   // opens Settings at the product-updates row for a visit whose tick records
@@ -1757,6 +1759,7 @@ void MainWindow::FoldPages(int widthDip) {
 void MainWindow::ApplySections() {
   const bool open = sidecar_->state().open;
   if (!shell_ || open == (sections_ != nullptr)) return;
+  if (nameBanner_) nameBanner_->set_visible(!open);
   if (!open) {
     computePage_.reset();
     shell_->CloseSections();
@@ -1829,6 +1832,33 @@ void MainWindow::LeaveComputePage(sidecar::Section section, std::vector<sidecar:
   });
 }
 
+void MainWindow::OpenName(const sidecar::Route& route) {
+  if (!host_.IsLoggedIn() || !sidecar_) return;
+  if (sections_) {
+    sections_->Follow(sidecar::Section::Account, {sidecar::Route{"account"}, route});
+    return;
+  }
+  // the page that is open already stays, with what was asked for in it
+  if (namePage_ && namePage_->get_visible() && !namePage_->routes().empty() &&
+      namePage_->routes().front() == route) {
+    namePage_->present();
+    return;
+  }
+  sidecar::Areas areas;
+  sidecar::account::AddNames(areas);
+  namePage_ = std::make_unique<sidecar::ScreenWindow>(
+      *this, *sidecar_, std::move(areas), T_("name_title", "Network name"), route,
+      [this](sidecar::Section, std::vector<sidecar::Route>) {
+        PostToMain([this] { namePage_.reset(); });
+      });
+  namePage_->signal_hide().connect([this] {
+    PostToMain([this] {
+      if (namePage_ && !namePage_->get_visible()) namePage_.reset();
+    });
+  });
+  namePage_->present();
+}
+
 void MainWindow::ShowUpdate() {
   if (updates_) updates_->CheckNow();
   if (shell_) shell_->Navigate("settings");
@@ -1888,6 +1918,7 @@ MainWindow::~MainWindow() {
   // the pages go back to the shell that owns them; then the sidecar's screens and
   // their controllers, and the sidecar
   computePage_.reset();
+  namePage_.reset();
   if (sections_) shell_->CloseSections();
   sections_.reset();
   signOut_.reset();
@@ -3015,6 +3046,9 @@ void MainWindow::BuildHome() {
   networkPage_ = Gtk::make_managed<NetworkPage>(host_);
   shell_->SetPage("network", *networkPage_);
   earningsPage_ = Gtk::make_managed<EarningsPage>(host_);
+  earningsPage_->on_report_name = [this](const std::string& name) {
+    OpenName(sidecar::account::ReportNameRoute(urnet::SidecarNameReportPlaceLeaderboard, name));
+  };
   earningsPage_->on_snackbar = [this](const Glib::ustring& message, bool error) {
     if (shell_) {
       shell_->snackbar().Show(message, error ? kit::Snackbar::Severity::Error
@@ -3188,6 +3222,9 @@ void MainWindow::BuildHome() {
                       {sidecar::Route{"account"},
                        here ? sidecar::Route{sidecar::account::kTeam}
                             : sidecar::Route{sidecar::account::kTeamNetworks, networkId}});
+  };
+  accountPage_->on_open_name = [this] {
+    OpenName(sidecar::Route{sidecar::account::kName});
   };
   accountPage_->on_take_out = [this] {
     if (!sections_) return;
@@ -3371,7 +3408,30 @@ void MainWindow::BuildHome() {
                          accountPage_->SetDomainsRow(
                              std::find(ids.begin(), ids.end(), urnet::SidecarAccountRowDomains) !=
                              ids.end());
+                       },
+                       [this](const std::string& name) {
+                         accountPage_->ShowNewName(name);
+                         host_.RefreshJwt();
+                       },
+                       [this] {
+                         // not within the press, whose page it may close
+                         PostToMain([this] {
+                           namePage_.reset();
+                           if (shell_) shell_->Navigate("account");
+                           accountPage_->EditName();
+                         });
                        }});
+  // in the sections their list of Account has the same
+  nameBanner_ = Gtk::make_managed<sidecar::account::NameBanner>(
+      *sidecar_, [this] { OpenName(sidecar::Route{sidecar::account::kName}); });
+  accountPage_->SetNameBanner(*nameBanner_);
+  host_.SetNameReturnHandler([this](const std::string& url) {
+    PostToMain([this, url] {
+      sidecar::account::NameReturn::Held().Give(url);
+      present();
+      OpenName(sidecar::Route{sidecar::account::kName});
+    });
+  });
 #ifdef UR_DEVELOPER_SHELL
   AddDeveloperShellSwitch();
 #endif

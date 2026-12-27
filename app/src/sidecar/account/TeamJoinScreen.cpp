@@ -9,6 +9,7 @@
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/JoinedInvite.hpp"
+#include "sidecar/account/NameParts.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -30,6 +31,7 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
     column().AddBlock(invite_);
     column().AddCard(unread_);
     column().AddCard(invitation_);
+    column().AddCard(report_);
     column().AddCard(as_);
     invite_.onEdit = [this](const std::string& text) {
       Act([text](const Controller& c) { c.setInvite(text); });
@@ -117,6 +119,10 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
                      [this] { Act([](const Controller& c) { c.refresh(); }); }};
     }
     unread_.Show(unread, again);
+    ShowReportName(report_, urnet::SidecarNameReportPlaceInvite,
+                   state == urnet::SidecarTeamInvitationReady ? invitation->team_name
+                                                              : std::string(),
+                   context().open);
     std::vector<std::string> keys;
     if (state == urnet::SidecarTeamInvitationReady) {
       keys = {"to"};
@@ -204,6 +210,7 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
   LineField invite_;
   MessageCard unread_;
   KeyedGroup invitation_;
+  KeyedGroup report_;
   KeyedGroup as_;
   JoinedInvite invited_;  // what the person joined with
   bool canJoin_ = false;

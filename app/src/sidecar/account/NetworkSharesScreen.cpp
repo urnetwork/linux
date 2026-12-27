@@ -16,6 +16,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/NameParts.hpp"
 #include "sidecar/account/StepSheet.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
@@ -296,6 +297,7 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
     inner().AddCard(targets_);
     hereTitle_ = inner().AddTitle(T_("netshare_here", "On this device"));
     inner().AddCard(here_);
+    inner().AddCard(report_);
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openNetworkSharesViewController(api);
     });
@@ -429,8 +431,20 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
       ShowCopyRow(row, TargetName(here[at]), here[at].here_address, here[at].here_address,
                   false);
     });
+    ShowReportName(report_, urnet::SidecarNameReportPlaceShare, share.network_name,
+                   context().open);
     OpenInner("share " + share.key, NetworkOf(share.network_name),
               [this] { Act([](const Controller& c) { c.select(std::string()); }); });
+  }
+
+  // In place of the sheet: not within the press, whose button goes with it.
+  void ReportFromLook(const std::string& name) {
+    Glib::signal_idle().connect_once(sigc::track_object(
+        [this, name] {
+          look_.sheet().close();
+          context().open(ReportNameRoute(urnet::SidecarNameReportPlaceShare, name));
+        },
+        *this));
   }
 
   // What the open share offers, in the controller's order, else the two ways in.
@@ -618,6 +632,12 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
           Format(T_("netshare_look_from", "{} shares this with your network:"), network)));
       if (!look.network_id.empty()) words.append(*MakeNote(IdText(look.network_id)));
       words.append(*MakeTargets(ValuesOf(look.targets)));
+      if (!look.network_name.empty())
+        words.append(*MakeButton(ButtonKind::Text,
+                                 {T_("name_report",
+                                     "Report this name"), [this, name = look.network_name] {
+                                    ReportFromLook(name);
+                                  }}));
       words.append(*MakeParagraph(
           Format(T_("netshare_accept_line",
                     "Every admin and device of yours sees the share. {} sees your network’s "
@@ -741,6 +761,7 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
   KeyedGroup targets_;
   Gtk::Label* hereTitle_ = nullptr;
   KeyedGroup here_;
+  KeyedGroup report_;
   // the sheets
   StepSheet draft_;
   Gtk::SearchEntry* search_ = nullptr;

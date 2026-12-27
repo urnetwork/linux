@@ -281,6 +281,12 @@ src/sidecar/account/FileLinks.cpp
 src/sidecar/account/LeftData.cpp
 src/sidecar/account/LetIn.hpp
 src/sidecar/account/LostKeysScreen.cpp
+src/sidecar/account/NameAddressesScreen.cpp
+src/sidecar/account/NameCaseScreen.cpp
+src/sidecar/account/NameFormScreens.cpp
+src/sidecar/account/NameParts.cpp
+src/sidecar/account/NameScreen.cpp
+src/sidecar/account/NameWords.cpp
 src/sidecar/account/NetworkSharesScreen.cpp
 src/sidecar/account/PublicNamesScreen.cpp
 src/sidecar/account/StepSheet.hpp

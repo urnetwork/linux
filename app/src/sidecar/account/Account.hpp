@@ -66,6 +66,14 @@ inline constexpr const char* kNetworkShares = "network_shares";
 // the public names that a device gave its ports, by a port to publish and the device: "3000 id",
 // "0 id" for the names alone
 inline constexpr const char* kPublicNames = "BR6";
+// the network's name, a case about one by its id, a claim by right, and a report, with where
+// the name was seen and the name after it: "leaderboard northwind"
+inline constexpr const char* kName = "N1";
+inline constexpr const char* kNameCase = "N5";
+inline constexpr const char* kNameRights = "name_rights";
+inline constexpr const char* kNameReport = "N6";
+// the saved logins with an address at the host that is its argument
+inline constexpr const char* kNameAddresses = "name_addresses";
 
 // The sites that the person signed in to.
 inline constexpr const char* kConnectedApps = "A5";
@@ -105,5 +113,11 @@ void AddBridge(Areas& areas);
 void AddBridgeSignIn(Areas& areas);
 void AddNetworkShares(Areas& areas);
 void AddPublicNames(Areas& areas);
+void AddName(Areas& areas);
+void AddNameAddresses(Areas& areas);
+void AddNameCase(Areas& areas);
+void AddNameForms(Areas& areas);
+// All of a network's name, also for a window of its own in an app without a sidecar.
+void AddNames(Areas& areas);
 
 }  // namespace urnw::sidecar::account
