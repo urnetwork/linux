@@ -246,20 +246,20 @@ std::string LaunchAroundTheLauncher(const std::string& code) {
 
 }  // namespace
 
-// Each form the scan refuses, and the nearest ones it lets by.
 // Started from a browser: the AppImage's file, not the program in its mount, and an
 // installed app that an update replaced since goes by its name.
 UR_TEST(ExternalLaunch_TheAppStartsItsOwnProgram) {
   using urnw::ext_launch::OwnProgram;
-  UR_EXPECT_EQ(std::string("/home/p/ur.AppImage"),
-               OwnProgram("/home/p/ur.AppImage", "/tmp/.mount/usr/bin/urnetwork-gui", ""));
-  UR_EXPECT_EQ(std::string("/usr/bin/urnetwork-gui"),
-               OwnProgram("ur.AppImage", "/usr/bin/urnetwork-gui", "/usr/bin/urnetwork"));
-  UR_EXPECT_EQ(std::string("/usr/bin/urnetwork"),
-               OwnProgram("", "/usr/bin/urnetwork-gui (deleted)", "/usr/bin/urnetwork"));
-  UR_EXPECT_EQ(std::string(), OwnProgram("", "", ""));
+  UR_EXPECT_TRUE(OwnProgram("/home/p/ur.AppImage", "/tmp/.mount/usr/bin/urnetwork-gui", "") ==
+                 "/home/p/ur.AppImage");
+  UR_EXPECT_TRUE(OwnProgram("ur.AppImage", "/usr/bin/urnetwork-gui", "/usr/bin/urnetwork") ==
+                 "/usr/bin/urnetwork-gui");
+  UR_EXPECT_TRUE(OwnProgram("", "/usr/bin/urnetwork-gui (deleted)", "/usr/bin/urnetwork") ==
+                 "/usr/bin/urnetwork");
+  UR_EXPECT_TRUE(OwnProgram("", "", "").empty());
 }
 
+// Each form the scan refuses, and the nearest ones it lets by.
 UR_TEST(ExternalLaunch_TheScanKnowsEveryLaunch) {
   const char* const refused[] = {
       "g_app_info_launch_uris(info, uris, ctx, &error);",
