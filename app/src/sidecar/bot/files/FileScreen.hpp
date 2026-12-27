@@ -12,6 +12,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotLink.hpp"
+#include "sidecar/bot/files/DocumentView.hpp"
 #include "sidecar/bot/files/FileEditorView.hpp"
 #include "sidecar/bot/files/FileField.hpp"
 #include "urnetwork_sdk.hpp"
@@ -32,12 +33,21 @@ class FileScreen final : public Screen {
 
 #ifdef UR_DEVELOPER_SHELL
   void ShowSample(const FileShown& sample);
+  // What the document's own reads would bring.
+  void ShowDocument(const FileShown& sample, const urnet::FilePageRowList& rows,
+                    const urnet::FileGridRowList& cells, const FileBytes& file = {});
 #endif
 
  private:
   using Controller = urnet::FileEditorViewController;
 
   void Act(std::function<void(const Controller&)> act);
+  // Reads on the worker after every act before it, and hears of it here.
+  template <typename Got>
+  void Ask(std::function<Got(const Controller&)> read, std::function<void(const Got&)> then);
+  DocumentDoor MakeDoor();
+  void DrawDocument(const urnet::FileEditorView& view);
+  void Save();
   void Draw(const FileShown* shown);
   void DrawFiles(const urnet::FileEditorView& view);
   void ShowCards(const urnet::FileEditorView& view);
@@ -48,7 +58,7 @@ class FileScreen final : public Screen {
   void SetPart(int part);
   void Find(bool open);
   void Leave();
-  void Ask(bool discard);
+  void Confirming(bool discard);
   void Export();
 
   ControllerHolder<FileEditor, FileShown>* holder_ = nullptr;
@@ -94,6 +104,17 @@ class FileScreen final : public Screen {
   Gtk::SearchEntry* findWords_ = nullptr;
   Gtk::Button* next_ = nullptr;
   FileField field_;
+  int64_t acts_ = 0;
+  DocumentView document_;
+  Choice shows_;  // a page, or its text
+  Gtk::Box documentTools_{Gtk::Orientation::HORIZONTAL, 0};
+  Foot saveAs_;
+#ifdef UR_DEVELOPER_SHELL
+  bool isSample_ = false;
+  urnet::FilePageRowList sampleRows_;
+  urnet::FileGridRowList sampleCells_;
+  FileBytes sampleFile_;
+#endif
   int64_t revision_ = -1;
   std::string matchShown_;
   Gtk::Button* save_ = nullptr;

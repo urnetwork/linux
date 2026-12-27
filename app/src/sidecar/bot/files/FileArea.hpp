@@ -9,6 +9,7 @@ namespace urnw::sidecar::bot {
 void AddFiles(Areas& areas);
 #ifdef UR_DEVELOPER_SHELL
 void AddFilePreviews(Areas& areas);  // FilePreviews.cpp
+void AddDocumentPreviews(Areas& areas);  // DocumentPreviews.cpp
 #endif
 
 }  // namespace urnw::sidecar::bot

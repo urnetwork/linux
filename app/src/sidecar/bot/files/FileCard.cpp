@@ -146,7 +146,7 @@ FileCard::FileCard(const urnet::FileEditorCard& card, bool reads, bool shown, co
                          FileChangedWords(card)}));
   if (!card.read_only.empty()) {
     note(*rest,
-         JoinFacts({T_("bot_file_cant_edit", "Can’t be edited here yet"), Shown(card.read_only)}));
+         JoinFacts({T_("bot_file_cant_edit", "Can’t be edited here"), Shown(card.read_only)}));
   }
   if (!ValuesOf(card.draft_ids).empty())
     note(*rest, T_("bot_file_draft", "You have unsaved changes"));

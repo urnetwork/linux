@@ -87,7 +87,18 @@ FileScreen::FileScreen(const ScreenContext& context)
         Act([=, revision = revision_](const Controller& c) {
           c.editRange(revision, start, end, text, cursor);
         });
-      }) {
+      }),
+      document_(MakeDoor()),
+      shows_(T_("file_doc_tools", "Formatting"),
+             {{urnet::FileDocumentShowsPage, T_("file_doc_page", "Page")},
+              {urnet::FileDocumentShowsText, T_("file_doc_text", "Text")}},
+             [this](const std::string& id) {
+               field_.Flush();
+               document_.Flush();
+               Act([on = id == urnet::FileDocumentShowsText](const Controller& c) {
+                 c.showSource(on);
+               });
+             }) {
   EnsureBotCss();
   column().AddCard(failed_);
 
@@ -129,8 +140,12 @@ FileScreen::FileScreen(const ScreenContext& context)
   stands_->set_hexpand(true);
   stands_->set_valign(Gtk::Align::CENTER);
   tools->append(*stands_);
+  shows_.set_valign(Gtk::Align::CENTER);
+  shows_.set_visible(false);
+  tools->append(shows_);
   const auto move = [this](bool forward) {
     field_.Flush();
+    document_.Flush();
     // what was typed right now can be undone too, before a snapshot says so
     Act([forward](const Controller& c) { c.history(forward); });
   };
@@ -158,12 +173,13 @@ FileScreen::FileScreen(const ScreenContext& context)
   editor_.set_margin_top(8);
   editor_.append(*tools);
   editor_.append(finding_);
+  documentTools_.set_visible(false);
+  editor_.append(documentTools_);
+  document_.set_visible(false);
+  editor_.append(document_);
   editor_.append(field_);
 
-  const auto save = [this] {
-    field_.Flush();
-    Act([](const Controller& c) { c.save(""); });
-  };
+  const auto save = [this] { Save(); };
   save_ = MakeButton(ButtonKind::Primary, {T_("save", "Save"), save});
   save_->reference();  // in the bar only while a file is open
 
@@ -191,6 +207,7 @@ FileScreen::FileScreen(const ScreenContext& context)
   signal_unmap().connect(
       [this] {
         field_.Flush();
+        document_.Flush();
         Act([](const Controller& c) { c.checkpoint(); });
       },
       false);
@@ -204,14 +221,97 @@ FileScreen::FileScreen(const ScreenContext& context)
 FileScreen::~FileScreen() { save_->unreference(); }
 
 void FileScreen::Act(std::function<void(const Controller&)> act) {
+  ++acts_;
   if (!holder_) return;
   holder_->Act([act = std::move(act)](const FileEditor& editor) { act(editor.sdk()); });
+}
+
+template <typename Got>
+void FileScreen::Ask(std::function<Got(const Controller&)> read,
+                     std::function<void(const Got&)> then) {
+  if (!holder_) return;
+  holder_->Act([read = std::move(read), then = std::move(then), main = context().host.loops().main,
+                alive = std::weak_ptr<bool>(alive_)](const FileEditor& editor) {
+    main([then, alive, got = std::make_shared<const Got>(read(editor.sdk()))] {
+      if (!alive.expired()) then(*got);
+    });
+  });
+}
+
+// The way of a document's parts to the sdk. What they read comes with the view of the same
+// moment, since both are read in one go on the worker.
+DocumentDoor FileScreen::MakeDoor() {
+  using View = urnet::FileEditorView;
+  struct Rows {
+    urnet::FilePageRowList rows;
+    View view;
+  };
+  struct Cells {
+    urnet::FileGridRowList cells;
+    View view;
+  };
+  DocumentDoor door;
+  door.act = [this](std::function<void(const Controller&)> act) { Act(std::move(act)); };
+  door.acts = [this] { return acts_; };
+  door.rows = [this](int64_t from, int64_t count, auto then) {
+#ifdef UR_DEVELOPER_SHELL
+    if (isSample_) return then(sampleRows_, view_, acts_);
+#endif
+    Ask<Rows>(
+        [from, count](const Controller& c) {
+          return Rows{c.getPageRows(from, count).value_or(urnet::FilePageRowList()),
+                      c.getView().value_or(View())};
+        },
+        [then, acts = acts_](const Rows& got) { then(got.rows, got.view, acts); });
+  };
+  door.cells = [this](int64_t from, int64_t count, int64_t fromColumn, int64_t columnCount,
+                      auto then) {
+#ifdef UR_DEVELOPER_SHELL
+    if (isSample_) return then(sampleCells_, view_, acts_);
+#endif
+    Ask<Cells>(
+        [=](const Controller& c) {
+          return Cells{c.getGridRows(from, count, fromColumn, columnCount)
+                           .value_or(urnet::FileGridRowList()),
+                       c.getView().value_or(View())};
+        },
+        [then, acts = acts_](const Cells& got) { then(got.cells, got.view, acts); });
+  };
+  door.file = [this](std::function<void(const FileBytes&)> then) {
+#ifdef UR_DEVELOPER_SHELL
+    if (isSample_) return then(sampleFile_);
+#endif
+    Ask<FileBytes>([](const Controller& c) { return c.getFile(); }, std::move(then));
+  };
+  door.picture = [this](const std::string& key, std::function<void(const FileBytes&)> then) {
+    Ask<FileBytes>([key](const Controller& c) { return c.getPicture(key); }, std::move(then));
+  };
+  door.copied = [this](std::function<std::string(const Controller&)> read,
+                       std::function<void(const std::string&)> then) {
+    Ask<std::string>(std::move(read), std::move(then));
+  };
+  return door;
+}
+
+void FileScreen::Save() {
+  field_.Flush();
+  document_.Flush();
+  Act([](const Controller& c) { c.save(""); });
 }
 
 #ifdef UR_DEVELOPER_SHELL
 void FileScreen::ShowSample(const FileShown& sample) {
   ShowsWithoutSidecar();
   Draw(&sample);
+}
+
+void FileScreen::ShowDocument(const FileShown& sample, const urnet::FilePageRowList& rows,
+                              const urnet::FileGridRowList& cells, const FileBytes& file) {
+  isSample_ = true;
+  sampleRows_ = rows;
+  sampleCells_ = cells;
+  sampleFile_ = file;
+  ShowSample(sample);
 }
 #endif
 
@@ -251,14 +351,14 @@ void FileScreen::SetPart(int part) {
   }
   ShowBody(part == kEditor ? &editor_ : nullptr);
   SetBarAction(part == kEditor ? save_ : nullptr);
-  SetFoot(part == kConflict ? &foot_ : nullptr);
+  SetFoot(nullptr);  // each page sets its own as it draws it
   if (part != kEditor) {
     menuShown_.clear();
     SetMenu({});
     SetTitle(part == kFiles ? T_("bot_file_which", "Which file?")
                             : T_("bot_file_conflict", "Changed while you edited"));
     ShowTop();
-  } else {
+  } else if (!DocumentView::Draws(view_)) {
     field_.text().grab_focus();
   }
 }
@@ -425,8 +525,18 @@ void FileScreen::DrawEditor(const urnet::FileEditorView& view) {
   field_.SetEditable(view.editable);
   undo_->set_sensitive(view.can_undo);
   redo_->set_sensitive(view.can_redo);
-  save_->set_visible(view.file->read_only.empty());
+  DrawDocument(view);
+  const std::string beside =
+      view.document && view.document->picture ? view.document->picture->saves_as : std::string();
+  save_->set_visible(view.file->read_only.empty() && beside.empty());
   save_->set_sensitive(view.can_save);
+  SetFoot(beside.empty() ? nullptr : &saveAs_);
+  if (!beside.empty())
+    saveAs_.Show({{ButtonKind::Primary,
+                   {Format(T_("file_doc_save_as",
+                              "Save as {}"), InSentence(Shown(beside))), [this] { Save(); }, false,
+                    view.can_save},
+                   view.busy}});
   const Glib::ustring label =
       view.waiter.empty() ? T_("save", "Save") : T_("bot_file_save_now", "Save now");
   if (save_->get_label() != label) save_->set_label(label);
@@ -443,7 +553,7 @@ void FileScreen::DrawEditor(const urnet::FileEditorView& view) {
                                       std::to_string(view.match_count);
   if (match != matchShown_) {
     matchShown_ = match;
-    if (!match.empty()) {
+    if (!match.empty() && !DocumentView::Draws(view)) {
       FileOffsets units;
       units.Reset(view.find);
       const auto length = static_cast<int>(g_utf8_strlen(view.find.c_str(), -1));
@@ -451,12 +561,15 @@ void FileScreen::DrawEditor(const urnet::FileEditorView& view) {
     }
   }
 
+  // on a page of facts it stands there already
+  const bool elsewhere = view.document && view.document->can_open_elsewhere &&
+                         view.document->shows_id != urnet::FileDocumentShowsFacts;
   // what is saved is what is built
   const bool builds = IsGoSource(view.file->path);
   const std::string menu = std::string(!builds       ? ""
                                        : view.dirty ? "build after saving "
                                                     : "build ") +
-                           (view.can_export ? "export " : "") +
+                           (view.can_export ? "export " : "") + (elsewhere ? "elsewhere " : "") +
                            (view.can_discard ? "discard" : "");
   if (menu == menuShown_) return;
   menuShown_ = menu;
@@ -472,14 +585,45 @@ void FileScreen::DrawEditor(const urnet::FileEditorView& view) {
                        },
                        false, !view.dirty});
   }
-  if (view.can_export) actions.push_back({T_("bot_file_export", "Export"), [this] { Ask(false); }});
+  if (view.can_export) actions.push_back({T_("bot_file_export", "Export"), [this] { Confirming(false); }});
+  if (elsewhere) {
+    actions.push_back({T_("file_doc_elsewhere", "Open in another app"), [this] {
+                         document_.Flush();
+                         Act([](const Controller& c) { c.openElsewhere(); });
+                       }});
+  }
   if (view.can_discard)
-    actions.push_back({T_("burner_discard", "Discard"), [this] { Ask(true); }, true});
+    actions.push_back({T_("burner_discard", "Discard"), [this] { Confirming(true); }, true});
   SetMenu(actions);
+}
+
+// What stands over the text field, or in its place.
+void FileScreen::DrawDocument(const urnet::FileEditorView& view) {
+  const bool draws = DocumentView::Draws(view);
+  field_.set_visible(!draws);
+  document_.set_visible(view.document.has_value());
+  document_.set_vexpand(draws);
+  shows_.set_visible(view.document && view.document->can_show_source);
+  const std::string shown = view.document ? view.document->shows_id : std::string();
+  // where nothing is looked for, there is nothing to press
+  find_->set_visible(shown != urnet::FileDocumentShowsPicture &&
+                     shown != urnet::FileDocumentShowsFacts);
+  if (view.document) {
+    shows_.Set(shown);
+    document_.Show(view, Shown(NameOf(view.file->path)));
+  }
+  auto* tools = draws ? document_.tools() : nullptr;
+  if (documentTools_.get_first_child() != tools) {
+    if (auto* child = documentTools_.get_first_child()) documentTools_.remove(*child);
+    if (tools) documentTools_.append(*tools);
+  }
+  documentTools_.set_visible(tools != nullptr);
 }
 
 void FileScreen::DrawConflict(const urnet::FileEditorView& view) {
   const auto& conflict = *view.conflict;
+  // where both can't be joined by hand, the three ways above are all there are
+  SetFoot(conflict.can_resolve ? &foot_ : nullptr);
   sides_->set_visible(true);
   changes_.set_visible(true);
   failed_.Show(ProblemWords(view));
@@ -558,12 +702,15 @@ void FileScreen::Leave() {
     Find(false);
     return;
   }
+  if (part_ == kEditor && document_.get_visible() && document_.StepBack()) return;
   field_.Flush();
+  document_.Flush();
   Act([](const Controller& c) { c.back(false); });
 }
 
-void FileScreen::Ask(bool discard) {
+void FileScreen::Confirming(bool discard) {
   field_.Flush();
+  document_.Flush();
   const Glib::ustring act =
       discard ? T_("burner_discard", "Discard") : T_("bot_file_export", "Export");
   Confirm(*this,

@@ -215,8 +215,15 @@ src/sidecar/bot/compute/RefundSheet.cpp
 src/sidecar/bot/compute/TierParts.cpp
 src/sidecar/bot/compute/TiersPage.cpp
 src/sidecar/bot/compute/WaysView.cpp
+src/sidecar/bot/files/DocumentParts.cpp
+src/sidecar/bot/files/DocumentView.cpp
 src/sidecar/bot/files/FileCard.cpp
 src/sidecar/bot/files/FileScreen.cpp
+src/sidecar/bot/files/GridPart.cpp
+src/sidecar/bot/files/PagePart.cpp
+src/sidecar/bot/files/PageRow.cpp
+src/sidecar/bot/files/PdfPart.cpp
+src/sidecar/bot/files/PicturePart.cpp
 # the Bot's git and other sign-ins
 src/sidecar/bot/git/GitScreen.cpp
 src/sidecar/bot/git/GitSheet.cpp
