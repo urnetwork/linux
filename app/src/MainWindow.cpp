@@ -1206,14 +1206,11 @@ void MainWindow::BuildLogin() {
   accountSignInHead_->append(*leaveSignIn);
   accountSignInHead_->append(
       *MakeStepHeading(T_("account_sign_in_title", "Sign in to your account")));
-  auto* whySignIn = Gtk::make_managed<Gtk::Label>(
-      T_("account_sign_in_body",
-         "Sign in again to see or change your account. This device stays connected, and you stay "
-         "signed in to your account until you close the app."));
-  whySignIn->add_css_class("dim-label");
-  whySignIn->set_wrap(true);
-  whySignIn->set_xalign(0);
-  accountSignInHead_->append(*whySignIn);
+  accountSignInWhy_ = Gtk::make_managed<Gtk::Label>();
+  accountSignInWhy_->add_css_class("dim-label");
+  accountSignInWhy_->set_wrap(true);
+  accountSignInWhy_->set_xalign(0);
+  accountSignInHead_->append(*accountSignInWhy_);
   accountSignInHead_->set_visible(false);
   loginPanel_->append(*accountSignInHead_);
   loginPanel_->append(*MakeTeamPart(TeamSignInPart::Place::Over));
@@ -2023,14 +2020,44 @@ void MainWindow::OnFinishSigningIn() {
 
 // ---- the account's sign-in, once per start (AccountSignIn.hpp) ----------------
 
-void MainWindow::OpenAccountSignIn(std::function<void()> then) {
-  if (!signedIn_) return;
-  accountSignInThen_ = std::move(then);
+namespace {
+
+std::string WhyAccountSignIn(sidecar::Host::AccountSignInFor why) {
+  switch (why) {
+    case sidecar::Host::AccountSignInFor::Buying:
+      return T_("compute_buy_sign_in",
+                "To buy, sign in to your account again. No agent on this device can buy for you.");
+    case sidecar::Host::AccountSignInFor::Paygo:
+      return T_("compute_paygo_sign_in",
+                "To change this, sign in to your account again. No agent on this device can "
+                "change it for you.");
+    case sidecar::Host::AccountSignInFor::Pages:
+      break;
+  }
+  return T_("account_sign_in_body",
+            "Sign in again to see or change your account. This device stays connected, and you "
+            "stay signed in to your account until you close the app.");
+}
+
+}  // namespace
+
+void MainWindow::OpenAccountSignIn(sidecar::Host::AccountSignInFor why,
+                                   std::function<void(bool kept)> then) {
+  if (!signedIn_) {
+    if (then) then(false);
+    return;
+  }
+  // whoever asked before is answered: only one of them gets this sign-in
+  if (const auto before = std::exchange(accountSignInThen_, std::move(then))) before(false);
+  accountSignInWhy_->set_text(WhyAccountSignIn(why));
   if (accountSignInOpen_) return;
   accountSignInOpen_ = true;
   host_.BeginAccountSignIn();
   SetAccountSignInForm(true);
+  // a payment's sheet would cover it, and hold the window under it
+  sheetsAside_.Take(*this);
   stack_.set_visible_child("login");
+  present();
 }
 
 void MainWindow::CloseAccountSignIn(bool kept) {
@@ -2039,16 +2066,20 @@ void MainWindow::CloseAccountSignIn(bool kept) {
   host_.EndAccountSignIn();
   SetAccountSignInForm(false);
   stack_.set_visible_child("home");
+  sheetsAside_.Return();
   const auto then = std::exchange(accountSignInThen_, {});
   RefreshAccountSignIn();
-  if (!kept) return;
+  if (!kept) {
+    if (then) then(false);
+    return;
+  }
   // what stands behind the cards reads for the first time, and the server can
   // say again whether this network has the sidecar
   if (shell_ && shell_->on_navigate && !shell_->CurrentTag().empty()) {
     shell_->on_navigate(shell_->CurrentTag());
   }
   if (sidecar_) sidecar_->Retry();
-  if (then) then();
+  if (then) then(true);
 }
 
 // The login page as it is for an account that this device is signed in to
@@ -2076,7 +2107,9 @@ void MainWindow::WithAccountSignIn(std::function<void()> then) {
     then();
     return;
   }
-  OpenAccountSignIn(std::move(then));
+  OpenAccountSignIn(sidecar::Host::AccountSignInFor::Pages, [then = std::move(then)](bool kept) {
+    if (kept) then();
+  });
 }
 
 void MainWindow::RefreshAccountSignIn() {
@@ -3385,7 +3418,10 @@ void MainWindow::BuildHome() {
                                OpenGuestConversion();
                              },
                              [this] { balance_.FetchNow(); },
-                             [this] { OpenAccountSignIn(); }});
+                             [this](sidecar::Host::AccountSignInFor why,
+                                    std::function<void(bool kept)> then) {
+                               OpenAccountSignIn(why, std::move(then));
+                             }});
   TellSidecarAccount();
   sidecar_->signal_state().connect([this] {
     ApplySections();
@@ -5556,7 +5592,7 @@ void MainWindow::DropTrialReminder() {
 
 void MainWindow::ShowManageDevicesSheet(bool forSignIn, const Glib::ustring& message) {
   if (!forSignIn && signedIn_ && !host_.HasAccountSignIn()) {
-    OpenAccountSignIn([this] { ShowManageDevicesSheet(false, {}); });
+    WithAccountSignIn([this] { ShowManageDevicesSheet(false, {}); });
     return;
   }
   if (!manageDevicesSheet_) {

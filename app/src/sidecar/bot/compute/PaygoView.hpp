@@ -51,6 +51,8 @@ struct PaygoPageView {
   Why why = Why::None;
   // said once: by the question that waited for that setup, as long as it is there
   PaygoRefused refused = PaygoRefused::None;
+  // each of those asks for the account's sign-in first
+  bool signInFirst = false;
   bool billing = false;  // the card company's page
   bool opening = false;
   NotOpened notOpened = NotOpened::None;
@@ -66,6 +68,7 @@ PaygoPageView PaygoPageViewOf(const Paygo& paygo) {
   view.setUp = paygo.can_turn_on;
   view.stop = paygo.can_turn_off;
   view.web = paygo.web_id == "compute";
+  view.signInFirst = paygo.account_sign_in_first && (view.setUp || view.stop || view.billing);
   view.why = paygo.reason_id == "may_not_buy"    ? PaygoPageView::Why::Role
              : paygo.reason_id == "sales_closed" ? PaygoPageView::Why::Closed
                                                  : PaygoPageView::Why::None;

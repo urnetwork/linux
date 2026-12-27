@@ -158,11 +158,12 @@ class Host {
   sigc::signal<void()>& signal_to_confirm() { return toConfirmChanged_; }
   // What the app does of its own on the way of a payment: a guest adds a sign-in, and
   // their account is read again.
+  enum class AccountSignInFor { Pages, Buying, Paygo };
   struct AccountSteps {
     std::function<void(std::function<void(bool added)> then)> addSignIn;
     std::function<void()> read;
-    // the sign-in for the account's pages (AccountSignIn.hpp)
-    std::function<void()> signIn;
+    // the account's own sign-in (AccountSignIn.hpp); `then` hears whether it was kept
+    std::function<void(AccountSignInFor why, std::function<void(bool kept)> then)> signIn;
   };
   void SetAccountSteps(AccountSteps steps) { accountSteps_ = std::move(steps); }
   void AddSignIn(std::function<void(bool added)> then) {
@@ -172,8 +173,13 @@ class Host {
       then(false);
     }
   }
-  void SignInToAccount() {
-    if (accountSteps_.signIn) accountSteps_.signIn();
+  void SignInToAccount(AccountSignInFor why = AccountSignInFor::Pages,
+                       std::function<void(bool kept)> then = {}) {
+    if (accountSteps_.signIn) {
+      accountSteps_.signIn(why, std::move(then));
+    } else if (then) {
+      then(false);
+    }
   }
   // Whether the account's own calls wait for that sign-in: the pages that need them ask
   // for it in their content's place (Screen::ShowHostState).

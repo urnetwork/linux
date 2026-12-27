@@ -81,9 +81,10 @@ class Plans {
 };
 
 // Does what a controller asks of the app on the way of a payment, a compute plan's or the
-// Team's, and tells `done` what came of it (SidecarComputeOutcome*), at once or later.
+// Team's, and tells `done` what came of it (SidecarComputeOutcome*), at once or later. `why`:
+// what the account's sign-in is for, where that is asked.
 void RunHandoff(Host& host, const urnet::SidecarComputeHandoff& handoff,
-                std::function<void(const char* outcome)> done);
+                Host::AccountSignInFor why, std::function<void(const char* outcome)> done);
 
 // The controller of the plans, told what this build is. On the worker. Without a sidecar
 // it is the same one over the account's sign-in, and what needs a device can't be done.

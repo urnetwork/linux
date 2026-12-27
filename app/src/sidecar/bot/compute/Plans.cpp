@@ -245,7 +245,11 @@ void Plans::DropSheet() {
 }
 
 void Plans::Run(const urnet::SidecarComputeHandoff& handoff) {
+  const Snapshot* now = snapshot();
+  const bool buys = now && now->purchase &&
+                    now->purchase->state == urnet::SidecarComputePurchaseAccountSignIn;
   RunHandoff(host_, handoff,
+             buys ? Host::AccountSignInFor::Buying : Host::AccountSignInFor::Paygo,
              [this, alive = std::weak_ptr<bool>(alive_), id = handoff.handoff_id,
               kind = handoff.kind](const char* outcome) {
                if (alive.expired()) return;
@@ -258,7 +262,7 @@ void Plans::Run(const urnet::SidecarComputeHandoff& handoff) {
 // Each is answered, so that no press waits for nothing. This app sells through no store:
 // what one would do has failed.
 void RunHandoff(Host& host, const urnet::SidecarComputeHandoff& handoff,
-                std::function<void(const char* outcome)> done) {
+                Host::AccountSignInFor why, std::function<void(const char* outcome)> done) {
   if (handoff.kind == urnet::SidecarComputeHandoffOpenUrl) {
     done(ext_launch::OpenUri(handoff.url) ? urnet::SidecarComputeOutcomeDone
                                           : urnet::SidecarComputeOutcomeFailed);
@@ -266,6 +270,12 @@ void RunHandoff(Host& host, const urnet::SidecarComputeHandoff& handoff,
     // the payment goes on by itself once a sign-in is added
     host.AddSignIn([done](bool added) {
       done(added ? urnet::SidecarComputeOutcomeDone : urnet::SidecarComputeOutcomeCancelled);
+    });
+  } else if (handoff.kind == urnet::SidecarComputeHandoffAccountSignIn) {
+    // for this handoff alone, which only the person's press makes. What waited goes on by
+    // itself once it was kept, and nothing is pressed for the person
+    host.SignInToAccount(why, [done](bool kept) {
+      done(kept ? urnet::SidecarComputeOutcomeDone : urnet::SidecarComputeOutcomeCancelled);
     });
   } else if (handoff.kind == urnet::SidecarComputeHandoffCheckGuest) {
     host.ReadAccount();

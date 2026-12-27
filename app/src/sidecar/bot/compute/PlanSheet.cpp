@@ -104,6 +104,7 @@ std::string ButtonWords(const urnet::SidecarComputePlansSnapshot& snapshot) {
     return T_("crypto_invoice_refresh_quote", "Refresh quote");
   if (act == urnet::SidecarComputeActRequest) return T_("compute_request_send", "Send request");
   if (act == urnet::SidecarComputeActSignIn) return T_("add_sign_in_method", "Add sign-in method");
+  if (act == urnet::SidecarComputeActAccountSignIn) return T_("sign_in", "Sign in");
   if (act == urnet::SidecarComputeActPage)
     return T_("compute_pay_open_page", "Open the payment page");
   if (act == urnet::SidecarComputeActRetry) return T_("retry", "Retry");
@@ -828,6 +829,11 @@ void PlanSheet::DrawFoot(const Snapshot& snapshot) {
   // why a guest is asked for a sign-in, before the press that asks
   if (button.sign_in_first)
     notes[3] = T_("compute_pay_guest", "Add a sign-in so you can get back to what you buy.");
+  // before the press that asks for it, and while it is asked for
+  if (button.account_sign_in_first ||
+      purchase.state == urnet::SidecarComputePurchaseAccountSignIn)
+    notes[3] = T_("compute_buy_sign_in",
+                  "To buy, sign in to your account again. No agent on this device can buy for you.");
   if (checks) {
     if (purchase.money_moved == urnet::SidecarComputeMoneyYes) {
       notes[4] = T_("compute_pay_no_second_charge", "You won’t be charged again.");

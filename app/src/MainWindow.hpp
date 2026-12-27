@@ -32,6 +32,7 @@
 #include "InsufficientBalanceNotice.hpp"
 #include "AccountPage.hpp"
 #include "AccountSignInGate.hpp"
+#include "SheetsAside.hpp"
 #include "DeveloperPage.hpp"
 #include "EarningsPage.hpp"
 #include "NetworkPage.hpp"
@@ -462,9 +463,10 @@ class MainWindow : public Gtk::ApplicationWindow {
   void RefreshFinishSigningIn();
   void OnFinishSigningIn();
   // ---- the account's sign-in, once per start (AccountSignIn.hpp) ------------
-  // The sign-in screens for the account's pages, over the app that stays signed
-  // in: `then` runs once the sign-in was kept, never where it was left.
-  void OpenAccountSignIn(std::function<void()> then = {});
+  // The sign-in screens for the account's pages, and for what costs money, over the app that
+  // stays signed in: `then` hears once whether the sign-in was kept or left.
+  void OpenAccountSignIn(sidecar::Host::AccountSignInFor why = sidecar::Host::AccountSignInFor::Pages,
+                         std::function<void(bool kept)> then = {});
   void CloseAccountSignIn(bool kept);
   // `then` at once where the account's calls have a sign-in, and after one
   // otherwise: for what a press opens, never for a read of the app's own.
@@ -473,9 +475,11 @@ class MainWindow : public Gtk::ApplicationWindow {
   void RefreshAccountSignIn();
   void SetAccountSignInForm(bool on);
   bool accountSignInOpen_ = false;
-  std::function<void()> accountSignInThen_;
+  std::function<void(bool kept)> accountSignInThen_;
+  SheetsAside sheetsAside_;  // while it is open
   std::vector<AccountSignInGate*> accountGates_;
   Gtk::Box* accountSignInHead_ = nullptr;      // Back and why, over the login's ways in
+  Gtk::Label* accountSignInWhy_ = nullptr;
   Gtk::Button* createInstantBtn_ = nullptr;    // no new account in it
   Gtk::Button* networkServerLink_ = nullptr;   // ...and no other server
   // Signs in to another of the person's networks in place of this one.

@@ -103,6 +103,7 @@ class PaygoPage : public Column {
   HeadRead read_;
   Gtk::Label* state_ = nullptr;
   FailedLine refused_;
+  Gtk::Label* signIn_ = nullptr;  // why the buttons under it ask for the sign-in
   Gtk::Button* pay_ = nullptr;
   Gtk::Label* rule_ = nullptr;
   Group limits_;

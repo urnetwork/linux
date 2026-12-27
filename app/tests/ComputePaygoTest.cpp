@@ -46,6 +46,7 @@ struct FakePaygo {
   std::string page_state;
   std::string page_error_id;
   std::string setup_refused_id;
+  bool account_sign_in_first = false;
   std::optional<FakeAsk> ask;
 };
 
@@ -100,6 +101,45 @@ UR_TEST(ComputePaygo_each_part_of_the_page_has_its_own_field) {
   UR_EXPECT_TRUE(view.billing && !view.pay && !view.setUp && !view.stop && !view.web);
   billing.state = "suspended";
   UR_EXPECT_TRUE(PaygoPageViewOf(billing).pay);
+}
+
+// Why the account's sign-in is asked for stands over what asks for it, and nowhere else.
+UR_TEST(ComputePaygo_the_sign_in_is_said_before_the_press) {
+  FakePaygo paygo;
+  paygo.account_sign_in_first = true;
+  UR_EXPECT_FALSE(PaygoPageViewOf(paygo).signInFirst);
+  paygo.can_turn_off = true;
+  UR_EXPECT_TRUE(PaygoPageViewOf(paygo).signInFirst && PaygoPageViewOf(paygo).stop);
+  paygo.account_sign_in_first = false;
+  UR_EXPECT_FALSE(PaygoPageViewOf(paygo).signInFirst);
+}
+
+// The app's sign-in opens for the handoff alone, which a press makes: never because a sheet
+// opened or because it will be needed. What came of it is told once either way.
+UR_TEST(ComputePaygo_the_sign_in_opens_for_the_handoff_alone) {
+  const std::string plans = wiring::ReadCode("sidecar/bot/compute/Plans.cpp");
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(plans, "SignInToAccount("));
+  UR_EXPECT_TRUE(wiring::Before(plans, "urnet::SidecarComputeHandoffAccountSignIn",
+                                "host.SignInToAccount(why,"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      plans, "done(kept ? urnet::SidecarComputeOutcomeDone : "
+             "urnet::SidecarComputeOutcomeCancelled);"));
+  for (const char* page : {"sidecar/bot/compute/PlanSheet.cpp", "sidecar/bot/compute/PaygoPage.cpp",
+                           "sidecar/bot/compute/ComputeScreen.cpp"})
+    UR_EXPECT_FALSE(wiring::Contains(wiring::ReadCode(page), "SignInToAccount("));
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  const std::string opens = wiring::FunctionBody(window, "void MainWindow::OpenAccountSignIn(");
+  UR_EXPECT_TRUE(wiring::Before(opens, "if (then) then(false);", "accountSignInOpen_ = true;"));
+  const std::string closes = wiring::FunctionBody(window, "void MainWindow::CloseAccountSignIn(");
+  UR_EXPECT_TRUE(wiring::Before(closes, "sheetsAside_.Return();", "then(false)"));
+  UR_EXPECT_TRUE(wiring::Before(closes, "then(false)", "then(true)"));
+}
+
+// No money moved while the sign-in is asked for, so the sheet says nothing of any.
+UR_TEST(ComputePaygo_a_sign_in_is_no_payment_and_no_failure) {
+  const std::string words = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/bot/compute/PlanWords.cpp"), "PlanSays PlanSaysOf(");
+  UR_EXPECT_TRUE(wiring::Contains(words, "SidecarComputePurchaseAccountSignIn)\n    return {\"\","));
 }
 
 UR_TEST(ComputePaygo_why_nothing_can_be_changed) {

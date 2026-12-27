@@ -191,6 +191,20 @@ urnet::SidecarComputePlansSnapshot UnsettledOf() {
   return sample;
 }
 
+// The account's own sign-in comes before the purchase: said beside the price, and then asked.
+urnet::SidecarComputePlansSnapshot SignInFirstOf(bool asked) {
+  auto sample = PlansOf(urnet::SidecarComputeSheetPlans);
+  sample.button->account_sign_in_first = true;
+  if (!asked) return sample;
+  auto& purchase = sample.purchase.emplace();
+  purchase.purchase_id = 1;
+  purchase.state = urnet::SidecarComputePurchaseAccountSignIn;
+  purchase.error_id = urnet::SidecarComputeErrorSignInAgain;
+  sample.button->act = urnet::SidecarComputeActAccountSignIn;
+  sample.button->nano_usd = 0;
+  return sample;
+}
+
 urnet::SidecarComputePlansSnapshot PaidOf() {
   auto sample = PlansOf(urnet::SidecarComputeSheetPlans);
   auto& purchase = sample.purchase.emplace();
@@ -357,6 +371,9 @@ void AddPaygoPreviews(Areas& areas) {
   const auto on = PaygoSample(kOn);
   AddPaygo(areas, "compute-paygo", on);
   AddPaygo(areas, "compute-paygo-off", PaygoSample(kOff));
+  auto signIn = on;
+  signIn.account_sign_in_first = true;
+  AddPaygo(areas, "compute-paygo-sign-in", signIn);
   AddPaygo(areas, "compute-paygo-suspended", PaygoSample(urnet::SidecarComputePaygoSuspended));
   // set on ur.io's page alone
   auto web = on;
@@ -507,6 +524,8 @@ void AddComputePreviews(Areas& areas) {
   AddSheet(areas, "compute-invoice", InvoiceOf);
   AddSheet(areas, "compute-unsettled", UnsettledOf);
   AddSheet(areas, "compute-paid", PaidOf);
+  AddSheet(areas, "compute-sign-in-first", [] { return SignInFirstOf(false); });
+  AddSheet(areas, "compute-sign-in-asked", [] { return SignInFirstOf(true); });
   AddSheet(areas, "compute-request", RequestOf);
   AddSheet(areas, "compute-own-storage", OwnStorageOf);
 }

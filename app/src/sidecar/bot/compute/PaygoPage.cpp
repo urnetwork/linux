@@ -291,6 +291,11 @@ PaygoPage::PaygoPage(PaygoWays ways) : ways_(std::move(ways)) {
     button->set_halign(Gtk::Align::START);
     WrapButton(*button);
   }
+  signIn_ = MakeWords(T_("compute_paygo_sign_in",
+                         "To change this, sign in to your account again. No agent on this device "
+                         "can change it for you."));
+  signIn_->set_visible(false);
+  AddBlock(*signIn_);
   AddBlock(*pay_);
   AddBlock(*rule_);
   for (Row* row : {threshold_, billAt_, cap_}) {
@@ -360,6 +365,7 @@ void PaygoPage::DrawPage(const Paygo& paygo) {
   if (!before.empty() && !words.empty() && before != words) Announce(*this, words);
 
   refused_.Show(RefusedWords(view.refused));
+  signIn_->set_visible(view.signInFirst);
   pay_->set_visible(view.pay);
   SetButtonBusy(*pay_, view.opening);
   rule_->set_visible(content);

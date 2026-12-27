@@ -814,7 +814,7 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
                     context().open(Route{"ST7", storage::kMoveForTeam});
                     return;
                   }
-                  bot::RunHandoff(context().host, handoff,
+                  bot::RunHandoff(context().host, handoff, Host::AccountSignInFor::Buying,
                                   [this, alive = alive(), id = handoff.handoff_id,
                                    kind = handoff.kind](const char* outcome) {
                                     if (alive.expired()) return;

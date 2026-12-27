@@ -263,6 +263,12 @@ PlanSays PlanSaysOf(const urnet::SidecarComputePurchase& purchase) {
     return {"", T_("compute_pay_guest",
                    "Add a sign-in so you can "
                    "get back to what you buy.")};
+  // nothing was sent, so nothing is said of the money. Why it is asked stands at the button
+  if (state == urnet::SidecarComputePurchaseAccountSignIn)
+    return {"", purchase.error_id == urnet::SidecarComputeErrorSignInAgain
+                    ? std::string(T_("api_error_sign_in_again",
+                                     "Sign in again, then try once more."))
+                    : std::string()};
   if (state == urnet::SidecarComputePurchaseBrowser) {
     const std::string waits = T_("compute_pay_in_browser",
                                  "Finish paying in your browser. This updates when you come "
