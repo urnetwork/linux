@@ -153,8 +153,22 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
     signal_map().connect([this] {
       if (std::exchange(isReading_, false) && signIn_) signIn_->present();
     });
-    Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
-      return sidecar.openConnectionsViewController(api);
+    std::string rest = context.route.argument;
+    const auto next = [&rest] {
+      const size_t end = std::min(rest.find('\n'), rest.size());
+      const std::string part = rest.substr(0, end);
+      rest.erase(0, end + 1);
+      return part;
+    };
+    const std::string serviceId = next();
+    const std::string featureIds = next();
+    askedLabel_ = rest;
+    Open([asks = askedLabel_.empty() && !serviceId.empty(), serviceId, featureIds](
+             const urnet::Sidecar& sidecar, const urnet::Api& api) mutable {
+      auto controller = sidecar.openConnectionsViewController(api);
+      // once: what the person closed doesn't come back with a new session
+      if (controller && std::exchange(asks, false)) controller.chooseAsked(serviceId, featureIds);
+      return controller;
     });
   }
 
@@ -172,6 +186,14 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
     acting_ = acting;
     ShowRows(snapshot, Words());
     if (marks) list().RedrawRows();
+    if (snapshot && !askedLabel_.empty()) {
+      for (const Connection& row : ValuesOf(snapshot->rows)) {
+        if (row.label != askedLabel_) continue;
+        open_ = row.key;
+        askedLabel_.clear();
+        break;
+      }
+    }
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
     if (shown_) shown_->rows.reset();
     const std::string notice = snapshot ? Notice(*snapshot) : "";
@@ -601,6 +623,8 @@ class ConnectionsScreen : public ListScreen<Controller, Snapshot, Connection> {
   std::string open_;  // the open connection's key
   std::string openAccess_;  // or that of what a removed device may still sign in to
   std::string asked_;
+  // the connection that an agent asks more of, until it was read
+  std::string askedLabel_;
   std::unique_ptr<LiveSheet> signIn_;
   bool isReading_ = false;  // the sheet stepped aside for what it asks to be read
   std::unique_ptr<LiveSheet> ending_;
@@ -708,6 +732,11 @@ Snapshot SampleAccess() {
 #endif
 
 }  // namespace
+
+Route ConnectAskedRoute(const std::string& serviceId, const std::string& featureIds,
+                        const std::string& connection) {
+  return {"connected_services", serviceId + "\n" + featureIds + "\n" + connection};
+}
 
 void AddConnections(Areas& areas) {
   areas.AddScreen("connected_services", MakesScreen<ConnectionsScreen>());

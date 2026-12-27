@@ -55,6 +55,18 @@ UR_TEST(SidecarPrivacy_AFlaggedEntryHasItsCommandOnlyForWhoMayErase) {
   UR_EXPECT_TRUE(wiring::Before(flag, "if (!flag.CanErase)", "flag.EraseCommand"));
 }
 
+// An agent asks for a service: the card opens the page with it chosen, and connects nothing.
+UR_TEST(SidecarConnections_WhatAnAgentAsksForIsOnlyChosen) {
+  const std::string cards = wiring::ReadCode("sidecar/bot/RunCards.cpp");
+  UR_EXPECT_TRUE(wiring::CountOf(cards, "actions_.openService(asked)") == 1);
+  const std::string service = wiring::FunctionBody(cards, "void AddService(");
+  UR_EXPECT_TRUE(wiring::Contains(service, "MakeExact(asked.agent_reason)"));
+  const std::string page = wiring::ReadCode("sidecar/settings/ConnectionsScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(page, "chooseAsked(serviceId, featureIds)"));
+  // the only call that connects is the page's own button
+  UR_EXPECT_TRUE(wiring::CountOf(page, "c.connect(id)") == 1);
+}
+
 // The sheet that asks for a disclosure is modal: it stands aside for the page that shows it,
 // and is back with its own page.
 UR_TEST(SidecarConnections_ADisclosureIsReadBeforeItsSheet) {

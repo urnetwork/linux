@@ -326,6 +326,15 @@ std::string KeyMendWords(const urnet::SidecarRunRequest& request) {
   return T_("provider_key_replace_it", "Replace the key");
 }
 
+// A service that the agent asks for, or more of a connection that is there.
+std::string ServiceTitle(const urnet::SidecarRunRequestService& asked) {
+  return asked.connection.empty()
+             ? Format(T_("bot_run_connect_title", "The agent asks you to connect {}"),
+                      InSentence(Shown(asked.service_name)))
+             : Format(T_("bot_run_connect_more", "The agent asks for more from {}"),
+                      InSentence(Shown(asked.connection)));
+}
+
 // The title of a question that a model's failure brings, or of the lists it leads to. ""
 // for any other question.
 std::string ModelTitle(const urnet::SidecarRunRequest& request) {
@@ -452,7 +461,8 @@ class RequestCard : public Card {
     const bool enabled = request.can_answer && !request.sending;
     if (card_) {
       card_->Show(title_, body_, {}, CardActs(request, enabled),
-                  request.kind == urnet::SidecarRunRequestConfirm);
+                  request.kind == urnet::SidecarRunRequestConfirm,
+                  request.connect ? digest : std::string());
     }
     if (said_) {
       said_->SetRequest(digest);
@@ -510,7 +520,34 @@ class RequestCard : public Card {
                [this, key = request.key] { actions_.seeTiers(key); }, false, !request.sending},
               later};
     }
+    if (request.connect && actions_.openService) {
+      Action later = Cancel(request);
+      later.label = T_("bot_run_not_now", "Not now");
+      return {{request.connect->connection.empty() ? T_("connect", "Connect") : T_("add", "Add"),
+               [this, asked = *request.connect] { actions_.openService(asked); }, false,
+               !request.sending},
+              later};
+    }
     return {Cancel(request)};
+  }
+
+  // What the agent wants a service for, and why, in its own words: exact, and no link.
+  void AddService(const urnet::SidecarRunRequestService& asked) {
+    const auto& features = ValuesOf(asked.features);
+    if (!features.empty()) {
+      card_->parts().append(*MakeWords(T_("connections_features", "What agents may do")));
+      auto* group = Gtk::make_managed<Group>();
+      for (const auto& feature : features) {
+        auto* row = Gtk::make_managed<Row>(
+            Shown(feature.words.empty() ? feature.id : feature.words));
+        row->ShowWhole();
+        group->Add(*row);
+      }
+      card_->parts().append(*group);
+    }
+    if (asked.agent_reason.empty()) return;
+    card_->parts().append(*MakeWords(T_("approval_field_agent_reason", "What the agent says")));
+    card_->parts().append(*MakeExact(asked.agent_reason));
   }
 
   void Build(const urnet::SidecarRunRequest& request) {
@@ -536,6 +573,7 @@ class RequestCard : public Card {
                               InSentence(request.plan))
              : ofKey ? KeyStopWords(request)
              : ofSettings ? T_("settings_confirm_run_title", "Confirm your model settings")
+             : request.connect ? ServiceTitle(*request.connect)
              : !request.title.empty() ? Shown(request.title)
                                       : T_("bot_run_request_title", "The agent asks");
     std::string last;
@@ -543,10 +581,12 @@ class RequestCard : public Card {
       last = T_("bot_run_notice_asks", "The run needs you to read a notice before it goes on");
     } else if (tiers) {
       last = T_("model_tiers_waits", "Your agent is waiting for you to see who can read your work.");
+    } else if (request.connect) {
+      if (request.connect->tainted)
+        last = T_("private_outside", "This run read outside content. Check the destination.");
     } else if (kind != urnet::SidecarRunRequestSelect && kind != urnet::SidecarRunRequestConfirm &&
                kind != urnet::SidecarRunRequestInput) {
-      // a connection is made on its own page, and one this build does not know is
-      // answered elsewhere
+      // one that can't be read, or that this build doesn't know, is answered elsewhere
       last = T_("bot_run_request_elsewhere", "This can be answered on another device");
     }
     body_ =
@@ -565,6 +605,8 @@ class RequestCard : public Card {
                               ? std::string(T_("model_tiers_run_stopped",
                                                "This model’s privacy tier is off. Pick another "
                                                "model."))
+                          // its parts say it, in the person's language
+                          : request.connect ? std::string()
                           : failed ? FailureWords(request)
                                    : Shown(request.message),
                           limit ? LimitWords(request) : "",
@@ -579,6 +621,7 @@ class RequestCard : public Card {
     } else {
       append(*(card_ = Gtk::make_managed<AttentionCard>()));
     }
+    if (request.connect && card_) AddService(*request.connect);
     if (kind == urnet::SidecarRunRequestInput) {
       field_ = Gtk::make_managed<AnswerField>(
           request.placeholder.empty() ? T_("bot_thr_reply", "Reply") : Shown(request.placeholder),

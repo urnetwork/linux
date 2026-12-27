@@ -19,6 +19,7 @@
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/CalendarOffers.hpp"
 #include "sidecar/bot/SentDraft.hpp"
+#include "sidecar/settings/Settings.hpp"
 #include "sidecar/settings/ToConfirm.hpp"
 
 namespace urnw::sidecar::bot {
@@ -315,6 +316,10 @@ void RunScreen::MakeParts() {
     DrawSheets();
   };
   act.openKey = [this](const std::string& key) { context().open(ProviderKeyRoute(key)); };
+  act.openService = [this](const urnet::SidecarRunRequestService& asked) {
+    context().open(
+        settings::ConnectAskedRoute(asked.service_id, asked.feature_ids, asked.connection));
+  };
   act.addCredit = [this] { context().open({"T7"}); };
   act.openToConfirm = [this] { context().open({settings::kToConfirm}); };
   act.setAlwaysWait = [this](const std::string& plan, bool wait) {

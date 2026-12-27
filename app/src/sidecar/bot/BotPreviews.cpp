@@ -398,6 +398,30 @@ urnet::SidecarRunRequest LimitRequest() {
   return request;
 }
 
+// An agent that asks for a service, after it read text from outside.
+urnet::SidecarRunRequest ServiceRequest() {
+  urnet::SidecarRunRequest request;
+  request.key = "service";
+  request.version = 1;
+  request.kind = urnet::SidecarRunRequestConnect;
+  request.can_cancel = true;
+  urnet::SidecarRunRequestService& asked = request.connect.emplace();
+  asked.service_id = "google";
+  asked.service_name = "Google";
+  asked.feature_ids = "calendar_read calendar_write";
+  urnet::SidecarConnectionFeature reads;
+  reads.id = "calendar_read";
+  reads.words = "Read your calendar";
+  reads.on = true;
+  urnet::SidecarConnectionFeature writes = reads;
+  writes.id = "calendar_write";
+  writes.words = "Change your calendar";
+  asked.features = urnet::SidecarConnectionFeatureList{reads, writes};
+  asked.agent_reason = "To find an hour for the review with the others.";
+  asked.tainted = true;
+  return request;
+}
+
 // A run that stopped at one of the person's own provider keys.
 urnet::SidecarRunRequest KeyRequest() {
   urnet::SidecarRunRequest request = LimitRequest();
@@ -1039,6 +1063,11 @@ void AddBotPreviews(Areas& areas) {
   run("bot-key-stop", [] {
     Sample sample = Running(ShortThread());
     sample.requests = RequestsOf({KeyRequest()});
+    return sample;
+  });
+  run("bot-asks-service", [] {
+    Sample sample = Running(ShortThread());
+    sample.requests = RequestsOf({ServiceRequest()});
     return sample;
   });
   run("bot-question", [] {
