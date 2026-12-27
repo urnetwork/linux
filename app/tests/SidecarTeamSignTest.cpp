@@ -183,3 +183,29 @@ UR_TEST(SidecarTeamSign_ARecoveryCodeSaysWhatItReplacesAndWhenToSign) {
   // the words of a lost device aren't those of a code
   UR_EXPECT_TRUE(wiring::Contains(words, "if (change.compromised && !code)"));
 }
+
+// A browser is let in only after the sentence on what the site's code can do there (decision
+// 1550): it stands last over the buttons, Approve waits until it was seen, and the sdk hears of
+// it on both pages, for the request that is drawn.
+UR_TEST(SidecarTeamSign_ABrowserIsLetInAfterItsSentence) {
+  const std::string code = wiring::ReadCode("sidecar/account/TeamWaitingScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Before(code, "other_ = column.AddNote(", "column.AddBlock(*browser_);"));
+  const std::string parts = wiring::FunctionBody(
+      code, "void Show(const Request* request, const std::string& notRefused)");
+  UR_EXPECT_TRUE(wiring::Before(parts, "Set(*browser_, browser);", "asked_ = offered"));
+  UR_EXPECT_TRUE(wiring::Contains(parts, "request->reads_id + \"\\n\" + browser"));
+  const std::string note = wiring::FunctionBody(code, "std::string BrowserNote(");
+  UR_EXPECT_TRUE(wiring::Contains(note, "words.empty() ? Outside(request.browser_note_text)"));
+  UR_EXPECT_EQ(size_t{2}, wiring::CountOf(code, "c.sayBrowserNoteShown(id);"));
+  for (const char* page : {"class TeamWaitingScreen", "class DeviceApprovalScreen"}) {
+    const size_t at = code.find(page);
+    UR_EXPECT_TRUE(at != std::string::npos);
+    if (at == std::string::npos) return;
+    const std::string draws = wiring::FunctionBody(code.substr(at), "void Draw(");
+    UR_EXPECT_TRUE(wiring::Before(draws, "request_.Show(request,",
+                                  "if (request_.saysBrowser()) Act("));
+    UR_EXPECT_TRUE(wiring::Before(draws, "if (request_.saysBrowser()) Act(", "c.approve(id);"));
+  }
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/settings/OtherDevicesScreen.cpp"),
+                                  "device.browser ? T_(\"waiting_device_browser\""));
+}

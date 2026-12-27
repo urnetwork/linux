@@ -357,7 +357,9 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     waiting_.Show(keys, [&](Row& row, size_t index) {
       const WaitingDevice& device = devices[index];
       row.SetTitle(DeviceName(device.name));
-      row.SetNote(AddedText(device.created_at_millis));
+      row.SetNoteLines(-1);
+      row.SetNote(JoinFacts({device.browser ? T_("waiting_device_browser", "Browser") : "",
+                             AddedText(device.created_at_millis)}));
       row.SetGo({});
       row.SetBusy(device.key == opening);
       row.OnPress(opening.empty() ? std::function<void()>([this, key = device.key] {
@@ -830,6 +832,7 @@ WaitingSnapshot SampleWaiting() {
     device.key = key;
     device.name = name;
     device.created_at_millis = 1'766'000'000'000;
+    device.browser = key == std::string("13");
     waiting.rows->push_back(device);
   }
   return waiting;

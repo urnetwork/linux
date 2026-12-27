@@ -8,6 +8,7 @@
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/TeamWords.hpp"
+#include "sidecar/bot/BotParts.hpp"
 #include "sidecar/settings/ApprovalWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -43,7 +44,8 @@ std::string WaitsFor(const std::string& reason) {
 }
 
 std::string Facts(const Device& device, const std::string& reason) {
-  return JoinFacts({device.mine && !device.member_email.empty() ? T_("team_people_you", "You") : "",
+  return JoinFacts({device.browser ? T_("waiting_device_browser", "Browser") : "",
+                    device.mine && !device.member_email.empty() ? T_("team_people_you", "You") : "",
                     device.mine ? "" : PersonId(device.member_email, device.member_id),
                     1 < device.signatures_needed
                         ? std::string(T_("other_device_signatures", "Signatures required")) + " " +
@@ -62,6 +64,14 @@ std::string Reads(const std::string& id) {
     return T_("team_wait_reads_mail",
               "Whoever has that device can then read your mail and passwords.");
   return {};
+}
+
+// What a browser lets the site's code do once it is let in, "" for any other device. In this
+// app's words, and in the sdk's English where it has none for the id.
+std::string BrowserNote(const Request& request) {
+  if (request.browser_note_id.empty()) return {};
+  const std::string words = settings::ApprovalNoteWords(request.browser_note_id, {});
+  return words.empty() ? Outside(request.browser_note_text) : words;
 }
 
 // Whether the question of the refusal is over the page: asked, or being sent.
@@ -117,6 +127,8 @@ class RequestParts {
     reads_ = column.AddNote({});
     other_ = column.AddNote(
         T_("team_wait_refuse_other", "An Owner, Admin or IT admin has to refuse this device."));
+    browser_ = bot::MakeWords({}, "ur-sc-warned");
+    column.AddBlock(*browser_);
   }
 
   // Null for none. `notRefused` is why this person can't refuse it, "" where they can.
@@ -143,9 +155,11 @@ class RequestParts {
     const std::string number =
         shown && !mismatch && !Refuses(*request) ? NumberLines(ValuesOf(request->safety_number)) : std::string();
     ShowSafetyNumber(*number_, number);
-    asked_ = offered
-                 ? device.key + "\n" + DeviceName(device) + "\n" + number + "\n" + request->reads_id
-                 : std::string();
+    const std::string browser = offered ? BrowserNote(*request) : std::string();
+    Set(*browser_, browser);
+    asked_ = offered ? device.key + "\n" + DeviceName(device) + "\n" + number + "\n" +
+                           request->reads_id + "\n" + browser
+                     : std::string();
     question_->set_visible(offered);
     // the number of a colleague's device is on a screen this person can't see
     person_->set_visible(offered && !device.mine);
@@ -154,6 +168,9 @@ class RequestParts {
   }
   // What the person is asked about it, for Screen::SetFootRequest. "" where nothing is.
   const std::string& asked() const { return asked_; }
+  // The sentence on what a browser can do stands on the page, whole and last over the buttons:
+  // the sdk lets none in before it is told so, for each request anew.
+  bool saysBrowser() const { return !browser_->get_text().empty(); }
 
  private:
   static void Set(Gtk::Label& label, const std::string& text) {
@@ -169,6 +186,7 @@ class RequestParts {
   Gtk::Label* person_ = nullptr;
   Gtk::Label* reads_ = nullptr;
   Gtk::Label* other_ = nullptr;
+  Gtk::Label* browser_ = nullptr;
   std::string asked_;
 };
 
@@ -293,6 +311,7 @@ class TeamWaitingScreen : public ListScreen<Controller, Snapshot, Device> {
     SetFootRequest(request_.asked());
     // the request that is drawn: another one of the device has another id
     const int64_t id = request ? request->id : 0;
+    if (request_.saysBrowser()) Act([id](const Controller& c) { c.sayBrowserNoteShown(id); });
     const std::function<void()> leave = [this, id] {
       Act([id](const Controller& c) { c.closeRequest(id); });
     };
@@ -371,6 +390,7 @@ class DeviceApprovalScreen : public ControllerScreen<Controller, Snapshot> {
       return;
     }
     const int64_t id = request ? request->id : 0;
+    if (request_.saysBrowser()) Act([id](const Controller& c) { c.sayBrowserNoteShown(id); });
     ShowFoot(RequestButtons(
                  request,
                  {[this, id] { Act([id](const Controller& c) { c.approve(id); }); },
@@ -458,6 +478,11 @@ void AddPreviews(Areas& areas) {
   failed.request->can_approve = true;
   failed.request->error_id = urnet::SidecarUnlockTooMany;
   add("team-request-not-unlocked", failed);
+  Snapshot browser = SampleRequest(0);
+  browser.request->row->browser = true;
+  browser.request->browser_note_id = "does_admit_browser";
+  browser.request->can_approve = false;  // until the page has said that the sentence stands there
+  add("team-request-browser", browser);
   Snapshot refused = Sample();
   refused.refused = true;
   add("team-waiting-refused", refused);
