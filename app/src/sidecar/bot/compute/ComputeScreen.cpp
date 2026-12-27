@@ -121,6 +121,19 @@ std::string CreditStateWords(const urnet::SidecarComputeCreditRow& credit) {
 
 void DrawCredit(Row& row, const urnet::SidecarComputeCreditRow& credit,
                 std::function<void()> refund) {
+  if (credit.kind == urnet::SidecarComputeCreditExtended) {
+    // it added none: what there was stays valid longer. No amount, no state, nothing to press
+    row.SetTitle(Format(TN_("compute_credit_extended",
+                            "Extended by {} day while compute was unavailable",
+                            "Extended by {} days while compute was unavailable",
+                            static_cast<unsigned long>(credit.extended_days)),
+                        CountText(credit.extended_days)));
+    row.ShowWhole();
+    row.SetNote("");
+    row.SetValue("");
+    row.OnPress({});
+    return;
+  }
   row.SetTitle(CreditWords(credit.kind));
   // everything else expires with the balance, whose day stands over it
   const bool expires = credit.kind == urnet::SidecarComputeCreditPromotion &&
@@ -738,8 +751,9 @@ void ComputeScreen::DrawReserves(const Snapshot* snapshot) {
     }
     if (keys[index] == "paused") {
       row.SetTitle(T_("compute_tier_paused",
-                      "New uploads are paused until you add compute. Everything stored stays "
-                      "readable."));
+                      "New uploads are paused until you add compute. After a plan ends, you can "
+                      "still read what you’ve stored for 90 days, or for 30 if you ended the "
+                      "plan yourself. Then we delete it."));
       row.SetGo();
       row.OnPress([this] { plans_->Open(urnet::SidecarComputeSheetNone, "storage"); });
       return;

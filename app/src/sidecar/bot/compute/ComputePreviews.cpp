@@ -309,6 +309,7 @@ urnet::SidecarComputeViewSnapshot CreditsOf() {
       add("2026-11-28", urnet::SidecarComputeCreditBought, urnet::SidecarComputeCreditRefunded, 2000);
   refunded->refunded_nano_usd = 1500 * kCent;
   refunded->left_nano_usd = 500 * kCent;
+  add("2026-11-20", urnet::SidecarComputeCreditExtended, "", 0)->extended_days = 3;
   add("2026-11-14", urnet::SidecarComputeCreditAdjustment, urnet::SidecarComputeCreditUsed, 300);
   add("2025-11-02", urnet::SidecarComputeCreditPromotion, urnet::SidecarComputeCreditExpired, 1000)
       ->expired_nano_usd = 412 * kCent;

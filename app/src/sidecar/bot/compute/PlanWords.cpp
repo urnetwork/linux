@@ -56,6 +56,8 @@ std::string PlanErrorWords(const std::string& error, const std::string& other) {
               "can add credit.");
   if (error == urnet::SidecarComputeErrorSalesClosed)
     return T_("compute_sales_closed", "Credit isn’t on sale right now.");
+  if (error == urnet::SidecarComputeErrorPlansClosed)
+    return T_("compute_plans_closed", "Not available yet");
   if (error == urnet::SidecarComputeErrorOtherStore)
     return T_("compute_plan_change_there",
               "Your plan is billed somewhere "
@@ -130,6 +132,9 @@ std::string PlanReasonWords(const std::string& reason) {
       reason == urnet::SidecarComputeReasonNoCredits) {
     return T_("compute_sales_closed", "Credit isn’t on sale right now.");
   }
+  // no date, and nothing to press for it
+  if (reason == urnet::SidecarComputeReasonPlansClosed)
+    return T_("compute_plans_closed", "Not available yet");
   if (reason == urnet::SidecarComputeReasonCurrentPlan)
     return T_("compute_plan_yours_already", "You already have this plan.");
   if (reason == urnet::SidecarComputeReasonSmallerPlan)

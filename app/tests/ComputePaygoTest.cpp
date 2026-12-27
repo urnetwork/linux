@@ -274,4 +274,21 @@ UR_TEST(ComputePaygo_the_page_hands_on_what_the_sdk_says) {
   }
 }
 
+// The Compute plans can wait for enclaves while credit is on sale (decision 1533): the button and
+// a payment that was refused for it say so, and never that credit isn't on sale.
+UR_TEST(ComputePlans_closed_plans_say_that_they_are_not_available_yet) {
+  const std::string words = wiring::ReadCode("sidecar/bot/compute/PlanWords.cpp");
+  UR_EXPECT_TRUE(wiring::Before(words, "error == urnet::SidecarComputeErrorPlansClosed)",
+                                "T_(\"compute_plans_closed\", \"Not available yet\")"));
+  const std::string reason =
+      wiring::FunctionBody(words, "std::string PlanReasonWords(const std::string& reason) {");
+  UR_EXPECT_TRUE(wiring::Before(reason, "reason == urnet::SidecarComputeReasonPlansClosed)",
+                                "T_(\"compute_plans_closed\""));
+  // days that nobody could spend credit are a line with no amount and nothing to press
+  const std::string credit = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/bot/compute/ComputeScreen.cpp"), "void DrawCredit(");
+  UR_EXPECT_TRUE(wiring::Before(credit, "SidecarComputeCreditExtended", "row.SetValue(\"\");"));
+  UR_EXPECT_TRUE(wiring::Before(credit, "row.OnPress({});", "CreditWords(credit.kind)"));
+}
+
 }  // namespace

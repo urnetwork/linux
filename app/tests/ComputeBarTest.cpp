@@ -429,9 +429,11 @@ void EveryCreditSaysWhatBecameOfIt() {
     for (const char* words :
          {"Added by your plan", "+$15.00", "$12.40 left", "Promotional credit", "$2.00 left",
           "Expires ", "Pay as you go", "Used up", "Removed: the payment was returned",
-          "$15.00 refunded", "$5.00 left", "Added by support", "$4.12 expired"}) {
+          "$15.00 refunded", "$5.00 left", "Added by support", "$4.12 expired",
+          "Extended by 3 days while compute was unavailable"}) {
       Expect(page.Has(words), std::string("the credits say: ") + words);
     }
+    Expect(!page.Has("$0.00"), "days that nobody could spend it have no amount");
   }
   Expect(Page("compute-balance-no-credits").Has("No credits yet."), "nothing was added yet");
   Expect(Page("compute-balance-credits-unread").Has("The credits couldn’t be read."),
