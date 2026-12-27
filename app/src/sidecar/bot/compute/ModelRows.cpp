@@ -17,9 +17,7 @@ std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(
 // Which button helps where a row can't be picked; "" for none.
 std::string FixWords(const std::string& fix) {
   if (fix == urnet::SidecarModelFixProviders) return T_("overrun_title", "Model providers");
-  if (fix == urnet::SidecarModelFixPlans || fix == urnet::SidecarModelFixGoogle) {
-    return T_("plans_connect", "Connect");
-  }
+  if (fix == urnet::SidecarModelFixPlans) return T_("plans_connect", "Connect");
   if (fix == urnet::SidecarModelFixKey) return T_("migration_bar_open", "Open");
   return {};
 }

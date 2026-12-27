@@ -202,7 +202,9 @@ void PicturePart::ReadFile() {
         }
         g_free(made);
       }
-      Act([png](const DocumentDoor::Controller& c) { c.putPicture(png); });
+      Act([png](const DocumentDoor::Controller& c) {
+        c.putPicture(png.data(), static_cast<int32_t>(png.size()));
+      });
       return;
     }
     unread_ = !pixels;

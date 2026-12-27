@@ -577,7 +577,7 @@ void PdfPart::PaintWords() {
   if (now == painted_) return;
   painted_ = now;
   Act([content = PaintedWords(*this, words)](const DocumentDoor::Controller& c) {
-    c.putWords(content);
+    c.putWords(content.data(), static_cast<int32_t>(content.size()));
   });
 }
 
