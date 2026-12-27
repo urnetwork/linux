@@ -180,8 +180,7 @@ std::optional<Question> QuestionOf(const Conflict& conflict, const Choice& choic
 // question over this one goes with it.
 class ConflictCard : public KeyedGroup {
  public:
-  bool compared = false;  // its texts were asked for
-  std::string said;       // the last thing that went wrong
+  std::string said;  // the last thing that went wrong
 };
 
 class StorageConflictsScreen : public ControllerScreen<Controller, Snapshot> {
@@ -286,20 +285,16 @@ class StorageConflictsScreen : public ControllerScreen<Controller, Snapshot> {
     const auto reads = [](const std::optional<Version>& version) {
       return version && version->text_state_id == urnet::SidecarStorageConflictTextReading;
     };
-    if (reads(conflict.mine) || reads(conflict.theirs)) card.compared = true;
     // a text that wasn't asked for, or that may be there at the next try
-    const auto isToAsk = [&card](const std::optional<Version>& version) {
-      if (!version || version->removed) return false;
-      const std::string& state = version->text_state_id;
-      return state == urnet::SidecarStorageConflictTextFailed ||
-             (state == urnet::SidecarStorageConflictTextNone && !card.compared);
+    const auto isToAsk = [](const std::optional<Version>& version) {
+      return version && !version->removed &&
+             (version->text_state_id == urnet::SidecarStorageConflictTextNone ||
+              version->text_state_id == urnet::SidecarStorageConflictTextFailed);
     };
     const auto version = [&](const char* key, const Version& each, const std::string& who) {
       const std::string& state = each.text_state_id;
       std::string note;
-      if (state == urnet::SidecarStorageConflictTextOther ||
-          (state == urnet::SidecarStorageConflictTextNone && card.compared && !each.removed))
-        // asked for, and not to be had over the service: saving it as a file shows it
+      if (state == urnet::SidecarStorageConflictTextOther)
         note = T_("unsent_text_other", "This version can’t be shown here.");
       if (state == urnet::SidecarStorageConflictTextFailed)
         note = T_("unsent_text_failed", "This version couldn’t be read.");
@@ -349,7 +344,8 @@ class StorageConflictsScreen : public ControllerScreen<Controller, Snapshot> {
         Act([key](const Controller& c) { c.compareConflict(key); });
       });
 
-    const std::string error = ErrorText(conflict.error_id);
+    const std::string error = ErrorText(
+        noPath_ == conflict.key ? urnet::SidecarStorageConflictErrorFolder : conflict.error_id);
     if (!error.empty()) line("error", error, {});
     if (error != card.said) {
       card.said = error;
@@ -422,8 +418,11 @@ class StorageConflictsScreen : public ControllerScreen<Controller, Snapshot> {
       } catch (const Glib::Error&) {
         return;  // closed without a choice
       }
-      if (alive.expired() || path.empty()) return;
-      Act([key, path](const Controller& c) { c.saveVersions(key, path); });
+      if (alive.expired()) return;
+      // one on a phone or a server that has no path here
+      noPath_ = path.empty() ? key : std::string();
+      if (const Snapshot* now = lastSnapshot()) Draw(now);
+      if (!path.empty()) Act([key, path](const Controller& c) { c.saveVersions(key, path); });
     });
   }
 
@@ -432,6 +431,7 @@ class StorageConflictsScreen : public ControllerScreen<Controller, Snapshot> {
   HeadRead read_;
   Gtk::Box cards_{Gtk::Orientation::VERTICAL, kGapBlock};
   std::vector<std::pair<std::string, ConflictCard*>> shown_;
+  std::string noPath_;  // the change whose folder can't be written to from here
 };
 
 #ifdef UR_DEVELOPER_SHELL
