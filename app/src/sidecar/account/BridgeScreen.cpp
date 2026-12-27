@@ -145,6 +145,10 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
         c.deleteEnclave(id, version);
       });
     };
+    network_.onInternet = [this](const DeviceNetwork::Enclave& enclave) {
+      internetOf_ = enclave.id;
+      ShowInternetWays();
+    };
     network_.onSupport = [this] { this->context().follow(Section::Support, {}); };
     network_.onHarness = [this](const DeviceNetwork::Harness& harness) { OpenHarness(harness); };
     MakeLinks();
@@ -156,6 +160,12 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
 #ifdef UR_DEVELOPER_SHELL
+  // The page of an enclave with the ways it can reach the internet over it.
+  void ShowInternetSample(const Snapshot& page) {
+    ShowSample(page);
+    internetOf_ = page.enclave->id;
+    ShowInternetWays();
+  }
   // The page with a sample of its file links, and the sheet over it that makes or opens one.
   enum class LinkSheet { None, Make, Open };
   void ShowLinksSample(const Snapshot& page, const FileLinks::Snapshot& links, LinkSheet sheet) {
@@ -373,8 +383,14 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     const auto* enclave = snapshot && snapshot->enclave ? &*snapshot->enclave : nullptr;
     const bool stops = enclave && enclave->stop_step_id == urnet::SidecarBridgeStepConfirm;
     const bool deletes = enclave && enclave->delete_step_id == urnet::SidecarBridgeStepConfirm;
+    const bool changes = enclave && enclave->internet &&
+                         enclave->internet->step_id == urnet::SidecarBridgeStepConfirm;
     if (!stops && !deletes) {
-      stop_.Show(std::nullopt);
+      if (changes) {
+        AskInternet(enclave->id, *enclave->internet);
+      } else {
+        stop_.Show(std::nullopt);
+      }
       return;
     }
     ActSheet::Face face;
@@ -414,6 +430,58 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
       stop_.column().append(*MakeParagraph(T_("bridge_enclave_stop_body",
                                               "Work that your agents haven’t pushed to a "
                                               "repository is lost.")));
+  }
+
+  // Another way to the internet, with what follows from it. The yes files the request that
+  // the person approves.
+  void AskInternet(const std::string& id, const urnet::SidecarBridgeInternet& internet) {
+    const std::vector<std::string> says = InternetQuestion(internet);
+    ActSheet::Face face;
+    face.id = 1;
+    face.phase = "internet " + id;
+    for (const std::string& text : says) face.phase += "\n" + text;
+    face.title = T_("approval_act_egress_change", "Change internet access");
+    face.act = Action{T_("change", "Change"), [this, id] {
+                        Act([id](const Controller& c) { c.confirmEnclaveInternet(id); });
+                      }};
+    face.left = [this, id] { Act([id](const Controller& c) { c.cancelEnclaveInternet(id); }); };
+    if (!stop_.Show(face)) return;
+    for (const std::string& text : says) stop_.column().append(*MakeParagraph(text));
+  }
+
+  // The ways to choose from. They follow the page, and close with it and with the choice.
+  void ShowInternetWays() {
+    const bool open = enclave_ && enclave_->internet && enclave_->internet->can_change &&
+                      enclave_->id == internetOf_;
+    if (!open) internetOf_.clear();
+    bot::Keep(
+        waysSheet_, open,
+        [&] {
+          auto sheet = std::make_unique<LiveSheet>(
+              *this, T_("approval_field_internet", "Internet access"), [this] { LeaveWays(); });
+          ways_ = Gtk::make_managed<KeyedGroup>();
+          sheet->column().append(*ways_);
+          sheet->column().append(*MakeNote(
+              T_("bridge_internet_note", "Your own devices stay reachable with every choice.")));
+          return sheet;
+        },
+        [&](LiveSheet&) {
+          account::ShowInternetWays(
+              *ways_, *enclave_->internet,
+              [this, id = enclave_->id, version = enclave_->version](const std::string& key) {
+                LeaveWays();
+                Act([id, version, key](const Controller& c) {
+                  c.chooseEnclaveInternet(id, version, key);
+                });
+              });
+        });
+  }
+  // a sheet can't go while its own button or row is still being pressed
+  void LeaveWays() {
+    internetOf_.clear();
+    Glib::signal_idle().connect_once([this, alive = alive()] {
+      if (!alive.expired()) ShowInternetWays();
+    });
   }
 
   // A harness of the open device, in Bot: its session, its agents or its attached runs.
@@ -568,6 +636,8 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     updated_->set_text(updated);
     updated_->set_visible(!updated.empty());
     network_.Show(device ? snapshot : nullptr);
+    enclave_ = device ? snapshot->enclave : std::nullopt;
+    ShowInternetWays();
     harnesses_ = device ? ValuesOf(snapshot->harnesses) : std::vector<DeviceNetwork::Harness>{};
     // the sessions of another device's harness are another list
     if (another) openSessions_.clear();
@@ -1104,6 +1174,10 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
   ActSheet stop_;
   DeviceNetwork network_;
   std::vector<DeviceNetwork::Harness> harnesses_;  // the open device's
+  std::optional<urnet::SidecarBridgeEnclave> enclave_;  // of the open device
+  std::string internetOf_;                               // whose ways the sheet shows
+  std::unique_ptr<LiveSheet> waysSheet_;
+  KeyedGroup* ways_ = nullptr;
   std::string openSessions_;                       // whose sessions the sheet shows
   std::unique_ptr<LiveSheet> sessionsSheet_;
   KeyedGroup* sessions_ = nullptr;
@@ -1335,6 +1409,25 @@ void AddPreviews(Areas& areas) {
     harness.sessions->push_back(session);
   }
   enclave.harnesses->push_back(harness);
+  auto& internet = enclave.enclave->internet.emplace();
+  internet.state_id = urnet::SidecarBridgeInternetReady;
+  internet.mode_id = internet.chosen_id = urnet::SidecarBridgeInternetAuto;
+  internet.can_change = true;
+  internet.choices.emplace();
+  const auto way = [&internet](const char* mode, const char* name, const char* whyNot) {
+    urnet::SidecarBridgeInternetChoice choice;
+    choice.key = std::string(mode) + ":" + name;
+    choice.mode_id = mode;
+    choice.name = name;
+    choice.is_chosen = internet.mode_id == mode;
+    choice.why_not_id = whyNot;
+    choice.is_available = choice.why_not_id.empty();
+    internet.choices->push_back(choice);
+  };
+  way(urnet::SidecarBridgeInternetNone, "", "");
+  way(urnet::SidecarBridgeInternetAuto, "", "");
+  way(urnet::SidecarBridgeInternetExit, "studio-desktop", urnet::SidecarBridgeInternetPolicy);
+  way(urnet::SidecarBridgeInternetDirect, "", urnet::SidecarBridgeInternetAfterInput);
   harness = {};
   harness.key = "h2";
   harness.status_id = urnet::SidecarHarnessReady;
@@ -1342,6 +1435,25 @@ void AddPreviews(Areas& areas) {
   harness.open_id = urnet::SidecarBridgeOpenAgents;
   enclave.harnesses->push_back(harness);
   add("bridge-enclave", enclave);
+  areas.AddPreview("bridge-enclave-internet",
+                   {Section::Account, {}, [enclave](const ScreenContext& context) -> Screen* {
+                      auto* screen = Gtk::make_managed<BridgeScreen>(context);
+                      screen->ShowInternetSample(enclave);
+                      return screen;
+                    }});
+  Snapshot online = enclave;
+  online.enclave->internet->step_id = urnet::SidecarBridgeStepConfirm;
+  online.enclave->internet->asked_id = urnet::SidecarBridgeInternetDirect;
+  online.enclave->internet->warning_id = urnet::SidecarBridgeInternetProviderSees;
+  add("bridge-enclave-internet-ask", online);
+  online.enclave->internet->step_id.clear();
+  online.enclave->internet->chosen_id = urnet::SidecarBridgeInternetDirect;
+  online.enclave->internet->reason_id = urnet::SidecarBridgeInternetChanging;
+  add("bridge-enclave-internet-changing", online);
+  online.enclave->internet->state_id = urnet::SidecarBridgeInternetUnasked;
+  online.enclave->internet->mode_id.clear();
+  online.enclave->internet->reason_id.clear();
+  add("bridge-enclave-internet-unasked", online);
   enclave.enclave->stop_step_id = urnet::SidecarBridgeStepConfirm;
   add("bridge-enclave-stop", enclave);
   enclave.enclave->stop_step_id.clear();

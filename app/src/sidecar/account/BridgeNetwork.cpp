@@ -5,6 +5,7 @@
 #include <vector>
 
 #include "I18n.hpp"
+#include "sidecar/account/InternetRules.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "sidecar/bot/BotWords.hpp"
 #include "sidecar/bot/compute/TierParts.hpp"
@@ -157,6 +158,130 @@ std::string EnclaveFormWhy(const std::string& whyFormId) {
   return {};
 }
 
+// ---- how an enclave reaches the internet ----
+
+namespace {
+
+using Internet = urnet::SidecarBridgeInternet;
+
+// "" where nobody knows.
+std::string WayText(const std::string& modeId, const std::string& name) {
+  switch (InternetWayOf(modeId)) {
+    case InternetWay::Exits: return T_("approval_word_internet_exits", "Through URnetwork");
+    case InternetWay::Exit:
+      return Format(T_("models_exits_exit", "{}, an exit of your network"), InSentence(name));
+    case InternetWay::None: return T_("approval_word_internet_none", "None");
+    case InternetWay::Direct:
+      return T_("approval_word_internet_straight", "Directly from its provider");
+    case InternetWay::Unknown: break;
+  }
+  return {};
+}
+
+std::string UnavailableWords() { return T_("sidecar_state_unavailable", "Not available right now"); }
+
+std::string StandsText(const Internet& internet) {
+  const std::string chosen = InSentence(WayText(internet.chosen_id, internet.chosen_name));
+  switch (InternetNoteOf(internet.state_id, internet.reason_id, internet.chosen_id)) {
+    case InternetNote::Unavailable: return UnavailableWords();
+    case InternetNote::Unasked:
+      return Format(
+          T_("bridge_internet_unasked", "This enclave isn’t answering. Your choice: {}."), chosen);
+    case InternetNote::Changing:
+      return Format(
+          T_("bridge_internet_changing", "Changing to: {}. This takes up to a minute."), chosen);
+    case InternetNote::Unread:
+      return T_("bridge_internet_unread",
+                "No internet for now: this enclave can’t read your choice.");
+    case InternetNote::NotApplied:
+      return T_("bridge_internet_not_applied",
+                "No internet for now: this enclave couldn’t switch to your choice.");
+    case InternetNote::None: break;
+  }
+  return {};
+}
+
+std::string WhyNotText(const urnet::SidecarBridgeInternetChoice& choice) {
+  switch (InternetWhyNotOf(choice.is_available, choice.why_not_id)) {
+    case InternetWhyNot::Policy:
+      return T_("models_exits_refused_policy", "Your Team’s policy doesn’t allow this");
+    case InternetWhyNot::AfterInput:
+      return T_("bridge_internet_after_input",
+                "Choose another way first: it read content from outside while it had no internet.");
+    case InternetWhyNot::Unasked:
+      return T_("bridge_internet_ask_later", "Once this enclave answers");
+    case InternetWhyNot::Unavailable: return UnavailableWords();
+    case InternetWhyNot::None: break;
+  }
+  return {};
+}
+
+}  // namespace
+
+void DeviceNetwork::ShowInternet(Row& row, const Enclave& enclave) {
+  const Internet& internet = *enclave.internet;
+  row.SetTitle(T_("approval_field_internet", "Internet access"));
+  row.SetNoteLines(-1);
+  const std::string stands = StandsText(internet);
+  // a change waits for the approval, or didn't go through
+  const std::string step =
+      internet.step_id == urnet::SidecarBridgeStepWorking
+          ? std::string(T_("bridge_internet_waits", "It changes once you approve the request."))
+      : internet.step_id == urnet::SidecarBridgeStepFailed ? FailedWords()
+                                                           : std::string();
+  row.SetNote(stands + (stands.empty() || step.empty() ? "" : "\n") + step);
+  // what it has now, as it says itself
+  const std::string way = WayText(internet.mode_id, internet.mode_name);
+  const bool checking = internet.step_id == urnet::SidecarBridgeInternetChecking;
+  if (internet.can_change) {
+    row.SetGo(way);
+  } else {
+    row.SetValue(way);
+  }
+  row.OnPress(internet.can_change && !checking ? std::function<void()>([this, shown = enclave] {
+    if (onInternet) onInternet(shown);
+  })
+                                               : std::function<void()>());
+  row.SetBusy(checking);
+}
+
+void ShowInternetWays(KeyedGroup& ways, const urnet::SidecarBridgeInternet& internet,
+                      const std::function<void(const std::string& key)>& choose) {
+  const auto& choices = ValuesOf(internet.choices);
+  std::vector<std::string> keys;
+  for (const auto& choice : choices) keys.push_back(choice.key);
+  ways.Show(keys, [&](Row& row, size_t index) {
+    const auto& choice = choices[index];
+    row.SetTitle(WayText(choice.mode_id, choice.name));
+    row.ShowWhole();
+    row.SetNoteLines(-1);
+    row.SetNote(WhyNotText(choice));
+    row.SetChoice(choice.is_chosen);
+    row.OnPress(choice.is_available ? std::function<void()>([choose, key = choice.key] {
+      choose(key);
+    })
+                                    : std::function<void()>());
+    row.set_sensitive(choice.is_available);
+  });
+}
+
+std::vector<std::string> InternetQuestion(const urnet::SidecarBridgeInternet& internet) {
+  std::vector<std::string> says{WayText(internet.asked_id, internet.asked_name)};
+  switch (InternetWarningOf(internet.warning_id)) {
+    case InternetWarning::TookInput:
+      says.push_back(T_("approval_note_does_internet_after",
+                        "It had read content from outside while it couldn’t reach the internet."));
+      break;
+    case InternetWarning::ProviderSees:
+      says.push_back(T_("approval_note_does_straight",
+                        "Its traffic goes to the internet straight from its provider, who can see "
+                        "which addresses it reaches."));
+      break;
+    case InternetWarning::None: break;
+  }
+  return says;
+}
+
 // ---- the open device ----
 
 void DeviceNetwork::Place(Column& page) {
@@ -185,6 +310,7 @@ void DeviceNetwork::ShowEnclave(const Enclave* enclave) {
     if (!enclave->machine.empty()) keys.push_back("machine");
     if (!enclave->seller_name.empty()) keys.push_back("seller");
     if (enclave->hour_nano_usd != 0) keys.push_back("price");
+    if (enclave->internet) keys.push_back("internet");
   }
   enclave_.Show(keys, [&](Row& row, size_t index) {
     const std::string& key = keys[index];
@@ -202,6 +328,10 @@ void DeviceNetwork::ShowEnclave(const Enclave* enclave) {
     if (key == "price") {
       row.SetTitle(T_("compute_launch_price", "Price"));
       row.SetValue(HourText(enclave->hour_nano_usd));
+      return;
+    }
+    if (key == "internet") {
+      ShowInternet(row, *enclave);
       return;
     }
     const std::string state = EnclaveWords(enclave->state_id);
