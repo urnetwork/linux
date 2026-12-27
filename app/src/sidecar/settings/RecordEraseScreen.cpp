@@ -234,7 +234,8 @@ class RecordEraseScreen : public ControllerScreen<Controller, Snapshot> {
     words.empty = T_("record_erase_empty", "Your record has no sessions.");
     words.failed = T_("bot_sessions_list_failed", "Sessions couldn’t be read.");
     ReadView view = ReadViewFor(now, words);
-    const auto& rows = ValuesOf(now ? now->rows : std::nullopt);
+    static const std::vector<Found> none;
+    const std::vector<Found>& rows = now ? ValuesOf(now->rows) : none;
     if (now && rows.empty() && !now->query.empty() && view.body == ReadBody::Content) {
       view.body = searches ? ReadBody::Loading : ReadBody::Message;
       view.message = T_("record_erase_no_match", "No session matches.");
