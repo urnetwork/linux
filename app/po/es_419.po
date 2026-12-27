@@ -2417,6 +2417,16 @@ msgctxt "checkout_error_payment_form_unavailable"
 msgid "The payment form couldn't load. Check your internet connection, then try again."
 msgstr "No se pudo cargar el formulario de pago. Verifica tu conexión a internet y vuelve a intentarlo."
 
+#. Why a free trial did not start, on a screen that cannot ask the question of trial_used_title: the account already had one. Try again names the button Try again (try_again), which opens the yearly plan without free days.
+msgctxt "checkout_error_trial_used_account"
+msgid "This account already had a free trial, so nothing was charged. Try again to subscribe without the free days."
+msgstr "Esta cuenta ya tuvo una prueba gratuita, así que no se te cobró nada. Inténtalo de nuevo para suscribirte sin los días gratuitos."
+
+#. Why a free trial did not start, on a screen that cannot ask the question of trial_used_title: the card already had one. Try again names the button Try again (try_again), which opens the yearly plan without free days.
+msgctxt "checkout_error_trial_used_card"
+msgid "This card already had a free trial, so nothing was charged. Try again to subscribe without the free days."
+msgstr "Esta tarjeta ya tuvo una prueba gratuita, así que no se te cobró nada. Inténtalo de nuevo para suscribirte sin los días gratuitos."
+
 #. Checkout error in the desktop apps (the macOS direct download, Windows and Linux) when the ur.io checkout page hands back checkout_unavailable, or the server refuses to start a checkout with error.code checkout_unavailable: the site or the server cannot open Stripe's checkout right now (it has no Stripe key), so no payment form was shown and nothing was charged. The user cannot fix it; it may work later.
 msgctxt "checkout_error_unavailable"
 msgid "Checkout isn't available right now. Please try again later."
@@ -7016,10 +7026,10 @@ msgctxt "kill_switch_exception_smtp_detail"
 msgid "While the VPN is connected, IPv6 is routed through URnetwork like IPv4. Outbound SMTP on TCP port 25 bypasses the VPN, even when the kill switch is on, which may expose your local public IP to those mail servers. SMTP on ports 465 and 587 stays in the VPN and must establish TLS."
 msgstr "Mientras la VPN está conectada, IPv6 se enruta a través de URnetwork igual que IPv4. El SMTP saliente por el puerto TCP 25 evita la VPN, incluso con el Kill switch activado, lo que puede exponer tu IP pública local a esos servidores de correo. El SMTP por los puertos 465 y 587 permanece en la VPN y debe establecer TLS."
 
-#. Explains that, with the kill switch off, traffic URnetwork safety rules keep off the network (such as unrecognized encrypted protocols) bypasses the VPN.
+#. Explains that, with the kill switch off, some traffic URnetwork safety rules keep off the network (SSH, FTP and unrecognized encrypted protocols) bypasses the VPN, and other traffic they refuse is blocked while connected.
 msgctxt "kill_switch_exception_unrecognized_encrypted"
-msgid "When the kill switch is off, traffic that URnetwork safety rules keep off the network, such as unrecognized encrypted protocols, bypasses the VPN and uses your local public IP. With the kill switch on, that traffic is blocked."
-msgstr "Con el Kill switch desactivado, el tráfico que las reglas de seguridad de URnetwork mantienen fuera de la red, como protocolos cifrados no reconocidos, evita la VPN y usa tu IP pública local. Con el Kill switch activado, ese tráfico se bloquea."
+msgid "When the kill switch is off, some traffic that URnetwork safety rules keep off the network, such as SSH, FTP and unrecognized encrypted protocols, bypasses the VPN and uses your local public IP. Other traffic these rules refuse is blocked while you're connected. With the kill switch on, all of it is blocked."
+msgstr "Con el Kill switch desactivado, parte del tráfico que las reglas de seguridad de URnetwork mantienen fuera de la red, como SSH, FTP y protocolos cifrados no reconocidos, evita la VPN y usa tu IP pública local. El resto del tráfico que estas reglas rechazan se bloquea mientras la conexión esté activa. Con el Kill switch activado, se bloquea todo ese tráfico."
 
 #. Label in the small square notice at the top right of the connect screen on iPhone, iPad, Mac, Android, Windows and Linux, shown while the kill switch is on and the VPN is disconnected. It sits in amber in a black box with square corners, under the poor signal notice when both show. It states the setting only. Use the same name for the kill switch as the Kill switch setting, and keep it short: the notice has very little room.
 msgctxt "kill_switch_notice"
@@ -8683,6 +8693,16 @@ msgctxt "plan_price_per_year"
 msgid "{}/year"
 msgstr "{}/año"
 
+#. Second button of the plan screen, under start_free_trial, for the yearly plan paid by card: the first year is charged now, without the free trial. plan_terms_yearly_billed_today or plan_terms_first_year_billed_today stands below it.
+msgctxt "plan_skip_trial_pay_now"
+msgid "Skip the trial and pay now"
+msgstr "Omitir la prueba y pagar ahora"
+
+#. Price line of the yearly plan without a free trial, with the welcome offer on the first year. {first_year_price} is paid today and {yearly_price} is what each later year costs; both are formatted prices, for example $30 and $40.
+msgctxt "plan_terms_first_year_billed_today"
+msgid "{0} billed today for your first year, then {1}/year. Cancel anytime."
+msgstr "{0} cobrados hoy por el primer año y después {1}/año. Cancela cuando quieras."
+
 #. Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.
 msgctxt "plan_terms_first_year_price"
 msgid "{0} for your first year, then {1}/year. Cancel anytime."
@@ -8766,15 +8786,10 @@ msgctxt "points_short"
 msgid "{} pts"
 msgstr "{} pts"
 
-#. Connect drawer: post quantum encryption toggle label.
+#. Advanced provider settings (a screen opened from the connect drawer): the label of the post quantum encryption switch, its last row.
 msgctxt "post_quantum_encryption"
 msgid "Post Quantum Encryption"
 msgstr "Cifrado poscuántico"
-
-#. Connect drawer: note under the post quantum encryption toggle. Plaintext fallback applies when the provider does not support the e2e sessions.
-msgctxt "post_quantum_encryption_fallback_note"
-msgid "Fallback enabled (temporary)"
-msgstr "Respaldo activado (temporal)"
 
 #. Account tab: the identity key panel's title. The panel shows a fingerprint of this device's identity key, a classical key: name it plainly, never as post-quantum.
 msgctxt "post_quantum_identity"
@@ -13049,6 +13064,21 @@ msgctxt "transports"
 msgid "Transports"
 msgstr "Transportes"
 
+#. The question under trial_needs_card_title. The person can subscribe now with the same way to pay, without free days, or say Not now.
+msgctxt "trial_needs_card_body"
+msgid "This isn't a card, so we didn't start a free trial. Nothing was charged. Do you want to subscribe now?"
+msgstr "Esto no es una tarjeta, así que no comenzamos la prueba gratuita. No se te cobró nada. ¿Quieres suscribirte ahora?"
+
+#. Title of the question asked when no free trial started because the person paid with something that is not a card, for example Amazon Pay or a bank account in Link. Shown after the payment form closes, with the price line, the button plan_change_pay and Not now.
+msgctxt "trial_needs_card_title"
+msgid "Free trials need a card"
+msgstr "La prueba gratuita necesita una tarjeta"
+
+#. Short notice after Not now on the question of trial_used_title or trial_needs_card_title.
+msgctxt "trial_question_not_now_notice"
+msgid "Nothing was charged. You're on the free plan."
+msgstr "No se te cobró nada. Tienes el plan gratuito."
+
 #. Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.
 msgctxt "trial_reminder_body"
 msgid "UR Pro renews then. You can cancel anytime before then."
@@ -13069,6 +13099,16 @@ msgctxt "trial_reminder_title"
 msgid "Your free trial ends {}"
 msgstr "Tu prueba gratuita termina el {}"
 
+#. Small line under the free trial on the plan screen: another way to pay, for example Klarna, starts no trial. The first sentence is trial_needs_card_title as a statement.
+msgctxt "trial_rule_note"
+msgid "The free trial needs a card. One free trial per account and per card."
+msgstr "La prueba gratuita necesita una tarjeta. Una prueba gratuita por cuenta y por tarjeta."
+
+#. Second button of the question trial_needs_card_title, between plan_change_pay and not_now: opens the card form again to start the free trial, this time with a card.
+msgctxt "trial_start_with_card"
+msgid "Start the free trial with a card"
+msgstr "Comenzar la prueba gratuita con una tarjeta"
+
 #. Status line on the account and plan screens while the account is in a store's free trial (App Store, Google Play or card), when the customer has turned off renewal: the plan ends with the trial and nothing is charged. "Free trial" is the plan's state (the account is on a free trial), not a plan name: use the free trial word of offer_timeline_trial_starts. {date} is the day the trial ends, formatted by the app for the reader's locale. It = the plan.
 msgctxt "trial_status_no_renew"
 msgid "Free trial ends {}. It won't renew, so you won't be charged."
@@ -13088,6 +13128,26 @@ msgstr "La prueba gratuita termina el {0}. Después, {1} al mes."
 msgctxt "trial_status_then_yearly"
 msgid "Free trial ends {0}. Then {1} per year."
 msgstr "La prueba gratuita termina el {0}. Después, {1} al año."
+
+#. The question under trial_used_title when the account already had a free trial, with whatever card. The person can subscribe now, without free days, or say Not now.
+msgctxt "trial_used_account_body"
+msgid "This account already had a free trial, so we didn't start a new one. Nothing was charged. Do you want to subscribe now?"
+msgstr "Esta cuenta ya tuvo una prueba gratuita, así que no comenzamos otra. No se te cobró nada. ¿Quieres suscribirte ahora?"
+
+#. Small line on the plan screen, in place of the free trial, once the account had its free trial.
+msgctxt "trial_used_account_note"
+msgid "This account already had its free trial."
+msgstr "Esta cuenta ya tuvo su prueba gratuita."
+
+#. The question under trial_used_title when the card already had a free trial, on this or another account. The person can subscribe now, without free days, or say Not now.
+msgctxt "trial_used_card_body"
+msgid "This card already had a free trial, so we didn't start a new one. Nothing was charged. Do you want to subscribe now?"
+msgstr "Esta tarjeta ya tuvo una prueba gratuita, así que no comenzamos otra. No se te cobró nada. ¿Quieres suscribirte ahora?"
+
+#. Title of the question asked when no free trial started because the card or the account already had one. Shown after the payment form closes, with the price line, the button plan_change_pay and Not now.
+msgctxt "trial_used_title"
+msgid "Free trial already used"
+msgstr "Prueba gratuita ya utilizada"
 
 #. Used in Shared/Views/Introduction/IntroductionView.swift.
 msgctxt "trusted_by_over_100_000_private_networks"
