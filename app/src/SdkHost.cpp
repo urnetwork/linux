@@ -5824,6 +5824,8 @@ void SdkHost::OpenManageDevices(bool forSignIn, ManageDevicesHandler handler) {
     std::scoped_lock lock(manageDevicesMutex_);
     manageDevicesHandler_ = std::make_shared<ManageDevicesHandler>(std::move(handler));
     manageDevicesForSignIn_ = forSignIn;
+    manageDevicesQuery_.clear();
+    manageDevicesFilterId_.clear();
   }
   RunCommand(ConnectCommandQueue::Kind::Device, [this, generation] {
     std::scoped_lock lock(mutex_);
@@ -5902,6 +5904,8 @@ void SdkHost::StartManageDevicesLocked(uint64_t generation) {
         if (generation != manageDevicesGeneration_.load()) return;
         (*handler)(ManageDevicesUpdate{std::move(*snapshot), canManage});
       });
+  if (!manageDevicesQuery_.empty()) manageDevicesVc_.setSearch(manageDevicesQuery_);
+  if (!manageDevicesFilterId_.empty()) manageDevicesVc_.setFilter(manageDevicesFilterId_);
   // loads the list; its first snapshot (loading) reaches the sheet from here
   manageDevicesVc_.start();
 }
@@ -5944,6 +5948,28 @@ void SdkHost::RemoveManagedDevice(const std::string& clientId) {
   if (!manageDevicesVc_) return;
   g_message("sdkhost: the device list removes a device");
   manageDevicesVc_.removeDevice(clientId);
+}
+
+void SdkHost::SearchManagedDevices(const std::string& query) {
+  std::scoped_lock lock(manageDevicesMutex_);
+  manageDevicesQuery_ = query;
+  if (manageDevicesVc_) manageDevicesVc_.setSearch(query);
+}
+
+void SdkHost::FilterManagedDevices(const std::string& filterId) {
+  std::scoped_lock lock(manageDevicesMutex_);
+  manageDevicesFilterId_ = filterId;
+  if (manageDevicesVc_) manageDevicesVc_.setFilter(filterId);
+}
+
+void SdkHost::LoadMoreManagedDevices() {
+  std::scoped_lock lock(manageDevicesMutex_);
+  if (manageDevicesVc_) manageDevicesVc_.loadMore();
+}
+
+void SdkHost::LoadEarlierManagedDevices() {
+  std::scoped_lock lock(manageDevicesMutex_);
+  if (manageDevicesVc_) manageDevicesVc_.loadBefore();
 }
 
 void SdkHost::CloseManageDevices() {
@@ -8114,6 +8140,10 @@ int64_t SdkHost::ConnectedPeerCount() {
     }
     return 0;
   });
+}
+
+bool SdkHost::PeersListOff() {
+  return ReadOnMain<bool>("PeersListOff", [&] { return peerVc_ && peerVc_->getListOff(); });
 }
 
 // ---- post quantum identity (PQI) --------------------------------------------

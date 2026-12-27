@@ -30,6 +30,9 @@ class LocationsSheet : public Gtk::Window {
   LocationsSheet(Gtk::Window& parent, SdkHost& host);
   ~LocationsSheet() override;
 
+  // the devices page, from the peers of a network that has too many to show
+  std::function<void()> on_open_manage_devices;
+
   void Open();
   // The chooser as Fixed IP's backup picker (the Advanced editor; owner
   // 2026-12-07), over `over`: only the locations the sdk lets be a backup
@@ -75,6 +78,7 @@ class LocationsSheet : public Gtk::Window {
   std::string currentQuery_;
   // the peers the sections were built with
   std::optional<urnet::NetworkPeerList> drawnPeers_;
+  bool drawnPeersOff_ = false;  // SdkHost::PeersListOff
 };
 
 }  // namespace urnw

@@ -3037,6 +3037,7 @@ void MainWindow::BuildHome() {
   connectPage_->on_client_limit_retry = [this] { host_.RetryClientLimit("the notice's Retry"); };
   // and on a Pro plan, the device list, where a removal frees a slot
   connectPage_->on_client_limit_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };
+  connectPage_->on_open_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };
   // the Pro features notice under it: Get Pro is the same upgrade path (it
   // leaves the provide mode as it is), Manage devices the same list, and its
   // close the sdk's dismissal (ProFeaturesNotice.hpp)
@@ -3364,6 +3365,7 @@ void MainWindow::BuildHome() {
   settingsPage_->sheet_open = [this] { return sheetOpen_; };
   settingsPage_->on_sheet_open_changed = [this](bool open) { sheetOpen_ = open; };
   shell_->SetPage("settings", *settingsPage_);
+  networkPage_->on_open_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };
   networkPage_->on_open_blocked_locations = [this] {
     if (settingsPage_) settingsPage_->ShowBlockedLocationsSheet();
   };
@@ -6338,9 +6340,16 @@ void MainWindow::DeliverPaidCryptoInvoice() {
   });
 }
 
+LocationsSheet& MainWindow::Locations() {
+  if (!locationsSheet_) {
+    locationsSheet_ = std::make_unique<LocationsSheet>(*this, host_);
+    locationsSheet_->on_open_manage_devices = [this] { ShowManageDevicesSheet(false, {}); };
+  }
+  return *locationsSheet_;
+}
+
 void MainWindow::OpenLocationChooser() {
-  if (!locationsSheet_) locationsSheet_ = std::make_unique<LocationsSheet>(*this, host_);
-  locationsSheet_->Open();
+  Locations().Open();
 }
 
 void MainWindow::OpenAdvanced() {
@@ -6359,9 +6368,8 @@ void MainWindow::OpenAdvanced() {
       if (settingsPage_) settingsPage_->ShowExcludedExitLocationsSheet(advancedSheet_.get());
     };
     advancedSheet_->on_pick_backup = [this] {
-      if (!locationsSheet_) locationsSheet_ = std::make_unique<LocationsSheet>(*this, host_);
       // the backup the editor's snapshot holds, and the pick to its controller
-      locationsSheet_->OpenToPickBackup(
+      Locations().OpenToPickBackup(
           *advancedSheet_, advancedSheet_->FixedIpBackup(),
           [this](const std::optional<urnet::ConnectLocation>& location) {
             if (advancedSheet_) advancedSheet_->SetFixedIpBackup(location);

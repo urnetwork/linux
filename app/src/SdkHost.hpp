@@ -1709,6 +1709,13 @@ class SdkHost {
   // of its own, so both return at once.
   void RefreshManageDevices();
   void RemoveManagedDevice(const std::string& clientId);
+  // Its search, its filter (ManageDevicesFilter*) and the rows at its two ends:
+  // the sdk waits, reads and decides, so each edit and scroll may call. The
+  // search and the filter stay with a list that a teardown opens again.
+  void SearchManagedDevices(const std::string& query);
+  void FilterManagedDevices(const std::string& filterId);
+  void LoadMoreManagedDevices();
+  void LoadEarlierManagedDevices();
   // The sheet closed: the open list is closed, and its handler hears nothing
   // more. Main loop.
   void CloseManageDevices();
@@ -2076,6 +2083,9 @@ class SdkHost {
   std::optional<urnet::NetworkPeerList> ConnectedProvidePeers();
   // count of ALL connected peers (online, provide or not)
   int64_t ConnectedPeerCount();
+  // The network has more devices than the platform lists live: the two above
+  // are empty then and say nothing of who is online (PeersListOff.hpp).
+  bool PeersListOff();
 
   // ---- post quantum identity (PQI) -----------------------------------------
   // The providers with an established, identity-verified e2e session, as the
@@ -3427,6 +3437,8 @@ class SdkHost {
   // the sheet's, shared with the listener, which copies it
   std::shared_ptr<ManageDevicesHandler> manageDevicesHandler_;
   bool manageDevicesForSignIn_ = false;
+  std::string manageDevicesQuery_;
+  std::string manageDevicesFilterId_;
   // Moved by every open and close, outside any lock: a list opened, or a
   // snapshot sent, for an older open is dropped.
   std::atomic<uint64_t> manageDevicesGeneration_{0};

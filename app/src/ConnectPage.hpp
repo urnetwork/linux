@@ -279,6 +279,8 @@ class ConnectPage : public Gtk::Box {
   std::function<void()> on_client_limit_retry;
   // its Manage devices on a Pro plan (the window's device list)
   std::function<void()> on_client_limit_manage_devices;
+  // the same list, from the peers of a network that has too many to show
+  std::function<void()> on_open_manage_devices;
   // the Pro features notice's Get Pro (the client limit notice's upgrade
   // path), Manage devices (the same device list, which lists the proxies) and
   // close (the sdk's dismissal, which holds while the prompt stays the same)
@@ -691,6 +693,7 @@ class ConnectPage : public Gtk::Box {
   std::string countryName_;
   std::optional<urnet::NetworkPeerList> peers_;  // nullopt = discovery down
   int64_t peerCount_ = 0;
+  bool peersOff_ = false;  // SdkHost::PeersListOff
   // the last SelectedLocation reading: the provider row renders from this
   // cache so a peers push does not take SdkHost's lock a second time
   std::optional<urnet::ConnectLocation> selectedLocation_;
