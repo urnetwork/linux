@@ -366,6 +366,8 @@ void PrivacyFiles::ShowQuestion() {
                       ShowQuestion();
                     },
                     true};
+  // what can't be undone is read to its end first
+  face.act->approves = true;
   face.busy = asked_->sent;
   face.left = [this] { asked_.reset(); };
   if (!question_.Show(face)) return;

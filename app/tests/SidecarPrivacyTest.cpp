@@ -35,6 +35,7 @@ UR_TEST(SidecarPrivacy_AFileOfAHarnessIsRewrittenOnlyByTheQuestionsYes) {
   UR_EXPECT_TRUE(wiring::CountOf(parts, "acts_.redact(") == 1);
   const std::string asks = wiring::FunctionBody(parts, "void PrivacyFiles::ShowQuestion(");
   UR_EXPECT_TRUE(wiring::Before(asks, "std::exchange(asked_->sent, true)", "acts_.redact("));
+  UR_EXPECT_TRUE(wiring::Contains(asks, "face.act->approves = true;"));
   UR_EXPECT_TRUE(wiring::Contains(asks, "asked_->lines[i]"));
   UR_EXPECT_TRUE(wiring::Contains(asks, "\"private_file_ask_line\""));
   // a reading that moved on, or an act under way, closes it
