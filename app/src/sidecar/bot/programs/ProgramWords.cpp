@@ -328,9 +328,6 @@ std::string RunRefusedWords(const urnet::SidecarProgramRunRefusal& refusal) {
     return Format(T_("programs_run_refused_tools",
                      "{0} asks for tools that it can’t have here, or for more than {1} can "
                      "take."), agent, model);
-  if (id == urnet::SidecarProgramRunRefusedBudget)
-    return Format(T_("programs_run_refused_budget",
-                     "{} asks for a larger budget than you allow an agent."), agent);
   if (id == urnet::SidecarProgramRunRefusedImport)
     return T_("programs_run_refused_import",
               "This program is a skill that runs apart from your others. You talk to it on its "
@@ -360,8 +357,6 @@ std::string RunRefusedWords(const urnet::SidecarProgramRunRefusal& refusal) {
 }
 
 std::string RunWayWords(const std::string& wayId) {
-  if (wayId == urnet::SidecarProgramRunWayBudget)
-    return T_("programs_run_way_budget", "See your budgets");
   if (wayId == urnet::SidecarProgramRunWayDisclosure)
     return T_("programs_run_way_disclosure", "Read it");
   if (wayId == urnet::SidecarProgramRunWayEnclave)

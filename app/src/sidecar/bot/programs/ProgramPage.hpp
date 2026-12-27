@@ -16,6 +16,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotLink.hpp"
 #include "sidecar/bot/RunOpener.hpp"
+#include "sidecar/bot/compute/TiersPage.hpp"
 #include "sidecar/bot/programs/HeldRows.hpp"
 #include "sidecar/bot/programs/ProgramGraph.hpp"
 #include "sidecar/bot/programs/ProgramRows.hpp"
@@ -73,6 +74,7 @@ class ProgramPage {
   void AskStop();
   void LeaveRun(const urnet::SidecarProgramRunRefusal& refusal);
   void BackToRun();
+  void DrawTiers();
   void AskAttempts(bool on);
   // Its model, mentor and fallback, which are picked together.
   void OpenModels();
@@ -129,6 +131,8 @@ class ProgramPage {
 
   std::unique_ptr<ProgramRunSheet> runSheet_;
   Gtk::Label* apart_ = nullptr;
+  bool tiersWanted_ = false;  // the person asked for the page of the tiers
+  std::unique_ptr<TiersTask> tiers_;
   bool runLeft_ = false;  // the person went to another page out of it, and comes back to it
   std::unique_ptr<ProgramTrustSheet> trustSheet_;
   std::unique_ptr<ProgramRefineSheet> refineSheet_;

@@ -167,6 +167,7 @@ void ProgramPage::Leave() {
   graph_.Forget();
   sheetGraph_ = nullptr;
   graphSheet_.reset();
+  tiers_.reset();
   runSheet_.reset();
   trustSheet_.reset();
   refineSheet_.reset();
@@ -798,11 +799,18 @@ void ProgramPage::AskNarrow(const urnet::SidecarProgramLink& link) {
 // Where a refusal leads. The form is open in the controller, with what was typed in it, and
 // shows again as the person comes back.
 void ProgramPage::LeaveRun(const urnet::SidecarProgramRunRefusal& refusal) {
+  // over the form, which stands with what was typed. Once it is accepted the refusal is
+  // gone, and the person starts the run themselves
+  if (refusal.way_id == urnet::SidecarProgramRunWayDisclosure && refusal.needs_tiers) {
+    tiers_.reset();  // one that was left before
+    tiersWanted_ = true;
+    DrawTiers();
+    return;
+  }
   Route route;
   if (refusal.way_id == urnet::SidecarProgramRunWayModels) route = ModelSettingsRoute();
   if (refusal.way_id == urnet::SidecarProgramRunWayDisclosure)
     route = Route{"disclosures", refusal.disclosure_id};
-  if (refusal.way_id == urnet::SidecarProgramRunWayBudget) route = Route{"T72"};
   if (refusal.way_id == urnet::SidecarProgramRunWayEnclave)
     route = CloudSetupRoute(urnet::SidecarCloudForAgents);
   if (refusal.way_id == urnet::SidecarProgramRunWayImport && page())
@@ -816,10 +824,19 @@ void ProgramPage::LeaveRun(const urnet::SidecarProgramRunRefusal& refusal) {
   Glib::signal_idle().connect_once([this, route, alive = std::weak_ptr<bool>(alive_)] {
     if (alive.expired()) return;
     if (runSheet_) runSheet_->Finish();
+    tiers_.reset();
     runSheet_.reset();
     runLeft_ = true;
     screen_.context.open(route);
   });
+}
+
+void ProgramPage::DrawTiers() {
+  const bool needs = runSheet_ && shown_ && shown_->refusal && shown_->refusal->needs_tiers;
+  if (!needs) tiersWanted_ = false;
+  if (!tiers_ && !tiersWanted_) return;
+  KeepTiers(tiers_, tiersWanted_, runSheet_ ? static_cast<Gtk::Widget&>(*runSheet_) : screen_.over,
+            screen_.context.host, [this] { tiersWanted_ = false; });
 }
 
 void ProgramPage::BackToRun() {
@@ -832,7 +849,10 @@ void ProgramPage::BackToRun() {
 
 void ProgramPage::DrawSheets() {
   const std::string sheet = shown_ ? shown_->sheet : std::string();
-  if (sheet != urnet::SidecarProgramSheetRun) runLeft_ = false;
+  if (sheet != urnet::SidecarProgramSheetRun) {
+    runLeft_ = false;
+    tiers_.reset();  // before the sheet it stands over
+  }
   const auto left = [this] { screen_.act([](const Controller& c) { c.closeSheet(); }); };
   const auto confirm = [this](int64_t version) {
     screen_.act([version](const Controller& c) { c.confirm(version); });
@@ -855,6 +875,7 @@ void ProgramPage::DrawSheets() {
         return std::make_unique<ProgramRunSheet>(screen_.over, std::move(acts), left);
       },
       [&](ProgramRunSheet& each) { each.Show(*shown_); });
+  DrawTiers();
   Keep(
       trustSheet_, sheet == urnet::SidecarProgramSheetTrust,
       [&] {

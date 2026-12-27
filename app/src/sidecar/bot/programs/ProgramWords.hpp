@@ -17,6 +17,7 @@ struct SidecarProgramNode;
 struct SidecarProgramPlace;
 struct SidecarProgramReviewAgent;
 struct SidecarProgramRow;
+struct SidecarProgramRunRefusal;
 struct SidecarProgramTimes;
 struct SidecarWorkStatus;
 struct SidecarWorkWait;
