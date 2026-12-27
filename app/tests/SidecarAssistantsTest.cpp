@@ -19,6 +19,23 @@ UR_TEST(SidecarAssistants_OnlyTheQuestionsButtonConfirms) {
   UR_EXPECT_TRUE(wiring::Contains(question, "face.act->approves ="));
 }
 
+// A cloud computer is turned on by the same question, with its warning, and by a request that
+// the person approves: its row never turns it on.
+UR_TEST(SidecarAssistants_ACloudComputerIsAskedAboutLikeThisOne) {
+  const std::string page = wiring::ReadCode("sidecar/settings/AssistantsScreen.cpp");
+  const std::string clouds = wiring::FunctionBody(page, "void ShowClouds(");
+  UR_EXPECT_TRUE(wiring::Contains(clouds, "&Controller::askTurnOnCloud"));
+  UR_EXPECT_TRUE(wiring::Contains(clouds, "&Controller::askTurnOffCloud"));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "class ServesView"));
+  const std::string question = wiring::FunctionBody(page, "void ShowQuestion(");
+  UR_EXPECT_TRUE(wiring::Contains(question, "SidecarAssistantsWarningCathedral"));
+  UR_EXPECT_TRUE(wiring::Contains(question, "question_.column().append(*warned)"));
+  const std::string words = wiring::ReadCode("sidecar/settings/ApprovalWords.cpp");
+  for (const char* note :
+       {"does_assistant_code", "does_assistants_open", "does_assistants_provider"})
+    UR_EXPECT_TRUE(wiring::Contains(words, note));
+}
+
 UR_TEST(SidecarAssistants_ItsNameIsNeverCalledChecked) {
   const std::string page = wiring::ReadCode("sidecar/settings/AssistantsScreen.cpp");
   UR_EXPECT_TRUE(wiring::Contains(page, "\"assistants_own_name\""));

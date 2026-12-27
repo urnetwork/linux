@@ -562,6 +562,18 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
     return T_("approval_note_does_assistant_change",
               "It can also change files, sessions and settings there without asking. What reaches "
               "other people still asks you.");
+  if (id == "does_assistant_code")
+    return T_("approval_note_does_assistant_code",
+              "Approve only if your browser shows this code now. Somebody else who has the "
+              "address can ask too.");
+  if (id == "does_assistants_open")
+    return T_("approval_note_does_assistants_open",
+              "Claude, ChatGPT and other assistants can then ask to use your network through this "
+              "cloud computer. You approve each one by itself.");
+  if (id == "does_assistants_provider")
+    return T_("approval_note_does_assistants_provider",
+              "If this computer runs on Cathedral, URnetwork’s account key and Cathedral’s staff "
+              "can run commands on it, so they could read what an assistant reads there.");
   if (id == "does_assistant_read")
     return T_("approval_note_does_assistant_read",
               "This assistant can read these parts of your network from now on, and its company "
