@@ -12,6 +12,7 @@
 #include "sidecar/ComputeBar.hpp"
 #include "sidecar/ComputeBarSamples.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/LimitWords.hpp"
 #include "sidecar/Screen.hpp"
 #include "sidecar/Unlock.hpp"
 #include "sidecar/WindowedList.hpp"
@@ -444,6 +445,14 @@ void AddShellPreviews(Areas& areas) {
   ShellState older = state;
   older.updateRequired = true;
   areas.AddPreview("update-required", {Section::Burner, {}, {}, older});
+  // as many devices are connected as the plan allows, and this computer isn't
+  ShellState held = state;
+  urnet::SidecarLimitText devices;
+  devices.fact_key = "limit_fact_devices";
+  devices.offer_key = "limit_help_disconnect_plan";
+  devices.used = devices.limit = 4;
+  held.deviceLimit = LimitText(devices);
+  areas.AddPreview("device-limit", {Section::Burner, {}, {}, held});
   // a computer that isn't in the network yet: why, and the way in
   ShellState outside;
   outside.state = "set_up";

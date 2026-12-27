@@ -49,6 +49,7 @@ class Host::Shell {
       const auto snapshot = controller_.getSnapshot();
       if (!snapshot || !snapshot->open) return false;
       TakeShell(state, *snapshot);
+      state.deviceLimit = LimitText(snapshot->device_limit);
       return true;
     } catch (const std::exception&) {
       return false;
@@ -451,6 +452,7 @@ void Host::ReadShell(bool ask) {
         state.settingsRows = read.settingsRows;
         state.bar = read.bar;
         state.updateRequired = read.updateRequired;
+        state.deviceLimit = read.deviceLimit;
         SetOpen(std::move(state), open);
       }
       if (std::exchange(readAgain_, false)) ReadShell(std::exchange(askAgain_, false));

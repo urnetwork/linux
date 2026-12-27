@@ -98,6 +98,23 @@ class ShellFrame::UpdateLine : public ShellLine {
   bool required_ = false;
 };
 
+// The network has as many devices connected as its plan allows, so this computer isn't:
+// how many of how many, and what helps. It goes by itself once there is room.
+class ShellFrame::LimitLine : public ShellLine {
+ public:
+  LimitLine() : ShellLine([] {}) {}
+
+  void Show(const std::string& words) {
+    if (words == shown_) return;
+    // the numbers move without a word
+    ShellLine::Show(words, nullptr, shown_.empty());
+    shown_ = words;
+  }
+
+ private:
+  std::string shown_;
+};
+
 // ST1: one line over every section while something waits outside the network's
 // store.
 class ShellFrame::MigrationLine : public ShellLine {
@@ -179,6 +196,8 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
 
   update_ = std::make_unique<UpdateLine>(std::move(update));
   content_.append(*update_);
+  limit_ = std::make_unique<LimitLine>();
+  content_.append(*limit_);
   migration_ = std::make_unique<MigrationLine>([this](const std::string& screen) {
     if (const auto route = RouteOfScreen(screen)) Follow(Section::Account, {*route});
   });
@@ -494,6 +513,7 @@ void ShellFrame::ShowState() {
   sideTabs_.Show(state.badges, state.working, state.needing);
   footTabs_.Show(state.badges, state.working, state.needing);
   update_->Show(state.updateRequired);
+  limit_->Show(state.deviceLimit);
   migration_->Show(state.bar);
   unlock_.Follow();
 }

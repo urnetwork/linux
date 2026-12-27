@@ -102,6 +102,9 @@ struct ShellState {
   MigrationBar bar;
   // the network uses something that this version doesn't know (owner decision 1264)
   bool updateRequired = false;
+  // the network has as many devices connected as its plan allows, so this one isn't: the
+  // words of the line over every section, "" for none
+  std::string deviceLimit;
   // Advanced Mode is on: Account's list has Developer
   bool developer = false;
 
@@ -112,7 +115,8 @@ struct ShellState {
            helpReason == other.helpReason && lock == other.lock && inApp == other.inApp &&
            badges == other.badges && working == other.working && needing == other.needing &&
            settingsRows == other.settingsRows && bar == other.bar &&
-           updateRequired == other.updateRequired && developer == other.developer;
+           updateRequired == other.updateRequired && deviceLimit == other.deviceLimit &&
+           developer == other.developer;
   }
   bool operator!=(const ShellState& other) const { return !(*this == other); }
 };
