@@ -55,6 +55,7 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
     holder_ = column().AddNote({});
     work_.AddBlock(progress_);
     column().AddCard(work_);
+    column().AddCard(lost_);
     column().AddCard(copies_);
     otherTitle_ = column().AddTitle(T_("other_device_title", "Other devices"));
     column().AddCard(other_);
@@ -101,9 +102,25 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
   void DrawTakeOver(const Snapshot& now) {
     const std::string& id = now.take_over_id;
     work_.set_visible(!id.empty());
+    // the storage is there already, and the lost device is still in the network
+    const bool waits = id == urnet::SidecarStorageTakeOverWaits;
+    const std::string old = DeviceIn(now.take_over_old_name);
+    lost_.Show(waits ? std::vector<std::string>{"lost"} : std::vector<std::string>{},
+               [&](Row& row, size_t) {
+                 row.ShowWhole();
+                 row.SetNoteLines(-1);
+                 row.SetTitle(Format(T_("storage_copy_lost_remove", "Remove {}"), old));
+                 row.SetNote(Format(T_("storage_copy_lost_stays",
+                                       "{} still has access to your network. Remove it so that "
+                                       "it can’t bring old files back."),
+                                    old));
+                 row.OnPress([this] { Act([](const Controller& c) { c.removeLost(); }); });
+                 row.set_sensitive(now.act_id.empty());
+                 row.SetBusy(now.act_id == urnet::SidecarStorageCopyActionRemoveLost);
+               });
     if (id.empty()) return;
     const std::string device = DeviceIn(now.take_over_name);
-    if (id == urnet::SidecarStorageTakeOverDone) {
+    if (waits || id == urnet::SidecarStorageTakeOverDone) {
       progress_.Show(ProgressOfCount(1, 0, 1),
                      Format(T_("storage_copy_took_over", "Your network’s storage is on {} now."),
                             device));
@@ -243,6 +260,7 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* holder_ = nullptr;
   Group work_;
   Progress progress_;
+  KeyedGroup lost_;
   KeyedGroup copies_;
   Gtk::Label* otherTitle_ = nullptr;
   KeyedGroup other_;
@@ -317,6 +335,9 @@ void AddPreviews(Areas& areas) {
   lost.done_byte_count = 1'000'000'000;
   lost.total_byte_count = 3'000'000'000;
   add("storage-copies-taking-over", lost);
+  lost.take_over_id = urnet::SidecarStorageTakeOverWaits;
+  lost.take_over_old_name = "nas";
+  add("storage-copies-lost-stays", lost);
   lost.take_over_id = urnet::SidecarStorageTakeOverDone;
   add("storage-copies-took-over", lost);
 }
