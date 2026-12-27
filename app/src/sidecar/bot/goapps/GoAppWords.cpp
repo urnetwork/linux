@@ -19,7 +19,9 @@ ReadWords GoAppReadWords(const std::optional<urnet::SidecarReadState>& read,
   // without a read the common line says that nothing can be read here
   if (read) {
     words.unavailable = read->error_id == urnet::SidecarViewNotBuilt
-                            ? T_("not_available_yet", "This isn’t available yet.")
+                            ? T_("go_app_not_here",
+                                 "This device can’t build or run Go apps. Use a computer of "
+                                 "yours.")
                             : unavailable;
   }
   return words;
@@ -157,6 +159,11 @@ std::string GoAppSeenWords(int64_t seenAtMillis) {
                            : Format(T_("go_app_last_seen", "As of {}"), AgoText(seenAtMillis));
 }
 
+const char* GoAppRunOnWords(bool runsHere) {
+  return runsHere ? T_("go_app_run_on", "Keep running on")
+                  : T_("go_app_run_on_other", "Run on another device");
+}
+
 bool GoAppIsBuilding(const std::optional<urnet::SidecarGoAppBuild>& build) {
   return build && !build->phase_id.empty() && !build->preparing;
 }
@@ -207,7 +214,8 @@ std::string GoAppProblemWords(const urnet::SidecarGoAppSnapshot& snapshot) {
   if (error == urnet::SidecarStaleOffline)
     return T_("connected_apps_unconfirmed", "Couldn’t confirm the change");
   if (error == urnet::SidecarViewNotBuilt)
-    return T_("not_available_yet", "This isn’t available yet.");
+    return T_("go_app_not_here",
+              "This device can’t build or run Go apps. Use a computer of yours.");
   return JoinFacts({T_("go_app_error_failed", "That didn’t work."), Shown(snapshot.error_text)});
 }
 

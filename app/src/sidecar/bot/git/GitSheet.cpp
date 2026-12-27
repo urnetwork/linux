@@ -485,12 +485,13 @@ void GitSheet::MakeRepository(const Repository& repository, const Snapshot& now)
   }
   if (repository.cloud_computers || now.can_change) {
     auto* cloud = Gtk::make_managed<Row>(
-        T_("approvals_lasting_cloud", "Agents on your cloud computers can use it too"));
+        T_("git_repository_cloud", "Agents on your cloud computers too"));
     cloud->ShowWhole();
     cloud->SetNoteLines(-1);
-    cloud->SetNote(T_("approval_note_does_git_cloud",
-                      "Agents on your cloud computers can read this repository from now on. What "
-                      "they read there can reach the internet."));
+    cloud->SetNote(T_("git_repository_cloud_note",
+                      "Your SSH key never leaves your devices: one of them signs, so one has to "
+                      "be online. What agents read in the cloud can reach the internet. Each push "
+                      "still asks you."));
     group->Add(*cloud);
     cloud_ = cloud;
     DrawCloud();

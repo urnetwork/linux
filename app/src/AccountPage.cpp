@@ -50,6 +50,7 @@
 #include "Ui.hpp"
 #include "UrTheme.hpp"
 #include "sidecar/ComputeBar.hpp"
+#include "sidecar/account/DeleteSignIns.hpp"
 
 // The installed data dir (meson passes -DUR_PKGDATADIR); the fallback keeps
 // this TU self-contained the way SettingsPage.cpp's version stamp does.
@@ -311,23 +312,6 @@ ValueActionRow AddValueActionRow(Gtk::Box& host, const Glib::ustring& label,
   out.root = row.root;
   host.append(*row.root);
   return out;
-}
-
-// §3.1.2 — the network-name row's trailing glyph is a PENCIL (windows U+E70F),
-// not the chevron the kit draws on a row that navigates away: this row edits
-// IN PLACE, and a row that looks exactly like "Referral network", "Manage
-// Subscription", "Sign out" and "Delete account" teaches that it opens
-// something else. The kit's row button takes no glyph parameter yet
-// (TODO(kit): MakePaneTwoLineRowButton(glyph)), so the row is still BUILT by
-// the kit — metrics, hairline, pressed feedback and accessible name all come
-// from there — and only its trailing image is retargeted here. Hand-building
-// the row would fork the row species for one icon.
-void RetargetRowGlyph(Gtk::Button& row, const char* iconName) {
-  auto* grid = dynamic_cast<Gtk::Box*>(row.get_child());
-  if (grid == nullptr) return;
-  if (auto* image = dynamic_cast<Gtk::Image*>(grid->get_last_child())) {
-    image->set_from_icon_name(iconName);
-  }
 }
 
 // A body-face line at an explicit size (sheet headings, values, warnings).
@@ -2174,6 +2158,11 @@ class AccountDeleteSheet : public Gtk::Window {
     pageError_->set_visible(false);
     box->append(*pageError_);
 
+    // the sign-ins at other companies that end with the account, the sdk's: before Delete
+    // they are read, and with it they are ended first
+    signIns_ = Gtk::make_managed<sidecar::account::DeleteSignIns>([this] { Gate(); });
+    box->append(*signIns_);
+
     // the Teams that still need the person's signature, the sdk's (ApplyTeams): each with
     // what helps first. The deletion doesn't wait for it.
     teams_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
@@ -2230,7 +2219,20 @@ class AccountDeleteSheet : public Gtk::Window {
     deleteButton_ = Gtk::make_managed<Gtk::Button>(T_("delete_account_2", "Delete account"));
     deleteButton_->add_css_class("destructive-action");  // red IS the confirmation context
     deleteButton_->set_sensitive(false);
-    deleteButton_->signal_clicked().connect([this] { Submit(); });
+    deleteButton_->signal_clicked().connect([this] {
+      goesAnyway_ = false;
+      Submit();
+    });
+    // where a sign-in still stands, or couldn't be read
+    anywayButton_ = Gtk::make_managed<Gtk::Button>(
+        T_("delete_account_connections_anyway", "Delete anyway"));
+    anywayButton_->add_css_class("destructive-action");
+    anywayButton_->set_visible(false);
+    anywayButton_->signal_clicked().connect([this] {
+      goesAnyway_ = true;
+      Submit();
+    });
+    actions->append(*anywayButton_);
     actions->append(*deleteButton_);
     box->append(*actions);
 
@@ -2240,6 +2242,7 @@ class AccountDeleteSheet : public Gtk::Window {
     set_default_widget(*cancel_);
     // the subscriptions' controller lives while the sheet shows
     signal_hide().connect([this] { CloseSubscriptions(); });
+    signal_hide().connect([this] { signIns_->Close(); });
     // the account is gone and its sign-out comes: nothing is left to cancel
     signal_close_request().connect([this] { return erasing_; }, false);
   }
@@ -2249,22 +2252,14 @@ class AccountDeleteSheet : public Gtk::Window {
     CloseSubscriptions();
   }
 
-  // The page signs out the sign-in the deletion was made in (`signIn`, read as
-  // the request went out): the session is meaningless once the network is
-  // gone, and a sign-in made since belongs to another network.
-  std::function<void(const auth_logout::Report& signIn)> on_deleted;
-  // The deletion was sent, and ended without deleting anything as far as we know: true where
-  // the server has told this sign-in meanwhile that the network is gone.
-  std::function<void()> on_sent;
-  std::function<bool()> on_failed;
-  // What this computer keeps of the deleted network goes before that sign-out
-  std::function<void(const std::string& networkId, std::function<void()> then)> on_erase;
   // Back up first: the Key screen of the network's one-tap key
   std::function<void()> on_back_up_first;
   // Opens a Team by its network's id. Empty where there is no page to open.
   std::function<void(const std::string& networkId)> on_open_team;
   // Opens the page of the readable copy, and leaves this sheet. Empty where there is none.
   std::function<void()> on_take_out;
+  // The sections' host, whose sidecar holds the sign-ins at other companies. Null for none.
+  std::function<const sidecar::Host*()> sections_host;
 
   // `keyNeedsBackup`: the network's one-tap key isn't backed up, and the
   // deletion warns, with Back up first.
@@ -2272,18 +2267,12 @@ class AccountDeleteSheet : public Gtk::Window {
     ++*epoch_;
     nameFlow_.Abandon();
     deleteFlow_.Abandon();
-    // its answer is dropped
-    if (std::exchange(deleting_, false) && on_failed && on_failed()) {
-      present();
-      Erase(signIn_);
-      return;
-    }
+    deleting_ = false;  // its answer is dropped
     erasing_ = false;
     cancel_->set_sensitive(true);
     backUpFirst_->set_sensitive(true);
     takeOut_->set_sensitive(true);
     name_.clear();
-    deletedNetworkId_.clear();
     confirm_->set_text("");
     confirm_->set_sensitive(false);
     error_->set_visible(false);
@@ -2292,12 +2281,10 @@ class AccountDeleteSheet : public Gtk::Window {
     Gate();
     ReadName();
     OpenSubscriptions();
+    signIns_->Open(sections_host ? sections_host() : nullptr);
+    Gate();
     present();
   }
-
-  // The network the deletion was made for, read with its sign-in as the request
-  // went out: its one-tap key is forgotten after it.
-  const std::string& DeletedNetworkId() const { return deletedNetworkId_; }
 
  private:
   bool CanAct() const { return canAct_ && canAct_(); }
@@ -2349,7 +2336,10 @@ class AccountDeleteSheet : public Gtk::Window {
   void Gate() {
     const std::string typed = TrimSpace(confirm_->get_text().raw());
     // the subscriptions' warning comes before the confirmation
-    deleteButton_->set_sensitive(!deleting_ && !checking_ && !name_.empty() && typed == name_);
+    const bool named = !deleting_ && !checking_ && !name_.empty() && typed == name_;
+    deleteButton_->set_sensitive(named && signIns_->can_delete());
+    anywayButton_->set_visible(signIns_->can_delete_anyway());
+    anywayButton_->set_sensitive(named && signIns_->can_delete_anyway());
   }
 
   // Opens the sdk's AccountDeletionViewController on the Api, which checks
@@ -2590,6 +2580,7 @@ class AccountDeleteSheet : public Gtk::Window {
         TrimSpace(confirm_->get_text().raw()) != name_) {
       return;
     }
+    if (!(goesAnyway_ ? signIns_->can_delete_anyway() : signIns_->can_delete())) return;
     // ...and so is the SESSION (§7: the gate is IsLoggedIn() EVERYWHERE). This
     // modal outlives the session under it whenever the tray signs out or the
     // SDK's auth-invalid handler fires: name_ and the typed text are untouched
@@ -2604,8 +2595,28 @@ class AccountDeleteSheet : public Gtk::Window {
     }
     deleting_ = true;
     deleteButton_->set_sensitive(false);
+    anywayButton_->set_sensitive(false);
     error_->set_visible(false);
+    // no answer after the sheet closed: then nothing is deleted
+    signIns_->End(goesAnyway_, [this](bool mayDelete) {
+      if (mayDelete) {
+        Commit();
+        return;
+      }
+      // what still stands is said over the buttons
+      deleting_ = false;
+      Gate();
+    });
+  }
 
+  // The deletion itself, once no sign-in stands in its way.
+  void Commit() {
+    // the sign-in may have gone meanwhile
+    if (!CanAct()) {
+      deleting_ = false;
+      ApplyName(AccountFieldState::NoSession, {});
+      return;
+    }
     auto epoch = epoch_;
     const uint64_t seen = *epoch_;
     // 20 s. A destructive modal that never answers is the worst hang on this
@@ -2615,20 +2626,10 @@ class AccountDeleteSheet : public Gtk::Window {
       deleting_ = false;
       Failed(T_("error_deleting_account", "Sorry, there was an error deleting your account."));
     });
-    if (on_sent) on_sent();
-    // The sign-in being deleted, read now: by the answer a server sign-out
-    // and another sign-in may have landed, and only this one is signed out.
-    const auth_logout::Report signIn = host_.SignInNow("account deleted");
-    signIn_ = signIn;
-    // ...and its network, whose one-tap key goes with it
-    if (const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt()) {
-      deletedNetworkId_ = jwt->NetworkId.value_or(std::string());
-    }
     host_.api().networkDelete(
-        [this, epoch, seen, flow, signIn](std::optional<urnet::NetworkDeleteResult> result,
-                                          std::optional<std::string> err) {
-          PostToMain([this, epoch, seen, flow, signIn, result = std::move(result),
-                      err = std::move(err)] {
+        [this, epoch, seen, flow](std::optional<urnet::NetworkDeleteResult> result,
+                                  std::optional<std::string> err) {
+          PostToMain([this, epoch, seen, flow, result = std::move(result), err = std::move(err)] {
             if (*epoch != seen) return;
             if (!deleteFlow_.Settle(flow, "network delete")) return;
             deleting_ = false;
@@ -2654,11 +2655,7 @@ class AccountDeleteSheet : public Gtk::Window {
               Failed(why);
               return;
             }
-            // the network the server says it deleted
-            if (result->deleted_network_id && !result->deleted_network_id->empty()) {
-              deletedNetworkId_ = *result->deleted_network_id;
-            }
-            Erase(signIn);
+            Erase();
           });
         });
   }
@@ -2677,38 +2674,26 @@ class AccountDeleteSheet : public Gtk::Window {
                          team, id);
   }
 
-  // Still signed in: the sheet stays open and the gate re-arms for a retry. Where the server
-  // says meanwhile that the network is gone, the answer was lost, and the erase comes.
+  // Still signed in: the sheet stays open and the gate re-arms for a retry. Where the answer
+  // was lost and the network is gone, the sdk's host hears it, and the sign-out follows.
   void Failed(const Glib::ustring& words) {
     SetToned(*error_, kUrDanger, words);
     error_->set_visible(true);
     Gate();
-    if (!on_failed || !on_failed()) return;
-    error_->set_visible(false);
-    Erase(signIn_);
   }
 
-  // The deletion is done. The sheet stays and says so while this computer's part goes.
-  void Erase(const auth_logout::Report& signIn) {
+  // The deletion is done. The sdk's host clears this computer of the network and has the app
+  // sign out, and the sheet says so until then.
+  void Erase() {
     erasing_ = true;
     deleteButton_->set_sensitive(false);
+    anywayButton_->set_sensitive(false);
     backUpFirst_->set_sensitive(false);
     takeOut_->set_sensitive(false);
     cancel_->set_sensitive(false);
     confirm_->set_sensitive(false);
     SetToned(*error_, kUrTextMuted, T_("deleted_network_erasing", "Erasing…"));
     error_->set_visible(true);
-    const auto then = [this, epoch = epoch_, seen = *epoch_, signIn] {
-      if (*epoch != seen || !erasing_) return;
-      erasing_ = false;
-      set_visible(false);
-      if (on_deleted) on_deleted(signIn);
-    };
-    if (on_erase) {
-      on_erase(deletedNetworkId_, then);
-    } else {
-      then();
-    }
   }
 
   SdkHost& host_;
@@ -2724,14 +2709,15 @@ class AccountDeleteSheet : public Gtk::Window {
   Gtk::Entry* confirm_ = nullptr;
   Gtk::Label* error_ = nullptr;
   Gtk::Button* deleteButton_ = nullptr;
+  Gtk::Button* anywayButton_ = nullptr;
+  bool goesAnyway_ = false;  // the press was Delete anyway
+  sidecar::account::DeleteSignIns* signIns_ = nullptr;
   Gtk::Button* cancel_ = nullptr;
   Gtk::Label* keyWarning_ = nullptr;
   Gtk::Button* backUpFirst_ = nullptr;
   std::string name_;  // the FRESHLY read name; empty means the gate is closed
-  std::string deletedNetworkId_;
   bool deleting_ = false;
   bool erasing_ = false;  // deleted, and this computer's part of it goes
-  auth_logout::Report signIn_;  // the one that the last deletion was sent with
   // the sdk's AccountDeletionViewController while the sheet shows, its
   // listener, and whether it is still the open one (false once closed)
   std::optional<urnet::AccountDeletionViewController> deletionVc_;
@@ -2985,6 +2971,10 @@ void AccountPage::PutPlanInAccount(bool inAccount) {
 void AccountPage::SetPreviewMode(bool on) { previewMode_ = on; }
 
 void AccountPage::ShowPreviewState() { SettleNoSession(); }
+
+void AccountPage::CloseDeletion() {
+  if (deleteSheet_) deleteSheet_->set_visible(false);
+}
 
 void AccountPage::ResetForSignOut() {
   ++*epoch_;    // a stale answer can never repopulate the next session
@@ -3953,18 +3943,20 @@ void AccountPage::SetAppearance(theme::Appearance appearance) {
   applyingAppearance_ = false;
 }
 
+void AccountPage::SetNameBanner(Gtk::Widget& banner) { paneB_.content->prepend(banner); }
+
 void AccountPage::BuildProfileGroup(Gtk::Box& host) {
   host.append(*kit::MakePaneGroupHeader(T_("profile", "Profile")).root);
 
   // 1. the network-name VIEW row. Exactly one of {row, edit panel} shows. Its
   //    icon is the profile's (android nav_list_item_user, apple
   //    ur.symbols.user.circle: a user in a circle).
-  nameRow_ = kit::MakePaneTwoLineRowButton(T_("network_name_label", "Network name"), {},
-                                           kRowTall, RowIcon(MdiGlyph::AccountCircle));
-  // §3.1.2 + the spec's glyph map: U+E70F pencil, NOT the chevron every other
-  // row on this pane carries. This row is the only one that edits in place.
-  RetargetRowGlyph(*nameRow_.root, "document-edit-symbolic");
-  nameRow_.root->signal_clicked().connect([this] { OpenNameEditor(); });
+  //    It leads to the page of the name, whose Edit opens the panel here.
+  nameRow_ = kit::MakePaneTwoLineRowButton(T_("name_title", "Network name"), {}, kRowTall,
+                                           RowIcon(MdiGlyph::AccountCircle));
+  nameRow_.root->signal_clicked().connect([this] {
+    if (on_open_name) on_open_name();
+  });
   host.append(*nameRow_.root);
 
   // 2. the EDIT panel (collapsed by default). #151515 like the windows panel —
@@ -5072,25 +5064,6 @@ void AccountPage::ShowDeleteAccountSheet() {
   if (!deleteSheet_) {
     deleteSheet_ = std::make_unique<AccountDeleteSheet>(
         *root, host_, [this] { return CanCallApi(); });
-    deleteSheet_->on_deleted = [this](const auth_logout::Report& signIn) {
-      // the deleted network's one-tap key goes from this device first, with
-      // its notes and its reminder (3g): the account it paid is gone
-      BittensorKeyForgetNetwork(deleteSheet_->DeletedNetworkId(), nullptr);
-      // the session is meaningless once the network is gone, and only the
-      // deleted network's sign-in is signed out (android signOutApplies)
-      host_.LogoutIfStill(signIn);
-    };
-    deleteSheet_->on_sent = [this] {
-      if (on_deletion_sent) on_deletion_sent();
-    };
-    deleteSheet_->on_failed = [this] { return on_deletion_failed && on_deletion_failed(); };
-    deleteSheet_->on_erase = [this](const std::string& networkId, std::function<void()> then) {
-      if (on_erase_deleted) {
-        on_erase_deleted(networkId, std::move(then));
-      } else {
-        then();
-      }
-    };
     // Back up first: the Key screen instead of the deletion
     deleteSheet_->on_back_up_first = [this] {
       deleteSheet_->set_visible(false);
@@ -5100,6 +5073,7 @@ void AccountPage::ShowDeleteAccountSheet() {
   }
   // the Team's pages come and go with the shell's sections
   deleteSheet_->on_open_team = team_pages && team_pages() ? on_open_team : nullptr;
+  deleteSheet_->sections_host = sections_host;
   deleteSheet_->on_take_out = nullptr;
   if (team_pages && team_pages() && on_take_out)
     deleteSheet_->on_take_out = [this] {

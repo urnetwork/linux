@@ -83,6 +83,7 @@ std::string LockedText() {
 // Why something wasn't done, "" for nothing.
 std::string ErrorText(const std::string& id) {
   if (id.empty()) return {};
+  if (id == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   if (id == urnet::SidecarOldVersionsErrorChanged)
     return T_("old_versions_error_changed",
               "The files changed since this was checked. Check them again.");
@@ -139,7 +140,7 @@ std::string StaysText(const std::string& id) {
               "can’t be opened from there. If one held a password or a key, change it.");
   if (id == urnet::SidecarOldVersionsStayFullCopies)
     return T_("old_versions_stays_full_copies",
-              "A device set to keep full copies keeps this content for now.");
+              "Your full copies still have this content until they catch up.");
   if (id == urnet::SidecarOldVersionsStayMayFullCopies)
     return T_("old_versions_stays_may_full_copies",
               "If one of your devices keeps full copies, it keeps this content for now.");

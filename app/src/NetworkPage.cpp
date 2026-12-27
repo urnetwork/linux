@@ -13,6 +13,7 @@
 #include "LocationSelection.hpp"
 #include "NetworkQuickPick.hpp"
 #include "PeerLocation.hpp"  // PeerDisplayName, PeerConnectLocation — shared with the chooser
+#include "PeersListOff.hpp"
 #include "ThemeHost.hpp"
 #include "UrTheme.hpp"
 
@@ -213,12 +214,14 @@ void NetworkPage::ReconcileFeeds() {
         host_.FilterLocations(query_);
         ReadSnapshot(host_.GetLocationsSnapshot());
         peers_ = host_.ConnectedProvidePeers();
+        peersOff_ = host_.PeersListOff();
       } else {
         // No device: the peers are the provider-only device's while one runs
         // and lists them (nullopt otherwise), and the provider list is public —
         // arm the api fallback. A LOCATIONS_ERROR cache is deliberately not
         // "good": this arming IS the retry.
         peers_ = host_.ConnectedProvidePeers();
+        peersOff_ = host_.PeersListOff();
         EnsureApiLocations();
       }
     }
@@ -317,7 +320,9 @@ void NetworkPage::OnPeersEvent() {
   auto peers = host_.ConnectedProvidePeers();
   // the same peers, in whatever order they came, leave the list as it is: a
   // render builds every row again, and the focus and the scroll go with them
-  if (SamePeerFeed(peers, peers_)) return;
+  const bool off = host_.PeersListOff();
+  if (off == peersOff_ && SamePeerFeed(peers, peers_)) return;
+  peersOff_ = off;
   peers_ = std::move(peers);
   Render();
 }
@@ -448,7 +453,12 @@ void NetworkPage::Render() {
 
   // Group 1 — network peers (only when the feed has any)
   const int peerCount = peers_ ? static_cast<int>(peers_->size()) : 0;
-  if (peerCount > 0) {
+  if (peersOff_ && !searching) {
+    AppendGroup(*listHost_, T_("network_peers", "Network peers"), 0);
+    listHost_->append(*MakePeersListOff([this] {
+      if (on_open_manage_devices) on_open_manage_devices();
+    }));
+  } else if (peerCount > 0) {
     AppendGroup(*listHost_, T_("network_peers", "Network peers"), peerCount);
     for (const auto& peer : *peers_) {
       auto* row = MakeRow(PeerDisplayName(peer), SanitizeExternalDisplayText(peer.DeviceSpec),
@@ -640,8 +650,9 @@ void NetworkPage::RenderDetail() {
   auto addCount = [this](const Glib::ustring& key, int n) {
     detailHost_->append(*kit::MakePaneKeyValueRow(key, std::to_string(n)).root);
   };
-  addCount(T_("network_peers", "Network peers"),
-           peers_ ? static_cast<int>(peers_->size()) : 0);
+  if (!peersOff_)
+    addCount(T_("network_peers", "Network peers"),
+             peers_ ? static_cast<int>(peers_->size()) : 0);
   addCount(T_("countries", "Countries"), locations_ ? bucketCount(locations_->Countries) : 0);
   addCount(T_("regions", "Regions"), locations_ ? bucketCount(locations_->Regions) : 0);
   addCount(T_("cities", "Cities"), locations_ ? bucketCount(locations_->Cities) : 0);

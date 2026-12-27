@@ -35,6 +35,13 @@ using Form = urnet::SidecarPublishNameForm;
 using Name = urnet::SidecarPublishedName;
 using Record = urnet::SidecarPublishNameRecord;
 
+// Beside every name of an enclave's: its agents can change what the address leads to.
+const char* CloudText() {
+  return T_("publish_name_cloud_note",
+            "Whoever may open an address of this enclave reaches the program on it, which its "
+            "agents can change.");
+}
+
 // ---- words -------------------------------------------------------------------------------
 
 // Why the device's names can't be read, "" where only the common line is true.
@@ -51,7 +58,8 @@ std::string UnavailableText(const std::string& id) {
     return T_("publish_name_old_device",
               "Update URnetwork on this computer to give its ports public names.");
   if (id == urnet::SidecarPublishNameUnavailableEnclave)
-    return T_("publish_name_no_enclave", "An enclave’s ports can’t have public names.");
+    return T_("publish_name_enclave_stopped",
+              "This enclave isn’t running, so its ports have no public names.");
   return T_("publish_name_none",
             "This device can’t give its ports public names. A computer with this app or with ur "
             "can.");
@@ -85,7 +93,40 @@ std::string EndedText(const std::string& id) {
               "The name was taken meanwhile, so nothing was opened.");
   if (id == urnet::SidecarPublishNameEndedCertificate)
     return T_("publish_name_ended_certificate", "No certificate came, so nothing was opened.");
+  if (id == urnet::SidecarPublishNameEndedNoInternet)
+    return T_("publish_name_ended_no_internet",
+              "Ended. This enclave’s internet access was turned off.");
   return T_("publish_name_ended_failed", "It couldn’t be opened. Nobody can reach it.");
+}
+
+// What a name that was open before ur or the app started again there waits for. It opens by
+// itself, which may take days. An id that this app doesn't know is `failed`.
+std::string WaitingText(const std::string& id) {
+  if (id == urnet::SidecarPublishNameWaitsNetwork)
+    return T_("publish_name_waiting_network",
+              "Not open yet: the computer is still connecting to your network. It opens by "
+              "itself.");
+  if (id == urnet::SidecarPublishNameWaitsPortClosed)
+    return T_("publish_name_waiting_port_closed",
+              "Not open: no program is on the port. It opens by itself once the program runs "
+              "again.");
+  if (id == urnet::SidecarPublishNameWaitsChanged)
+    return T_("publish_name_waiting_changed",
+              "Not open: another program is on the port, or one the computer can’t recognize. To "
+              "give it the name, stop this one and publish again.");
+  if (id == urnet::SidecarPublishNameWaitsPlan)
+    return T_("publish_name_waiting_plan",
+              "Not open: your plan doesn’t allow this address now. It opens by itself once it "
+              "does.");
+  if (id == urnet::SidecarPublishNameWaitsRules)
+    return T_("publish_name_waiting_rules",
+              "Not open: the network’s rules don’t allow it now. It opens by itself once they "
+              "do.");
+  if (id == urnet::SidecarPublishNameWaitsTaken)
+    return T_("publish_name_waiting_taken",
+              "Not open: another device has this name. It opens by itself once the name is free.");
+  return T_("publish_name_waiting_failed",
+            "Not open yet: it couldn’t be opened. The computer tries again by itself.");
 }
 
 bool IsOwnOpening(const Name& name) {
@@ -186,7 +227,10 @@ std::string StateText(const Name& name) {
                ? std::string()
                : Format(T_("bot_thr_until", "Until {}"), InSentence(DayAndTime(name.until_millis)));
   }
-  return name.limit ? LimitText(name.limit) : EndedText(name.ended_id);
+  // which limit of the plan it is comes before that it is the plan
+  if (name.limit) return LimitText(name.limit);
+  return name.state_id == urnet::SidecarPublishNameStateWaiting ? WaitingText(name.waits_id)
+                                                                : EndedText(name.ended_id);
 }
 
 std::string ServiceText(const std::string& service) {
@@ -214,6 +258,10 @@ std::string ErrorText(const std::string& id, int64_t until = 0) {
   if (id == urnet::SidecarPublishNameErrorNotReached)
     return T_("publish_name_error_not_reached",
               "The computer didn’t answer. Check the list before you try again.");
+  if (id == urnet::SidecarPublishNameErrorNoInternet)
+    return T_("publish_name_error_no_internet",
+              "This enclave has no internet access. Choose another way under “Internet access” "
+              "first.");
   // an address on an own domain
   if (id == urnet::SidecarPublishNameErrorOwnTaken)
     return T_("publish_name_error_own_taken",
@@ -317,6 +365,7 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
     device_ = column().AddNote({});
     column().AddCard(unavailable_);
     column().AddBlock(read_);
+    cloud_ = column().AddNote(CloudText());
     column().AddCard(names_);
 
     inner().AddCard(state_);
@@ -369,6 +418,7 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
         snapshot, ReadWords{T_("publish_name_empty", "No port of this computer has a public name."),
                             failed, failed}));
     read_.set_visible(unavailable.empty() && read_.get_visible());
+    cloud_->set_visible(shows && now.cloud_computer);
     // opened from a port's page: its form, once
     if (shows && !std::exchange(started_, true) && 0 < place_.port)
       Act([port = place_.port](const Controller& c) { c.openForm(port); });
@@ -641,6 +691,7 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
                                       InSentence(Outside(form->also_host)))
                              : std::string());
     ShowWays(*form, host);
+    formCloud_->set_visible(held_.cloud_computer);
     const auto& audiences = ValuesOf(form->audience_ids);
     who_->Show(audiences, [&](Row& row, size_t at) {
       row.ShowWhole();
@@ -692,12 +743,12 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
     next_->set_text(
         own ? T_("publish_name_own_next",
                  "Next, you approve it under Pending approvals and set its DNS records. Nothing is "
-                 "open before that. The page works while the computer is awake, and ends when ur "
-                 "or the app restarts there.")
+                 "open before that. The page works while the computer is awake, and comes back by "
+                 "itself whenever ur or the app runs there again.")
             : T_("publish_name_next",
                  "Next, you approve it under Pending approvals. Nothing is open before that. The "
-                 "name works while the computer is awake, and ends when ur or the app restarts "
-                 "there."));
+                 "name works while the computer is awake, and comes back by itself whenever ur "
+                 "or the app runs there again."));
     const std::string why = form->step_id == urnet::SidecarPublishNameStepChanged
                                 ? RefusalText(urnet::SidecarTeamErrorChanged, {})
                             : form->step_id == urnet::SidecarPublishNameStepFailed
@@ -723,6 +774,8 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
       keys.insert(keys.end(), domains.begin(), domains.end());
     } else if (form.domains_reason_id == urnet::SidecarPublishNameDomainsNone) {
       keys.push_back("add");
+    } else if (form.domains_reason_id == urnet::SidecarPublishNameDomainsSignIn) {
+      keys.push_back("sign in");
     } else if (form.domains_reason_id == urnet::SidecarPublishNameDomainsUnread) {
       keys.push_back("retry");
     }
@@ -739,6 +792,10 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
         row.SetTitle(T_("publish_name_domain_add", "Use your own domain"));
         row.SetGo();
         row.OnPress([this] { OpenDomains(); });
+      } else if (keys[at] == "sign in") {
+        row.SetTitle(T_("publish_name_domain_sign_in",
+                        "To use your own domain, sign in to your account again."));
+        row.SetAction({T_("sign_in", "Sign in"), [this] { SignInForDomains(); }});
       } else {
         row.SetTitle(T_("publish_name_domain_unread", "Your own domains couldn’t be read."));
         row.SetAction(
@@ -751,6 +808,13 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
                                    "Only an Owner or Admin can use the network’s own domains.")
                               : "");
     domainTitle_->set_visible(!keys.empty() || domainNote_->get_visible());
+  }
+
+  // The domains are read again once the person is signed in, which can take minutes.
+  void SignInForDomains() {
+    context().host.SignInToAccount(Host::AccountSignInFor::Pages, [this, alive = alive()](bool kept) {
+      if (kept && alive.lock()) Act([](const Controller& c) { c.refresh(); });
+    });
   }
 
   // Custom domain, in place of the sheet: not within the press, whose row goes with it.
@@ -828,6 +892,8 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
     words.append(*ways_);
     wayCaution_ = bot::MakeWords({}, "ur-sc-warned");
     words.append(*wayCaution_);
+    formCloud_ = MakeNote(CloudText());
+    words.append(*formCloud_);
     words.append(*MakeSectionTitle(T_("go_app_publish_who", "Who may open it?")));
     who_ = Gtk::make_managed<KeyedGroup>();
     words.append(*who_);
@@ -868,6 +934,7 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
   bool started_ = false;  // the form that the page was opened for
   std::string open_;      // the name whose page is open
   Gtk::Label* device_ = nullptr;
+  Gtk::Label* cloud_ = nullptr;
   MessageCard unavailable_;
   HeadRead read_;
   KeyedGroup names_;
@@ -901,6 +968,7 @@ class PublicNamesScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Widget* wayTitle_ = nullptr;
   KeyedGroup* ways_ = nullptr;
   Gtk::Label* wayCaution_ = nullptr;
+  Gtk::Label* formCloud_ = nullptr;
   KeyedGroup* who_ = nullptr;
   KeyedGroup* howLong_ = nullptr;
   Gtk::Label* warned_ = nullptr;
@@ -1057,6 +1125,22 @@ void AddPreviews(Areas& areas) {
   stays.form->durations_millis->push_back(urnet::SidecarPublishNameUntilEndedMillis);
   stays.form->duration_millis = urnet::SidecarPublishNameUntilEndedMillis;
   add("public-name-new-until-ended", stays);
+  Snapshot waits = all;
+  waits.names->clear();
+  for (const char* id :
+       {urnet::SidecarPublishNameWaitsNetwork, urnet::SidecarPublishNameWaitsPortClosed,
+        urnet::SidecarPublishNameWaitsChanged, urnet::SidecarPublishNameWaitsPlan,
+        urnet::SidecarPublishNameWaitsRules, urnet::SidecarPublishNameWaitsTaken,
+        urnet::SidecarPublishNameWaitsFailed}) {
+    Name name = SampleName(id, "shop.acme.ur.network", urnet::SidecarPublishNameStateWaiting);
+    name.url.clear();
+    name.until_millis = 0;
+    name.waits_id = id;
+    name.until_ended = name.can_stop = true;
+    waits.names->push_back(name);
+  }
+  add("public-names-waiting", waits);
+  add("public-name-waiting", waits, urnet::SidecarPublishNameWaitsChanged);
   const Snapshot own = SampleOwnNames();
   add("public-names-own", own);
   add("public-name-own-records", own, "1");
@@ -1083,6 +1167,8 @@ void AddPreviews(Areas& areas) {
   form.form = SampleForm();
   form.form->domains_reason_id = urnet::SidecarPublishNameDomainsNone;
   add("public-name-new-no-domain", form);
+  form.form->domains_reason_id = urnet::SidecarPublishNameDomainsSignIn;
+  add("public-name-new-domain-sign-in", form);
   form.form->domains_reason_id = {};
   form.form->domains = std::vector<std::string>{"example.com", "example.org"};
   form.form->domain = "example.com";

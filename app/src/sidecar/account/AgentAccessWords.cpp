@@ -3,6 +3,7 @@
 
 #include "I18n.hpp"
 #include "sidecar/Kit.hpp"
+#include "sidecar/Page.hpp"
 #include "sidecar/account/RepoAccessWords.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
@@ -59,6 +60,42 @@ std::string AgentCant(const std::string& person, const std::string& device) {
                 AgentPerson(person, device));
 }
 
+std::string HarnessIn(const std::string& harness) {
+  const std::string name = OneLineOf(harness);
+  return name.empty() ? T_("agent_access_other_harness", "another program") : InSentence(name);
+}
+
+std::string AgentCopyTheirs(const std::string& person, const std::string& device,
+                            const std::string& harness) {
+  return Format(T_("agent_access_copy_theirs",
+                   "What you ask for is worked on by URnetwork's harness, on a copy of this "
+                   "session. It doesn't know what {0} did in {1} after the copy was made."),
+                AgentPerson(person, device), HarnessIn(harness));
+}
+
+std::string AgentCopyAsked(const std::string& harness) {
+  return Format(T_("agent_access_copy_asked",
+                   "Their tasks are worked on by URnetwork's harness, on a copy of your session "
+                   "in {}. Your session and your files stay as they are."),
+                HarnessIn(harness));
+}
+
+std::string AgentCopyYours(const std::string& harness, const std::string& folder) {
+  return Format(T_("agent_access_copy_yours",
+                   "What teammates ask for is worked on by URnetwork's harness, on a copy that "
+                   "is made when you show this session: the conversation so far, which it can "
+                   "quote in an answer. It doesn't use {}, and your session and your files stay "
+                   "as they are."),
+                HarnessIn(harness)) +
+         "\n" +
+         (folder.empty()
+              ? T_("agent_access_copy_no_folder",
+                   "No files are copied: this device knows no folder of the session.")
+              : Format(T_("agent_access_copy_folder",
+                          "The files that git tracks in {} are copied too."),
+                       InSentence(Outside(folder))));
+}
+
 std::string AgentCantYours() {
   return T_("agent_access_cant_yours",
             "For them it can't run shell commands, open web pages, read your mail or "
@@ -75,6 +112,7 @@ std::string AgentOnlyOn(const std::string& device) {
 }
 
 std::string AgentAccessError(const std::string& errorId, const std::string& answeredOn) {
+  if (errorId == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   if (errorId == urnet::SidecarTeamAgentErrorRules)
     return T_("agent_access_rules_closed",
               "Your team's rules don't allow asking for sessions yet. An administrator has "

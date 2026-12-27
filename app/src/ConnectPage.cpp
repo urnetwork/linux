@@ -31,6 +31,7 @@
 #include "LocationSelection.hpp"
 #include "LocationsSheet.hpp"  // PeerDisplayName — shared with the chooser
 #include "ManageDevicesPresentation.hpp"  // the notice's Manage devices
+#include "PeersListOff.hpp"
 #include "ProFeaturesText.hpp"
 #include "ProvideLine.hpp"
 #include "ProvideModeGlyph.hpp"
@@ -4598,6 +4599,9 @@ void ConnectPage::ApplyPeerCount() {
   if (!peers_) {
     text = T_("peer_discovery_disabled", "Peer discovery disabled until connected");
     dot = &kUrTextMuted;
+  } else if (peersOff_) {
+    text = PeersListOffText();
+    dot = &kUrTextMuted;
   } else {
     text = Format(TN_("network_peer_count", "You have {} other device online",
                       "You have {} other devices online",
@@ -4609,7 +4613,7 @@ void ConnectPage::ApplyPeerCount() {
   peersDot_->set_markup(DotMarkup(8, *dot));
   kit::SetAccessibleLabel(*peersLine_, text);
   if (peersMeta_) {
-    kit::SetTextOrCollapse(*peersMeta_, peers_ && 0 < peerCount_
+    kit::SetTextOrCollapse(*peersMeta_, peers_ && !peersOff_ && 0 < peerCount_
                                             ? Glib::ustring(FormatCountCompact(peerCount_))
                                             : Glib::ustring());
   }
@@ -4618,6 +4622,12 @@ void ConnectPage::ApplyPeerCount() {
 void ConnectPage::ApplyPeersList() {
   if (!peersHost_) return;
   RemoveAllChildren(*peersHost_);
+  if (peersOff_) {
+    peersHost_->append(*MakePeersListOff([this] {
+      if (on_open_manage_devices) on_open_manage_devices();
+    }));
+    return;
+  }
   if (!peers_ || peers_->empty()) {
     // a group is a list or a one-row sentence, never a hole (§8). The sentence
     // is the line's under the connect controls, so the two never disagree:
@@ -4819,7 +4829,10 @@ void ConnectPage::PollFeeds() { RefreshFeeds(false); }
 bool ConnectPage::ReadPeers(bool force) {
   auto peers = host_.ConnectedProvidePeers();
   const int64_t count = host_.ConnectedPeerCount();
-  if (!force && count == peerCount_ && SamePeerFeed(peers, peers_)) return false;
+  const bool off = host_.PeersListOff();
+  if (!force && off == peersOff_ && count == peerCount_ && SamePeerFeed(peers, peers_))
+    return false;
+  peersOff_ = off;
   peers_ = std::move(peers);
   peerCount_ = count;
   ApplyPeerCount();

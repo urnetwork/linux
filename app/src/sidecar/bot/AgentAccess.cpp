@@ -34,6 +34,7 @@ AgentAccess::AgentAccess(Gtk::Widget& over, Column& into, std::string name, Act 
   title_ = into.AddTitle(T_("approval_field_access", "Access"));
   into.AddBlock(read_);
   into.AddCard(shown_);
+  copied_ = into.AddNote({});
   said_ = into.AddNote({});
   who_ = into.AddTitle(T_("repo_access_who", "Who has access"));
   nobody_ = into.AddNote(T_("repo_access_nobody", "Nobody else has access."));
@@ -70,8 +71,9 @@ void AgentAccess::Show(const Snapshot* snapshot) {
   ShowEnd(manages && snapshot->end && !snapshot->end->is_own_access ? &*snapshot->end : nullptr);
 }
 
-// The switch, or in its place why there is none: the device it can be done on, a harness whose
-// cost no limit holds, or the team's rules.
+// The switch, or in its place why there is none: the device it can be done on, or the team's
+// rules. What a copy gets stands under it whole, also before it is turned on: showing the
+// session agrees to it.
 void AgentAccess::ShowShown(const Page* page) {
   const bool can = page && page->can_manage && page->can_show;
   const bool elsewhere = page && !page->can_manage;
@@ -99,15 +101,22 @@ void AgentAccess::ShowShown(const Page* page) {
               });
   std::string said;
   if (page && !elsewhere && !page->can_show &&
-      page->show_reason_id == urnet::SidecarAgentShowHarness) {
-    said = Format(T_("agent_access_for_team_harness",
-                     "A session of {} can't be shared yet, because what a teammate's tasks "
-                     "cost there can't be limited."),
-                  InSentence(account::OneLineOf(page->harness_name)));
-  } else if (page && !elsewhere && !page->can_show &&
-             page->show_reason_id == urnet::SidecarAgentShowClosed) {
+      page->show_reason_id == urnet::SidecarAgentShowClosed)
     said = account::AgentAccessError(urnet::SidecarTeamAgentErrorRules, {});
+  std::string copied;
+  if (can && page->is_copied) {
+    copied = account::AgentCopyYours(page->harness_name, page->folder);
+    if (page->shown)
+      copied += "\n" + Format(T_("agent_access_copy_files", "Copied files: {}"),
+                              CountText(page->copied_file_count));
+    if (page->shown && 0 < page->left_out_file_count)
+      copied += "\n" + Format(T_("agent_access_copy_left_out",
+                                 "Files left out because of their size, their number, or a "
+                                 "secret in them: {}"),
+                              CountText(page->left_out_file_count));
   }
+  copied_->set_text(copied);
+  copied_->set_visible(!copied.empty());
   said_->set_text(said);
   said_->set_visible(!said.empty());
 }

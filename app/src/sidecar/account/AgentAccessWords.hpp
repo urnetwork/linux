@@ -30,6 +30,16 @@ std::string AgentUpTo(const std::string& limit);
 // agreed to, and are shown whole.
 std::string AgentCant(const std::string& person, const std::string& device);
 std::string AgentCantYours();
+// Of a session in another maker's harness, whose tasks are worked on in a copy: to who asks,
+// and to who answers.
+std::string AgentCopyTheirs(const std::string& person, const std::string& device,
+                            const std::string& harness);
+std::string AgentCopyAsked(const std::string& harness);
+// The program that a session is in, within a sentence.
+std::string HarnessIn(const std::string& harness);
+// What the copy gets, for its own person before they show the session: the folder's path is
+// whole. `folder` "": no file is copied.
+std::string AgentCopyYours(const std::string& harness, const std::string& folder);
 // That it is done on another device alone: which, where that is known.
 std::string AgentOnlyOn(const std::string& device);
 // Why it was not done, or that nobody knows yet. "" for "".

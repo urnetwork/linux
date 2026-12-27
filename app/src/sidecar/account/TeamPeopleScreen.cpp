@@ -6,6 +6,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/InboxLoss.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
 #include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamWords.hpp"
@@ -60,6 +61,9 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
         roleChange_(*this,
                     {[this](int64_t id, const std::string& role) {
                        Act([id, role](const Controller& c) { c.chooseRole(id, role); });
+                     },
+                     [this](int64_t id, bool loses) {
+                       Act([id, loses](const Controller& c) { c.setRoleChangeLosesKeys(id, loses); });
                      },
                      [this](int64_t id) {
                        Act([id](const Controller& c) { c.confirmRoleChange(id); });
@@ -312,14 +316,18 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
     ActSheet::Face face;
     const int64_t id = face.id = removal->id;
     const bool waits = step == urnet::SidecarTeamStepFailed && removal->can_suspend;
-    face.phase = waits ? "waits" : told ? step : checking ? "checking" : "confirm";
+    // another loss is another question
+    face.phase = waits      ? "waits"
+                 : told     ? step
+                 : checking ? "checking"
+                            : "confirm" + InboxLossMark(removal->inbox_keys);
     face.title = removal->email.empty() ? T_("team_remove", "Remove from the team")
                                         : Format(T_("models_remove_title", "Remove {}?"),
                                                  InSentence(PersonName(removal->email)));
     if (!told) {
       face.act = Action{T_("remove", "Remove"),
                         [this, id] { Act([id](const Controller& c) { c.confirmRemoval(id); }); },
-                        true, step == urnet::SidecarTeamStepConfirm};
+                        true, removal->can_confirm};
       face.act->approves = !checking;
       face.busy = step == urnet::SidecarTeamStepSending;
     } else if (waits) {
@@ -370,6 +378,14 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
            "They lose access to this team on all their devices. They keep their own account.")));
     words.append(*MakeParagraph(
         T_("team_remove_invites", "Open invites they sent or received end too.")));
+    words.append(*MakeParagraph(
+        T_("team_remove_keeps",
+           "Their devices get nothing new from this network. They keep what they already "
+           "downloaded.")));
+    words.append(*MakeParagraph(
+        T_("team_remove_services",
+           "The network’s copy of their sign-ins to connected services is deleted. Google and "
+           "Microsoft are not told.")));
     std::vector<std::pair<Glib::ustring, Glib::ustring>> facts = {
         {T_("team_remove_devices", "Devices that lose access"), CountText(removal.device_count)}};
     if (0 < removal.agent_count)
@@ -383,6 +399,12 @@ class TeamPeopleScreen : public ListScreen<Controller, Snapshot, Person> {
                          CountText(removal.signatures_needed));
     words.append(*MakeFacts(facts));
     if (removal.needs_owner) words.append(*MakeParagraph(OwnerSigns()));
+    AddInboxLoss(words, removal.inbox_keys,
+                {removal.asks_lose_keys, removal.loses_keys,
+                 T_("team_remove_anyway", "I read this. Remove them anyway."),
+                 [this, id = removal.id](bool loses) {
+                   Act([id, loses](const Controller& c) { c.setRemovalLosesKeys(id, loses); });
+                 }});
   }
 
   // What comes before a removal that waits: whose removal is signed first, or the same again.

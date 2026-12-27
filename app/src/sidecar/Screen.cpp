@@ -14,6 +14,7 @@
 #include "sidecar/StateWords.hpp"
 #include "sidecar/Unlock.hpp"
 #include "sidecar/account/Account.hpp"
+#include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -544,7 +545,7 @@ void Screen::ShowHostState() {
   const bool over = needsSidecar_ && attached && !said && !locked && !isListBeside_;
   hostCard_->Show(over ? line : Glib::ustring(), over ? action : std::nullopt);
   if (!needsSidecar_ || (attached && !inPlace)) {
-    if (context_.host.needsAccountSignIn() && account::NeedsAccountSignIn(route().screen)) {
+    if (context_.host.needsAccountSignIn() && urnet::sidecarPageAsksAccountSignIn(route().screen)) {
       page_.ShowMessage(
           Glib::ustring(T_("account_sign_in_title", "Sign in to your account")) + "\n" +
               T_("account_sign_in_body",

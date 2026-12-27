@@ -239,6 +239,8 @@ class SizeWatch : public Gtk::Widget {
 std::string WaitText(int64_t millis);
 // "3:40 PM", with its day where that is not today. "" for 0.
 std::string ClockText(int64_t atMillis);
+// When the company of a plan that is at its limit is asked again.
+std::string PlanRetryWords(const std::string& company, int64_t atMillis);
 // "119,000", as this machine's locale groups a number.
 std::string CountText(int64_t count);
 // "90%", as the locale writes one.

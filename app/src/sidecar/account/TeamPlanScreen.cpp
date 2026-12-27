@@ -18,6 +18,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/TeamPlan.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "sidecar/bot/compute/PlanWords.hpp"
 #include "sidecar/bot/compute/Plans.hpp"
@@ -102,7 +103,8 @@ std::string ChargeText(int64_t amount, std::string currency) {
 
 // Why nothing is for sale here, "" where the page says it by itself.
 std::string NotSoldWords(const std::string& reason) {
-  if (reason == urnet::SidecarTeamReasonComingSoon) return T_("coming_soon", "Coming soon");
+  if (reason == urnet::SidecarTeamReasonComingSoon)
+    return T_("sidecar_state_unavailable", "Not available right now");
   if (reason == urnet::SidecarTeamReasonElsewhere)
     return T_("compute_plan_change_there",
               "Your plan is billed somewhere else, so change it there.");
@@ -343,21 +345,15 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
         column().AddNote(T_("compute_manage_failed", "That page didn’t open. Try again."));
 
     // a guest adds a sign-in first
-    account_ = context.host.signal_account().connect([this] {
-      Act([guest = Guest()](const Controller& c) { c.setGuest(guest); });
+    account_ = context.host.signal_guest().connect([this] {
+      Act([guest = PlanGuest(this->context())](const Controller& c) { c.setGuest(guest); });
     });
     seen_ = signal_map().connect([this] {
       FollowWindow();
       // back from the storage's move: what may be bought has changed
       if (std::exchange(moves_, false)) Act([](const Controller& c) { c.refresh(); });
     });
-    OpenByApi([guest = Guest()](const urnet::Api& api) {
-      Controller plan = api.openSidecarTeamPlanViewController();
-      if (!plan) return plan;
-      plan.setBuild(UrDistribution(), false);
-      plan.setGuest(guest);
-      return plan;
-    });
+    OpenByApi(OpensPlan(context));
   }
   ~TeamPlanScreen() override {
     account_.disconnect();
@@ -827,13 +823,6 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
     }
   }
 
-  std::string Guest() {
-    const auto guest = context().host.account().guest;
-    return !guest   ? urnet::SidecarComputeGuestUnknown
-           : *guest ? urnet::SidecarComputeGuestYes
-                    : urnet::SidecarComputeGuestNo;
-  }
-
   // The rest of the app learns of a plan that was paid for.
   void TellPaid(const Purchase& purchase) {
     if (purchase.state_id != urnet::SidecarComputePurchaseDone) return;
@@ -1074,6 +1063,23 @@ void AddPreviews(Areas& areas) {
 #endif
 
 }  // namespace
+
+std::string PlanGuest(const ScreenContext& context) {
+  const auto guest = context.host.guest();
+  return !guest   ? urnet::SidecarComputeGuestUnknown
+         : *guest ? urnet::SidecarComputeGuestYes
+                  : urnet::SidecarComputeGuestNo;
+}
+
+std::function<Controller(const urnet::Api&)> OpensPlan(const ScreenContext& context) {
+  return [guest = PlanGuest(context)](const urnet::Api& api) {
+    Controller plan = api.openSidecarTeamPlanViewController();
+    if (!plan) return plan;
+    plan.setBuild(UrDistribution(), false);
+    plan.setGuest(guest);
+    return plan;
+  };
+}
 
 void AddTeamPlan(Areas& areas) {
   areas.AddScreen(kTeamPlan, MakesScreen<TeamPlanScreen>());

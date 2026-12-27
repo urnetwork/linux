@@ -73,8 +73,7 @@ for name in ('SetPerformanceProfile',
              'SetExtenderSettings',
              'BuildExtenderShare',
              'DecodeExtenderShare',
-             'ImportExtenderShare',
-             'ReportKeptAccountSignInNotice'):
+             'ImportExtenderShare'):
     setters[name] = setter(name)
 # the private extender's save, where it queues its write (the write itself is
 # faked: it rebuilds the space)

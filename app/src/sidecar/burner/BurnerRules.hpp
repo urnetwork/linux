@@ -44,7 +44,10 @@ inline constexpr const char* kNewGroup = "B15";
 inline constexpr const char* kGroup = "B16";      // address
 inline constexpr const char* kMailTools = "B18";  // address, and a group's repo
 inline constexpr const char* kRules = "B18-rules";
+inline constexpr const char* kSpam = "B18-spam";
+inline constexpr const char* kForwarding = "B18-forwarding";
 inline constexpr const char* kRecords = "B21";
+inline constexpr const char* kBrowsers = "browsers";
 inline constexpr const char* kCleanup = "B23";  // "spam" for the senders of Spam
 inline constexpr const char* kBlocked = "B25";  // the filter it opens on
 inline constexpr const char* kBlockSender = "B26";          // a message's id
@@ -55,6 +58,8 @@ inline constexpr const char* kForward = "forward";
 inline constexpr const char* kFromLink = "from-link";  // a message's id, its link's number
 inline constexpr const char* kKept = "kept";           // its key in the Outbox
 inline constexpr const char* kOutbox = "outbox";
+inline constexpr const char* kQuickLogin = "quick-login";
+inline constexpr const char* kPasskey = "passkey";  // a login's key
 }  // namespace place
 
 // The parts of a route's one argument, a line each. None of them has a line break:
@@ -652,6 +657,23 @@ inline Line NoticeWords(const std::string& state, const std::string& change, boo
   return {};
 }
 
+// What became of a report of spam (SidecarMailReport*), {} for nothing.
+inline Words ReportWords(const std::string& state) {
+  if (state == "sending") return {"burner_spam_report_sending", "Reporting…"};
+  if (state == "sent") return {"burner_spam_reported", "Reported"};
+  if (state == "waiting")
+    return {"burner_spam_report_waiting",
+            "This report waits for your approval. Approve it, then choose Report spam again."};
+  if (state == "failed")
+    return {"burner_spam_report_failed", "The report didn’t go out. Try again."};
+  if (state == "refused")
+    return {"burner_spam_report_refused", "This message can’t be reported."};
+  if (state == "nobody")
+    return {"burner_spam_report_nobody",
+            "There’s nobody to report this message to. Mail tools shows who your reports tell."};
+  return {nullptr, nullptr};
+}
+
 // What a thing done to a message is called (SidecarMailAct*, SidecarMailChange*).
 inline Words ActWords(const std::string& act) {
   if (act == "reply") return {"burner_reply", "Reply"};
@@ -662,6 +684,7 @@ inline Words ActWords(const std::string& act) {
   if (act == "put_back") return {"burner_put_back", "Put back"};
   if (act == "not_spam") return {"burner_not_spam", "Not spam"};
   if (act == "spam") return {"burner_mark_spam", "Mark as spam"};
+  if (act == "report") return {"burner_spam_report_yes", "Report spam"};
   if (act == "flag") return {"burner_flag", "Flag"};
   if (act == "unflag") return {"burner_unflag", "Remove flag"};
   return {"burner_mark_unread", "Mark as unread"};

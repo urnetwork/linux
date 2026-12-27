@@ -25,6 +25,7 @@ std::optional<Value> ValueOf(const NoteValue& value) {
   if (kind == urnet::SidecarApprovalValueSize) return Value{StoredSize(value.number)};
   if (kind == urnet::SidecarApprovalValueTime)
     return Value{InOwnDigits(LocalDateTime(value.number / 1000))};
+  if (kind == urnet::SidecarApprovalValueDay) return Value{DayText(value.number)};
   if (kind == urnet::SidecarApprovalValueAmount) {
     if (value.text != "USD") return std::nullopt;
     return Value{MoneyText(value.number, Money::Exact)};
@@ -129,7 +130,8 @@ std::vector<ApprovalSentence> ApprovalSentencesOf(const ApprovalNotes& notes) {
   std::vector<ApprovalSentence> sentences;
   for (const auto& note : ValuesOf(notes)) {
     ApprovalSentence sentence;
-    std::string device, time;
+    std::string device, time, day;
+    int64_t count = 0, days = 0;
     for (const NoteValue& value : ValuesOf(note.values)) {
       if (value.kind_id == urnet::SidecarApprovalValueContent)
         sentence.lines.push_back(
@@ -140,9 +142,14 @@ std::vector<ApprovalSentence> ApprovalSentencesOf(const ApprovalNotes& notes) {
       if (value.id == "time" && value.kind_id == urnet::SidecarApprovalValueTime) {
         if (const auto shown = ValueOf(value)) time = shown->text;
       }
+      if (value.kind_id == urnet::SidecarApprovalValueDay) day = DayText(value.number);
+      if (value.id == "count") count = value.number;
+      if (value.id == "days") days = value.number;
     }
     sentence.words =
         ApprovalNoteWords(note.id, ApprovalFieldLabel(note.field_id), device, time);
+    if (sentence.words.empty())
+      sentence.words = SignsOutWords(note.id, device, day, count, days);
     // the core's sentence has its values in it
     if (sentence.words.empty()) sentence = ApprovalSentence{note.text, {}};
     if (!sentence.words.empty()) sentences.push_back(std::move(sentence));

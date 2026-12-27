@@ -132,6 +132,7 @@ class RunScreen final : public Screen, private BotLink::Run {
   const BotLinkPtr link_;
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   const std::shared_ptr<Told> told_;  // what a controller is told anew as it starts
+  std::vector<std::string> jobStops_;  // the jobs that are being stopped
   const std::shared_ptr<ThreadLinks> links_ = std::make_shared<ThreadLinks>();
   AnswerFiles files_;
 

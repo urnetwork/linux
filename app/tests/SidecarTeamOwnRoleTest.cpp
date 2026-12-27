@@ -70,7 +70,7 @@ UR_TEST(SidecarTeamOwnRole_RightsAreReviewedBeforeTheyAreSigned) {
   // what this version can't say is never signed, here or as the second admin
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode(kParts), "SaysRights(change->rights_before, change->rights_after, change->people)"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/account/TeamRulesScreen.cpp"),
-                                  "found->reason_id.empty() && ShowsWhole(*found)"));
+                                  "found && found->reason_id.empty() && became_.empty()"));
 }
 
 UR_TEST(SidecarTeamOwnRole_ItsPagesWaitForTheAccountsSignIn) {

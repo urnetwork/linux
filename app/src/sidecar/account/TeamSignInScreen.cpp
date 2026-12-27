@@ -33,9 +33,10 @@ class ProviderFields : public Gtk::Box {
  public:
   using Send = std::function<void(std::function<void(const Controller&, int64_t id)>)>;
 
-  ProviderFields(const Form& form, Send send)
+  ProviderFields(const Form& form, Send send, KeyBlock::Acts keys)
       : Gtk::Box(Gtk::Orientation::VERTICAL, 12),
         send_(std::move(send)),
+        keys_(std::move(keys)),
         issuer_(T_("team_provider_issuer", "Issuer URL"), LineField::Kind::Address),
         client_(T_("client_id", "Client ID"), LineField::Kind::Address),
         secret_(T_("team_auth_client_secret", "Client secret"), LineField::Kind::Secret) {
@@ -60,10 +61,16 @@ class ProviderFields : public Gtk::Box {
     append(issuer_);
     append(client_);
     append(*auth_);
+    append(keys_);
     append(secret_);
     append(why_);
     append(refused_);
     Show(form);
+  }
+
+  void ShowKeys(const std::optional<KeyBlock::Keys>& keys,
+                const std::optional<urnet::SidecarTeamSignInChange>& change) {
+    keys_.Show(keys, change);
   }
 
   void Show(const Form& form) {
@@ -81,6 +88,7 @@ class ProviderFields : public Gtk::Box {
 
  private:
   const Send send_;
+  KeyBlock keys_;
   LineField issuer_;
   LineField client_;
   Choice* auth_ = nullptr;
@@ -104,10 +112,12 @@ class TeamSignInScreen : public ControllerScreen<Controller, Snapshot> {
                         },
                         [this](int64_t id) {
                           Act([id](const Controller& c) { c.closeChange(id); });
-                        }}) {
+                        }}),
+        keys_(KeyActs()) {
     read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
     column().AddBlock(read_);
     column().AddCard(providers_);
+    column().AddBlock(keys_);
     column().AddCard(require_);
     waits_ = column().AddNote(
         T_("team_provider_note",
@@ -125,6 +135,7 @@ class TeamSignInScreen : public ControllerScreen<Controller, Snapshot> {
                                     "these are back in."));
     syncTitle_ = column().AddTitle(T_("team_sync", "Directory sync"));
     column().AddCard(directory_);
+    column().AddCard(groups_);
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openTeamSignInViewController(api);
     });
@@ -148,9 +159,19 @@ class TeamSignInScreen : public ControllerScreen<Controller, Snapshot> {
                        [this] { Act([](const Controller& c) { c.openConnect(); }); }, false,
                        snapshot->change_reason_id.empty()}});
     ShowFoot(foot, foot.empty() ? std::string() : TeamReason(snapshot->change_reason_id));
+    const std::optional<urnet::SidecarTeamSignInChange> change =
+        snapshot ? snapshot->change : std::nullopt;
+    // each time in one place: over the page only while the form isn't open
+    keys_.Show(shown && !snapshot->form && snapshot->keys && snapshot->keys->shown
+                   ? snapshot->keys
+                   : std::nullopt,
+               change);
+    ShowGroups(shown ? snapshot : nullptr);
     ShowForm(snapshot ? snapshot->form : std::nullopt);
+    if (fields_ && snapshot && snapshot->form)
+      fields_->ShowKeys(snapshot->form->needs_key ? snapshot->keys : std::nullopt, change);
     ShowSync(snapshot ? snapshot->sync : std::nullopt);
-    change_.Show(snapshot ? snapshot->change : std::nullopt);
+    change_.Show(change);
   }
 
  private:
@@ -287,6 +308,31 @@ class TeamSignInScreen : public ControllerScreen<Controller, Snapshot> {
     });
   }
 
+  // The page of the roles that follow the provider's groups, with how many wait there.
+  void ShowGroups(const Snapshot* snapshot) {
+    const bool opens = snapshot && snapshot->groups_reason_id != urnet::SidecarTeamNotRole;
+    groups_.Show(opens ? std::vector<std::string>{snapshot->groups_reason_id.empty() ? "groups"
+                                                                                    : "off"}
+                       : std::vector<std::string>{},
+                 [&](Row& row, size_t) {
+                   row.SetTitle(T_("team_groups_row", "Groups and roles"));
+                   if (!snapshot->groups_reason_id.empty()) {
+                     row.SetOff(TeamReason(snapshot->groups_reason_id));
+                     return;
+                   }
+                   row.SetGo(0 < snapshot->groups_waiting_count
+                                 ? CountText(snapshot->groups_waiting_count)
+                                 : std::string());
+                   row.OnPress([this] { context().open(Route{kTeamGroupRoles}); });
+                 });
+  }
+
+  KeyBlock::Acts KeyActs() {
+    return {[this] { Act([](const Controller& c) { c.makeKey(); }); },
+            [this] { Act([](const Controller& c) { c.openNewKey(); }); },
+            [this](const std::string& id) { Act([id](const Controller& c) { c.openUseKey(id); }); }};
+  }
+
   static std::string ActTitle(bool makes) {
     return makes ? T_("team_sync_new_token", "Make a new token")
                  : T_("team_sync_turn_off", "Turn off sync");
@@ -330,7 +376,8 @@ class TeamSignInScreen : public ControllerScreen<Controller, Snapshot> {
     fields_ = Gtk::make_managed<ProviderFields>(
         *form, [this, id](std::function<void(const Controller&, int64_t)> act) {
           Act([act = std::move(act), id](const Controller& c) { act(c, id); });
-        });
+        },
+        KeyActs());
     form_.column().append(*fields_);
   }
 
@@ -396,9 +443,11 @@ class TeamSignInScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* lateMore_ = nullptr;
   Gtk::Label* syncTitle_ = nullptr;
   KeyedGroup directory_;
+  KeyedGroup groups_;
   ActSheet form_;
   ActSheet sync_;
   ProviderChangeSheet change_;
+  KeyBlock keys_;
   ProviderFields* fields_ = nullptr;  // in form_, while it asks
 };
 
@@ -412,6 +461,7 @@ Snapshot Sample(bool connected) {
     provider.id = "1";
     provider.issuer = "https://login.northwind.example/oauth2/default";
     provider.client_id = "0oa9f3k2urnetwork";
+    snapshot.groups_waiting_count = 2;
     snapshot.providers = {provider};
     snapshot.required_known = snapshot.required = true;
     snapshot.sync_on = true;
@@ -457,6 +507,19 @@ Snapshot SampleChange(const char* act, const char* step, const char* error = "")
   change.can_send = std::string(act) != urnet::SidecarTeamSignInRenew;
   change.needs_secret = !change.can_send;
   change.ends_required = std::string(act) == urnet::SidecarTeamSignInRemove;
+  if (change.ends_required && std::string(step) != urnet::SidecarTeamStepChecking) {
+    auto& effect = change.effect.emplace();
+    effect.open_count = 3;
+    effect.over_count = 1;
+    effect.ends_sync = effect.has_more_open = true;
+    for (const char* email : {"dana@example.com", "kim@example.com"}) {
+      urnet::SidecarTeamOpenPerson person;
+      person.member_id = person.email = email;
+      person.role_id = urnet::SidecarTeamRoleMember;
+      if (!effect.open) effect.open.emplace();
+      effect.open->push_back(person);
+    }
+  }
   if (std::string(act) == urnet::SidecarTeamSignInReadmit) {
     change.people = {snapshot.late->at(0), snapshot.late->at(1)};
     change.let_in_count = 2;
@@ -504,6 +567,10 @@ void AddPreviews(Areas& areas) {
       SampleChange(urnet::SidecarTeamSignInRenew, urnet::SidecarTeamStepConfirm));
   add("team-provider-remove",
       SampleChange(urnet::SidecarTeamSignInRemove, urnet::SidecarTeamStepConfirm));
+  add("team-provider-remove-checks",
+      SampleChange(urnet::SidecarTeamSignInRemove, urnet::SidecarTeamStepChecking));
+  add("team-provider-removed",
+      SampleChange(urnet::SidecarTeamSignInRemove, urnet::SidecarTeamStepDone));
   add("team-provider-require",
       SampleChange(urnet::SidecarTeamSignInRequire, urnet::SidecarTeamStepFailed,
                    urnet::SidecarTeamErrorOwnSignInFirst));

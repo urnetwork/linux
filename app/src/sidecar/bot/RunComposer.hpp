@@ -15,6 +15,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
+#include "sidecar/bot/RunActs.hpp"
 
 namespace urnet {
 struct SidecarBotRunSnapshot;
@@ -85,6 +86,7 @@ class RunFoot : public Gtk::Box {
     std::function<void(const std::string& id)> command;
     std::function<void()> queue;
     std::function<void()> stop;
+    std::function<void(const std::string& messageId)> takeBack;
   };
 
   explicit RunFoot(Actions actions);
@@ -119,8 +121,9 @@ class RunFoot : public Gtk::Box {
   Group local_;
   Row* localRow_ = nullptr;
   std::string localModel_;
-  Gtk::Box waiting_{Gtk::Orientation::VERTICAL, 2};
-  std::vector<std::string> waits_;
+  QueuedMessages waiting_{[this](const std::string& id) { actions_.takeBack(id); }};
+  std::optional<urnet::SidecarRunActs> acts_;
+  int64_t returned_ = 0;  // how many messages came back into the composer
   Group commands_;
   std::vector<std::string> commandIds_;
   Gtk::Label tooLong_;

@@ -29,11 +29,17 @@ UR_TEST(SidecarStorageStates_EachReasonThatItIsNotOpenHasItsWords) {
   UR_EXPECT_TRUE(wiring::Contains(page, "notOpen_.Show(snapshot ? NotOpenText("));
 }
 
-UR_TEST(SidecarStorageStates_AStoreOfItsOwnIsSaidAndAnUnknownReasonIsNot) {
-  const std::string words = wiring::FunctionBody(Page(), "std::string ApartText(");
-  UR_EXPECT_TRUE(wiring::Before(words, "SidecarStorageApartKeeps", "\"storage_apart_keeps_own\""));
-  UR_EXPECT_TRUE(wiring::Before(words, "SidecarStorageApartOutside", "\"storage_apart_outside\""));
-  UR_EXPECT_TRUE(wiring::Before(words, "\"storage_apart_outside\"", "return {};"));
+// A store of this device's own has a row that brings its files in, first of all, and no
+// sentence that it can't.
+UR_TEST(SidecarStorageStates_AStoreOfItsOwnHasItsRow) {
+  const std::string page = Page();
+  UR_EXPECT_FALSE(wiring::Contains(page, "apart_id"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      page, "if (!storage.join_state_id.empty()) keys.insert(keys.begin(), \"join\");"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "context().open(Route{kStorageJoin});"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "if (storage.can_keep_copies) keys.push_back(\"copies\");"));
+  UR_EXPECT_TRUE(wiring::Before(page, "if (storage.can_export) keys.push_back(\"export\");",
+                                "if (storage.can_bring_back) keys.push_back(\"back\");"));
 }
 
 UR_TEST(SidecarStorageStates_KeptOfflineShowsTheSnapshot) {
@@ -54,9 +60,17 @@ UR_TEST(SidecarStorageStates_ARestoreSaysWhatComesBack) {
   UR_EXPECT_TRUE(wiring::Before(page, "has && picked.time_millis > 0", "\"storage_import_erased\""));
 }
 
-// Once a plan with storage has ended the app itself moves the files, with no command to run.
-UR_TEST(SidecarStorageStates_HostedFilesMoveFromTheApp) {
-  const std::string page = wiring::ReadCode("sidecar/bot/compute/ComputeScreen.cpp");
-  UR_EXPECT_FALSE(wiring::Contains(page, "ur storage"));
-  UR_EXPECT_TRUE(wiring::Before(page, "\"compute_storage_move_home\"", "Route{\"ST7\"}"));
+// Once a plan with storage has ended both pages say it with the sdk's own lines, and its
+// buttons open the pages that bring the files home.
+UR_TEST(SidecarStorageStates_APlansEndIsSaidOnBothPages) {
+  for (const char* file :
+       {"sidecar/bot/compute/ComputeScreen.cpp", "sidecar/storage/StorageScreen.cpp"}) {
+    const std::string page = wiring::ReadCode(file);
+    UR_EXPECT_FALSE(wiring::Contains(page, "ur storage"));
+    UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "planEnd_.Show("));
+  }
+  const std::string card = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/storage/StorageLines.cpp"), "void PlanEndCard::Show(");
+  UR_EXPECT_TRUE(wiring::Contains(card, "ValuesOf(end->lines)"));
+  UR_EXPECT_TRUE(wiring::Contains(card, "ValuesOf(end->buttons)"));
 }

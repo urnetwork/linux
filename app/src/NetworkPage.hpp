@@ -67,6 +67,8 @@ class NetworkPage : public Gtk::Box {
   void OnPeersEvent();
 
   std::function<void()> on_open_blocked_locations;
+  // the devices page, from the peers of a network that has too many to show
+  std::function<void()> on_open_manage_devices;
 
   // --preview-ui + URNETWORK_PREVIEW_SAMPLE=1 (BOTH required; the window
   // checks the gate): pin synthetic buckets so every surface of this page
@@ -120,6 +122,7 @@ class NetworkPage : public Gtk::Box {
   std::optional<urnet::FilteredLocations> locations_;
   std::string feedNotice_ = urnet::LocationsFeedNoticeLoading;
   std::optional<urnet::NetworkPeerList> peers_;
+  bool peersOff_ = false;  // SdkHost::PeersListOff
 
   bool navSelected_ = false;
   bool presentationActive_ = true;

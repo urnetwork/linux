@@ -1,7 +1,7 @@
-// Plans of other companies that the person pays for (A6), and the machines that use the one
-// of Google (T61). Whatever is asked on the way of a sign-in is the controller's step, one
-// at a time. A code and an address of a sign-in are never kept here longer than their
-// step, nor written anywhere. Under the plans stand the person's own provider keys (A7),
+// Plans of other companies that the person pays for (A6). A sign-in belongs to the device it
+// was made on. Whatever is asked on the way of one is the controller's step, one at a time. A
+// code and an address of a sign-in are never kept here longer than their step, nor written
+// anywhere. Under the plans stand the person's own provider keys (A7),
 // which have a controller of their own. GTK main loop only.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -17,8 +17,8 @@
 
 namespace urnw::sidecar::bot {
 
-// A sign-in's step: a question, a disclosure whole, a code to type elsewhere, or the
-// address and the code of another machine.
+// A sign-in's step: a question, a disclosure whole, a code to type elsewhere, or that the
+// plan is in use now.
 class PlanStepSheet : public LiveSheet {
  public:
   using Act =
@@ -36,7 +36,6 @@ class PlanStepSheet : public LiveSheet {
   void MakeQuestion(const urnet::SidecarPersonalPlanStep& step);
   void MakeDisclosure(const urnet::SidecarPersonalPlanStep& step);
   void MakeCode(const urnet::SidecarPersonalPlanStep& step);
-  void MakeRelay(const urnet::SidecarPersonalPlanStep& step);
   void ShowFoot(const std::vector<FootButton>& buttons);
   void Say(const std::string& words);
   void Proceed();
@@ -51,7 +50,7 @@ class PlanStepSheet : public LiveSheet {
 class PersonalPlansScreen final : public BotScreen<urnet::SidecarPersonalPlansViewController,
                                                    urnet::SidecarPersonalPlansSnapshot> {
  public:
-  // The route's plan opens at once: "google" is an entry that is about Google AI.
+  // The route may name the provider keys under the plans: it starts at them.
   PersonalPlansScreen(const ScreenContext& context, BotLinkPtr link);
 #ifdef UR_DEVELOPER_SHELL
   // The keys of a preview, under the plans that ShowSample draws.
@@ -64,12 +63,14 @@ class PersonalPlansScreen final : public BotScreen<urnet::SidecarPersonalPlansVi
  private:
   using Snapshot = urnet::SidecarPersonalPlansSnapshot;
   using PlanRow = urnet::SidecarPersonalPlanRow;
-  using MachineRow = urnet::SidecarPlanMachineRow;
   // One plan's card and what is said under it.
   struct PlanCard {
     std::string key;
     Column* column = nullptr;
     KeyedGroup rows;
+    ActionLine* acts = nullptr;
+    Gtk::Widget* appsTitle = nullptr;
+    KeyedGroup apps;
     Gtk::Label* cant = nullptr;
     Gtk::Label* warning = nullptr;
     Gtk::Label* recorded = nullptr;
@@ -78,27 +79,18 @@ class PersonalPlansScreen final : public BotScreen<urnet::SidecarPersonalPlansVi
 
   void DrawPlans(const Snapshot* snapshot);
   void DrawPlan(PlanCard& card, const PlanRow& plan, const Snapshot& snapshot);
-  void DrawMachine(Row& row, const MachineRow& machine, bool free, bool ofPlan);
-  void DrawMachines(const Snapshot* snapshot);
+  void DrawActs(PlanCard& card, const PlanRow& plan, bool free);
   void DrawStep(const urnet::SidecarPersonalPlanStep* step);
 
-  bool asked_ = false;  // for the plan that the route names
+  bool asked_ = false;  // for the keys that the route names
 
   HeadRead read_;
+  Gtk::Label* none_ = nullptr;
   Column plans_;
   std::vector<std::unique_ptr<PlanCard>> cards_;
   ProviderKeysPart* keys_ = nullptr;
   ControllerHolder<urnet::SidecarProviderKeysViewController, urnet::SidecarProviderKeysSnapshot>*
       keysHolder_ = nullptr;
-
-  bool machinesOpen_ = false;
-  MessageCard machinesError_;
-  HeadRead machinesRead_;
-  Gtk::Label* where_ = nullptr;
-  Gtk::SearchEntry* search_ = nullptr;
-  std::string query_;
-  KeyedGroup machines_;
-  KeyedGroup install_;
 
   std::string stepKey_;
   std::unique_ptr<PlanStepSheet> step_;

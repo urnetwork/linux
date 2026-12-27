@@ -4,6 +4,7 @@
 #include <arpa/inet.h>
 #include <fcntl.h>
 #include <ifaddrs.h>
+#include <net/if.h>
 #include <netinet/in.h>
 #include <sys/socket.h>
 #include <sys/stat.h>
@@ -635,6 +636,67 @@ std::vector<std::string> TunnelHost::BypassHostRoutesRequested() const {
   return bypassRoutesRequested_;
 }
 
+void TunnelHost::SetBridgeRoutes(std::vector<std::string> prefixes) {
+  std::scoped_lock lock(bridgeRoutesMutex_);
+  if (prefixes == bridgeRoutesRequested_) return;
+  // a count only: the addresses are the person's own devices
+  DaemonLogf("[tunnel] routes to the network's own devices: %d\n",
+             static_cast<int>(prefixes.size()));
+  bridgeRoutesRequested_ = std::move(prefixes);
+}
+
+std::vector<std::string> TunnelHost::BridgeRoutesRequested() const {
+  std::scoped_lock lock(bridgeRoutesMutex_);
+  return bridgeRoutesRequested_;
+}
+
+std::vector<std::string> TunnelHost::BridgeRoutesForFilterLocked() const {
+  std::vector<std::string> prefixes = BridgeRoutesRequested();
+  return tunnel_ != nullptr ? prefixes : WithoutOwnAddresses(prefixes, ownAddresses_);
+}
+
+void TunnelHost::OpenBridgeRoutesLocked() {
+  if (!device_) return;
+  const auto prefixesOf = [](const std::optional<urnet::BridgeRouteList>& routes) {
+    std::vector<std::string> prefixes;
+    if (routes) {
+      for (const auto& route : *routes) prefixes.push_back(route.prefix);
+    }
+    return prefixes;
+  };
+  try {
+    // on an sdk thread: only the list is kept there, and the reaper sets it
+    bridgeRoutesSub_ = device_->addBridgeRoutesChangeListener(
+        [this, prefixesOf](std::optional<urnet::BridgeRouteList> routes) {
+          SetBridgeRoutes(prefixesOf(routes));
+        });
+    SetBridgeRoutes(prefixesOf(device_->getBridgeRoutes()));
+  } catch (const std::exception& e) {
+    DaemonLogf("[tunnel] the routes to the network's own devices are unavailable: %s\n",
+               e.what());
+  }
+}
+
+void TunnelHost::MaintainBridgeRoutesLocked() {
+  if (!tunnel_ && bridgeRoutesInFilter_.empty()) return;
+  TellOwnAddressesLocked(/*newDevice=*/false);
+  if (0 < bridgeRetryTicks_ && 0 < --bridgeRetryTicks_) return;
+  std::string error;
+  // the ruleset first: from the moment they are known nothing to them leaves on
+  // another interface
+  if (filter_.installed() && BridgeRoutesForFilterLocked() != bridgeRoutesInFilter_ &&
+      !ReinstallFilterLocked(&error)) {
+    bridgeRetryTicks_ = settings_.filter_verify_interval_ticks;
+    DaemonLogf("[tunnel] could not hold the network's own devices to the tunnel: %s\n",
+               error.c_str());
+    return;
+  }
+  if (tunnel_ && !tunnel_->SetBridgeRoutes(BridgeRoutesRequested(), &error)) {
+    bridgeRetryTicks_ = settings_.filter_verify_interval_ticks;
+    DaemonLogf("[tunnel] could not route the network's own devices: %s\n", error.c_str());
+  }
+}
+
 void TunnelHost::SetNetworkCountryCode(const std::string& countryCode) {
   // The sdk's own setter, not a device's: the value belongs to the network,
   // and the next device (a Connect, the provider-only device) must be built
@@ -720,6 +782,8 @@ FilterConfig TunnelHost::FilterConfigForLocked(FilterState state, bool floor,
     // The hosts the split rules bypass, in every installed state: in Armed,
     // with no tunnel for the sdk to route them from, the floor lets them out.
     cfg.bypass_routes = BypassHostRoutesRequested();
+    // The network's own devices, through the tunnel or not at all.
+    cfg.bridge_routes = BridgeRoutesForFilterLocked();
   }
   return cfg;
 }
@@ -743,11 +807,16 @@ CgroupRef TunnelHost::IncludeSliceLocked(uint64_t* id) const {
 }
 
 std::vector<std::string> TunnelHost::ReadNativeResolvers() {
-  native_dns::Sources sources;
   std::vector<std::string> tunnelResolvers;
+  const native_dns::Sources sources = ReadResolverSources(&tunnelResolvers);
+  return native_dns::NativeResolvers(sources, tunnelResolvers);
+}
+
+native_dns::Sources TunnelHost::ReadResolverSources(std::vector<std::string>* tunnelResolvers) {
+  native_dns::Sources sources;
   {
     std::scoped_lock lock(nativeDnsMutex_);
-    tunnelResolvers = nativeDnsTunnelResolvers_;
+    *tunnelResolvers = nativeDnsTunnelResolvers_;
     sources.tunName = nativeDnsTunName_;
   }
   const auto read = [](const std::string& path) -> std::optional<std::string> {
@@ -774,7 +843,7 @@ std::vector<std::string> TunnelHost::ReadNativeResolvers() {
     }
   }
   sources.resolvConf = read("/etc/resolv.conf");
-  return native_dns::NativeResolvers(sources, tunnelResolvers);
+  return sources;
 }
 
 CgroupRef TunnelHost::ExcludeSliceLocked(uint64_t* id) const {
@@ -814,6 +883,7 @@ bool TunnelHost::InstallFilterLocked(FilterState state, bool floor, std::string*
     // (NetFilter::Apply then installs the ruleset without them) is not asked
     // again until they change.
     bypassRoutesApplied_ = cfg.bypass_routes;
+    bridgeRoutesInFilter_ = cfg.bridge_routes;
     // Include mode as it is in force: NetFilter::Apply drops it where the
     // kernel cannot match a slice or refused the rules.
     const bool includeMode = RulesetIncludesApps(filter_.appliedConfig());
@@ -1346,6 +1416,9 @@ void TunnelHost::RunStart(ctl::StartTunnelRequest config) {
       // The split tunnel's plan for this device's rules (sdk SPLIT-TUNNEL.md):
       // include mode, before the capture routes land.
       OpenSplitEnforcementLocked();
+      // The network's own devices, known before the first ruleset with a tun.
+      TellOwnAddressesLocked(/*newDevice=*/true);
+      OpenBridgeRoutesLocked();
       // The network this device's first dials go out on, so the reaper's first
       // tick after the bring-up kicks it only for a path that has moved since
       // — a switch during the bring-up included, which a baseline taken on that
@@ -2035,6 +2108,7 @@ void TunnelHost::StopInternalLocked(const std::string& reason, bool disconnect,
     // the plan goes with the session's device; the last include mode stays
     // for the floor a stop may leave (the kill switch's)
     CloseSplitEnforcementLocked();
+    bridgeRoutesSub_.reset();
     device_->setTunnelStarted(false);
     if (keepDevice) {
       // The device stays: take off it only what the session put on it. The
@@ -2942,6 +3016,7 @@ bool TunnelHost::Logout(const std::string& networkSpaceJson, std::string* error,
   // its host bypasses.
   SetIncludeMode(false);
   SetBypassHostRoutes({});
+  SetBridgeRoutes({});
   // A system stop is the signed-out account's too: the next account starts
   // with none (owner decision 2026-12-18).
   SetSystemStoppedLocked(false);
@@ -3721,6 +3796,45 @@ LinuxNetworkQualitySnapshot ReadNetworkPath(const std::string& tunnelInterface) 
   return snapshot;
 }
 
+// Every address of this machine but the loopback's and the tun's, and the default
+// gateways of the interfaces that have one.
+struct OwnAddresses {
+  std::vector<std::string> addresses;
+  std::vector<std::string> gateways;
+};
+
+OwnAddresses ReadOwnAddresses(const std::string& tunnelInterface) {
+  OwnAddresses own;
+  ifaddrs* interfaces = nullptr;
+  if (::getifaddrs(&interfaces) != 0) return own;
+  std::vector<std::string> names;
+  for (const ifaddrs* ifa = interfaces; ifa != nullptr; ifa = ifa->ifa_next) {
+    if (ifa->ifa_addr == nullptr || ifa->ifa_name == nullptr) continue;
+    if ((ifa->ifa_flags & IFF_LOOPBACK) != 0 || tunnelInterface == ifa->ifa_name) continue;
+    const int family = ifa->ifa_addr->sa_family;
+    if (family != AF_INET && family != AF_INET6) continue;
+    const void* raw =
+        family == AF_INET6
+            ? static_cast<const void*>(
+                  &reinterpret_cast<const sockaddr_in6*>(ifa->ifa_addr)->sin6_addr)
+            : &reinterpret_cast<const sockaddr_in*>(ifa->ifa_addr)->sin_addr;
+    char text[INET6_ADDRSTRLEN] = {0};
+    if (::inet_ntop(family, raw, text, sizeof(text)) != nullptr) own.addresses.emplace_back(text);
+    if (std::find(names.begin(), names.end(), ifa->ifa_name) == names.end())
+      names.emplace_back(ifa->ifa_name);
+  }
+  ::freeifaddrs(interfaces);
+  const std::string routes4 = ReadTextFile("/proc/net/route");
+  const std::string routes6 = ReadTextFile("/proc/net/ipv6_route");
+  for (const auto& name : names) {
+    for (const std::string& gateway :
+         {LinuxDefaultRouteGateway(routes4, name), LinuxDefaultRouteGatewayV6(routes6, name)}) {
+      if (!gateway.empty()) own.gateways.push_back(gateway);
+    }
+  }
+  return own;
+}
+
 // CLOCK_BOOTTIME minus CLOCK_MONOTONIC: the time this machine has spent
 // suspended since it booted (LinuxSuspendDetector). 0 on a macOS dev build,
 // which has no suspend clock to read.
@@ -3738,6 +3852,36 @@ std::int64_t SuspendedMillis() {
 }
 
 }  // namespace
+
+void TunnelHost::TellOwnAddressesLocked(bool newDevice) {
+  constexpr int kEveryTicks = 30;
+  if (!newDevice && 0 < --ownAddressTicks_) return;
+  ownAddressTicks_ = kEveryTicks;
+  const OwnAddresses own = ReadOwnAddresses(tunnel_ ? tunnel_->name() : PlannedTunName());
+  std::vector<std::string> tunnelResolvers;
+  const std::vector<std::string> resolvers =
+      native_dns::OutsideResolvers(ReadResolverSources(&tunnelResolvers), tunnelResolvers);
+  ownAddresses_.clear();
+  for (const auto* list : {&own.addresses, &own.gateways, &resolvers})
+    ownAddresses_.insert(ownAddresses_.end(), list->begin(), list->end());
+  std::sort(ownAddresses_.begin(), ownAddresses_.end());
+  ownAddresses_.erase(std::unique(ownAddresses_.begin(), ownAddresses_.end()),
+                      ownAddresses_.end());
+  if (!device_) return;
+  // all three or none: with some of them left out the routes would take this
+  // machine's own network with them. With none told the sdk routes each device
+  // by itself.
+  const bool all = !own.addresses.empty() && !own.gateways.empty() && !resolvers.empty();
+  const std::vector<std::string> tell = all ? ownAddresses_ : std::vector<std::string>();
+  if (newDevice) toldAddresses_.clear();  // it knows of none
+  if (tell == toldAddresses_) return;
+  try {
+    device_->setBridgeLocalAddresses(tell);
+    toldAddresses_ = tell;
+  } catch (const std::exception& e) {
+    DaemonLogf("[tunnel] telling this machine's own addresses failed: %s\n", e.what());
+  }
+}
 
 // A tunnel that transmits megabytes while receiving essentially nothing is not
 // carrying traffic — it is AMPLIFYING it. That is what an egress-exclusion
@@ -4286,6 +4430,7 @@ void TunnelHost::Reap() {
       DaemonLogf("[tunnel] physical network quality changed; remeasuring transfer pacing\n");
     }
     const bool path = networkChange == LinuxNetworkChange::Path;
+    if (path) ownAddressTicks_ = 0;  // read below, in this tick
     if (networkChange != LinuxNetworkChange::None && device_ && deadTunnelWatching_) {
       // The watched session's device is told by the failsafe's sampler, off
       // this loop: the call takes the device's state lock, and a link drop, the
@@ -4304,6 +4449,7 @@ void TunnelHost::Reap() {
       }
     }
   }
+  MaintainBridgeRoutesLocked();
   // The provider-only device's tier, keys and peers are the sdk's to change,
   // so `status` re-reads them once a second (a no-op without that device).
   RefreshProviderStatusLocked();

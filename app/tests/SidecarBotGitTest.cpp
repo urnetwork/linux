@@ -65,27 +65,29 @@ UR_TEST(SidecarBotGit_WhatIsKnownIsOfTheOfferedAddress) {
   UR_EXPECT_FALSE(IsOfferedAddress("", ""));
 }
 
+constexpr size_t kMost = 1000;
+
 // Zeros stand for a key.
 UR_TEST(SidecarBotGit_AFileIsTakenWholeOrNotAtAll) {
-  const std::shared_ptr<KeyBytes> room = KeyBytes::Room();
-  UR_EXPECT_EQ(KeyBytes::kMost + 1, room->room());
+  const std::shared_ptr<KeyBytes> room = KeyBytes::Room(kMost);
+  UR_EXPECT_EQ(kMost + 1, room->room());
   UR_EXPECT_FALSE(room->Took(0));
   UR_EXPECT_TRUE(room->Took(1));
-  UR_EXPECT_TRUE(room->Took(KeyBytes::kMost));
-  UR_EXPECT_EQ(static_cast<int32_t>(KeyBytes::kMost), room->size());
+  UR_EXPECT_TRUE(room->Took(kMost));
+  UR_EXPECT_EQ(static_cast<int32_t>(kMost), room->size());
   // one byte more says that the file goes on
-  UR_EXPECT_FALSE(room->Took(KeyBytes::kMost + 1));
+  UR_EXPECT_FALSE(room->Took(kMost + 1));
   UR_EXPECT_EQ(int32_t{0}, room->size());
 
-  UR_EXPECT_EQ(int32_t{0}, KeyBytes::Of(nullptr)->size());
-  UR_EXPECT_EQ(int32_t{4}, KeyBytes::Of("0000")->size());
-  UR_EXPECT_TRUE(KeyBytes::Of(std::string(KeyBytes::kMost, '0').c_str()) != nullptr);
-  UR_EXPECT_TRUE(KeyBytes::Of(std::string(KeyBytes::kMost + 1, '0').c_str()) == nullptr);
+  UR_EXPECT_EQ(int32_t{0}, KeyBytes::Of(nullptr, kMost)->size());
+  UR_EXPECT_EQ(int32_t{4}, KeyBytes::Of("0000", kMost)->size());
+  UR_EXPECT_TRUE(KeyBytes::Of(std::string(kMost, '0').c_str(), kMost) != nullptr);
+  UR_EXPECT_TRUE(KeyBytes::Of(std::string(kMost + 1, '0').c_str(), kMost) == nullptr);
 }
 
 // The controller clears what it is given, and another try needs the key.
 UR_TEST(SidecarBotGit_TheControllerGetsACopy) {
-  const std::shared_ptr<KeyBytes> key = KeyBytes::Of("0000");
+  const std::shared_ptr<KeyBytes> key = KeyBytes::Of("0000", kMost);
   const std::shared_ptr<KeyBytes> copy = key->Copy();
   UR_EXPECT_EQ(int32_t{4}, copy->size());
   memset(copy->data(), 'x', 4);
@@ -111,7 +113,7 @@ UR_TEST(SidecarBotGit_AKeyIsNeverDrawn) {
       "void KeyForm::Take(const std::shared_ptr<KeyBytes>& key, const std::string& name) {");
   UR_EXPECT_FALSE(wiring::Contains(take, "data()"));
   const std::string paste = wiring::FunctionBody(form, "void KeyForm::Paste() {");
-  UR_EXPECT_TRUE(wiring::Before(paste, "KeyBytes::Of(text)", "explicit_bzero(text, strlen(text));"));
+  UR_EXPECT_TRUE(wiring::Before(paste, "KeyBytes::Of(text, kMost)", "explicit_bzero(text, strlen(text));"));
   UR_EXPECT_TRUE(wiring::Before(paste, "explicit_bzero(text, strlen(text));", "g_free(text);"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(form, "void KeyForm::SetBrings(bool brings) {"),
                                   "if (!brings) Forget();"));
@@ -166,5 +168,5 @@ UR_TEST(SidecarBotGit_CloudComputersGoByTheList) {
     ++calls;
   UR_EXPECT_EQ(calls, size_t{2});
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(sheet, "void GitSheet::MakeRepository("),
-                                  "\"approval_note_does_git_cloud\""));
+                                  "\"git_repository_cloud_note\""));
 }

@@ -172,6 +172,8 @@ urnet::SidecarComputePlansSnapshot InvoiceOf() {
   purchase.state = urnet::SidecarComputePurchaseInvoice;
   purchase.credits = 25;
   purchase.method = "btc";
+  purchase.choose_another = urnet::SidecarComputeButtonReady;
+  sample.payment_only = true;
   sample.button->act = urnet::SidecarComputeActCheck;
   return sample;
 }
@@ -254,7 +256,7 @@ void AddSheet(Areas& areas, const char* name,
                    *sheet = std::make_unique<PlanSheet>(
                        *screen,
                        PlanSheet::Actions{[](std::function<void(const PlanSheet::Controller&)>) {},
-                                          [](const std::string&) {}, [] {}, [] {}});
+                                          [] {}, [] {}});
                    (*sheet)->Show(sample());
                    (*sheet)->present();
                  });
@@ -403,6 +405,92 @@ void AddPaygoPreviews(Areas& areas) {
            PaygoAskSample(kOff, urnet::SidecarComputeActionUnknown));
 }
 
+urnet::SidecarComputePlansSnapshot ChangeSample() {
+  const urnet::SidecarComputeChangePlan pro{"pro", "Pro", 20 * kDollar, "", 2000};
+  const urnet::SidecarComputeChangePlan ultra{"ultra", "Ultra", 100 * kDollar, "", 12000};
+  const urnet::SidecarComputeChangePlan mini{"mini", "Mini", 10 * kDollar, "", 900};
+  urnet::SidecarComputePlansSnapshot plans;
+  plans.read = ReadOf();
+  auto& change = plans.change.emplace();
+  change.shows = change.open = true;
+  change.state = urnet::SidecarComputeChangeRenews;
+  change.where_id = urnet::SidecarComputeChangeHere;
+  change.plan = pro;
+  change.end_millis = Now() + 12 * kDay;
+  auto& rows = change.rows.emplace();
+  auto& smaller = rows.emplace_back();
+  smaller.plan = mini;
+  smaller.at_renewal_id = urnet::SidecarComputeChangeToOther;
+  auto& now = rows.emplace_back();
+  now.plan = pro;
+  now.current = true;
+  now.reason_id = urnet::SidecarComputeReasonCurrentPlan;
+  auto& larger = rows.emplace_back();
+  larger.plan = ultra;
+  larger.can_now = true;
+  larger.now_nano_usd = 34 * kDollar;
+  larger.at_renewal_id = urnet::SidecarComputeChangeToOther;
+  return plans;
+}
+
+// The page beside or over the balance, and what it asks once it is on the screen.
+void AddChange(Areas& areas, const char* name, const urnet::SidecarComputePlansSnapshot& plans,
+               const std::optional<urnet::SidecarComputeChangeAsk>& ask = {}) {
+  areas.AddPreview(
+      name, {Section::Account, {}, [plans, ask](const ScreenContext& context) -> Screen* {
+               auto* screen =
+                   Gtk::make_managed<ComputeScreen>(context, std::make_shared<BotLink>());
+               const auto balance = BalanceOf();
+               screen->ShowSample(balance);
+               screen->ShowChange(plans, balance);
+               if (!ask) return screen;
+               screen->signal_map().connect([screen, balance, plans, ask] {
+                 Glib::signal_idle().connect_once([screen, balance, asked = plans, ask]() mutable {
+                   asked.change->ask = ask;
+                   screen->ShowChange(asked, balance);
+                 });
+               });
+               return screen;
+             }});
+}
+
+void AddChangePreviews(Areas& areas) {
+  const auto plans = ChangeSample();
+  AddChange(areas, "compute-change", plans);
+  auto waits = plans;
+  waits.change->state = urnet::SidecarComputeChangeWaits;
+  waits.change->next = waits.change->rows->front().plan;
+  waits.change->next_millis = waits.change->end_millis;
+  waits.change->rows->front().next = true;
+  waits.change->rows->front().at_renewal_id.clear();
+  (*waits.change->rows)[1].at_renewal_id = urnet::SidecarComputeChangeKeep;
+  AddChange(areas, "compute-change-waits", waits);
+  auto store = plans;
+  store.change->where_id = urnet::SidecarComputeChangeInAppStore;
+  store.change->manage_market = "app_store";
+  for (auto& row : *store.change->rows) {
+    row.can_now = false;
+    row.at_renewal_id.clear();
+  }
+  AddChange(areas, "compute-change-store", store);
+
+  urnet::SidecarComputeChangeAsk ask;
+  ask.kind = urnet::SidecarComputeChangeToOther;
+  ask.revision = "1";
+  ask.line_id = urnet::SidecarComputeChangeLineChange;
+  ask.from = plans.change->plan;
+  ask.to = plans.change->rows->front().plan;
+  ask.start_millis = plans.change->end_millis;
+  AddChange(areas, "compute-change-ask", plans, ask);
+  ask.state = urnet::SidecarComputeActionFailed;
+  ask.error_id = urnet::SidecarComputeErrorPlanPayer;
+  AddChange(areas, "compute-change-ask-failed", plans, ask);
+  ask.state = urnet::SidecarComputeActionDone;
+  ask.error_id.clear();
+  ask.line_id = urnet::SidecarComputeChangeLineChanged;
+  AddChange(areas, "compute-change-done", plans, ask);
+}
+
 urnet::SidecarComputeViewSnapshot NoCreditsOf(const std::string& state) {
   auto sample = AccountOf();
   sample.credit_read = SampleRead<Read>(state, "none", state == "failed");
@@ -479,8 +567,6 @@ void AddComputePreviews(Areas& areas) {
       [] {
         auto sample = BalanceOf("low");
         sample.at_risk_enclave_count = 2;
-        sample.storage_days_left = 6;
-        sample.storage_delete_millis = Now() + 6 * kDay;
         sample.reserves->front().need_nano_usd = 6 * kDollar;
         sample.reserves->front().renew = false;
         sample.search_current = sample.search_accepted = false;
@@ -519,11 +605,17 @@ void AddComputePreviews(Areas& areas) {
   AddRefund(areas, "compute-refund-unknown", urnet::SidecarComputeActionUnknown);
   AddRefund(areas, "compute-refund-changed", urnet::SidecarComputeActionFailed);
   AddPaygoPreviews(areas);
+  AddChangePreviews(areas);
   AddSheet(areas, "compute-plans", [] { return PlansOf(urnet::SidecarComputeSheetPlans); });
   AddSheet(areas, "compute-upgrade", [] { return PlansOf(urnet::SidecarComputeSheetUpgrade); });
   AddSheet(areas, "compute-credits", [] { return PlansOf(urnet::SidecarComputeSheetCredits); });
   AddSheet(areas, "compute-invoice", InvoiceOf);
   AddSheet(areas, "compute-unsettled", UnsettledOf);
+  AddSheet(areas, "compute-page-left", [] {
+    auto sample = PlansOf(urnet::SidecarComputeSheetPlans);
+    sample.page_left = true;
+    return sample;
+  });
   AddSheet(areas, "compute-paid", PaidOf);
   AddSheet(areas, "compute-sign-in-first", [] { return SignInFirstOf(false); });
   AddSheet(areas, "compute-sign-in-asked", [] { return SignInFirstOf(true); });

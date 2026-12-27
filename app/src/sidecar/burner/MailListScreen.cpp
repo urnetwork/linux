@@ -130,6 +130,12 @@ class MailListScreen : public Screen {
     notice_->onDismiss = [this](int64_t number) {
       Act([number](const Mail& mail) { mail.dismissNotice(number); });
     };
+    notice_->onReport = [this](int64_t number, bool report) {
+      Act([number, report](const Mail& mail) { mail.answerSpamReport(number, report); });
+    };
+    notice_->onApproval = [this](const std::string& id) {
+      this->context().open(Route{"pending_approvals", id});
+    };
     foot_.append(*notice_);
     foot_.append(*further_);
   }

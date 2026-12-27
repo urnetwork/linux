@@ -170,6 +170,10 @@ struct FilterDerived {
   // state lets through (FilterConfig::bypass_routes).
   std::vector<std::string> bypass_routes4;
   std::vector<std::string> bypass_routes6;
+  // The network's own devices' prefixes, per family, refused off the tunnel
+  // (FilterConfig::bridge_routes).
+  std::vector<std::string> bridge_routes4;
+  std::vector<std::string> bridge_routes6;
 };
 
 FilterDerived DeriveFilter(const FilterConfig& cfg) {
@@ -222,6 +226,7 @@ FilterDerived DeriveFilter(const FilterConfig& cfg) {
   d.native_dns_port = cfg.native_dns_port;
   d.native_dns_redirect = d.bypassing && d.native_dns_port != 0;
   DeriveBypassRoutes(cfg.bypass_routes, &d.bypass_routes4, &d.bypass_routes6);
+  DeriveBypassRoutes(cfg.bridge_routes, &d.bridge_routes4, &d.bridge_routes6);
   return d;
 }
 
@@ -627,6 +632,15 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
     line("");
   }
 
+  // The network's own devices are reached through the tunnel or not at all
+  // (BridgeRoutesRefuseRule, TunnelPolicy.hpp): above the lan permits.
+  if (!d.bridge_routes4.empty()) {
+    line("\t\t" + BridgeRoutesRefuseRule(/*ipv6=*/false, NftSetText(d.bridge_routes4)));
+  }
+  if (!d.bridge_routes6.empty()) {
+    line("\t\t" + BridgeRoutesRefuseRule(/*ipv6=*/true, NftSetText(d.bridge_routes6)));
+  }
+
   if (d.block_v6) {
     // OFF-TUNNEL v6 ONLY. Everything the v6 capture routes send into the tun
     // was accepted by the `oifname` permit just above, and the daemon's own
@@ -758,6 +772,15 @@ std::string BuildNftRuleset(const FilterConfig& cfg) {
     }
     line("");
   }
+  // The network's own devices are reached through the tunnel or not at all
+  // (BridgeRoutesRefuseRule, TunnelPolicy.hpp): above the lan permits, forwarded too.
+  if (!d.bridge_routes4.empty()) {
+    line("\t\t" + BridgeRoutesRefuseRule(/*ipv6=*/false, NftSetText(d.bridge_routes4)));
+  }
+  if (!d.bridge_routes6.empty()) {
+    line("\t\t" + BridgeRoutesRefuseRule(/*ipv6=*/true, NftSetText(d.bridge_routes6)));
+  }
+
   if (d.block_v6) {
     line("\t\t" + LanAcceptRule(/*ipv6=*/true));
     line("\t\tmeta nfproto ipv6 counter drop");
@@ -844,6 +867,28 @@ std::vector<std::string> RulesetBypassRoutes(const FilterConfig& cfg) {
   std::vector<std::string> routes = d.bypass_routes4;
   routes.insert(routes.end(), d.bypass_routes6.begin(), d.bypass_routes6.end());
   return routes;
+}
+
+BridgeRoutes RoutesForBridge(const std::vector<std::string>& prefixes) {
+  BridgeRoutes routes;
+  DeriveBypassRoutes(prefixes, &routes.v4, &routes.v6);
+  return routes;
+}
+
+std::vector<std::string> WithoutOwnAddresses(const std::vector<std::string>& prefixes,
+                                             const std::vector<std::string>& own) {
+  std::vector<std::string> kept;
+  for (const auto& prefix : prefixes) {
+    const auto route = ParseBypassRoute(prefix);
+    if (!route) continue;
+    bool ours = false;
+    for (const auto& address : own) {
+      const auto at = ParseBypassRoute(address);
+      ours = ours || (at && BypassRouteCovers(*route, *at));
+    }
+    if (!ours) kept.push_back(prefix);
+  }
+  return kept;
 }
 
 

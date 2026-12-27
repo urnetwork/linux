@@ -279,6 +279,15 @@ std::string StartsAtText(int64_t millis) {
                 TimeText(millis, "%R"));
 }
 
+std::string ReplyBlockedText(const std::string& why) {
+  if (why == urnet::SidecarMailReplyCategoryPaused)
+    return T_("burner_reply_category_paused", "This category is paused. Resume it to reply.");
+  if (why == urnet::SidecarMailReplyCategoryEnded)
+    return T_("burner_reply_category_ended",
+              "This category’s address has ended, so you can’t reply from it.");
+  return {};
+}
+
 std::string MailOffText(bool turnedOff, bool asks) {
   std::string text = Say_(MailOffWords(turnedOff));
   if (turnedOff && asks) {
@@ -801,13 +810,25 @@ void CodeChip::Show(const std::string& code, const std::string& text) {
                               Glib::ustring(T_("burner_copy_code", "Copy code")) + ", " + text);
 }
 
+namespace {
+
+// Whom a report would tell (SidecarMailReportTo*).
+Glib::ustring AskReportWords(const std::string& to) {
+  return to == urnet::SidecarMailReportToProvider
+             ? T_("burner_spam_report_ask_provider", "Report this spam to the sender’s provider?")
+             : T_("burner_spam_report_ask", "Report this spam to URnetwork?");
+}
+
+}  // namespace
+
 NoticeBar::NoticeBar() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8) {
   EnsureBurnerCss();
   g_object_set(gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_STATUS, nullptr);
   auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
   lines->set_hexpand(true);
   lines->set_valign(Gtk::Align::CENTER);
-  for (auto [label, style] : {std::pair{&words_, "ur-sc-body"}, {&more_, "ur-sc-detail"}}) {
+  for (auto [label, style] : {std::pair{&words_, "ur-sc-body"}, {&more_, "ur-sc-detail"},
+                              {&state_, "ur-sc-detail"}}) {
     label->add_css_class(style);
     label->set_xalign(0);
     WrapWhole(*label);
@@ -819,6 +840,20 @@ NoticeBar::NoticeBar() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8) {
                                           if (onUndo) onUndo(number_);
                                         }});
   append(*undo_);
+  tell_ = MakeButton(ButtonKind::Text, {T_("burner_spam_report_yes", "Report spam"), [this] {
+                                          // never before the notice of it could be read
+                                          if (now_ && now_->report_notice_seen) {
+                                            Report(true);
+                                          } else {
+                                            AskReport();
+                                          }
+                                        }});
+  append(*tell_);
+  review_ = MakeButton(ButtonKind::Text, {T_("bot_thr_review", "Review"), [this] {
+                                            if (onApproval && now_)
+                                              onApproval(now_->report_approval_id);
+                                          }});
+  append(*review_);
   // it waits for somebody who reads it or is about to press Undo
   auto pointer = Gtk::EventControllerMotion::create();
   pointer->signal_enter().connect([this](double, double) {
@@ -846,15 +881,23 @@ NoticeBar::NoticeBar() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8) {
 NoticeBar::~NoticeBar() { waiting_.disconnect(); }
 
 bool NoticeBar::Show(const std::optional<urnet::SidecarMailNotice>& notice) {
+  now_ = notice;
+  // its question goes with it, or once it was answered somewhere else
+  if (report_ && (!notice || !notice->asks_report)) report_->close();
   if (!notice) {
     waiting_.disconnect();
     number_ = 0;
     set_visible(false);
     return false;
   }
-  const Glib::ustring words =
-      Say_(NoticeWords(notice->state, notice->change, notice->undoes).words);
-  const bool isNew = number_ != notice->number || words_.get_text() != words;
+  const bool asks = notice->asks_report && !notice->report_notice_seen;
+  Glib::ustring words = Say_(NoticeWords(notice->state, notice->change, notice->undoes).words);
+  Glib::ustring state = Say_(ReportWords(notice->report_state));
+  if (words.empty()) std::swap(words, state);
+  // a report that was asked for says no more of itself than its question
+  if (words.empty() && notice->asks_report) words = AskReportWords(notice->report_to);
+  const bool isNew =
+      number_ != notice->number || words_.get_text() != words || state_.get_text() != state;
   number_ = notice->number;
   if (words.empty()) {
     // one that says nothing is done with at once
@@ -864,18 +907,69 @@ bool NoticeBar::Show(const std::optional<urnet::SidecarMailNotice>& notice) {
   }
   words_.set_text(words);
   more_.set_visible(notice->not_learned);
+  state_.set_text(state);
+  state_.set_visible(!state.empty());
   undo_->set_visible(notice->can_undo);
+  tell_->set_visible(notice->asks_report);
+  review_->set_visible(notice->report_state == urnet::SidecarMailReportWaiting &&
+                       !notice->report_approval_id.empty());
   set_visible(true);
   if (isNew) {
-    Announce(*this, words);
+    Announce(*this, state.empty() ? words : words + "\n" + state);
     Wait();
   }
+  if (asks && std::exchange(asked_, number_) != number_) AskReport();
   return true;
+}
+
+// One that asks stays until it was answered or undone, and one that reports until it did.
+bool NoticeBar::Stays() const {
+  return now_ && ((now_->asks_report && !now_->report_notice_seen) ||
+                  now_->report_state == urnet::SidecarMailReportSending);
+}
+
+void NoticeBar::Report(bool yes) {
+  if (onReport && now_ && now_->asks_report) onReport(number_, yes);
+}
+
+void NoticeBar::AskReport() {
+  if (!now_ || !now_->asks_report) return;
+  const std::string notice = T_("burner_spam_report_notice",
+                                "When you report spam that was sent through URnetwork, this "
+                                "device sends URnetwork the message’s headers, never its text or "
+                                "attachments. Headers name the sender, the subject, your address "
+                                "and the servers the message passed through. URnetwork uses them "
+                                "only to find the network that sent the message, then deletes "
+                                "them, your address included. The report is not linked to your "
+                                "account. Reporting is on at first; you can turn it off here. If "
+                                "you also turn on reporting to the sender’s provider, that "
+                                "provider gets the whole message and your address.");
+  report_ = std::make_unique<Sheet>(*this, AskReportWords(now_->report_to));
+  report_->column().append(*MakeParagraph(notice));
+  auto* foot = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  const auto answer = [this, number = number_](bool yes) {
+    return [this, number, yes] {
+      // the notice that the question was asked for, and no later one
+      if (number == number_) Report(yes);
+      report_->close();
+    };
+  };
+  auto* no = MakeButton(ButtonKind::Secondary,
+                        {T_("burner_spam_report_no", "Don’t report"), answer(false)});
+  auto* yes = MakeButton(ButtonKind::Primary,
+                         {T_("burner_spam_report_yes", "Report spam"), answer(true)});
+  for (Gtk::Button* each : {no, yes}) {
+    each->set_hexpand(true);
+    foot->append(*each);
+  }
+  report_->SetFoot(*foot);
+  report_->SetAccept(*yes, notice, true);
+  report_->present();
 }
 
 void NoticeBar::Wait() {
   waiting_.disconnect();
-  if (held_ || number_ == 0) return;
+  if (held_ || number_ == 0 || Stays()) return;
   waiting_ = Glib::signal_timeout().connect(
       [this] {
         if (onDismiss) onDismiss(number_);
@@ -884,8 +978,13 @@ void NoticeBar::Wait() {
       kNoticeMs);
 }
 
-std::string SpamText(const std::string& reason, int64_t percent) {
+std::string SpamText(const std::string& reason, int64_t percent, const std::string& model) {
   if (reason.empty()) return {};
+  // it answers yes or no, and is never so many percent sure
+  if (reason == urnet::SidecarMailSpamModel)
+    return model.empty() ? std::string(T_("burner_spam_by_model_plain", "Your spam model found it"))
+                         : Format(T_("burner_spam_by_model",
+                                     "{} found it"), InSentence(TheirText(model)));
   if (reason == "verdict") return T_("burner_spam_you", "You marked it as spam");
   if (reason == "sender_check") return T_("burner_spam_sender", "Sender check failed");
   if (reason == "filter") {

@@ -23,9 +23,11 @@
 
 #include <cstdint>
 #include <functional>
+#include <map>
 #include <memory>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include <gtkmm.h>
 
@@ -64,6 +66,11 @@ class ManageDevicesSheet : public Gtk::Window {
   void BuildUi();
   void Apply(const SdkHost::ManageDevicesUpdate& update);
   void Render();
+  void RenderRows(const manage_devices::Status& status, const manage_devices::Words& words);
+  // The next rows, or those that were dropped before the first, once it scrolls near them.
+  void LoadNear();
+  // Where a row starts within the list, by what the rows over it take.
+  double TopOf(const Gtk::Widget& row) const;
   manage_devices::Words MakeWords() const;
   // The confirmation, in the list's place, and its two answers.
   void AskRemove(const manage_devices::Device& device);
@@ -97,7 +104,32 @@ class ManageDevicesSheet : public Gtk::Window {
   Gtk::Label* statusText_ = nullptr;
   Gtk::Button* retryButton_ = nullptr;
   Gtk::Spinner* loading_ = nullptr;
+  // the search and its two filters, and what a search found
+  Gtk::Box* searchBox_ = nullptr;
+  Gtk::SearchEntry* search_ = nullptr;
+  Gtk::ToggleButton* all_ = nullptr;
+  Gtk::ToggleButton* connected_ = nullptr;
+  bool fillsFilters_ = false;
+  Gtk::Label* match_ = nullptr;
+  // One row for each client id, kept while its device is listed, so the list
+  // keeps its place and the focus when rows come or go at one of its ends.
+  struct RowParts {
+    Gtk::Box* row = nullptr;
+    Gtk::Label* title = nullptr;
+    Gtk::Label* detail = nullptr;
+    Gtk::Button* remove = nullptr;
+    Gtk::Spinner* removing = nullptr;
+    manage_devices::Device device;
+  };
+  RowParts MakeRow(const std::string& clientId);
+  Gtk::ScrolledWindow* scroller_ = nullptr;
   Gtk::Box* rowsBox_ = nullptr;
+  std::map<std::string, RowParts> rows_;
+  // where the list has to stand once the rows that came are laid out
+  std::optional<double> standAt_;
+  Gtk::Label* empty_ = nullptr;
+  Gtk::Spinner* loadingMore_ = nullptr;
+  Gtk::Box* moreFailed_ = nullptr;
   // the confirmation
   Gtk::Box* confirmBox_ = nullptr;
   Gtk::Label* confirmBody_ = nullptr;

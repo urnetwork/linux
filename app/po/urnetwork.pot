@@ -9225,6 +9225,46 @@ msgid_plural "{} more"
 msgstr[0] ""
 msgstr[1] ""
 
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. In the list of choices, under Directly from its provider, which can't be tapped: the enclave read content from outside, such as web pages or mail, while its internet access was off. The person has to choose Through URnetwork or an exit first.
+msgctxt "bridge_internet_after_input"
+msgid "Choose another way first: it read content from outside while it had no internet."
+msgstr ""
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. In the list of choices, under one that can't be tapped because the enclave has to answer first and doesn't at the moment.
+msgctxt "bridge_internet_ask_later"
+msgid "Once this enclave answers"
+msgstr ""
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. Under the row after the person chose another way and approved it, until the enclave itself says that it has it. way: one of those choices, as the row shows it.
+msgctxt "bridge_internet_changing"
+msgid "Changing to: {}. This takes up to a minute."
+msgstr ""
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. Under the row, while the enclave couldn't put into effect what the person chose and has turned its internet access off for that reason. It keeps trying by itself.
+msgctxt "bridge_internet_not_applied"
+msgid "No internet for now: this enclave couldn’t switch to your choice."
+msgstr ""
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. Under the list of choices. The person's own devices on their private network can always reach the enclave and be reached from it, whatever internet access they choose.
+msgctxt "bridge_internet_note"
+msgid "Your own devices stay reachable with every choice."
+msgstr ""
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. Under the row, when the enclave can't be reached, so nobody knows what internet access it has at the moment. The person's last choice is named. way: one of those choices, as the row shows it.
+msgctxt "bridge_internet_unasked"
+msgid "This enclave isn’t answering. Your choice: {}."
+msgstr ""
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. Under the row, while the enclave can't read what the person chose and has turned its internet access off for that reason. It keeps trying by itself.
+msgctxt "bridge_internet_unread"
+msgid "No internet for now: this enclave can’t read your choice."
+msgstr ""
+
+#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. On an enclave's own page, its row Internet access, whose choices are None, Through URnetwork, an exit of the person's network, and Directly from its provider. Under the row, while the request for the person's approval of the change is open, on this device or on another of theirs.
+msgctxt "bridge_internet_waits"
+msgid "It changes once you approve the request."
+msgstr ""
+
 #. Account Bridge endpoint and device controls. This replaces the port label and DNS-SD type. Leave both empty to clear the label and restore the default type.
 msgctxt "bridge_label_scope"
 msgid "This replaces the port label and DNS-SD type. Leave both empty to clear the label and restore the default type."
@@ -25083,9 +25123,9 @@ msgctxt "models_search_engine_team_off"
 msgid "Your team doesn't allow searches with {}."
 msgstr ""
 
-#. Settings of the bot's models, the row that says which company web searches go to. Under a company, {provider}, whose privacy tier the person or their team turned off on the page Who can read your work: no search goes to it.
+#. Settings of the bot's models, the row that says which company web searches go to. Under a company whose privacy tier the person or their team turned off, so that no search goes to it. {tier} is that tier's name, as in 'Off while Not private is off'. 'Who can read your work' is the name of the page with the tiers' switches (model_tiers_title).
 msgctxt "models_search_engine_tier_off"
-msgid "{} gets no searches while its privacy tier is off."
+msgid "Off while {} is off. The setting is in Who can read your work."
 msgstr ""
 
 #. The model page (T48 in DESIGN-UI.md), under the switch "Any verified seller": {input} for the text the model reads and {output} for the text it writes, each a dollar amount such as "$0.03", is what the seller with the lowest price asks for a million tokens. {count} is how many verified sellers offer the model now, never fewer than 2.
@@ -30784,6 +30824,11 @@ msgctxt "publish_name_domain_role"
 msgid "Only an Owner or Admin can use the network’s own domains."
 msgstr ""
 
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, under the domain, with the button Sign in: this app has no sign-in to the network’s account.
+msgctxt "publish_name_domain_sign_in"
+msgid "To use your own domain, sign in to your account again."
+msgstr ""
+
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, under the domain, with Retry.
 msgctxt "publish_name_domain_unread"
 msgid "Your own domains couldn’t be read."
@@ -30819,7 +30864,7 @@ msgctxt "publish_name_ended_refused"
 msgid "The approval was declined, so nothing was opened."
 msgstr ""
 
-#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: the program that held it open started again, ur or on a Mac the app itself. It may be read on another device than that computer. “ur” is the name of a command; keep it.
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Why a name ended: ur, or on a Mac the app itself, started again while the name waited for its approval or before it had opened. It may be read on another device than that computer. “ur” is the name of a command; keep it.
 msgctxt "publish_name_ended_restarted"
 msgid "Ended because ur or the app restarted on the computer. Nobody can reach it now."
 msgstr ""
@@ -30986,7 +31031,7 @@ msgstr ""
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.
 msgctxt "publish_name_next"
-msgid "Next, you approve it under Pending approvals. Nothing is open before that. The name works while the computer is awake, and ends when ur or the app restarts there."
+msgid "Next, you approve it under Pending approvals. Nothing is open before that. The name works while the computer is awake, and comes back by itself whenever ur or the app runs there again."
 msgstr ""
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. Under the row Public names of an enclave, which is off. An enclave is a computer in the cloud whose memory is encrypted.
@@ -31031,7 +31076,7 @@ msgstr ""
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form, above the buttons: what happens after Publish. Pending approvals is the page approvals; use its own title there.
 msgctxt "publish_name_own_next"
-msgid "Next, you approve it under Pending approvals and set its DNS records. Nothing is open before that. The page works while the computer is awake, and ends when ur or the app restarts there."
+msgid "Next, you approve it under Pending approvals and set its DNS records. Nothing is open before that. The page works while the computer is awake, and comes back by itself whenever ur or the app runs there again."
 msgstr ""
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. Why an address has no certificate.
@@ -31132,6 +31177,41 @@ msgstr ""
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. A choice under “How long”, the last one after 1 hour, 1 day, 7 days and 30 days: the address stays until the person ends it. Only where their plan allows it.
 msgctxt "publish_name_until_ended"
 msgid "Until I end it"
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another program is on the port than the one the person allowed, or the computer can’t tell whether it is the same one.
+msgctxt "publish_name_waiting_changed"
+msgid "Not open: another program is on the port, or one the computer can’t recognize. To give it the name, stop this one and publish again."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. It couldn’t be opened for another reason, such as no certificate.
+msgctxt "publish_name_waiting_failed"
+msgid "Not open yet: it couldn’t be opened. The computer tries again by itself."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: the computer is still reaching the network.
+msgctxt "publish_name_waiting_network"
+msgid "Not open yet: the computer is still connecting to your network. It opens by itself."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s plan ended or changed, or its limit of public addresses is used up.
+msgctxt "publish_name_waiting_plan"
+msgid "Not open: your plan doesn’t allow this address now. It opens by itself once it does."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. What it waits for: no program is on the port.
+msgctxt "publish_name_waiting_port_closed"
+msgid "Not open: no program is on the port. It opens by itself once the program runs again."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. The network’s access rules changed.
+msgctxt "publish_name_waiting_rules"
+msgid "Not open: the network’s rules don’t allow it now. It opens by itself once they do."
+msgstr ""
+
+#. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, such as demo.acme.ur.network. The state of an address that was open before ur or the app started again on that computer, and that opens by itself later. Nobody can reach it now. Another device of the network has the same name now.
+msgctxt "publish_name_waiting_taken"
+msgid "Not open: another device has this name. It opens by itself once the name is free."
 msgstr ""
 
 #. Public names in Bridge (BR6 in DESIGN-UI.md). A person gives a program on a port of their own computer a public web address, here one on a domain of their own, such as www.example.com. In the form: the field that chooses between two kinds of DNS records.

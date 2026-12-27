@@ -16,14 +16,22 @@ namespace {
 
 using Controller = urnet::SidecarPersonalPlansViewController;
 using Step = urnet::SidecarPersonalPlanStep;
-using Machine = urnet::SidecarPlanMachineRow;
-
-constexpr const char* kMachinesKey = "machines";
-constexpr const char* kInstallPage = "https://antigravity.google/docs/install/";
-// the design's small size: a list of this many has no search
-constexpr int64_t kSmallCount = 12;
+using PlanRow = urnet::SidecarPersonalPlanRow;
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
+
+std::string CompanyRefusedWords(const std::string& company) {
+  return Format(T_("plans_company_refused",
+                   "{} doesn’t accept sign-ins from URnetwork now. Everything else keeps "
+                   "working."),
+                company);
+}
+
+std::string NotEligibleWords(const std::string& company) {
+  return Format(T_("plans_not_eligible",
+                   "{} doesn’t let this account use its plan in other apps."),
+                company);
+}
 
 void ShowAll(Row& row) {
   row.ShowWhole();
@@ -31,67 +39,54 @@ void ShowAll(Row& row) {
 }
 
 // Where a plan stands; "" for one with no login and one in use.
-std::string StateWords(const urnet::SidecarPersonalPlanRow& plan) {
+std::string StateWords(const PlanRow& plan) {
+  const std::string company = InSentence(Shown(plan.company));
   if (plan.state == urnet::SidecarPersonalPlanLimited) {
-    return plan.reset_millis == 0 ? std::string(T_("plans_limit_reached", "Limit reached"))
-                                  : Format(T_("plans_limit_resets", "Limit reached. Resets at {}"),
-                                           ClockText(plan.reset_millis));
+    if (plan.reset_millis > 0)
+      return Format(T_("plans_limit_resets", "Limit reached. Resets at {}"),
+                    ClockText(plan.reset_millis));
+    std::string words =
+        Format(T_("plans_limit_unknown", "Limit reached. {} didn’t say when it resets."), company);
+    if (plan.retry_millis > 0)
+      words += "\n" + PlanRetryWords(plan.company, plan.retry_millis);
+    return words;
   }
   if (plan.state == urnet::SidecarPersonalPlanRejected)
-    return T_("plans_rejected",
-              "This login stopped working. "
-              "Replace it to sign in again.");
+    return T_("plans_rejected", "This login stopped working. Sign in again.");
+  if (plan.state == urnet::SidecarPersonalPlanNotEligible) return NotEligibleWords(company);
+  if (plan.state == urnet::SidecarPersonalPlanRefused) return CompanyRefusedWords(company);
   if (plan.state == urnet::SidecarPersonalPlanOff)
-    return T_("plans_off",
-              "Your network’s policy turned this "
-              "plan off.");
-  if (plan.state == urnet::SidecarPersonalPlanWaiting)
-    return T_("plans_waiting_for_copy",
-              "Waiting for another of your "
-              "devices");
+    return T_("plans_off", "Your network’s policy turned this plan off.");
   return {};
 }
 
-std::string MachineStateWords(const std::string& state) {
-  if (state == urnet::SidecarPlanMachineNotFound)
-    return T_("google_plan_missing", "Antigravity not found");
-  if (state == urnet::SidecarPlanMachineTooOld) return T_("google_plan_old", "Update Antigravity");
-  if (state == urnet::SidecarPlanMachineSignedOut)
-    return T_("google_plan_signed_out", "Not signed in");
-  if (state == urnet::SidecarPlanMachineRestarted)
-    return T_("google_plan_restart",
-              "Sign in again because your "
-              "enclave restarted.");
-  if (state == urnet::SidecarPlanMachineStopped)
-    return T_("plans_error_stopped", "This enclave is stopped.");
-  if (state == urnet::SidecarPlanMachineSignedIn) return {};
-  return T_("templates_unavailable", "Unavailable");
-}
-
-// Why an act wasn't done.
+// Why an act wasn't done, or can't be.
 std::string ErrorWords(const std::string& error, const std::string& name,
                        const std::string& company) {
-  if (error == urnet::SidecarPersonalPlanErrorNotReleased)
-    return T_("templates_unavailable", "Unavailable");
-  if (error == urnet::SidecarPersonalPlanErrorNoReturn)
+  if (error == urnet::SidecarPersonalPlanErrorOtherDevice)
     return T_("plans_connect_computer",
-              "Connect it on one of your "
-              "computers. This app can’t "
-              "open its sign-in yet.");
+              "Connect it in the URnetwork app or with ur. OpenAI lets a plan be used only by "
+              "apps on your own device.");
+  if (error == urnet::SidecarPersonalPlanErrorNoReturn)
+    return T_("plans_error_no_return", "This app can’t open the sign-in page here.");
+  if (error == urnet::SidecarPersonalPlanErrorCompanyRefused)
+    return CompanyRefusedWords(InSentence(company));
+  if (error == urnet::SidecarPersonalPlanErrorNotEligible)
+    return NotEligibleWords(InSentence(company));
+  if (error == urnet::SidecarPersonalPlanErrorNoPermission)
+    return T_("plans_error_no_permission",
+              "The sign-in left out permission to use your plan. Connect again and allow it.");
+  if (error == urnet::SidecarPersonalPlanErrorLimited)
+    return T_("plans_error_limited",
+              "Your plan is at its limit. You can use another account once it resets.");
   if (error == urnet::SidecarPersonalPlanErrorOffline)
-    return T_("compute_pay_offline",
-              "You’re offline. Connect, then "
-              "try again.");
+    return T_("compute_pay_offline", "You’re offline. Connect, then try again.");
   if (error == urnet::SidecarPersonalPlanErrorChanged)
     return T_("agent_prefs_moved",
-              "This was changed on another "
-              "device. Here is what it is "
-              "now.");
+              "This was changed on another device. Here is what it is now.");
   if (error == urnet::SidecarPersonalPlanErrorReplaced) return SignInReplacedText();
   if (error == urnet::SidecarPersonalPlanErrorExpired)
-    return T_("plans_error_expired",
-              "The sign-in expired. Connect "
-              "again.");
+    return T_("plans_error_expired", "The sign-in expired. Connect again.");
   if (error == urnet::SidecarPersonalPlanErrorDenied) {
     return Format(T_("plans_error_denied", "The sign-in was declined at {}."), InSentence(company));
   }
@@ -100,43 +95,14 @@ std::string ErrorWords(const std::string& error, const std::string& name,
                   InSentence(company));
   }
   if (error == urnet::SidecarPersonalPlanErrorOff)
-    return T_("plans_off",
-              "Your network’s policy turned this "
-              "plan off.");
+    return T_("plans_off", "Your network’s policy turned this plan off.");
   if (error == urnet::SidecarPersonalPlanErrorNotEnded) {
-    return Format(T_("plans_error_not_ended", "{} still has this login. Disconnect again."),
+    return Format(T_("plans_error_not_ended",
+                     "The login is gone from this device, but {} couldn’t be told. Also remove "
+                     "URnetwork in that account’s settings."),
                   InSentence(company));
   }
-  if (error == urnet::SidecarPersonalPlanErrorNoCopy)
-    return T_("plans_error_no_copy",
-              "Only a device that holds this "
-              "login can end it.");
-  if (error == urnet::SidecarPersonalPlanErrorCode)
-    return T_("plans_error_code",
-              "That isn’t a code Google shows. "
-              "Copy it again.");
-  if (error == urnet::SidecarPersonalPlanErrorTooOld)
-    return T_("google_plan_old", "Update Antigravity");
-  if (error == urnet::SidecarPersonalPlanErrorRestarted)
-    return T_("google_plan_restart",
-              "Sign in again because your "
-              "enclave restarted.");
-  if (error == urnet::SidecarPersonalPlanErrorStopped)
-    return T_("plans_error_stopped", "This enclave is stopped.");
   return Format(T_("plans_refused", "{}: that didn’t work"), InSentence(name));
-}
-
-// The button of a machine's act.
-std::string MachineActWords(const std::string& act) {
-  if (act == urnet::SidecarPlanMachineSetup) return T_("google_plan_setup", "Set up");
-  if (act == urnet::SidecarPlanMachineSignIn) return T_("sign_in", "Sign in");
-  if (act == urnet::SidecarPlanMachineSandboxOn) {
-    return Format(T_("google_plan_sandbox", "Sandbox {}"), std::string(T_("on", "On")));
-  }
-  if (act == urnet::SidecarPlanMachineSandboxOff) {
-    return Format(T_("google_plan_sandbox", "Sandbox {}"), std::string(T_("off", "Off")));
-  }
-  return T_("plans_disconnect", "Disconnect");
 }
 
 struct Asked {
@@ -149,29 +115,6 @@ struct Asked {
 Asked QuestionOf(const Step& step) {
   const std::string name = InSentence(Shown(step.plan_name));
   const std::string company = InSentence(Shown(step.company));
-  if (step.kind == urnet::SidecarPersonalPlanStepNotice) {
-    return {Shown(step.plan_name),
-            step.text.empty() ? std::string(T_("plans_grok_notice",
-                                               "xAI’s page will say Grok Build, not URnetwork. "
-                                               "xAI hasn’t approved URnetwork, and may block "
-                                               "this or suspend your Grok account."))
-                              : Shown(step.text),
-            T_("continue_txt", "Continue")};
-  }
-  if (step.act == urnet::SidecarPersonalPlanReplace) {
-    return {Format(T_("plans_replace_title", "Replace your {} login?"), name),
-            Format(T_("plans_replace_body",
-                      "This ends the login at {} on all your devices. Then you sign in again."),
-                   company),
-            T_("plans_replace", "Replace")};
-  }
-  if (step.act == urnet::SidecarPersonalPlanDisconnect) {
-    return {Format(T_("plans_disconnect_title", "Disconnect {}?"), name),
-            Format(T_("plans_disconnect_body",
-                      "This ends the login at {} on all your devices, and removes it."),
-                   company),
-            T_("plans_disconnect", "Disconnect"), true};
-  }
   if (step.act == urnet::SidecarPersonalPlanAllow) {
     return {Shown(step.plan_name),
             step.text.empty() ? Format(T_("plans_gateway_warning",
@@ -179,17 +122,30 @@ Asked QuestionOf(const Step& step) {
                                           "account for using it in another."),
                                        company)
                               : Shown(step.text),
-            T_("continue_txt", "Continue")};
+            T_("plans_background_allow", "Allow")};
   }
-  return {Shown(step.machine_name),
-          !step.text.empty() ? Shown(step.text)
-          : step.act == urnet::SidecarPlanMachineSetup
-              ? std::string(T_("google_plan_setup_warning",
-                               "Runs Google’s install command in your enclave."))
-              : std::string(T_("google_plan_footer",
-                               "Google AI runs in Google’s own Antigravity. URnetwork never sees "
-                               "your Google login.")),
-          MachineActWords(step.act), step.act == urnet::SidecarPlanMachineDisconnect};
+  if (step.kind == urnet::SidecarPersonalPlanStepNotice) {
+    return {Shown(step.plan_name),
+            step.text.empty() ? std::string(T_("plans_grok_notice",
+                                               "xAI decides whether other apps may use your plan, "
+                                               "and can stop this at any time."))
+                              : Shown(step.text),
+            Format(T_("plans_continue_to", "Continue to {}"), company)};
+  }
+  if (step.act == urnet::SidecarPersonalPlanBackground) {
+    return {Format(T_("plans_background_title", "Use {} in the background?"), name),
+            Format(T_("plans_background_body",
+                      "Scheduled and automatic runs on this device can use your {} plan while "
+                      "you’re away. They count toward its limit."),
+                   name),
+            T_("plans_background_allow", "Allow")};
+  }
+  return {Format(T_("plans_disconnect_title", "Disconnect {}?"), name),
+          Format(T_("plans_disconnect_body",
+                    "This ends this device’s login at {} and removes it. Your other devices stay "
+                    "signed in."),
+                 company),
+          T_("plans_disconnect", "Disconnect"), true};
 }
 
 std::string TitleOf(const Step& step) {
@@ -197,14 +153,7 @@ std::string TitleOf(const Step& step) {
       step.kind == urnet::SidecarPersonalPlanStepNotice) {
     return QuestionOf(step).title;
   }
-  if (step.kind == urnet::SidecarPersonalPlanStepAccount) {
-    return Format(T_("plans_replace_title", "Replace your {} login?"),
-                  InSentence(Shown(step.plan_name)));
-  }
-  if (step.kind == urnet::SidecarPersonalPlanStepDisclosure || step.machine_name.empty()) {
-    return Shown(step.plan_name);
-  }
-  return Shown(step.machine_name);
+  return Shown(step.plan_name);
 }
 
 }  // namespace
@@ -237,8 +186,18 @@ PlanStepSheet::PlanStepSheet(Gtk::Widget& over, const Step& step, Act act,
     ShowFoot({{ButtonKind::Secondary, {T_("cancel", "Cancel"), [this] { close(); }}}});
   } else if (step.kind == urnet::SidecarPersonalPlanStepCode) {
     MakeCode(step);
-  } else if (step.kind == urnet::SidecarPersonalPlanStepRelay) {
-    MakeRelay(step);
+  } else if (step.kind == urnet::SidecarPersonalPlanStepAccount) {
+    // another account came back: both, before one takes the other's place
+    Say(Format(T_("plans_change_from", "Current account · {}"), InSentence(Shown(step.account))));
+    Say(Format(T_("plans_change_to", "New account · {}"), InSentence(Shown(step.new_account))));
+    ShowFoot({{ButtonKind::Secondary, {T_("cancel", "Cancel"), [this] { close(); }}},
+              {ButtonKind::Primary,
+               {T_("plans_use_another", "Use another account"), [this] { Proceed(); }}}});
+    SetAccept(*foot_.primary(), said_, true);
+  } else if (step.kind == urnet::SidecarPersonalPlanStepConnected) {
+    Say(Format(T_("plans_connected", "You’re using your {} plan."),
+               InSentence(Shown(step.plan_name))));
+    ShowFoot({{ButtonKind::Primary, {T_("plans_connected_done", "Got it"), [this] { Proceed(); }}}});
   } else if (step.kind == urnet::SidecarPersonalPlanStepDisclosure) {
     MakeDisclosure(step);
   } else {
@@ -264,20 +223,8 @@ void PlanStepSheet::Show(const Step& step) {
 }
 
 void PlanStepSheet::MakeQuestion(const Step& step) {
-  Asked asked = QuestionOf(step);
-  if (step.kind == urnet::SidecarPersonalPlanStepAccount) {
-    // another account came back: both, before one takes the other's place
-    asked.body = Format(T_("plans_disconnect_body",
-                           "This ends the login at {} on all your devices, and removes it."),
-                        InSentence(Shown(step.company)));
-    asked.button = T_("plans_replace", "Replace");
-    asked.danger = true;
-  }
+  const Asked asked = QuestionOf(step);
   Say(asked.body);
-  if (step.kind == urnet::SidecarPersonalPlanStepAccount) {
-    Say(Format(T_("plans_change_from", "Current account · {}"), InSentence(Shown(step.account))));
-    Say(Format(T_("plans_change_to", "New account · {}"), InSentence(Shown(step.new_account))));
-  }
   ShowFoot({{ButtonKind::Secondary, {T_("cancel", "Cancel"), [this] { close(); }}},
             {ButtonKind::Primary, {asked.button, [this] { Proceed(); }, asked.danger}}});
   SetAccept(*foot_.primary(), said_, true);
@@ -313,49 +260,13 @@ void PlanStepSheet::MakeCode(const Step& step) {
     column().append(
         *MakeNote(JoinFacts({T_("expires", "Expires"), ClockText(step.expire_millis)})));
   }
+  // it opens here where the person has a browser, and the code is typed on any other
   ShowFoot({{ButtonKind::Secondary, {T_("cancel", "Cancel"), [this] { close(); }}},
+            {ButtonKind::Secondary,
+             {T_("copy", "Copy"), [this, code = step.code] { CopyText(*this, code, true); }}},
             {ButtonKind::Primary,
-             {T_("copy", "Copy"), [this, code = step.code] { CopyText(*this, code, true); }}}});
-}
-
-// The sign-in of another machine: its address opened here, and the code that Google shows
-// sent back.
-void PlanStepSheet::MakeRelay(const Step& step) {
-  Say(T_("google_plan_open_signin", "Open this address and sign in"));
-  column().append(*MakeExact(Shown(step.address)));
-  auto* acts = Gtk::make_managed<ActionLine>();
-  acts->Set(
-      {{T_("google_plan_open", "Open"), [address = step.address] { ext_launch::OpenUri(address); }},
-       {T_("copy", "Copy"), [this, address = step.address] { CopyText(*this, address, true); }}});
-  column().append(*acts);
-  column().append(
-      *MakeWords(T_("google_plan_paste", "Paste the code Google shows"), "ur-sc-detail"));
-  auto* code = Gtk::make_managed<Gtk::PasswordEntry>();
-  code->set_show_peek_icon(false);
-  code->add_css_class("ur-input");
-  code->add_css_class("ur-sc-input");
-  kit::SetAccessibleLabel(*code, T_("google_plan_paste", "Paste the code Google shows"));
-  const auto send = [this, code] {
-    const std::string typed = code->get_text();
-    if (typed.empty()) return;
-    code->set_text("");
-    act_([typed](const Controller& c) { c.sendCode(typed); });
-  };
-  const auto foot = [this, code, send] {
-    ShowFoot({{ButtonKind::Secondary, {T_("cancel", "Cancel"), [this] { close(); }}},
-              {ButtonKind::Primary, {T_("done", "Done"), send, false, !code->get_text().empty()}}});
-  };
-  code->property_text().signal_changed().connect(foot);
-  // gtkmm has no signal for it before 4.18
-  auto* sends = new std::function<void()>(send);
-  g_signal_connect_data(
-      code->gobj(), "activate", G_CALLBACK(+[](GtkPasswordEntry*, gpointer run) {
-        (*static_cast<std::function<void()>*>(run))();
-      }),
-      sends, +[](gpointer run, GClosure*) { delete static_cast<std::function<void()>*>(run); },
-      GConnectFlags(0));
-  column().append(*code);
-  foot();
+             {Format(T_("plans_continue_to", "Continue to {}"), InSentence(Shown(step.company))),
+              [address = step.address] { ext_launch::OpenUri(address); }}}});
 }
 
 // ---- the page
@@ -363,8 +274,14 @@ void PlanStepSheet::MakeRelay(const Step& step) {
 
 PersonalPlansScreen::PersonalPlansScreen(const ScreenContext& context, BotLinkPtr link)
     : BotScreen(context, T_("account_plans", "Plans"), std::move(link)) {
+  column().AddNote(T_("plans_this_device",
+                      "Your sign-in stays on this device. Sign in on each device where you want to "
+                      "use a plan."));
+  column().AddNote(T_("plans_free", "Free on every URnetwork plan."));
   column().AddBlock(read_);
   read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
+  none_ = column().AddNote(T_("plans_none", "No plan can be connected now."));
+  none_->set_visible(false);
   plans_.SetUnder(0);
   column().AddBlock(plans_);
   keys_ = Gtk::make_managed<ProviderKeysPart>(
@@ -373,21 +290,6 @@ PersonalPlansScreen::PersonalPlansScreen(const ScreenContext& context, BotLinkPt
       },
       [this](const std::string& key) { this->context().open(ProviderKeyRoute(key)); });
   column().AddBlock(*keys_);
-
-  inner().AddCard(machinesError_);
-  inner().AddBlock(machinesRead_);
-  machinesRead_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
-  where_ = inner().AddTitle(T_("google_plan_where", "Where Antigravity runs"));
-  search_ = MakeSearch(T_("burner_search_title", "Search"), [this](const std::string& query) {
-    query_ = query;
-    Act([query](const Controller& c) { c.setMachineQuery(query); });
-  });
-  inner().AddBlock(*search_);
-  inner().AddCard(machines_);
-  inner().AddCard(install_);
-  inner().AddNote(T_("google_plan_footer",
-                     "Google AI runs in Google’s own Antigravity. URnetwork never sees your "
-                     "Google login."));
 
   Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
     return sidecar.openPersonalPlansViewController(api);
@@ -408,15 +310,7 @@ PersonalPlansScreen::PersonalPlansScreen(const ScreenContext& context, BotLinkPt
 
 void PersonalPlansScreen::Draw(const Snapshot* snapshot) {
   DrawPlans(snapshot);
-  DrawMachines(snapshot);
   DrawStep(snapshot && snapshot->step ? &*snapshot->step : nullptr);
-  // an entry about one plan starts with that plan's connect, once
-  const std::string& plan = route().argument;
-  if (!asked_ && !plan.empty() && plan != kKeysSection && snapshot &&
-      !ValuesOf(snapshot->plans).empty()) {
-    asked_ = true;
-    Act([plan](const Controller& c) { c.connect(plan); });
-  }
 }
 
 void PersonalPlansScreen::DrawPlans(const Snapshot* snapshot) {
@@ -425,6 +319,7 @@ void PersonalPlansScreen::DrawPlans(const Snapshot* snapshot) {
   read_.Show(view);
   static const std::vector<PlanRow> none;
   const auto& plans = snapshot && view.body == ReadBody::Content ? ValuesOf(snapshot->plans) : none;
+  none_->set_visible(snapshot && view.body == ReadBody::Content && plans.empty());
   bool same = plans.size() == cards_.size();
   for (size_t i = 0; same && i < plans.size(); ++i) same = plans[i].key == cards_[i]->key;
   if (!same) {
@@ -436,7 +331,12 @@ void PersonalPlansScreen::DrawPlans(const Snapshot* snapshot) {
       card->column = Gtk::make_managed<Column>();
       card->column->SetUnder(0);
       card->column->AddCard(card->rows);
+      card->acts = Gtk::make_managed<ActionLine>();
+      card->column->AddBlock(*card->acts);
       card->cant = card->column->AddNote({});
+      card->appsTitle = card->column->AddTitle(T_("plans_gateway_title",
+                                                  "Other apps that may use it"));
+      card->column->AddCard(card->apps);
       card->warning = card->column->AddNote({});
       card->recorded = card->column->AddNote(T_("plans_gateway_recorded",
                                                 "URnetwork keeps a full, encrypted copy of "
@@ -449,107 +349,62 @@ void PersonalPlansScreen::DrawPlans(const Snapshot* snapshot) {
   for (size_t i = 0; i < plans.size(); ++i) DrawPlan(*cards_[i], plans[i], *snapshot);
 }
 
-// A plan: whose it is and how it stands, then the one thing to do about it.
+// A plan: whose it is and how it stands, what can be done about it, and its switches.
 void PersonalPlansScreen::DrawPlan(PlanCard& card, const PlanRow& plan, const Snapshot& snapshot) {
   const bool free = !snapshot.step;  // one act at a time on the page
   const std::string name = Shown(plan.name);
   const std::string company = Shown(plan.company);
-  const auto& machines = ValuesOf(plan.machines);
-  const auto& apps = ValuesOf(plan.apps);
-  struct Line {
-    char kind;  // the plan, a machine, its limit, the switch at a limit, an app
-    size_t at = 0;
-    size_t limit = 0;
-  };
+  const bool sending = snapshot.step && snapshot.step->plan == plan.key &&
+                       snapshot.step->kind == urnet::SidecarPersonalPlanStepSending;
   std::vector<std::string> keys = {"plan"};
-  std::vector<Line> lines = {{'p'}};
-  for (size_t i = 0; i < machines.size(); ++i) {
-    keys.push_back("machine:" + machines[i].key);
-    lines.push_back({'m', i});
-    for (size_t j = 0; j < ValuesOf(machines[i].limits).size(); ++j) {
-      keys.push_back("limit:" + machines[i].key + ":" + std::to_string(j));
-      lines.push_back({'l', i, j});
-    }
-  }
-  if (plan.state == urnet::SidecarPersonalPlanLimited || plan.wait_at_limit) {
-    keys.push_back("wait");
-    lines.push_back({'w'});
-  }
-  for (size_t i = 0; i < apps.size(); ++i) {
-    keys.push_back("app:" + apps[i].key);
-    lines.push_back({'a', i});
-  }
+  if (plan.can_set_background) keys.push_back("background");
+  if (plan.can_set_limit_wait) keys.push_back("wait");
   card.rows.Show(keys, [&](Row& row, size_t index) {
-    const Line& line = lines[index];
     ShowAll(row);
-    if (line.kind == 'p') {
+    if (index == 0) {
       row.SetTitle(name);
       SetTier(row, plan.tier_id);
-      row.SetNote(JoinFacts({Shown(plan.account), StateWords(plan)}));
-      const bool sending = snapshot.step && snapshot.step->plan == plan.key &&
-                           snapshot.step->kind == urnet::SidecarPersonalPlanStepSending;
+      std::string state = StateWords(plan);
+      // what xAI may do with it, before it is connected
+      if (plan.key == urnet::SidecarPersonalPlanGrok &&
+          plan.state == urnet::SidecarPersonalPlanNotConnected)
+        state = T_("plans_grok_notice",
+                   "xAI decides whether other apps may use your plan, and can stop this at any "
+                   "time.");
+      row.SetNote(LinesOf({Shown(plan.account), state}));
       row.SetBusy(sending);
-      if (sending) return;
-      const bool can = free && plan.connect_error.empty();
-      if (plan.can_connect) {
-        row.SetAction(
-            {plan.state == urnet::SidecarPersonalPlanWaiting
-                 ? T_("plans_sign_in_here", "Sign in here")
-                 : T_("plans_connect", "Connect"),
-             [this, key = plan.key] { Act([key](const Controller& c) { c.connect(key); }); }, false,
-             can});
-      } else if (plan.can_replace || plan.can_disconnect) {
-        std::vector<Action> acts;
-        if (plan.can_replace) {
-          acts.push_back(
-              {T_("plans_replace", "Replace"),
-               [this, key = plan.key] { Act([key](const Controller& c) { c.replace(key); }); },
-               false, can});
-        }
-        if (plan.can_disconnect) {
-          acts.push_back(
-              {T_("plans_disconnect", "Disconnect"),
-               [this, key = plan.key] { Act([key](const Controller& c) { c.disconnect(key); }); },
-               true, free});
-        }
-        row.SetMenu(acts);
-      } else {
-        row.SetValue("");
-      }
-    } else if (line.kind == 'm') {
-      DrawMachine(row, machines[line.at], free, true);
-    } else if (line.kind == 'l') {
-      const auto& limit = ValuesOf(machines[line.at].limits)[line.limit];
-      row.SetTitle(JoinFacts({Shown(limit.group), Shown(limit.window)}));
-      row.SetNote(Format(T_("google_plan_remaining", "{0} left · Resets {1}"),
-                         PercentText(limit.left_basis_points / 100),
-                         ClockText(limit.reset_millis)));
-    } else if (line.kind == 'w') {
+      if (!sending) row.SetValue("");
+    } else if (keys[index] == "background") {
+      row.SetTitle(T_("plans_background", "Use it for scheduled and automatic runs"));
+      row.SetSwitch(plan.background, [this, key = plan.key](bool on) {
+        Act([key, on](const Controller& c) { c.setBackground(key, on); });
+      });
+      row.set_sensitive(free);
+    } else {
       row.SetTitle(T_("plans_wait_limit", "Wait for the limit to reset"));
       row.SetSwitch(plan.wait_at_limit, [this, key = plan.key](bool on) {
         Act([key, on](const Controller& c) { c.setLimitWait(key, on); });
       });
       row.set_sensitive(free);
-    } else {
-      const auto& app = apps[line.at];
-      row.SetTitle(
-          Format(T_("plans_gateway_row", "{0} on {1}"), InSentence(Shown(app.name)),
-                 InSentence(app.device_name.empty()
-                                ? std::string(T_("bot_sessions_another_device", "Another device"))
-                                : Shown(app.device_name))));
-      row.SetNote(T_("plans_gateway_title", "Other apps that may use it"));
-      if (app.here) {
-        row.SetSwitch(app.allowed, [this, key = plan.key, harness = app.harness](bool on) {
-          Act([key, harness, on](const Controller& c) { c.setAllowed(key, harness, on); });
-        });
-      } else {
-        // another computer's switch is turned there
-        row.SetValue(app.allowed ? T_("on", "On") : T_("off", "Off"));
-      }
-      row.set_sensitive(free);
     }
   });
-  const bool cant = (plan.can_connect || plan.can_replace) && !plan.connect_error.empty();
+  DrawActs(card, plan, free);
+
+  const auto& apps = ValuesOf(plan.apps);
+  std::vector<std::string> appKeys;
+  for (const auto& app : apps) appKeys.push_back(app.key);
+  card.appsTitle->set_visible(!apps.empty());
+  card.apps.Show(appKeys, [&](Row& row, size_t index) {
+    const auto& app = apps[index];
+    ShowAll(row);
+    row.SetTitle(Shown(app.name));
+    row.SetSwitch(app.allowed, [this, key = plan.key, harness = app.harness](bool on) {
+      Act([key, harness, on](const Controller& c) { c.setAllowed(key, harness, on); });
+    });
+    row.set_sensitive(free);
+  });
+
+  const bool cant = !plan.connect_error.empty() && !plan.can_connect && !plan.can_sign_in_again;
   SetWords(*card.cant, cant ? ErrorWords(plan.connect_error, name, company) : std::string());
   card.cant->set_visible(cant);
   SetWords(*card.warning, Format(T_("plans_gateway_warning",
@@ -558,123 +413,47 @@ void PersonalPlansScreen::DrawPlan(PlanCard& card, const PlanRow& plan, const Sn
                                  InSentence(company)));
   card.warning->set_visible(plan.apps_warn);
   card.recorded->set_visible(plan.apps_warn);
-  const bool failed = !snapshot.error_id.empty() && snapshot.error_plan == plan.key &&
-                      snapshot.error_machine.empty();
+  const bool failed = !snapshot.error_id.empty() && snapshot.error_plan == plan.key;
   card.error.Show(
       failed ? ErrorWords(snapshot.error_id, name, company) : std::string(),
       Action{T_("got_it", "Got it"), [this] { Act([](const Controller& c) { c.clearError(); }); }});
 }
 
-// What runs on a machine, who is signed in there, and the one thing it needs.
-void PersonalPlansScreen::DrawMachine(Row& row, const MachineRow& machine, bool free, bool ofPlan) {
-  ShowAll(row);
-  std::vector<std::string> facts;
-  if (!machine.version.empty()) {
-    facts.push_back(Format(T_("google_plan_version", "Antigravity {}"), Shown(machine.version)));
-  }
-  if (!machine.account.empty()) {
-    facts.push_back(
-        Format(T_("google_plan_identity", "Signed in as {}"), InSentence(Shown(machine.account))));
-  }
-  facts.push_back(Shown(machine.plan));
-  facts.push_back(MachineStateWords(machine.state));
-  if (machine.workspace)
-    facts.push_back(
-        T_("google_plan_workspace", "Your Workspace administrator sets the data terms."));
-  if (machine.credits) facts.push_back(T_("google_plan_credits", "AI credits on"));
-  std::string note = JoinFacts(facts);
-  if (!ofPlan) {
-    std::string models;
-    for (const std::string& model : ShownNames(machine.models)) {
-      models += (models.empty() ? "" : ", ") + model;
-    }
-    note = LinesOf({note, models});
-  }
-  row.SetTitle(Shown(machine.name));
-  row.SetNote(note);
+// The buttons that the sdk gives this plan, the one that helps most first.
+void PersonalPlansScreen::DrawActs(PlanCard& card, const PlanRow& plan, bool free) {
+  using Does = void (*)(const Controller&, const std::string&);
   std::vector<Action> acts;
-  const auto add = [&](const std::string& act, bool danger = false) {
-    acts.push_back({MachineActWords(act),
-                    [this, key = machine.key, act] {
-                      Act([key, act](const Controller& c) { c.askMachine(key, act); });
+  const auto add = [&](const std::string& words, Does does, bool danger = false) {
+    acts.push_back({words,
+                    [this, does, key = plan.key] {
+                      Act([does, key](const Controller& c) { does(c, key); });
                     },
                     danger, free});
   };
-  if (machine.can_sign_in) add(urnet::SidecarPlanMachineSignIn);
-  if (machine.can_set_up) add(urnet::SidecarPlanMachineSetup);
-  if (machine.can_set_sandbox && !ofPlan) {
-    add(machine.sandbox ? urnet::SidecarPlanMachineSandboxOff : urnet::SidecarPlanMachineSandboxOn);
+  const Does connect = [](const Controller& c, const std::string& key) { c.connect(key); };
+  if (!plan.usage_url.empty()) {
+    acts.push_back({T_("plans_manage_usage", "Manage usage"),
+                    [url = plan.usage_url] { ext_launch::OpenUri(url); }});
   }
-  if (machine.can_disconnect) add(urnet::SidecarPlanMachineDisconnect, true);
-  if (acts.empty()) {
-    row.SetValue("");
-  } else if (acts.size() == 1) {
-    row.SetAction(acts.front());
-  } else {
-    row.SetMenu(acts);
+  if (plan.can_connect) {
+    add(plan.known_account.empty()
+            ? std::string(T_("plans_connect", "Connect"))
+            : Format(T_("plans_continue_as", "Continue as {}"),
+                     InSentence(Shown(plan.known_account))),
+        connect);
   }
-}
-
-// T61: where Antigravity runs, each with the one thing that it needs.
-void PersonalPlansScreen::DrawMachines(const Snapshot* snapshot) {
-  const bool opens = snapshot && snapshot->machines_open;
-  if (opens != machinesOpen_) {
-    machinesOpen_ = opens;
-    if (opens) {
-      OpenInner(kMachinesKey, T_("google_plan_title", "Google AI"),
-                [this] { Act([](const Controller& c) { c.closeMachines(); }); });
-    } else {
-      CloseInner();
-    }
-  }
-  if (!opens) return;
-  const PlanRow* google = nullptr;
-  for (const PlanRow& plan : ValuesOf(snapshot->plans)) {
-    if (plan.key == urnet::SidecarPersonalPlanGoogle) google = &plan;
-  }
-  machinesError_.Show(
-      snapshot->error_id.empty()
-          ? std::string()
-          : ErrorWords(
-                snapshot->error_id,
-                google ? Shown(google->name) : std::string(T_("google_plan_title", "Google AI")),
-                google ? Shown(google->company) : "Google"),
-      Action{T_("got_it", "Got it"), [this] { Act([](const Controller& c) { c.clearError(); }); }});
-  const ReadWords words{
-      T_("google_plan_no_machine", "No eligible computer or enclave is available."),
-      T_("plans_failed",
-         "Your plans "
-         "couldn’t be "
-         "read.")};
-  const ReadView view = snapshot->machines_read ? ReadViewOf(*snapshot->machines_read, words)
-                                                : UnavailableView(words);
-  machinesRead_.Show(view);
-  static const std::vector<MachineRow> none;
-  const auto& machines = view.body == ReadBody::Content ? ValuesOf(snapshot->machines) : none;
-  where_->set_visible(!machines.empty());
-  search_->set_visible(snapshot->machine_count > kSmallCount || !query_.empty());
-  std::vector<std::string> keys;
-  bool needs = false;
-  for (const MachineRow& machine : machines) {
-    keys.push_back(machine.key);
-    needs = needs || (!machine.enclave && (machine.state == urnet::SidecarPlanMachineNotFound ||
-                                           machine.state == urnet::SidecarPlanMachineTooOld));
-  }
-  if (!machines.empty() && snapshot->more_machines) keys.push_back(" more");
-  machines_.Show(keys, [&](Row& row, size_t index) {
-    if (index == machines.size()) {
-      row.SetTitle(T_("bot_run_show_more", "Show more"));
-      row.OnPress([this] { Act([](const Controller& c) { c.loadMoreMachines(); }); });
-      return;
-    }
-    DrawMachine(row, machines[index], !snapshot->step, false);
-  });
-  install_.Show(needs ? std::vector<std::string>{"install"} : std::vector<std::string>{},
-                [](Row& row, size_t) {
-                  row.SetTitle(T_("learn_more", "Learn more"));
-                  row.SetGo();
-                  row.OnPress([] { ext_launch::OpenUri(kInstallPage); });
-                });
+  if (plan.can_sign_in_again) add(T_("plans_sign_in_again", "Sign in again"), connect);
+  if (plan.can_try_again)
+    add(T_("plans_try_again", "Try again"),
+        [](const Controller& c, const std::string& key) { c.tryAgain(key); });
+  if (plan.can_use_another)
+    add(T_("plans_use_another", "Use another account"),
+        [](const Controller& c, const std::string& key) { c.connectAnother(key); });
+  if (plan.can_disconnect)
+    add(T_("plans_disconnect", "Disconnect"),
+        [](const Controller& c, const std::string& key) { c.disconnect(key); }, true);
+  card.acts->Set(acts);
+  card.acts->set_visible(!acts.empty());
 }
 
 void PersonalPlansScreen::DrawStep(const Step* step) {

@@ -47,7 +47,10 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
   explicit SupportScreen(const ScreenContext& context)
       : ControllerScreen(context, T_("support", "Support")),
         list_(ListWindow::Newest::Bottom, T_("support", "Support")),
-        images_(std::make_shared<SupportImages>(SupportImagesDirectory())) {
+        images_(std::make_shared<SupportImages>(
+            SupportImagesDirectory(),
+            ImageSettings{urnet::SidecarSupportPictureMaxByteCount,
+                          int{urnet::SidecarSupportPictureMaxEdgePixelCount}})) {
     search_ = MakeSearch(T_("support_search", "Search messages"), [this](const std::string& query) {
       Act([query](const Controller& c) { c.search(query); });
     });
@@ -98,11 +101,23 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
       Controller controller = sidecar.openSupportViewController(api);
       if (controller) {
         controller.setFileRoot(images->directory());
+        // the app itself holds nothing back that isn't in its log files
+        controller.setDeviceLogsHost([] { return std::string(); });
         if (!kept->empty()) controller.restore(*kept);
       }
       ++*opened;
       return controller;
     });
+    automaticHolder_ = &Hold<AutomaticController, AgentsSheet::Automatic>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openSupportAutomaticViewController(api);
+        },
+        [this](const AgentsSheet::Automatic* now) {
+          automatic_ = now ? std::optional<AgentsSheet::Automatic>(*now) : std::nullopt;
+          if (!shown_) return;
+          ShowAgentsMenu(HasAgentSettings());
+          ShowSheets();
+        });
     signal_map().connect([this] {
       formHolder_.SetShown(true);
       TakeLeftText();
@@ -159,7 +174,7 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
     GoWhereAsked(*snapshot);
     if (busy != ValuesOf(shown_->busy_ids) || wrote != Writes()) list_.RedrawRows();
     ShowComposer(*snapshot);
-    ShowAgentsMenu(snapshot->agents && snapshot->agents->known);
+    ShowAgentsMenu(HasAgentSettings());
     ShowSheets();
     Sweep();
   }
@@ -362,7 +377,13 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
       wantsNotice_ = true;
       ShowSheets();
     };
-    composer_.onAttach = [this] { Act([](const Controller& c) { c.openAttach(); }); };
+    composer_.onAttach = [this] {
+      Act([device = context().host.device()](const Controller& c) {
+        // the background service has logs of its own, which the sdk asks it for
+        device([&c](const urnet::Device& service) { c.setDeviceLogsDevice(service); });
+        c.openAttach();
+      });
+    };
     composer_.onUnread = [this] { Act([](const Controller& c) { c.showUnread(); }); };
     composer_.onRefresh = [this] { Act([](const Controller& c) { c.refresh(); }); };
     composer_.onClearReply = [this] { Act([](const Controller& c) { c.clearReply(); }); };
@@ -466,6 +487,12 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
 
   // ---- the sheets ----
 
+  // What the person's agents may do here, and the failure reports that go by themselves.
+  bool HasAgentSettings() const {
+    return (shown_ && shown_->agents && shown_->agents->known) ||
+           (automatic_ && automatic_->shown);
+  }
+
   void ShowAgentsMenu(bool shows) {
     if (shows == hasMenu_) return;
     hasMenu_ = shows;
@@ -521,6 +548,17 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
     });
     if (attach_) attach_->Show(now, picking_, pickFailed_);
 
+    ShowWhile(logs_,
+              now.attach_open && now.device_logs &&
+                  now.device_logs->state_id == urnet::SidecarSupportDeviceLogsShown,
+              [&] {
+                Gtk::Widget& over = attach_ ? static_cast<Gtk::Widget&>(*attach_) : *this;
+                return std::make_unique<DeviceLogsSheet>(
+                    over, Asking(), context().host.loops().main,
+                    [this] { Act([](const Controller& c) { c.closeDeviceLogs(); }); });
+              });
+    if (logs_) logs_->Show(*now.device_logs);
+
     ShowWhile(bundle_, now.bundle.has_value(), [&] {
       Gtk::Widget& over = attach_ ? static_cast<Gtk::Widget&>(*attach_) : *this;
       return std::make_unique<BundleSheet>(
@@ -528,13 +566,18 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
     });
     if (bundle_) bundle_->Show(*now.bundle);
 
-    ShowWhile(agents_, wantsAgents_ && now.agents && now.agents->known, [&] {
-      return std::make_unique<AgentsSheet>(*this, Asking(), [this] {
-        wantsAgents_ = false;
-        Later();
-      });
+    ShowWhile(agents_, wantsAgents_ && HasAgentSettings(), [&] {
+      return std::make_unique<AgentsSheet>(
+          *this, Asking(),
+          [this](bool on) {
+            automaticHolder_->Act([on](const AutomaticController& c) { c.set(on); });
+          },
+          [this] {
+            wantsAgents_ = false;
+            Later();
+          });
     });
-    if (agents_) agents_->Show(now);
+    if (agents_) agents_->Show(now, automatic_);
 
     ShowWhile(erasure_, now.erasure && !now.erasure->state_id.empty(), [&] {
       return std::make_unique<ErasureSheet>(
@@ -684,8 +727,12 @@ class SupportScreen : public ControllerScreen<Controller, Snapshot> {
   bool wantsNotice_ = false;
   bool noticeAsked_ = false;  // the notice that is open asks to be agreed to
   bool wantsAgents_ = false;
+  using AutomaticController = urnet::SidecarSupportAutomaticViewController;
+  ControllerHolder<AutomaticController, AgentsSheet::Automatic>* automaticHolder_ = nullptr;
+  std::optional<AgentsSheet::Automatic> automatic_;
   std::unique_ptr<NoticeSheet> notice_;
   std::unique_ptr<AttachSheet> attach_;
+  std::unique_ptr<DeviceLogsSheet> logs_;  // over attach_, so it goes first
   std::unique_ptr<BundleSheet> bundle_;
   std::unique_ptr<AgentsSheet> agents_;
   std::unique_ptr<ErasureSheet> erasure_;
@@ -830,6 +877,10 @@ void AddPreviews(Areas& areas) {
   erase.erasure->entry = "100170";
   erase.erasure->team_keeps_row = true;
   add("support-erase", erase);
+  erase.erasure->state_id = urnet::SidecarSupportErasureRuns;
+  erase.erasure->waits = true;
+  erase.erasure->unread_count = 2;
+  add("support-erase-waits", erase);
   Snapshot secret = Sample(3);
   secret.asks_secret = true;
   secret.secret_file_name = "settings.txt";

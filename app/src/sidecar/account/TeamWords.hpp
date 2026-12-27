@@ -34,9 +34,8 @@ std::string AdminsShort(const std::string& standingId);
 
 // Why a thing can't be done now, "" where nothing is in the way.
 std::string TeamReason(const std::string& id);
-// Where the URnetwork program behind the app is older than what the page asks of it. It isn't
-// still to come: that is another answer.
-std::string NewerVersion();
+// Why an invitation doesn't let anybody in, "" for every other refusal.
+std::string InvitationRefusal(const std::string& errorId);
 // What a refusal says: the server's words where it gave some, else the app's own. "" for
 // none.
 std::string RefusalText(const std::string& errorId, const std::string& message);
@@ -54,5 +53,15 @@ std::string NumberLines(const std::vector<std::string>& groups);
 
 // A day and a time, "" for 0.
 std::string DayAndTime(int64_t atMillis);
+
+// That a yes to the first device of a person who was invited lets the person into the Team
+// too, and as what (decision 1575).
+std::string LetsPersonIn(const std::string& email, const std::string& roleId);
+// Of a request; "" where the person is in the Team already, and for any other device.
+template <class Asked>
+std::string LetsPersonIn(const Asked& asked) {
+  return asked.invited && !asked.in_team ? LetsPersonIn(asked.invited_email, asked.gives_role_id)
+                                         : std::string();
+}
 
 }  // namespace urnw::sidecar::account

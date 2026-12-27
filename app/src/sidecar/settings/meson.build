@@ -1,8 +1,10 @@
 sidecar_sources += files(
   'ApprovalKey.cpp',
+  'ApprovalFiles.cpp',
   'ApprovalLines.cpp',
   'ApprovalWords.cpp',
   'ApprovalsScreen.cpp',
+  'AssistantsScreen.cpp',
   'AutoApprovalsScreen.cpp',
   'CalendarsScreen.cpp',
   'ConnectionsScreen.cpp',
@@ -11,6 +13,7 @@ sidecar_sources += files(
   'LastingApprovalsScreen.cpp',
   'MemoryScreen.cpp',
   'OtherDevicesScreen.cpp',
+  'PrivacyParts.cpp',
   'PrivacyScreen.cpp',
   'PrivateInput.cpp',
   'RemovedAccess.cpp',
@@ -23,11 +26,14 @@ sidecar_sources += files(
 # tests/, one line each: GTK-free, in the unit binary
 sidecar_test_sources += files(
   '../../../tests/SidecarApprovalWordsTest.cpp',
+  '../../../tests/SidecarAssistantsTest.cpp',
+  '../../../tests/SidecarAutoApprovalsTest.cpp',
   '../../../tests/SidecarCalendarsTest.cpp',
   '../../../tests/SidecarLastingApprovalsTest.cpp',
   '../../../tests/SidecarPrivacyTest.cpp',
   '../../../tests/SidecarPrivateInputTest.cpp',
   '../../../tests/SidecarRemovedAccessTest.cpp',
   '../../../tests/SidecarRevokeKeepTest.cpp',
+  '../../../tests/SidecarRevokeLossTest.cpp',
   '../../../tests/SidecarToConfirmTest.cpp',
 )

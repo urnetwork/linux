@@ -17,6 +17,7 @@
 #include "sidecar/bot/BotLink.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotScreen.hpp"
+#include "sidecar/bot/RunActs.hpp"
 #include "sidecar/bot/RunCards.hpp"
 #include "sidecar/bot/RunComposer.hpp"
 #include "sidecar/bot/RunSheets.hpp"
@@ -59,7 +60,11 @@ class RemoteScreen final
   ThreadList* list_ = nullptr;
   Gtk::Box under_{Gtk::Orientation::VERTICAL, 8};
   MessageCard link_;  // why nothing follows it now
-  Gtk::Label waits_;  // what the person sent and the agent hasn't taken yet
+  QueuedMessages waits_{[this](const std::string& id) {
+    Act([id](const auto& c) { c.takeBack(id); });
+  }};
+  int64_t returned_ = 0;
+  std::vector<std::string> jobStops_;  // the jobs that are being stopped
   FailedLine unsent_;  // what the person said that failed, or may have
   Composer prompt_;
   SentDraft sent_;

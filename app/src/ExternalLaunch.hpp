@@ -174,6 +174,18 @@ inline std::vector<std::string> OpenerCommand(const std::string& xdgOpen, const 
   return {};
 }
 
+// The program that starts this app again: the AppImage's file, since the program inside it
+// runs only from its mount, else this process's own (what /proc/self/exe names), else what
+// an installed package calls it, where an update has replaced the file since. Empty: none.
+inline std::string OwnProgram(const std::string& appImage, const std::string& self,
+                              const std::string& installed) {
+  if (!appImage.empty() && appImage.front() == '/') return appImage;
+  constexpr std::string_view kGone = " (deleted)";
+  const bool gone = self.size() >= kGone.size() &&
+                    self.compare(self.size() - kGone.size(), kGone.size(), kGone) == 0;
+  return self.empty() || gone ? installed : self;
+}
+
 // The environment a launched program gets: the GUI's, less what the AppImage's
 // AppRun put in front of the host's for the bundled GTK stack (any entry under
 // APPDIR in LD_LIBRARY_PATH and XDG_DATA_DIRS, and GSETTINGS_SCHEMA_DIR,
@@ -231,6 +243,11 @@ inline std::vector<std::string> LaunchEnvironment(const std::vector<std::string>
 // not there, or systemd-run could not make the scope) is logged and reported
 // through the failure handler.
 bool OpenUri(const std::string& uri);
+
+// Starts this app for a person who pressed so in their web browser, in a scope and a session
+// of its own: a browser ends what its native host started with it. Its output goes nowhere,
+// since the host's is the browser's stream. false: no program, or no systemd-run.
+bool StartAppFromBrowser();
 
 // Opens the page of a sign-in that ur runs, which waits for the browser's answer: https alone
 // (IsSignInPage). On any thread; the launch itself is the main loop's. false: nothing was

@@ -322,7 +322,8 @@ class RoleRightsScreen : public OwnRoleScreen {
       ShowFoot({});
       SetStepBack({});
     }
-    change_.Show(snapshot ? snapshot->rights_change : std::nullopt);
+    change_.Show(snapshot ? snapshot->rights_change : std::nullopt,
+                 snapshot && snapshot->role ? Outside(snapshot->role->name) : std::string());
   }
 
  private:

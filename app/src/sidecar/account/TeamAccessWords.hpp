@@ -61,8 +61,6 @@ std::string ChangeSignatures(const urnet::SidecarTeamAccessChange& change);
 std::string OwnerSigns();
 AccessFacts ChangeFacts(const urnet::SidecarTeamAccessChange& change);
 std::vector<std::string> ChangeNotes(const urnet::SidecarTeamAccessChange& change);
-// Whether this version of the app shows all of it. Nobody signs another here.
-bool ShowsWhole(const urnet::SidecarTeamAccessChange& change);
 // Why the person can't sign it here, "" where they can.
 std::string ChangeReason(const urnet::SidecarTeamAccessChange& change);
 // Whom or what it is about, or who signed: a person by their address, a device by its name.

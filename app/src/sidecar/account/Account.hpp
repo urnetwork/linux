@@ -34,6 +34,7 @@ inline constexpr const char* kTeamGroup = "team_group";
 inline constexpr const char* kTeamRules = "TM7";
 inline constexpr const char* kTeamOauthClients = "team_oauth_clients";
 inline constexpr const char* kTeamSignIn = "TM8";
+inline constexpr const char* kTeamGroupRoles = "team_group_roles";
 inline constexpr const char* kTeamDomains = "TM9";
 inline constexpr const char* kTeamAudit = "team_audit";
 inline constexpr const char* kTeamWebhooks = "team_webhooks";
@@ -65,26 +66,24 @@ inline constexpr const char* kNetworkShares = "network_shares";
 // the public names that a device gave its ports, by a port to publish and the device: "3000 id",
 // "0 id" for the names alone
 inline constexpr const char* kPublicNames = "BR6";
+// the network's name, a case about one by its id, a claim by right, and a report, with where
+// the name was seen and the name after it: "leaderboard northwind"
+inline constexpr const char* kName = "N1";
+inline constexpr const char* kNameCase = "N5";
+inline constexpr const char* kNameRights = "name_rights";
+inline constexpr const char* kNameReport = "N6";
+// the saved logins with an address at the host that is its argument
+inline constexpr const char* kNameAddresses = "name_addresses";
 
 // The sites that the person signed in to.
 inline constexpr const char* kConnectedApps = "A5";
-
-// Whether a page shows or changes the account itself, or lets this device into the network:
-// the server answers only the account's sign-in there, never this device's own.
-inline bool NeedsAccountSignIn(std::string_view screen) {
-  for (const std::string_view page :
-       {kTeam, kTeamNetworks, kTeamPeople, kTeamAdd, kTeamInvites, kTeamJoin, kTeamAsk,
-        kTeamWaiting, kTeamAuthKeys, kTeamRoles, kTeamRoleEdit, kTeamRoleRights, kTeamGroup, kTeamRules,
-        kTeamOauthClients, kTeamSignIn, kTeamDomains, kTeamAudit, kTeamWebhooks, kTeamPlan,
-        kConnectedApps, kSetUp, kRestore, kTakeBack}) {
-    if (screen == page) return true;
-  }
-  return false;
-}
+// The applications that may use the account without asking each time.
+inline constexpr const char* kApplications = "applications";
 
 // Whom a public name lets in, "" for one that is not known.
 std::string BridgeAudience(const std::string& id);
 
+void AddApplications(Areas& areas);
 void AddConnectedApps(Areas& areas);
 void AddSetUp(Areas& areas);
 void AddRestore(Areas& areas);
@@ -101,6 +100,7 @@ void AddTeamWaiting(Areas& areas);
 void AddTeamInvites(Areas& areas);
 void AddTeamAccess(Areas& areas);
 void AddTeamSignIn(Areas& areas);
+void AddTeamGroupRoles(Areas& areas);
 void AddTeamDomains(Areas& areas);
 void AddTeamAudit(Areas& areas);
 void AddTeamJoin(Areas& areas);
@@ -116,5 +116,11 @@ void AddBridge(Areas& areas);
 void AddBridgeSignIn(Areas& areas);
 void AddNetworkShares(Areas& areas);
 void AddPublicNames(Areas& areas);
+void AddName(Areas& areas);
+void AddNameAddresses(Areas& areas);
+void AddNameCase(Areas& areas);
+void AddNameForms(Areas& areas);
+// All of a network's name, also for a window of its own in an app without a sidecar.
+void AddNames(Areas& areas);
 
 }  // namespace urnw::sidecar::account

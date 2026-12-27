@@ -9,6 +9,7 @@
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/JoinedInvite.hpp"
+#include "sidecar/account/NameParts.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -28,6 +29,9 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
     column().AddCard(joined_);
     column().AddCard(role_);
     column().AddBlock(invite_);
+    column().AddCard(unread_);
+    column().AddCard(invitation_);
+    column().AddCard(report_);
     column().AddCard(as_);
     invite_.onEdit = [this](const std::string& text) {
       Act([text](const Controller& c) { c.setInvite(text); });
@@ -49,14 +53,21 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
     const bool sending = shown && snapshot->state_id == urnet::SidecarTeamStepSending;
     canJoin_ = shown && !joined && !sending && snapshot->can_join;
     if (joined) invite_.Clear();
-    joined_.Show(!joined ? ""
+    std::string end = !joined ? ""
+                 : snapshot->was_member
+                     ? T_("team_invitation_already_member", "You’re in this team already.")
                  : snapshot->waiting_for_seat
                      ? T_("team_seat_waiting_self",
                           "Every seat in the team is taken. You get access once one is free or "
                           "added.")
                      : T_("team_join_done",
                           "You’re in the team. This device gets access once someone there "
-                          "approves it."));
+                          "approves it.");
+    if (joined && snapshot->not_kept)
+      end += "\n" + std::string(T_("team_join_not_kept",
+                                   "This device couldn’t save the invitation. Keep it until "
+                                   "someone lets this device in."));
+    joined_.Show(end);
     role_.Show(joined && !snapshot->role_id.empty()
                    ? FactsCard::Facts{{T_("team_join_role", "Your role"),
                                        TeamRole(snapshot->role_id)}}
@@ -65,6 +76,7 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
     invite_.set_sensitive(!sending);
     invite_.SetWrong(shown && !snapshot->invite_error_id.empty(),
                      T_("team_join_invalid", "This isn’t an invitation to a team."));
+    DrawInvitation(shown && !joined ? snapshot->invitation : std::nullopt);
     std::string addresses;
     if (shown && !joined) {
       for (const std::string& address : ValuesOf(snapshot->addresses))
@@ -93,6 +105,67 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
  private:
+  // What it is for, before the person says yes to it.
+  void DrawInvitation(const std::optional<urnet::SidecarTeamInvitation>& invitation) {
+    const std::string state = invitation ? invitation->state_id : std::string();
+    std::string unread;
+    std::optional<Action> again;
+    if (state == urnet::SidecarTeamInvitationReading) {
+      unread = T_("team_invitation_reading", "Reading the invitation…");
+    } else if (state == urnet::SidecarTeamInvitationRefused) {
+      unread = InvitationRefusal(invitation->error_id);
+      if (unread.empty()) unread = T_("team_invitation_invalid",
+                                      "This invitation doesn’t exist any more, or the link "
+                                      "isn’t whole. Ask for a new one.");
+    } else if (state == urnet::SidecarTeamInvitationFailed) {
+      unread = invitation->error_id == "rate_limited"
+                   ? T_("team_invitation_limited",
+                        "Too many tries. Wait a few minutes and try again.")
+                   : T_("team_invitation_failed", "Couldn’t read the invitation.");
+      again = Action{T_("try_again", "Try again"),
+                     [this] { Act([](const Controller& c) { c.refresh(); }); }};
+    }
+    unread_.Show(unread, again);
+    ShowReportName(report_, urnet::SidecarNameReportPlaceInvite,
+                   state == urnet::SidecarTeamInvitationReady ? invitation->team_name
+                                                              : std::string(),
+                   context().open);
+    std::vector<std::string> keys;
+    if (state == urnet::SidecarTeamInvitationReady) {
+      keys = {"to"};
+      if (0 < invitation->name_changed_millis) keys.push_back("changed");
+      keys.push_back("role");
+      if (!invitation->inviter_email.empty()) keys.push_back("from");
+      keys.push_back("until");
+    }
+    invitation_.Show(keys, [&](Row& row, size_t at) {
+      row.ShowWhole();
+      if (keys[at] == "to") {
+        row.SetTitle(Format(T_("team_invitation_to",
+                               "You’re invited to {}"), InSentence(Outside(invitation->team_name))));
+      } else if (keys[at] == "changed") {
+        row.SetIcon("dialog-warning-symbolic");
+        row.SetTitle(Format(T_("team_invitation_name_changed",
+                               "This name changed hands on {}. Make sure that it’s the team "
+                               "you mean."),
+                            InSentence(DayText(invitation->name_changed_millis))));
+      } else if (keys[at] == "role") {
+        row.SetTitle(T_("team_join_role", "Your role"));
+        row.SetValue(TeamRole(invitation->role_id));
+      } else if (keys[at] == "from") {
+        row.SetTitle(Format(T_("team_invitation_from", "Invited by {}"),
+                            InSentence(Outside(invitation->inviter_email))));
+      } else {
+        row.SetTitle(invitation->accepted
+                         ? std::string(T_("team_invitation_accepted",
+                                          "You’ve accepted this invitation. Joining again adds "
+                                          "this device."))
+                         : Format(T_("team_invitation_until", "Until {}"),
+                                  InSentence(DayText(invitation->expires_millis))));
+      }
+    });
+  }
+
   void Join() {
     invited_.Keep(invite_.text());
     Act([text = invite_.text()](const Controller& c) { c.join(text); });
@@ -142,6 +215,9 @@ class TeamJoinScreen : public ControllerScreen<Controller, Snapshot> {
   MessageCard joined_;
   FactsCard role_;
   LineField invite_;
+  MessageCard unread_;
+  KeyedGroup invitation_;
+  KeyedGroup report_;
   KeyedGroup as_;
   JoinedInvite invited_;  // what the person joined with
   bool canJoin_ = false;
@@ -163,6 +239,21 @@ void AddPreviews(Areas& areas) {
     areas.AddPreview(name, {Section::Account, {}, MakesSample<TeamJoinScreen>(sample)});
   };
   add("team-join", Sample(urnet::SidecarTeamStepEdit));
+  Snapshot read = Sample(urnet::SidecarTeamStepEdit);
+  read.has_invite = read.can_join = true;
+  read.invitation = urnet::SidecarTeamInvitation{};
+  read.invitation->state_id = urnet::SidecarTeamInvitationReady;
+  read.invitation->team_name = "northwind";
+  read.invitation->role_id = urnet::SidecarTeamRoleMember;
+  read.invitation->inviter_email = "dana@northwind.example";
+  read.invitation->expires_millis = g_get_real_time() / 1000 + int64_t{5} * 24 * 3600 * 1000;
+  read.invitation->name_changed_millis = g_get_real_time() / 1000 - int64_t{9} * 24 * 3600 * 1000;
+  add("team-join-invitation", read);
+  Snapshot ended = Sample(urnet::SidecarTeamStepEdit);
+  ended.invitation = urnet::SidecarTeamInvitation{};
+  ended.invitation->state_id = urnet::SidecarTeamInvitationRefused;
+  ended.invitation->error_id = urnet::SidecarTeamErrorInviteExpired;
+  add("team-join-ended", ended);
   Snapshot wrong = Sample(urnet::SidecarTeamStepEdit);
   wrong.invite_error_id = "invalid";
   add("team-join-wrong", wrong);
@@ -176,6 +267,12 @@ void AddPreviews(Areas& areas) {
   Snapshot waits = Sample(urnet::SidecarTeamStepDone);
   waits.waiting_for_seat = true;
   add("team-joined-waits", waits);
+  joined.was_member = joined.not_kept = true;
+  add("team-joined-again", joined);
+  Snapshot here = Sample(urnet::SidecarTeamStepFailed);
+  here.error_id = urnet::SidecarTeamErrorInviteHere;
+  here.can_join = false;
+  add("team-join-here", here);
 }
 #endif
 

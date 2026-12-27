@@ -11,10 +11,75 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/settings/ApprovalWords.hpp"
+#include "sidecar/settings/LastingWords.hpp"
 #include "sidecar/settings/Settings.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::settings {
+
+// Why this device can't take it back, "" where it can.
+std::string LastingBlocked(const urnet::SidecarStandingApproval& approval) {
+  if (approval.blocked_id.empty()) return {};
+  if (approval.blocked_id == urnet::SidecarStandingBlockedElsewhere &&
+      !approval.ends_on_device_name.empty())
+    return Format(T_("approvals_lasting_elsewhere", "Take this back on {}."),
+                  InSentence(SanitizeExternalDisplayText(approval.ends_on_device_name)));
+  if (approval.blocked_id == urnet::SidecarStandingBlockedAdmin)
+    return T_("approvals_lasting_admin", "An admin of the network can take this back.");
+  // another person of the Team gave it
+  if (approval.blocked_id == "approver")
+    return T_("approvals_lasting_approver", "The person who approved this can take it back.");
+  return T_("approvals_lasting_device",
+            "Take this back on another of your devices. This one can’t.");
+}
+
+// What came of a Take back. One that isn't known never reads as done.
+std::string LastingOutcome(const std::string& id, const urnet::SidecarStandingApproval* approval) {
+  if (id.empty()) return {};
+  if (id == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
+  if (id == urnet::SidecarStandingOutcomeDone) return T_("approvals_lasting_done", "Taken back");
+  if (id == urnet::SidecarStandingOutcomeDoneUntold)
+    return T_("approvals_lasting_done_untold",
+              "Taken back. Your other devices don’t show it yet.");
+  // it stands until that yes, so it is never said to have ended
+  if (id == urnet::SidecarStandingOutcomeAsks)
+    return T_("approvals_lasting_asks",
+              "Taking this back needs your approval too. The request waits under Approvals.");
+  if (id == urnet::SidecarStandingOutcomeGone)
+    return T_("approvals_lasting_gone", "This had already ended.");
+  if (id == urnet::SidecarStandingOutcomeElsewhere || id == urnet::SidecarStandingOutcomeDevice) {
+    if (const std::string words = approval ? LastingBlocked(*approval) : ""; !words.empty())
+      return words;
+  }
+  if (id == urnet::SidecarStandingOutcomeUnread)
+    return T_("approvals_lasting_unread",
+              "This can’t be read right now, so nothing was taken back. Try again.");
+  if (id == urnet::SidecarStandingOutcomeOffline)
+    return T_("bot_thr_offline", "You’re offline. Nothing was done.");
+  if (id == urnet::SidecarStandingOutcomeNotConfirmed)
+    return T_("approvals_lasting_not_confirmed",
+              "Your key didn’t confirm this, so nothing was taken back.");
+  if (id == urnet::SidecarStandingOutcomeNoKey)
+    return T_("other_device_no_key_here",
+              "This needs a presence check, and this device has no key for it. Use another "
+              "device.");
+  if (id == urnet::SidecarStandingOutcomeUnsure)
+    return T_("approvals_lasting_unsure", "No answer came. This may or may not have ended.");
+  return T_("approvals_lasting_still", "This wasn’t taken back. Try again.");
+}
+
+LastingLine ApprovedLine(const urnet::SidecarStandingApproval& approval) {
+  if (approval.approved_at_millis <= 0)
+    return {T_("approvals_lasting_no_record", "You set this up yourself"), {}};
+  const std::string day = DayText(approval.approved_at_millis);
+  if (approval.approved_on_device_name.empty()) return {day, {}};
+  return {Format(approval.approved_with_own_key
+                     ? T_("approvals_lasting_own_key", "Approved with the key on {}")
+                     : T_("approvals_lasting_on", "Approved on {}"),
+                 InSentence(SanitizeExternalDisplayText(approval.approved_on_device_name))),
+          day};
+}
+
 namespace {
 
 using Controller = urnet::SidecarStandingApprovalsViewController;
@@ -33,6 +98,7 @@ std::string KindTitle(const Approval& approval) {
     return ApprovalTitle(urnet::SidecarApprovalKindRequest, id);
   };
   const std::string& kind = approval.kind_id;
+  if (kind == urnet::SidecarStandingKindAssistant) return act("assistant_use");
   if (kind == urnet::SidecarStandingKindProgramShare) return act("program_share");
   if (kind == urnet::SidecarStandingKindProgramSchedule) return act("program_schedule");
   if (kind == urnet::SidecarStandingKindRepository) return act("git_repository_use");
@@ -59,6 +125,8 @@ std::string KindTitle(const Approval& approval) {
 }
 
 std::string GroupTitle(const std::string& id) {
+  if (id == urnet::SidecarStandingGroupAssistants)
+    return T_("assistants_title", "Assistants");
   if (id == urnet::SidecarStandingGroupPrograms) return T_("bot_programs_title", "Programs");
   if (id == urnet::SidecarStandingGroupRepositories)
     return T_("git_repositories", "Repositories");
@@ -123,59 +191,12 @@ std::string NameLines(const Approval& approval) {
   return lines;
 }
 
-// Why this device can't take it back, "" where it can.
-std::string BlockedWords(const Approval& approval) {
-  if (approval.blocked_id.empty()) return {};
-  if (approval.blocked_id == urnet::SidecarStandingBlockedElsewhere &&
-      !approval.ends_on_device_name.empty())
-    return Format(T_("approvals_lasting_elsewhere", "Take this back on {}."),
-                  Said(approval.ends_on_device_name));
-  if (approval.blocked_id == urnet::SidecarStandingBlockedAdmin)
-    return T_("approvals_lasting_admin", "An admin of the network can take this back.");
-  // another person of the Team gave it
-  if (approval.blocked_id == "approver")
-    return T_("approvals_lasting_approver", "The person who approved this can take it back.");
-  return T_("approvals_lasting_device",
-            "Take this back on another of your devices. This one can’t.");
-}
-
-// What came of a Take back. One that isn't known never reads as done.
-std::string OutcomeWords(const std::string& id, const Approval* approval) {
-  if (id.empty()) return {};
-  if (id == urnet::SidecarStandingOutcomeDone) return T_("approvals_lasting_done", "Taken back");
-  if (id == urnet::SidecarStandingOutcomeDoneUntold)
-    return T_("approvals_lasting_done_untold",
-              "Taken back. Your other devices don’t show it yet.");
-  // it stands until that yes, so it is never said to have ended
-  if (id == urnet::SidecarStandingOutcomeAsks)
-    return T_("approvals_lasting_asks",
-              "Taking this back needs your approval too. The request waits under Approvals.");
-  if (id == urnet::SidecarStandingOutcomeGone)
-    return T_("approvals_lasting_gone", "This had already ended.");
-  if (id == urnet::SidecarStandingOutcomeElsewhere || id == urnet::SidecarStandingOutcomeDevice) {
-    if (const std::string words = approval ? BlockedWords(*approval) : ""; !words.empty())
-      return words;
-  }
-  if (id == urnet::SidecarStandingOutcomeUnread)
-    return T_("approvals_lasting_unread",
-              "This can’t be read right now, so nothing was taken back. Try again.");
-  if (id == urnet::SidecarStandingOutcomeOffline)
-    return T_("bot_thr_offline", "You’re offline. Nothing was done.");
-  if (id == urnet::SidecarStandingOutcomeNotConfirmed)
-    return T_("approvals_lasting_not_confirmed",
-              "Your key didn’t confirm this, so nothing was taken back.");
-  if (id == urnet::SidecarStandingOutcomeNoKey)
-    return T_("other_device_no_key_here",
-              "This needs a presence check, and this device has no key for it. Use another "
-              "device.");
-  if (id == urnet::SidecarStandingOutcomeUnsure)
-    return T_("approvals_lasting_unsure", "No answer came. This may or may not have ended.");
-  return T_("approvals_lasting_still", "This wasn’t taken back. Try again.");
-}
-
 // What the person loses by it, in the question.
 std::vector<std::string> QuestionWords(const Approval& approval) {
   const std::string& kind = approval.kind_id;
+  if (kind == urnet::SidecarStandingKindAssistant)
+    return {T_("assistants_remove_body",
+               "It can’t use your network from then on. What it read before, it still has.")};
   if (kind == urnet::SidecarStandingKindProgramShare)
     // whatever answers the link
     return {Format(T_("programs_revoke_body",
@@ -218,30 +239,12 @@ std::vector<std::string> QuestionWords(const Approval& approval) {
                  device.empty() ? T_("approval_field_device", "Device") : Said(device))};
 }
 
-// One line of an approval's page: a sentence, or a name over what stands there.
-struct Line {
-  std::string title;
-  std::string note;
-};
-std::vector<Line> LinesOf(const Approval& approval) {
-  std::vector<Line> lines = {{KindTitle(approval), NameLines(approval)}};
+std::vector<LastingLine> LinesOf(const Approval& approval) {
+  std::vector<LastingLine> lines = {{KindTitle(approval), NameLines(approval)}};
   if (const std::string whom = ForWhom(approval); !whom.empty()) lines.push_back({whom, {}});
   if (IsAccess(approval) && !approval.device_name.empty())
     lines.push_back({T_("approval_field_device", "Device"), Name(approval.device_name)});
-  if (approval.approved_at_millis <= 0) {
-    lines.push_back({T_("approvals_lasting_no_record", "You set this up yourself"), {}});
-  } else {
-    const std::string on = Said(approval.approved_on_device_name);
-    lines.push_back(
-        {approval.approved_on_device_name.empty()
-             ? DayText(approval.approved_at_millis)
-             : Format(approval.approved_with_own_key
-                          ? T_("approvals_lasting_own_key", "Approved with the key on {}")
-                          : T_("approvals_lasting_on", "Approved on {}"),
-                      on),
-         approval.approved_on_device_name.empty() ? std::string()
-                                                  : DayText(approval.approved_at_millis)});
-  }
+  lines.push_back(ApprovedLine(approval));
   if (!approval.agent_name.empty())
     lines.push_back({T_("approval_field_agent", "Agent"), Name(approval.agent_name)});
   lines.push_back({EndWords(approval), UsesWords(approval)});
@@ -279,7 +282,7 @@ class LastingApprovalsScreen : public ControllerScreen<Controller, Snapshot> {
     none_ = column().AddNote({});
     column().AddCard(plain_);
     for (const char* id :
-         {urnet::SidecarStandingGroupPrograms, urnet::SidecarStandingGroupRepositories,
+         {urnet::SidecarStandingGroupAssistants, urnet::SidecarStandingGroupPrograms, urnet::SidecarStandingGroupRepositories,
           urnet::SidecarStandingGroupRepeated, urnet::SidecarStandingGroupDevices,
           urnet::SidecarStandingGroupNetworks}) {
       Grouped& group = groups_[id];
@@ -354,7 +357,7 @@ class LastingApprovalsScreen : public ControllerScreen<Controller, Snapshot> {
       const auto& approval = now.notice->approval;
       const bool onPage = approval && now.selected && now.selected->key == approval->key &&
                           !now.selected->outcome_id.empty();
-      if (!onPage) words = OutcomeWords(now.notice->outcome_id, approval ? &*approval : nullptr);
+      if (!onPage) words = LastingOutcome(now.notice->outcome_id, approval ? &*approval : nullptr);
     }
     if (!words.empty() && words != said_) Announce(*this, words);
     said_ = words;
@@ -454,7 +457,7 @@ class LastingApprovalsScreen : public ControllerScreen<Controller, Snapshot> {
                            "The agent read content from outside before it asked. That content may "
                            "have told it to ask.")
                       : "");
-    const std::vector<Line> lines = LinesOf(approval);
+    const std::vector<LastingLine> lines = LinesOf(approval);
     std::vector<std::string> keys;
     for (size_t i = 0; i < lines.size(); ++i) keys.push_back(std::to_string(i));
     lines_.Show(keys, [&lines](Row& row, size_t index) {
@@ -463,11 +466,11 @@ class LastingApprovalsScreen : public ControllerScreen<Controller, Snapshot> {
       row.SetNoteLines(-1);
       row.SetNote(lines[index].note);
     });
-    const std::string outcome = OutcomeWords(approval.outcome_id, &approval);
+    const std::string outcome = LastingOutcome(approval.outcome_id, &approval);
     if (!outcome.empty() && outcome != outcome_->get_text().raw()) Announce(*this, outcome);
     outcome_->set_text(outcome);
     outcome_->set_visible(!outcome.empty());
-    const std::string blocked = BlockedWords(approval);
+    const std::string blocked = LastingBlocked(approval);
     blocked_->set_text(blocked);
     blocked_->set_visible(!blocked.empty() && blocked != outcome);
     if (approval.can_take_back || approval.is_taking_back) {
@@ -498,7 +501,9 @@ class LastingApprovalsScreen : public ControllerScreen<Controller, Snapshot> {
     const Approval& approval = *now.review->approval;
     account::ActSheet::Face face;
     face.phase = now.review->revision;
-    face.title = T_("approvals_lasting_ask", "Take this approval back?");
+    face.title = approval.kind_id == urnet::SidecarStandingKindAssistant
+                     ? Format(T_("assistants_remove_ask", "Remove {}?"), Said(approval.name))
+                     : std::string(T_("approvals_lasting_ask", "Take this approval back?"));
     face.act = Action{T_("approvals_lasting_take_back", "Take back"),
                       [this, revision = now.review->revision] {
                         Act([revision](const Controller& c) { c.confirm(revision); });

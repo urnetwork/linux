@@ -172,3 +172,42 @@ UR_TEST(ManageDevicesPresentation_TheWordsAreTheStoresKeys) {
   UR_EXPECT_TRUE(std::string(md::kRemoveBodyText.key) == "sessions_confirm_body_no_place");
   UR_EXPECT_TRUE(std::string(md::kUnknownDeviceText.key) == "sessions_device_unknown");
 }
+
+// Counts that the server stopped at say so, and a search says what it found.
+UR_TEST(ManageDevicesPresentation_CountsAndWhatASearchFound) {
+  const md::Words words = EnglishWords();
+  md::Snapshot snapshot;
+  snapshot.totalCount = 1200;
+  snapshot.connectedCount = 7;
+  UR_EXPECT_TRUE(md::AllOf(snapshot, words) == "All (1200)");
+  UR_EXPECT_TRUE(md::ConnectedOf(snapshot, words) == "Connected (7)");
+  UR_EXPECT_TRUE(md::MatchOf(snapshot, words).empty());
+  snapshot.search = "laptop";
+  snapshot.matchCount = 3;
+  UR_EXPECT_TRUE(md::MatchOf(snapshot, words) == "3 devices match");
+  snapshot.countsMore = true;
+  UR_EXPECT_TRUE(md::MatchOf(snapshot, words) == "Over 3 devices match");
+  UR_EXPECT_TRUE(md::AllOf(snapshot, words) == "All (over 1200)");
+}
+
+UR_TEST(ManageDevicesPresentation_WhyThereAreNoRows) {
+  const md::Words words = EnglishWords();
+  md::Snapshot snapshot;
+  UR_EXPECT_TRUE(md::EmptyOf(snapshot, words).empty());
+  snapshot.search = "laptop";
+  snapshot.empty = md::Empty::NoMatch;
+  UR_EXPECT_TRUE(md::EmptyOf(snapshot, words) == "No device matches “laptop”.");
+  UR_EXPECT_TRUE(md::MatchOf(snapshot, words).empty());
+  snapshot.empty = md::Empty::NoneConnected;
+  UR_EXPECT_TRUE(md::EmptyOf(snapshot, words) == "No device is connected.");
+}
+
+// More rows that couldn't be read are told of at the list's end, not over it.
+UR_TEST(ManageDevicesPresentation_AFailedNextPageLeavesTheRows) {
+  md::Snapshot snapshot;
+  snapshot.loaded = true;
+  snapshot.error = md::Error::LoadMoreFailed;
+  const md::Status status = md::StatusOf(snapshot, true);
+  UR_EXPECT_TRUE(status.line == nullptr);
+  UR_EXPECT_TRUE(status.showsRows);
+}

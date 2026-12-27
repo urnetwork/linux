@@ -3,6 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstdint>
 #include <string>
 #include <string_view>
 
@@ -23,6 +24,11 @@ std::string ApprovalFieldText(const std::string& label, const std::string& text)
 // build has no words for, or that lacks what it speaks of.
 std::string ApprovalNoteWords(const std::string& id, const std::string& line,
                               const std::string& device = {}, const std::string& time = {});
+// Which browsers letting one in signs out: the only one and the day it was last used, or how
+// many there are and for how many days nobody used them. "" for any other id, and for one
+// that lacks what it speaks of.
+std::string SignsOutWords(const std::string& id, const std::string& device,
+                          const std::string& day, int64_t count, int64_t days);
 // A line's value that is one of several choices. "" for one this build has no words for.
 std::string ApprovalValueWords(const std::string& id);
 // What an event of a calendar write does.
@@ -38,6 +44,8 @@ std::string ApprovalOutcome(const std::string& outcome, const std::string& text,
 // Why this computer was not unlocked for an approval (SidecarUnlock*), and that nothing was
 // approved. "" where the person closed the prompt, who knows.
 std::string ApprovalUnlockWords(const std::string& unlock);
+// One way to approve it all the same (SidecarUnlockWay*). "" for one this app doesn't know.
+std::string UnlockWayWords(const std::string& way);
 // What stands beside Approve where the system's own prompt follows it: the code it shows.
 std::string ApprovalUnlockCode(const std::string& code);
 
@@ -47,5 +55,8 @@ std::string ApprovalKeyWords(const std::string& key);
 // What stands beside Approve where the system asks for the person: the code, and what to do
 // with the approval key while that is asked too.
 std::string ApprovalAskWords(const std::string& code, bool key);
+
+// That removing a device signs the app on it out of the account too, where the sdk says so.
+std::string SignsOutText(const std::string& hint);
 
 }  // namespace urnw::sidecar::settings

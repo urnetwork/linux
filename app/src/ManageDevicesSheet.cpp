@@ -8,6 +8,7 @@
 #include "DisplayText.hpp"
 #include "Formatters.hpp"  // RelativeTime, the sessions screen's "Last used" words; LocalDateTime
 #include "I18n.hpp"
+#include "PaneKit.hpp"
 #include "ProFeaturesText.hpp"
 #include "Ui.hpp"
 
@@ -32,6 +33,23 @@ manage_devices::Snapshot PlainOf(const urnet::ManageDevicesSnapshot& snapshot) {
       plain.devices.push_back(std::move(row));
     }
   }
+  plain.hasMore = snapshot.HasMore;
+  plain.hasBefore = snapshot.HasBefore;
+  plain.loadingMore = snapshot.LoadingMore;
+  plain.showsSearch = snapshot.ShowsSearch;
+  plain.search = SanitizeExternalDisplayText(snapshot.Search);
+  plain.connectedOnly = snapshot.FilterId == urnet::ManageDevicesFilterConnected;
+  plain.totalCount = snapshot.TotalCount;
+  plain.connectedCount = snapshot.ConnectedCount;
+  plain.matchCount = snapshot.MatchCount;
+  plain.countsMore = snapshot.CountsMore;
+  if (snapshot.EmptyId == urnet::ManageDevicesEmptyNoMatch) {
+    plain.empty = manage_devices::Empty::NoMatch;
+  } else if (snapshot.EmptyId == urnet::ManageDevicesEmptyNoneConnected) {
+    plain.empty = manage_devices::Empty::NoneConnected;
+  } else if (snapshot.EmptyId == urnet::ManageDevicesEmptyNoDevices) {
+    plain.empty = manage_devices::Empty::NoDevices;
+  }
   plain.loaded = snapshot.Loaded;
   plain.loading = snapshot.Loading;
   plain.removingClientId = snapshot.RemovingClientId.value_or(std::string());
@@ -39,6 +57,8 @@ manage_devices::Snapshot PlainOf(const urnet::ManageDevicesSnapshot& snapshot) {
     plain.error = manage_devices::Error::SignInRequired;
   } else if (snapshot.ErrorId == urnet::ManageDevicesErrorLoadFailed) {
     plain.error = manage_devices::Error::LoadFailed;
+  } else if (snapshot.ErrorId == urnet::ManageDevicesErrorLoadMoreFailed) {
+    plain.error = manage_devices::Error::LoadMoreFailed;
   } else if (snapshot.ErrorId == urnet::ManageDevicesErrorRemoveFailed) {
     plain.error = manage_devices::Error::RemoveFailed;
   }
@@ -71,9 +91,7 @@ Gtk::Label* MakeLine(const Glib::ustring& text, const char* cssClass) {
   return line;
 }
 
-void RemoveChildren(Gtk::Box& box) {
-  while (Gtk::Widget* child = box.get_first_child()) box.remove(*child);
-}
+constexpr int kRowSpacing = 4;
 
 }  // namespace
 
@@ -164,13 +182,68 @@ void ManageDevicesSheet::BuildUi() {
   loading_->set_halign(Gtk::Align::START);
   loading_->set_visible(false);
   listBox_->append(*loading_);
-  rowsBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
-  auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
-  scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
-  scroller->set_propagate_natural_height(true);
-  scroller->set_max_content_height(360);
-  scroller->set_child(*rowsBox_);
-  listBox_->append(*scroller);
+  searchBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+  search_ = Gtk::make_managed<Gtk::SearchEntry>();
+  const Glib::ustring search =
+      T_(manage_devices::kSearchText.key, manage_devices::kSearchText.english);
+  search_->set_placeholder_text(search);
+  kit::SetAccessibleLabel(*search_, search);
+  // every edit at once: the wait before a search is the sdk's
+  search_->signal_changed().connect(
+      [this] { host_.SearchManagedDevices(search_->get_text().raw()); });
+  searchBox_->append(*search_);
+  auto* filters = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL);
+  filters->add_css_class("linked");
+  all_ = Gtk::make_managed<Gtk::ToggleButton>();
+  connected_ = Gtk::make_managed<Gtk::ToggleButton>();
+  connected_->set_group(*all_);
+  const auto filter = [this](Gtk::ToggleButton& button, const char* id) {
+    button.signal_toggled().connect([this, &button, id] {
+      if (!fillsFilters_ && button.get_active()) host_.FilterManagedDevices(id);
+    });
+  };
+  filter(*all_, urnet::ManageDevicesFilterAll);
+  filter(*connected_, urnet::ManageDevicesFilterConnected);
+  filters->append(*all_);
+  filters->append(*connected_);
+  searchBox_->append(*filters);
+  match_ = MakeLine("", "ur-caption");
+  searchBox_->append(*match_);
+  searchBox_->set_visible(false);
+  listBox_->append(*searchBox_);
+
+  rowsBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, kRowSpacing);
+  auto* rows = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+  rows->append(*rowsBox_);
+  empty_ = MakeLine("", "ur-body");
+  empty_->set_visible(false);
+  rows->append(*empty_);
+  loadingMore_ = Gtk::make_managed<Gtk::Spinner>();
+  loadingMore_->set_visible(false);
+  rows->append(*loadingMore_);
+  moreFailed_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  auto* failed = MakeLine(
+      T_(manage_devices::kLoadMoreFailedText.key, manage_devices::kLoadMoreFailedText.english),
+      "ur-error-text");
+  failed->set_hexpand(true);
+  moreFailed_->append(*failed);
+  auto* again = Gtk::make_managed<Gtk::Button>(T_("retry", "Retry"));
+  again->add_css_class("flat");
+  again->signal_clicked().connect([this] { host_.LoadMoreManagedDevices(); });
+  moreFailed_->append(*again);
+  moreFailed_->set_visible(false);
+  rows->append(*moreFailed_);
+  scroller_ = Gtk::make_managed<Gtk::ScrolledWindow>();
+  scroller_->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
+  scroller_->set_propagate_natural_height(true);
+  scroller_->set_max_content_height(360);
+  scroller_->set_child(*rows);
+  scroller_->get_vadjustment()->signal_value_changed().connect([this] { LoadNear(); });
+  scroller_->get_vadjustment()->signal_changed().connect([this] {
+    if (standAt_) scroller_->get_vadjustment()->set_value(*std::exchange(standAt_, std::nullopt));
+    LoadNear();
+  });
+  listBox_->append(*scroller_);
   root->append(*listBox_);
 
   // the confirmation, in the list's place while it asks
@@ -211,6 +284,8 @@ void ManageDevicesSheet::Open(bool forSignIn, const Glib::ustring& message) {
   listBox_->set_visible(true);
   snapshot_ = manage_devices::Snapshot{};
   canManage_ = true;
+  standAt_.reset();
+  search_->set_text({});
   SetMessage(message);
   Render();
   std::weak_ptr<bool> alive = alive_;
@@ -320,38 +395,143 @@ void ManageDevicesSheet::Render() {
     loading_->stop();
   }
 
-  RemoveChildren(*rowsBox_);
-  if (!status.showsRows) return;
   const manage_devices::Words words = MakeWords();
-  for (const manage_devices::Device& device : snapshot_.devices) {
-    auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-    row->set_margin_top(6);
-    row->set_margin_bottom(6);
-    auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
-    lines->set_hexpand(true);
-    lines->append(*MakeLine(manage_devices::TitleOf(device, words), "ur-row-title"));
-    const std::string detail = manage_devices::DetailOf(device, words);
-    if (!detail.empty()) lines->append(*MakeLine(detail, "ur-caption"));
-    row->append(*lines);
+  searchBox_->set_visible(status.showsRows && snapshot_.showsSearch);
+  fillsFilters_ = true;
+  all_->set_label(manage_devices::AllOf(snapshot_, words));
+  connected_->set_label(manage_devices::ConnectedOf(snapshot_, words));
+  (snapshot_.connectedOnly ? connected_ : all_)->set_active(true);
+  fillsFilters_ = false;
+  const std::string match = manage_devices::MatchOf(snapshot_, words);
+  match_->set_text(match);
+  match_->set_visible(!match.empty());
+  RenderRows(status, words);
+  const std::string none =
+      status.showsRows ? manage_devices::EmptyOf(snapshot_, words) : std::string();
+  empty_->set_text(none);
+  empty_->set_visible(!none.empty());
+  const bool more = status.showsRows && snapshot_.loadingMore;
+  loadingMore_->set_visible(more);
+  more ? loadingMore_->start() : loadingMore_->stop();
+  moreFailed_->set_visible(status.showsRows &&
+                           snapshot_.error == manage_devices::Error::LoadMoreFailed);
+}
 
-    if (manage_devices::Removable(device)) {
-      if (snapshot_.removingClientId == device.clientId) {
-        auto* removing = Gtk::make_managed<Gtk::Spinner>();
-        removing->set_valign(Gtk::Align::CENTER);
-        removing->start();
-        row->append(*removing);
-      } else {
-        auto* remove = Gtk::make_managed<Gtk::Button>(T_("remove", "Remove"));
-        remove->add_css_class("flat");
-        remove->add_css_class("destructive-action");
-        remove->set_valign(Gtk::Align::CENTER);
-        remove->set_sensitive(status.removeEnabled);
-        remove->signal_clicked().connect([this, device] { AskRemove(device); });
-        row->append(*remove);
-      }
+ManageDevicesSheet::RowParts ManageDevicesSheet::MakeRow(const std::string& clientId) {
+  RowParts parts;
+  parts.row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  parts.row->set_margin_top(6);
+  parts.row->set_margin_bottom(6);
+  auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  lines->set_hexpand(true);
+  parts.title = MakeLine("", "ur-row-title");
+  lines->append(*parts.title);
+  parts.detail = MakeLine("", "ur-caption");
+  lines->append(*parts.detail);
+  parts.row->append(*lines);
+  parts.removing = Gtk::make_managed<Gtk::Spinner>();
+  parts.removing->set_valign(Gtk::Align::CENTER);
+  parts.row->append(*parts.removing);
+  parts.remove = Gtk::make_managed<Gtk::Button>(T_("remove", "Remove"));
+  parts.remove->add_css_class("flat");
+  parts.remove->add_css_class("destructive-action");
+  parts.remove->set_valign(Gtk::Align::CENTER);
+  parts.remove->signal_clicked().connect([this, clientId] {
+    if (const auto at = rows_.find(clientId); at != rows_.end()) AskRemove(at->second.device);
+  });
+  parts.row->append(*parts.remove);
+  return parts;
+}
+
+void ManageDevicesSheet::RenderRows(const manage_devices::Status& status,
+                                    const manage_devices::Words& words) {
+  // the first row in sight stays where it is, whatever comes or goes over it
+  const double at = scroller_->get_vadjustment()->get_value();
+  std::vector<std::pair<Gtk::Widget*, double>> tops;
+  for (Gtk::Widget* row = rowsBox_->get_first_child(); row && 0 < at;
+       row = row->get_next_sibling())
+    tops.emplace_back(row, TopOf(*row));
+
+  std::map<std::string, RowParts> kept;
+  std::vector<Gtk::Widget*> shown;
+  if (status.showsRows) {
+    for (const manage_devices::Device& device : snapshot_.devices) {
+      if (kept.count(device.clientId)) continue;
+      const auto old = rows_.find(device.clientId);
+      RowParts parts = old == rows_.end() ? MakeRow(device.clientId) : old->second;
+      parts.device = device;
+      parts.title->set_text(manage_devices::TitleOf(device, words));
+      const std::string detail = manage_devices::DetailOf(device, words);
+      parts.detail->set_text(detail);
+      parts.detail->set_visible(!detail.empty());
+      const bool removable = manage_devices::Removable(device);
+      const bool removing = removable && snapshot_.removingClientId == device.clientId;
+      parts.removing->set_visible(removing);
+      removing ? parts.removing->start() : parts.removing->stop();
+      parts.remove->set_visible(removable && !removing);
+      parts.remove->set_sensitive(status.removeEnabled);
+      shown.push_back(parts.row);
+      kept.emplace(device.clientId, parts);
     }
-    rowsBox_->append(*row);
   }
+  for (const auto& [id, parts] : rows_) {
+    if (kept.count(id)) continue;
+    for (auto& top : tops) {
+      if (top.first == parts.row) top.first = nullptr;
+    }
+    rowsBox_->remove(*parts.row);
+  }
+  rows_ = std::move(kept);
+  Gtk::Widget* before = nullptr;
+  for (Gtk::Widget* row : shown) {
+    if (!row->get_parent()) {
+      before ? rowsBox_->insert_child_after(*row, *before) : rowsBox_->prepend(*row);
+    } else if (row->get_prev_sibling() != before) {
+      before ? rowsBox_->reorder_child_after(*row, *before)
+             : rowsBox_->reorder_child_at_start(*row);
+    }
+    before = row;
+  }
+
+  Gtk::Widget* anchor = nullptr;
+  double was = 0;
+  for (const auto& [row, top] : tops) {
+    if (!row || (anchor && at < top)) continue;
+    anchor = row;
+    was = top;
+  }
+  if (!anchor) return;
+  const double moved = TopOf(*anchor) - was;
+  if (-1 < moved && moved < 1) return;
+  // rows that went leave room now, and rows that came have it after the layout
+  scroller_->get_vadjustment()->set_value(at + moved);
+  if (0 < moved) standAt_ = at + moved;
+}
+
+double ManageDevicesSheet::TopOf(const Gtk::Widget& row) const {
+  double top = 0;
+  const int width = rowsBox_->get_width();
+  for (const Gtk::Widget* over = rowsBox_->get_first_child(); over && over != &row;
+       over = over->get_next_sibling()) {
+    if (!over->get_visible()) continue;
+    int least = 0, natural = 0, baseline = 0, naturalBaseline = 0;
+    over->measure(Gtk::Orientation::VERTICAL, width, least, natural, baseline, naturalBaseline);
+    top += natural + kRowSpacing;
+  }
+  return top;
+}
+
+void ManageDevicesSheet::LoadNear() {
+  if (standAt_ || rows_.empty()) return;
+  const auto adjustment = scroller_->get_vadjustment();
+  const double page = adjustment->get_page_size();
+  const double at = adjustment->get_value();
+  // asking too often does no harm: the sdk makes one read at a time
+  if (snapshot_.hasMore && !snapshot_.loadingMore &&
+      snapshot_.error != manage_devices::Error::LoadMoreFailed &&
+      adjustment->get_upper() - page <= at + page)
+    host_.LoadMoreManagedDevices();
+  if (snapshot_.hasBefore && !snapshot_.loadingMore && at < page) host_.LoadEarlierManagedDevices();
 }
 
 void ManageDevicesSheet::AskRemove(const manage_devices::Device& device) {

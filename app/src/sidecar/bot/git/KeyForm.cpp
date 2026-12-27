@@ -11,6 +11,8 @@
 namespace urnw::sidecar::bot {
 namespace {
 
+constexpr size_t kMost = urnet::SidecarGitKeyFileMaxByteCount;
+
 using Controller = urnet::SidecarGitViewController;
 
 constexpr const char* kMake = "make";
@@ -120,7 +122,7 @@ void KeyForm::Read(const Glib::RefPtr<Gio::File>& file) {
           Take(nullptr, {});
           return;
         }
-        const std::shared_ptr<KeyBytes> room = KeyBytes::Room();
+        const std::shared_ptr<KeyBytes> room = KeyBytes::Room(kMost);
         stream->read_all_async(
             room->data(), room->room(),
             [this, stream, room, name, reading](Glib::RefPtr<Gio::AsyncResult>& read) {
@@ -147,7 +149,7 @@ void KeyForm::Paste() {
   clipboard->read_text_async(
       [this, clipboard, reading](Glib::RefPtr<Gio::AsyncResult>& result) {
         char* text = gdk_clipboard_read_text_finish(clipboard->gobj(), result->gobj(), nullptr);
-        std::shared_ptr<KeyBytes> key = KeyBytes::Of(text);
+        std::shared_ptr<KeyBytes> key = KeyBytes::Of(text, kMost);
         if (text) explicit_bzero(text, strlen(text));
         g_free(text);
         if (reading->is_cancelled()) return;
@@ -192,7 +194,7 @@ void KeyForm::Send(const std::string& replaces, const GitAct& act) {
     return;
   }
   const std::shared_ptr<KeyBytes> passphrase =
-      KeyBytes::Of(gtk_editable_get_text(GTK_EDITABLE(passphrase_->gobj())));
+      KeyBytes::Of(gtk_editable_get_text(GTK_EDITABLE(passphrase_->gobj())), kMost);
   if (!passphrase) return;
   act([replaces, name, key = brought_->Copy(), passphrase](const Controller& c) {
     c.bringKey(replaces, name, key->data(), key->size(), passphrase->data(), passphrase->size());
@@ -203,7 +205,7 @@ void KeyForm::Send(const std::string& replaces, const GitAct& act) {
 void KeyForm::ShowBrought(const std::string& name) {
   choice_->Set(kBring);
   SetBrings(true);
-  const std::shared_ptr<KeyBytes> nothing = KeyBytes::Room();
+  const std::shared_ptr<KeyBytes> nothing = KeyBytes::Room(kMost);
   nothing->Took(1);
   Take(nothing, name);
 }

@@ -9,7 +9,9 @@
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/account/Account.hpp"
 #include "sidecar/settings/ApprovalKey.hpp"
+#include "sidecar/settings/PrivacyParts.hpp"
 #include "sidecar/settings/Settings.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -18,6 +20,7 @@ namespace {
 
 using Reading = urnet::SidecarPrivacySnapshot;
 using Found = urnet::SidecarPrivacyRow;
+using Flag = urnet::SidecarPrivacyTeamFlag;
 
 // The controller gives its whole list at once, so it has no "since": this gives it
 // the shape ControllerHolder reads. A reading's version stands for all of it.
@@ -49,20 +52,25 @@ class Controller {
     controller_.decide(version, index, keep, all);
   }
   void erase(int64_t version, int64_t index) const { controller_.erase(version, index); }
+  void searchStores(int64_t version, int64_t index) const {
+    controller_.searchStores(version, index);
+  }
+  void redactStore(int64_t version, int64_t index, bool all) const {
+    controller_.redactStore(version, index, all);
+  }
 
  private:
   urnet::SidecarPrivacyViewController controller_;
 };
 
-// A provider's format has a name; any other rule is this app's own.
-std::string FoundName(const Found& found) {
-  return found.KindClass == "vendor" && !found.Kind.empty() ? found.Kind
-                                                            : T_("private_secret", "Secret");
-}
-
 bool Asks(const Found& found) { return found.CanKeep || found.CanRedact; }
 
 std::string Text(const std::string& text) { return SanitizeExternalDisplayText(text); }
+
+// The inner page of the files of harnesses, and those of the entries flagged in the Team's
+// record: no found value's key is one of these.
+constexpr const char* kFiles = "files";
+constexpr const char* kFlag = "flag ";
 
 // What a redaction leaves as it is, before it and after it (T39).
 const char* NoteWords(const std::string& id) {
@@ -92,7 +100,11 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     savedTitle_ = column().AddTitle(T_("private_saved", "Saved secrets"));
     column().AddCard(savedNone_);
     column().AddCard(saved_);
+    column().AddCard(filesRow_);
     column().AddBlock(key_);
+    flagsTitle_ = column().AddTitle(T_("private_flags_title", "Flagged in the Team’s record"));
+    column().AddCard(flags_);
+    flagsMore_ = column().AddNote({});
 
     recommended_ = inner().AddNote({});
     leaves_ = inner().AddNote({});
@@ -100,6 +112,8 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     copiesTitle_ = inner().AddTitle(T_("private_recipients", "Sent to"));
     inner().AddCard(copies_);
     note_ = inner().AddNote({});
+    inner().AddBlock(files_);
+    inner().AddBlock(flag_);
     ShowParts(false);
     Open([](const urnet::Sidecar& sidecar, const urnet::Api&) {
       return Controller(sidecar.openPrivacyViewController());
@@ -133,6 +147,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
       ShowNotices();
       ShowFound();
       ShowSaved();
+      ShowFlags();
     }
     ShowInner();
   }
@@ -141,6 +156,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     if (!shown_ || shown_->now.Busy) return;
     ShowFound();
     ShowSaved();
+    ShowFlags();
   }
 
  private:
@@ -151,6 +167,10 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     savedTitle_->set_visible(shown);
     if (shown) return;
     for (Gtk::Label* note : notices_) note->set_visible(false);
+    flagsTitle_->set_visible(false);
+    flagsMore_->set_visible(false);
+    flags_.Show({}, {});
+    filesRow_.Show({}, {});
     foundNone_.Show({});
     savedNone_.Show({});
     found_.Show({}, {});
@@ -160,7 +180,9 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   // What is still to be done, in full: an earlier copy is never said to be gone.
   void ShowNotices() {
     const Reading& now = shown_->now;
-    const std::array<std::pair<bool, const char*>, 5> notices = {{
+    std::string reach;
+    for (const std::string& line : ReachLines(now)) reach += (reach.empty() ? "" : "\n") + line;
+    const std::array<std::pair<bool, std::string>, 8> notices = {{
         {*NoteWords(now.NoteId) != 0, NoteWords(now.NoteId)},
         {now.DeviceOnly, T_("private_local", "Only on this device")},
         {now.RewritePending,
@@ -168,6 +190,24 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
         {now.RescanPending, T_("private_rescan", "Checking older history on this device.")},
         {now.TeamDeliveryPending,
          T_("private_team_pending", "Team notices are pending. No notice has been sent.")},
+        // the Team is said to have been told only once every notice went out
+        {!now.TeamDeliveryPending && 0 < now.TeamNoticeCount,
+         Format(TN_("private_team_told",
+                    "{} entry of the Team’s record holds a value you redacted. Its Owners and "
+                    "Admins, who can erase it, and its author were told.",
+                    "{} entries of the Team’s record hold a value you redacted. Its Owners and "
+                    "Admins, who can erase them, and their authors were told.",
+                    static_cast<unsigned long>(now.TeamNoticeCount)),
+                CountText(now.TeamNoticeCount))},
+        {0 < now.TeamFlagCount,
+         Format(TN_("private_team_flagged",
+                    "{} entry of the Team’s record that you wrote or can erase holds a value that "
+                    "somebody redacted.",
+                    "{} entries of the Team’s record that you wrote or can erase hold a value "
+                    "that somebody redacted.",
+                    static_cast<unsigned long>(now.TeamFlagCount)),
+                CountText(now.TeamFlagCount))},
+        {!reach.empty(), reach},
     }};
     for (size_t i = 0; i < notices.size(); ++i) {
       notices_[i]->set_text(notices[i].second);
@@ -227,12 +267,58 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     });
   }
 
+  void ShowFlags() {
+    const Reading& now = shown_->now;
+    filesRow_.Show(PrivacyFiles::Has(now) ? std::vector<std::string>{kFiles}
+                                          : std::vector<std::string>{},
+                   [this, &now](Row& row, size_t) {
+                     PrivacyFiles::ShowRow(row, now);
+                     row.SetSelected(openKey() == kFiles);
+                     row.OnPress([this] { OpenRow(kFiles); });
+                   });
+    const auto& flags = ValuesOf(now.TeamFlags);
+    flagsTitle_->set_visible(!flags.empty());
+    std::vector<std::string> keys;
+    for (const Flag& flag : flags) keys.push_back(kFlag + flag.EntryId);
+    flags_.Show(keys, [this, &flags, &keys](Row& row, size_t index) {
+      const Flag& flag = flags[index];
+      row.SetTitle(FlagName(flag));
+      row.SetNote(FlagFields(flag));
+      row.SetGo();
+      row.SetSelected(keys[index] == openKey());
+      row.OnPress([this, key = keys[index]] { OpenRow(key); });
+    });
+    flagsMore_->set_visible(!flags.empty() && 0 < now.TeamFlagMoreCount);
+    flagsMore_->set_text(Format(TN_("private_flags_more",
+                                    "{} more follows once some of these are erased.",
+                                    "{} more follow once some of these are erased.",
+                                    static_cast<unsigned long>(now.TeamFlagMoreCount)),
+                                CountText(now.TeamFlagMoreCount)));
+  }
+
+  static std::string FlagName(const Flag& flag) {
+    return Format(T_("private_flag_entry", "Entry {}"), InSentence(Text(flag.EntryId)));
+  }
+  static std::string FlagFields(const Flag& flag) {
+    const std::string fields = FieldNames(flag.Fields);
+    return fields.empty() ? fields : Format(T_("private_flag_fields", "In {}"), fields);
+  }
+
   void OpenRow(const std::string& key) {
     open_ = key;
     ShowInner();
   }
 
   void ShowInner() {
+    if (shown_ && open_ == kFiles &&
+        (PrivacyFiles::Has(shown_->now) || shown_->now.Busy || shown_->version <= searched_))
+      return ShowFiles();
+    files_.Show(nullptr);
+    if (shown_ && !shown_->now.Busy) {
+      for (const Flag& flag : ValuesOf(shown_->now.TeamFlags)) {
+        if (kFlag + flag.EntryId == open_) return ShowFlag(flag);
+      }
+    }
     if (shown_ && !shown_->now.Busy && !open_.empty()) {
       const auto& found = ValuesOf(shown_->now.Entries);
       for (const Found& row : found) {
@@ -257,8 +343,52 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     };
   }
 
+  // What the inner page is of: a value, the files or a flagged entry.
+  void ShowPartsOf(const Gtk::Widget* part) {
+    files_.set_visible(part == &files_);
+    flag_.set_visible(part == &flag_);
+    if (!part) return;
+    for (Gtk::Label* label : {recommended_, leaves_, copiesTitle_, note_})
+      label->set_visible(false);
+    facts_.Show({});
+    copies_.Show({}, {});
+    ShowFoot({});
+    SetMenu({});
+  }
+
+  void ShowFiles() {
+    ShowPartsOf(&files_);
+    files_.Show(&shown_->now);
+    OpenInner(kFiles, T_("private_files_title", "Files of your harnesses"), Leave());
+  }
+
+  // Whole and to copy, as nothing here erases it: the ur program does.
+  void ShowFlag(const Flag& flag) {
+    ShowPartsOf(&flag_);
+    while (Gtk::Widget* child = flag_.get_first_child()) flag_.remove(*child);
+    flag_.append(*MakeCode(Text(flag.EntryId)));
+    if (const std::string fields = FlagFields(flag); !fields.empty())
+      flag_.append(*MakeParagraph(fields));
+    if (!flag.CanErase) {
+      flag_.append(*MakeParagraph(T_("private_flag_others",
+                                     "An Owner or Admin of the Team can erase it with ur.")));
+    } else {
+      flag_.append(*MakeParagraph(
+          T_("private_flag_erase",
+             "To erase this entry, run this command in a terminal on a computer that has ur:")));
+      flag_.append(*MakeCode(flag.EraseCommand));
+      auto* copy = MakeButton(ButtonKind::Secondary, {T_("copy", "Copy"), {}});
+      copy->signal_clicked().connect(
+          [copy, command = flag.EraseCommand] { CopyText(*copy, command); });
+      copy->set_halign(Gtk::Align::START);
+      flag_.append(*copy);
+    }
+    OpenInner(kFlag + flag.EntryId, FlagName(flag), Leave());
+  }
+
   // One that was found: where, who may have a copy, and the decision.
   void ShowOne(const Found& found) {
+    ShowPartsOf(nullptr);
     recommended_->set_visible(found.Recommended);
     recommended_->set_text(std::string(T_("private_recommended", "Recommended")) + ": " +
                            T_("private_redact", "Redact"));
@@ -313,6 +443,17 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     if (found.CanRedact) {
       foot.push_back({ButtonKind::Primary, {T_("private_redact", "Redact"), decide(false, false)}});
     }
+    if (found.CanSearchStores) {
+      foot.push_back({ButtonKind::Secondary,
+                      {T_("private_files_look", "Look in your harnesses’ files"),
+                       [this, version = shown_->version, index = found.Index] {
+                         searched_ = version;
+                         Act([version, index](const Controller& c) {
+                           c.searchStores(version, index);
+                         });
+                         OpenRow(kFiles);
+                       }}});
+    }
     ShowFoot(foot);
     SetMenu(found.CanRedactAll
                 ? std::vector<Action>{{T_("private_redact_all", "Redact all"), decide(false, true)}}
@@ -322,6 +463,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
 
   // One the person saved: where it is used, and erasing it.
   void ShowSecret(const Found& secret) {
+    ShowPartsOf(nullptr);
     recommended_->set_visible(false);
     leaves_->set_visible(false);
     copiesTitle_->set_visible(false);
@@ -358,15 +500,21 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   std::string open_;
   MessageCard unread_;
   Gtk::Widget* reading_ = nullptr;
-  std::array<Gtk::Label*, 5> notices_{};
+  std::array<Gtk::Label*, 8> notices_{};
   Gtk::Label* foundTitle_ = nullptr;
   MessageCard foundNone_;
   KeyedGroup found_;
   Gtk::Label* savedTitle_ = nullptr;
   MessageCard savedNone_;
   KeyedGroup saved_;
+  KeyedGroup filesRow_;
+  Gtk::Label* flagsTitle_ = nullptr;
+  KeyedGroup flags_;
+  Gtk::Label* flagsMore_ = nullptr;
+  // the reading that a search of the files was asked in: its page waits for the next one
+  int64_t searched_ = 0;
   Gtk::SearchEntry* search_ = nullptr;
-  ApprovalKeyPart key_;
+  ApprovalKeyPart key_{[this] { context().open(Route{account::kRecoveryCode}); }};
 
   Gtk::Label* recommended_ = nullptr;
   Gtk::Label* leaves_ = nullptr;
@@ -374,6 +522,18 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* copiesTitle_ = nullptr;
   KeyedGroup copies_;
   Gtk::Label* note_ = nullptr;
+  PrivacyFiles files_{*this,
+                      {[this](int64_t version, int64_t index) {
+                         Act([version, index](const Controller& c) {
+                           c.searchStores(version, index);
+                         });
+                       },
+                       [this](int64_t version, int64_t index, bool all) {
+                         Act([version, index, all](const Controller& c) {
+                           c.redactStore(version, index, all);
+                         });
+                       }}};
+  Gtk::Box flag_{Gtk::Orientation::VERTICAL, 12};
 };
 
 #ifdef UR_DEVELOPER_SHELL
@@ -419,6 +579,48 @@ Snapshot Sample() {
   snapshot.now.RewritePending = true;
   return snapshot;
 }
+
+// A value that is redacted here, and still stands in the files of a harness.
+Snapshot SampleFiles() {
+  Snapshot snapshot = Sample();
+  Reading& now = snapshot.now;
+  now.Entries->at(3).StoresShown = now.Entries->at(3).CanSearchStores = true;
+  now.StoresNoteId = urnet::SidecarPrivacyStoresNoteMore;
+  now.StoresSearchId = urnet::SidecarPrivacyStoresSearchGoOn;
+  now.StoresUnsearched = urnet::StringList{"Example Agent"};
+  now.StoresBackups = true;
+  now.StoresOfferedCount = 2;
+  urnet::SidecarPrivacyStoreTool tool;
+  tool.Name = "Claude Code";
+  tool.AllCount = 2;
+  tool.AllNoteIds = urnet::StringList{urnet::SidecarPrivacyStoreNoteSealed};
+  urnet::SidecarPrivacyStoreList stores;
+  const auto add = [&stores](const char* kind, const char* path, const char* status) {
+    urnet::SidecarPrivacyStore store;
+    store.Index = static_cast<int64_t>(stores.size());
+    store.Harness = "Claude Code";
+    store.Kind = kind;
+    store.Path = path;
+    store.Count = 3;
+    store.StatusId = status;
+    store.CanRedact = store.StatusId == urnet::SidecarPrivacyStoreFound;
+    stores.push_back(store);
+  };
+  add("transcript", "/home/sam/.claude/projects/app/one.jsonl", urnet::SidecarPrivacyStoreFound);
+  add("history", "/home/sam/.claude/history.jsonl", urnet::SidecarPrivacyStoreFound);
+  add("debug", "/home/sam/.claude/debug/one.txt", urnet::SidecarPrivacyStoreInUse);
+  stores[0].NoteIds = urnet::StringList{urnet::SidecarPrivacyStoreNoteSealed};
+  tool.Stores = std::move(stores);
+  now.StoreTools = urnet::SidecarPrivacyStoreToolList{tool};
+  Flag flag;
+  flag.EntryId = "0192f0c4-0000-7000-8000-000000000001";
+  flag.Fields = urnet::StringList{"text", "title"};
+  flag.CanErase = true;
+  flag.EraseCommand = "ur record erase --log=team --entry=" + flag.EntryId;
+  now.TeamFlags = urnet::SidecarPrivacyTeamFlagList{flag};
+  now.TeamFlagCount = 1;
+  return snapshot;
+}
 #endif
 
 }  // namespace
@@ -440,6 +642,9 @@ void AddPrivacy(Areas& areas) {
   add("privacy", Sample(), "");
   add("privacy-found", Sample(), "f0");
   add("privacy-saved", Sample(), "s0");
+  add("privacy-files-row", SampleFiles(), "");
+  add("privacy-files", SampleFiles(), kFiles);
+  add("privacy-flag", SampleFiles(), kFlag + SampleFiles().now.TeamFlags->front().EntryId);
   Snapshot searched = Sample();
   searched.now.Split = true;
   searched.now.DecidedCount = 140;

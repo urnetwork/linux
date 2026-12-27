@@ -16,9 +16,8 @@ using namespace urnw::sidecar::bot;
 }  // namespace
 
 UR_TEST(SidecarProviderKeys_ADotOnlyWhereThePersonIsAsked) {
-  UR_EXPECT_EQ(int64_t{0}, AsksOfPerson({}));
-  UR_EXPECT_EQ(int64_t{0}, AsksOfPerson({"waiting", "unchecked", "open", "unpriced"}));
-  UR_EXPECT_EQ(int64_t{4}, AsksOfPerson({"type_again", "refused", "choices", "former", "open"}));
+  const std::string part = wiring::ReadCode("sidecar/bot/compute/ProviderKeysPart.cpp");
+  UR_EXPECT_TRUE(wiring::Before(part, "asks = key.asks_count;", "if (asks > 0) {"));
 }
 
 // What is typed stays while the step does, and a text that is agreed to starts anew when it

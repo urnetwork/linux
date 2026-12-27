@@ -6,7 +6,19 @@
 
 namespace urnw::sidecar {
 
+namespace account {
+
+void AddNames(Areas& areas) {
+  AddName(areas);
+  AddNameAddresses(areas);
+  AddNameCase(areas);
+  AddNameForms(areas);
+}
+
+}  // namespace account
+
 void AddAccount(Areas& areas) {
+  account::AddApplications(areas);
   account::AddConnectedApps(areas);
   account::AddSetUp(areas);
   account::AddRestore(areas);
@@ -21,6 +33,7 @@ void AddAccount(Areas& areas) {
   account::AddTeamInvites(areas);
   account::AddTeamAccess(areas);
   account::AddTeamSignIn(areas);
+  account::AddTeamGroupRoles(areas);
   account::AddTeamDomains(areas);
   account::AddTeamAudit(areas);
   account::AddTeamJoin(areas);
@@ -36,6 +49,7 @@ void AddAccount(Areas& areas) {
   account::AddBridgeSignIn(areas);
   account::AddNetworkShares(areas);
   account::AddPublicNames(areas);
+  account::AddNames(areas);
 }
 
 }  // namespace urnw::sidecar

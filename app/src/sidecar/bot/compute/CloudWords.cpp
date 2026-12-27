@@ -96,7 +96,20 @@ std::string CloudRegionWords(const urnet::SidecarCloudRegion& region) {
        Format(T_("dns_lookup_latency", "{} ms"), (region.round_trip_micros + 500) / 1000)});
 }
 
+std::string CloudTestVersion() {
+  return T_("cloud_setup_test_version",
+            "This is a test version, which can’t make a machine in a cloud. The released app can.");
+}
+
 std::string CloudErrorWords(const std::string& error, const std::string& cloud) {
+  if (error == urnet::SidecarCloudErrorLeft)
+    return Format(T_("cloud_error_left",
+                     "The machine and its disk are deleted and cost nothing now. {} kept some free "
+                     "parts. Delete the rest later."),
+                  InSentence(CloudName(cloud)));
+  if (error == "not_confirmed")
+    return T_("cloud_error_not_confirmed", "Your key wasn’t confirmed, so nothing was deleted.");
+  if (error == urnet::SidecarCloudErrorNotReleased) return CloudTestVersion();
   if (error == urnet::SidecarCloudErrorUnchecked)
     return T_("cloud_unchecked_title", "Nobody has checked this server");
   if (error == urnet::SidecarCloudErrorNotOffered)
@@ -167,6 +180,8 @@ void ShowCloudState(Row& row, const std::string& state) {
     row.SetStatus(Dot::Working, T_("cloud_state_stopping", "Stopping"));
   else if (state == urnet::SidecarCloudMachineFailed)
     row.SetStatus(Dot::Failed, T_("bot_work_step_failed", "Failed"));
+  else if (state == urnet::SidecarCloudMachineEmptied)
+    row.SetStatus(Dot::Idle, T_("cloud_state_emptied", "Deleted, costs nothing"));
   else if (state == urnet::SidecarCloudMachineDeleted)
     row.SetStatus(Dot::Idle, T_("cloud_state_deleted", "Deleted"));
   else

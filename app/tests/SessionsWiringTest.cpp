@@ -338,15 +338,10 @@ UR_TEST(SessionsWiring_ThisAppsOwnSignOutIsAnnounced) {
   const std::string confirm = FunctionBody(page, "void SessionsPage::ShowConfirmation(");
   UR_EXPECT_TRUE(Contains(confirm, "[this, self = confirmation.self] {"));
   UR_EXPECT_TRUE(Before(confirm, "if (!target) return;", "const auto revoke = ["));
-  UR_EXPECT_TRUE(Before(confirm, "if (self && on_own_session_sign_out) on_own_session_sign_out();",
-                        "binding_.Revoke(target);"));
   // ...and a guest that has paid is asked before either
   UR_EXPECT_TRUE(Before(confirm, "binding_.Revoke(target);", "if (self && before_own_sign_out) {"));
   UR_EXPECT_TRUE(Before(confirm, "before_own_sign_out(revoke);", "revoke();"));
   // where this computer would lose something the window asks, and signs out itself
   UR_EXPECT_TRUE(Before(confirm, "if (self && on_sign_out_here && on_sign_out_here()) return;",
-                        "if (self && on_own_session_sign_out) on_own_session_sign_out();"));
-  const std::string window = ReadCode("MainWindow.cpp");
-  UR_EXPECT_TRUE(Contains(window, "sessionsPage_->on_own_session_sign_out = [this] {\n"
-                                  "    ownSessionSignOut_ = host_.SignInNow("));
+                        "binding_.Revoke(target);"));
 }

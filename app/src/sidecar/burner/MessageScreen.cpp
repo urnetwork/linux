@@ -10,6 +10,7 @@
 #include "PaneKit.hpp"
 #include "Ui.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/account/NameParts.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
 #include "sidecar/burner/LinkSheet.hpp"
@@ -122,6 +123,12 @@ class MessageScreen : public Screen {
     notice_->onDismiss = [this](int64_t number) {
       Act([number](const Mail& mail) { mail.dismissNotice(number); });
     };
+    notice_->onReport = [this](int64_t number, bool report) {
+      Act([number, report](const Mail& mail) { mail.answerSpamReport(number, report); });
+    };
+    notice_->onApproval = [this](const std::string& id) {
+      this->context().open(Route{"pending_approvals", id});
+    };
     foot_.append(*notice_);
     bar_.set_homogeneous(true);
     foot_.append(bar_);
@@ -195,8 +202,8 @@ class MessageScreen : public Screen {
                            ? Format(T_("burner_replies_from", "Replies go out from {}"),
                                     AddressText(message.reply_from))
                        : message.reply_blocked == urnet::SidecarMailReplyNoAddress
-                           ? T_("burner_no_reply", "There’s no address to reply from.")
-                           : "");
+                           ? std::string(T_("burner_no_reply", "There’s no address to reply from."))
+                           : ReplyBlockedText(message.reply_blocked));
     replies_->set_visible(!replies_->get_text().empty());
     menu_ = ActsOf(snapshot->menu);
     DrawMenu();
@@ -335,7 +342,9 @@ class MessageScreen : public Screen {
   // receiver's own words.
   void DrawStanding(const urnet::SidecarMailMessage& message) {
     spam_->set_visible(message.in_spam);
-    spam_->SetNote(SpamText(message.spam_reason, message.spam_percent));
+    spam_->SetNote(JoinFacts(
+        {SpamText(message.spam_reason, message.spam_percent, message.spam_model_name),
+         message.spam_reported ? T_("burner_spam_reported", "Reported") : ""}));
     trash_->set_visible(message.in_trash);
     standing_->set_visible(message.in_spam || message.in_trash);
     const Line label = LabelWords(message.label);
@@ -550,8 +559,10 @@ class MessageScreen : public Screen {
 
   void DrawMenu() {
     if (!message_) return;
+    // "" for a sender that is no network's
+    const std::string network = urnet::sidecarNameOfMailAddress(message_->sender_address);
     if (!drawnMenu_.Changes({menu_,
-                             {newer_, older_, message_->can_block_sender ? "block" : "",
+                             {newer_, older_, message_->can_block_sender ? "block" : "", network,
                               canShowAsText_ ? (asText_ ? "text" : "sent") : ""}})) {
       return;
     }
@@ -567,6 +578,12 @@ class MessageScreen : public Screen {
     for (const auto& [act, leaves] : menu_) {
       menu.push_back(
           {Say_(ActWords(act)), [this, act = act, leaves = leaves] { Do(act, leaves); }});
+    }
+    if (!network.empty()) {
+      menu.push_back({T_("name_report", "Report this name"), [this, network] {
+                        context().open(account::ReportNameRoute(
+                            urnet::SidecarNameReportPlaceMail, network));
+                      }});
     }
     if (canShowAsText_) {
       Action text{T_("burner_show_as_text", "Show as text"),

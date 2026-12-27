@@ -17,7 +17,9 @@
 #include "sidecar/bot/BotParts.hpp"
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/BotWords.hpp"
+#include "sidecar/bot/CalendarOffers.hpp"
 #include "sidecar/bot/SentDraft.hpp"
+#include "sidecar/settings/Settings.hpp"
 #include "sidecar/settings/ToConfirm.hpp"
 
 namespace urnw::sidecar::bot {
@@ -147,7 +149,8 @@ void RunScreen::MakeParts() {
     return [this, screen] { context().open({screen}); };
   };
   head_ = std::make_unique<RunHead>(
-      HeadRoutes{open("T9"), open("T2"), open("T4"), open("T5"), open("T7"), open("T35"),
+      HeadRoutes{open("T9"), open("T2"), open("T4"),
+                 [this] { this->context().open(PersonalPlansRoute()); }, open("T5"), open("T7"), open("T35"),
                  open("T85")});
 
   links_->link = [](const std::string& url) {
@@ -166,12 +169,20 @@ void RunScreen::MakeParts() {
   };
   links_->plan = [this] { context().open(PlanRoute(agent_, run_)); };
   links_->model = open("T4");
+  links_->job = [this](const std::string& id) {
+    return ThreadLinks::Job{bot_ && IsStoppingJob(bot_->acts, id), [this, id] {
+                              ActRun([id](const auto& c) { c.stopJob(id); });
+                            }};
+  };
   links_->files = [this](const std::string& text, std::function<void()> came) {
     return files_.Of(text, agent_, std::move(came));
   };
   links_->openFile = [this](const std::string& path) { context().open(FileRoute(agent_, path)); };
   links_->calendars = [this] {
     context().follow(Section::Account, {Route{"settings"}, Route{"calendars"}});
+  };
+  links_->offers = [&host = context().host](const std::string& offer) -> Gtk::Widget* {
+    return Gtk::make_managed<CalendarOffers>(host, offer);
   };
   links_->call = [this](const std::string& callId) -> std::function<bool()> {
     if (callId.empty() || !list_) return {};
@@ -305,6 +316,10 @@ void RunScreen::MakeParts() {
     DrawSheets();
   };
   act.openKey = [this](const std::string& key) { context().open(ProviderKeyRoute(key)); };
+  act.openService = [this](const urnet::SidecarRunRequestService& asked) {
+    context().open(
+        settings::ConnectAskedRoute(asked.service_id, asked.feature_ids, asked.connection));
+  };
   act.addCredit = [this] { context().open({"T7"}); };
   act.openToConfirm = [this] { context().open({settings::kToConfirm}); };
   act.setAlwaysWait = [this](const std::string& plan, bool wait) {
@@ -367,6 +382,9 @@ void RunScreen::MakeParts() {
   };
   foot.queue = [this] { ActRun([](const auto& c) { c.queue(); }); };
   foot.stop = [this] { ActRun([](const auto& c) { c.stopTurn(); }); };
+  foot.takeBack = [this](const std::string& id) {
+    ActRun([id](const auto& c) { c.takeBack(id); });
+  };
   foot_ = std::make_unique<RunFoot>(std::move(foot));
   foot_->composer().onDraft = [this](const std::string& text) {
     told_->SetDraft(text);
@@ -586,6 +604,13 @@ void RunScreen::DrawRun(const urnet::SidecarBotRunSnapshot* snapshot) {
   secrets_->SetRun(run_, SessionName());
   FollowDraft();
   DrawAll();
+  // the row of a job says that it is being stopped
+  std::vector<std::string> stops;
+  if (bot_ && bot_->acts) stops = ValuesOf(bot_->acts->stopping_job_ids);
+  if (stops != jobStops_) {
+    jobStops_ = std::move(stops);
+    list_->rows().RedrawRows();
+  }
   if (!snapshot) return;
   if (snapshot->open) {
     // said first: what opens may take this screen out of sight
@@ -1114,6 +1139,7 @@ void RunScreen::DrawSheets() {
 void RunScreen::OpenCommand(const urnet::SidecarBotRunOpen& open) {
   if (open.id == urnet::SidecarBotCommandModel) context().open({"T4"});
   if (open.id == urnet::SidecarBotCommandOpen) context().open({"T9", open.text});
+  if (open.id == urnet::SidecarBotOpenFile) context().open(FilesRoute(agent_, open.text));
   if (open.id == urnet::SidecarBotCommandSkills) context().open({"T54", open.text});
   if (open.id == urnet::SidecarBotCommandTemplates) context().open({"T50", open.text});
 }

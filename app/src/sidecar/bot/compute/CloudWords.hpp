@@ -32,6 +32,8 @@ std::string CloudMoney(int64_t micros);
 std::string CloudRegionWords(const urnet::SidecarCloudRegion& region);
 // Why an act or a machine failed, by its id alone: the text beside it is the core's, for a log.
 std::string CloudErrorWords(const std::string& error, const std::string& cloud);
+// That this build has no clouds' names in it, which a released one always has.
+std::string CloudTestVersion();
 void ShowCloudState(Row& row, const std::string& state);
 // Where a machine is, how big, and about what it costs. A page whose title says the kind
 // leaves it out.

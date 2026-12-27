@@ -64,6 +64,8 @@ std::string GoAppLengthWords(int64_t millis);
 std::string GoAppUntilWords(int64_t atMillis);
 // "As of 3 hr. ago", of a device that is off; "" for one that is on.
 std::string GoAppSeenWords(int64_t seenAtMillis);
+// The way to its places, by whether it runs on this device.
+const char* GoAppRunOnWords(bool runsHere);
 
 // Whether somebody's build is out. The compiler that gets ready after an update is none:
 // all that a build hides stays then.

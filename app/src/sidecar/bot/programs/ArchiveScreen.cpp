@@ -214,6 +214,14 @@ void ArchiveScreen::MakeChoices() {
     Act([goal](const Controller& c) { c.setGoal(goal); });
   });
   choices_.AddBlock(*goal_);
+  // of an import, which has none of its own: whoever has the link reads it
+  description_ = Gtk::make_managed<AnswerField>(
+      T_("programs_share_description", "Description (optional)"),
+      [this](const std::string& text) {
+        Act([text](const Controller& c) { c.setDescription(text); });
+      });
+  choices_.AddBlock(*description_);
+  choices_.AddBlock(descriptionLong_);
   audience_.body.set_margin(0);
   audience_.body.SetUnder(0);
   choices_.AddBlock(audience_.body);
@@ -292,6 +300,11 @@ void ArchiveScreen::DrawChoices(const Snapshot& shown, ArchiveStep step) {
   smaller_->SetChoice(shown.for_goal);
   goal_->set_visible(shown.for_goal);
   goal_->Set(shown.goal);
+  description_->set_visible(shown.takes_description);
+  if (shown.takes_description) description_->Set(shown.description);
+  descriptionLong_.Show(shown.takes_description && 0 < shown.description_over_count
+                            ? T_("bot_agents_too_long", "Too long to send")
+                            : "");
   DrawAudience(audience_, shown,
                !shown.for_goal && PicksAudience(shares_, false, ValuesOf(shown.audiences).size()));
   history_->SetTitle(shown.for_goal

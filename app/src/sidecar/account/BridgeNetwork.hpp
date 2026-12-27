@@ -9,6 +9,7 @@
 #include <functional>
 #include <optional>
 #include <string>
+#include <vector>
 
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
@@ -42,6 +43,9 @@ class DeviceNetwork {
   std::function<void(const Harness&)> onHarness;
   std::function<void(const Enclave&)> onStop;
   std::function<void(const Enclave&)> onDelete;
+  // to choose how it reaches the internet
+  std::function<void(const Enclave&)> onInternet;
+  std::function<void(const Enclave&, bool on)> onProviderKeys;
   std::function<void()> onSupport;
 
   void Place(Column& page);
@@ -50,6 +54,7 @@ class DeviceNetwork {
 
  private:
   void ShowEnclave(const Enclave* enclave);
+  void ShowInternet(Row& row, const Enclave& enclave);
   void ShowDelete(const Enclave* enclave);
   void ShowHarnesses(const std::vector<Harness>& harnesses);
 
@@ -60,6 +65,13 @@ class DeviceNetwork {
   Gtk::Label* harnessTitle_ = nullptr;
   KeyedGroup harnesses_;
 };
+
+// The ways that an enclave can reach the internet, the chosen one marked. `choose` hears the
+// key of the one that was pressed.
+void ShowInternetWays(KeyedGroup& ways, const urnet::SidecarBridgeInternet& internet,
+                      const std::function<void(const std::string& key)>& choose);
+// The way that was asked for, and what follows from it.
+std::vector<std::string> InternetQuestion(const urnet::SidecarBridgeInternet& internet);
 
 // New enclave: the button, always the same, and under it all that one tap spends, where one
 // tap is enough.

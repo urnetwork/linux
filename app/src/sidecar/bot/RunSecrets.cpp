@@ -17,6 +17,8 @@ namespace {
 
 using Reading = urnet::SidecarPrivacySnapshot;
 using Found = urnet::SidecarPrivacyRow;
+using settings::AddCopies;
+using settings::FoundName;
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
 
@@ -63,28 +65,6 @@ class Controller {
  private:
   urnet::SidecarPrivacyViewController controller_;
 };
-
-// A provider's format has a name; any other rule is this app's own.
-std::string FoundName(const Found& found) {
-  return found.KindClass == "vendor" && !found.Kind.empty() ? Shown(found.Kind)
-                                                            : T_("private_secret", "Secret");
-}
-
-// Each place it went as it was, with the advice to replace it: a redaction doesn't reach
-// there.
-void AddCopies(std::vector<std::string>& lines,
-               const std::optional<urnet::SidecarPrivacyCaveatList>& copies) {
-  for (const auto& copy : ValuesOf(copies)) {
-    std::string line = JoinFacts(
-        {Shown(copy.Provider), Shown(copy.Model), EvidenceWords(copy.Label), AgoText(copy.AtMs)});
-    if (!line.empty()) line = Format(T_("private_already_sent", "Already sent to {}"), line);
-    if (copy.Rotate || copy.Possible) {
-      if (!line.empty()) line += "\n";
-      line += T_("private_sent", "A recipient may still have a copy. Rotate this secret.");
-    }
-    if (!line.empty()) lines.push_back(line);
-  }
-}
 
 std::string Lines(const std::vector<std::string>& lines) {
   std::string text;
@@ -164,6 +144,7 @@ RunSecrets::RunSecrets(Gtk::Widget& over, const ScreenContext& context)
                      {T_("private_title", "Privacy"), [this] { context_.open(PrivacyRoute()); }});
   page_->set_halign(Gtk::Align::START);
   append(*page_);
+  append(filesRow_);
   set_visible(false);
 
   holder_ = std::make_unique<Holder>(context_.host.loops(), [this](const auto& snapshot) {
@@ -172,12 +153,16 @@ RunSecrets::RunSecrets(Gtk::Widget& over, const ScreenContext& context)
     if (reading_ && reading_->Run != run_) reading_.reset();
     Draw();
     DrawPreview();
+    DrawReach();
   });
   // with nothing found this is hidden, so the page says when it is in sight
   holder_->SetShown(over_.get_mapped());
   sight_ = std::make_unique<InSight>(over_, [this](bool shown) {
     holder_->SetShown(shown);
-    if (!shown) preview_.reset();
+    if (shown) return;
+    preview_.reset();
+    reach_.reset();
+    files_.reset();
   });
   connections_.push_back(context_.host.signal_sidecar().connect([this] { Follow(); }));
 }
@@ -202,6 +187,9 @@ void RunSecrets::Follow() {
   reading_.reset();
   preview_.reset();
   previewDigest_.clear();
+  reach_.reset();
+  reachTold_ = false;
+  files_.reset();
   Draw();
   const Attached& attached = context_.host.attached();
   if (run_.empty() || !attached.sidecar) {
@@ -229,7 +217,11 @@ void RunSecrets::Draw() {
       if (entries[i].CanKeep) asked.emplace_back(&entries[i], static_cast<int64_t>(i));
     }
   }
-  set_visible(!asked.empty());
+  const bool files = DrawFiles();
+  set_visible(!asked.empty() || files);
+  for (Gtk::Widget* part : std::initializer_list<Gtk::Widget*>{&head_, &questions_, leaves_,
+                                                               local_, page_})
+    part->set_visible(!asked.empty());
   if (asked.empty()) {
     for (const auto& [key, card] : cards_) card->unparent();
     cards_.clear();
@@ -339,6 +331,12 @@ void RunSecrets::DrawPreview() {
   std::vector<std::string> lines = {
       Format(T_("private_counts", "Matches {0} · Runs {1} · Exports {2}"),
              CountText(now.PlaceCount), CountText(now.RunCount), CountText(now.ExportCount)),
+      now.MemoryCount + now.ThreadCount + now.OtherCount > 0
+          ? Format(T_("private_counts_more",
+                      "{0} memory notes · {1} threads · {2} other records"),
+                   CountText(now.MemoryCount), CountText(now.ThreadCount),
+                   CountText(now.OtherCount))
+          : "",
       // a count that is not whole is never said as one that is
       now.Complete ? "" : T_("private_incomplete", "Only some history could be checked.")};
   for (const std::string& repository : ValuesOf(now.FileRepositories)) {
@@ -346,6 +344,8 @@ void RunSecrets::DrawPreview() {
         T_("private_repository", "Also in a file’s name in {}. The name will stay the same."),
         InSentence(Shown(repository))));
   }
+  if (now.NeverLeft)
+    lines.push_back(T_("private_never_left", "It never left your devices in the clear."));
   AddCopies(lines, now.Caveats);
   if (reading_->DeviceOnly) lines.push_back(T_("private_local", "Only on this device"));
   lines.push_back(T_("private_copies", "Earlier copies and exports may still contain this value."));
@@ -363,6 +363,57 @@ void RunSecrets::DrawPreview() {
   }
   preview_->primary()->set_sensitive(!reading_->Busy);
   if (opens) preview_->present();
+}
+
+// What was redacted, and what no program reaches: once for each answer.
+void RunSecrets::DrawReach() {
+  if (!reading_ || reading_->Unreached.empty()) {
+    reach_.reset();
+    reachTold_ = false;
+    return;
+  }
+  if (reachTold_) return;
+  reachTold_ = true;
+  reach_ = std::make_unique<LiveSheet>(over_, T_("private_redacted", "Redacted"), [] {});
+  for (const std::string& line : settings::ReachLines(*reading_))
+    reach_->column().append(*MakeWords(line));
+  reach_->SetFoot(Action{T_("close", "Close"), [this] { reach_->close(); }});
+  reach_->present();
+}
+
+// The files of harnesses that still hold what was redacted here, by the same row as on
+// Privacy's page: over this card's own controller, whose search it is. Whether there is one.
+bool RunSecrets::DrawFiles() {
+  const bool has = reading_ && settings::PrivacyFiles::Has(*reading_);
+  filesRow_.Show(has ? std::vector<std::string>{"files"} : std::vector<std::string>{},
+                 [this](Row& row, size_t) {
+                   settings::PrivacyFiles::ShowRow(row, *reading_);
+                   row.OnPress([this] { OpenFiles(); });
+                 });
+  if (!reading_) files_.reset();
+  if (files_) filesPart_->Show(&*reading_);
+  return has;
+}
+
+void RunSecrets::OpenFiles() {
+  files_ = std::make_unique<LiveSheet>(over_, T_("private_files_title", "Files of your harnesses"),
+                                       [] {});
+  filesPart_ = Gtk::make_managed<settings::PrivacyFiles>(
+      *files_, settings::PrivacyFiles::Acts{
+                   [this](int64_t version, int64_t index) {
+                     holder_->Act([version, index](const Controller& c) {
+                       c.sdk().searchStores(version, index);
+                     });
+                   },
+                   [this](int64_t version, int64_t index, bool all) {
+                     holder_->Act([version, index, all](const Controller& c) {
+                       c.sdk().redactStore(version, index, all);
+                     });
+                   }});
+  files_->column().append(*filesPart_);
+  files_->SetFoot(Action{T_("close", "Close"), [this] { files_->close(); }});
+  filesPart_->Show(&*reading_);
+  files_->present();
 }
 
 void RunSecrets::ShowSample(const Reading& sample, const std::string& name) {

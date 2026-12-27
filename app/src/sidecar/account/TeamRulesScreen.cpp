@@ -11,12 +11,12 @@
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/TeamAccessWords.hpp"
 #include "sidecar/account/TeamCheckPart.hpp"
+#include "sidecar/account/TeamGroupParts.hpp"
 #include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamRuleEditor.hpp"
 #include "sidecar/account/TeamRuleRules.hpp"
 #include "sidecar/account/TeamRuleWords.hpp"
 #include "sidecar/account/TeamRulesChange.hpp"
-#include "sidecar/account/TeamSignRules.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -139,7 +139,9 @@ class ChangePart : public Column {
     AddCard(signers_);
   }
   // `became`: what the person's signature came to, empty before there is one.
-  void Show(const Change* change, const std::vector<std::string>& became) {
+  // `losing`: who loses a role by it, which the opening for the signature reads.
+  void Show(const Change* change, const std::vector<std::string>& became,
+            const std::vector<std::string>& losing) {
     gone_.Show(change || !became.empty()
                    ? ""
                    : T_("team_change_gone", "This change isn’t waiting anymore."));
@@ -151,7 +153,11 @@ class ChangePart : public Column {
     }
     why_.Show(why);
     facts_.Show(change ? ChangeFacts(*change) : AccessFacts{});
-    notes_.Show(change ? ChangeNotes(*change) : std::vector<std::string>{});
+    std::vector<std::string> notes = losing;
+    if (change) {
+      for (std::string& note : ChangeNotes(*change)) notes.push_back(std::move(note));
+    }
+    notes_.Show(notes);
     // to compare with what the machine's owner sees
     const std::string key = change ? change->enclave_key_sha256 : std::string();
     keyTitle_->set_visible(!key.empty());
@@ -624,7 +630,10 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
         if (waits.key == change) found = &waits;
       }
       ShowSign(change, found);
-      changePart_.Show(found, became_);
+      const auto* sign = now_.sign && now_.sign->key == change ? &*now_.sign : nullptr;
+      changePart_.Show(found, became_,
+                       sign ? FollowLosses(sign->losing, sign->by_sign_in)
+                            : std::vector<std::string>{});
       title = found ? ChangeTitle(*found)
                     : std::string(T_("other_device_pending", "Waiting for another admin"));
     } else {
@@ -658,14 +667,6 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
              DraftWords(edits, now_.draft->conflict_count, reason));
   }
 
-  std::optional<SignSteps::Open> OpenSignature() const {
-    if (!now_.sign) return std::nullopt;
-    return SignSteps::Open{now_.sign->id, now_.sign->key,
-                           now_.sign->state_id == urnet::SidecarTeamStepSending,
-                           now_.sign->state_id == urnet::SidecarTeamStepFailed,
-                           now_.sign->error_id == urnet::SidecarTeamErrorUnknown};
-  }
-
   // Another admin's change, which this person may sign: the whole of it stands over the
   // button, so nothing asks again.
   void ShowSign(const std::string& key, const Change* found) {
@@ -673,24 +674,27 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
       becameOf_ = key;
       became_.clear();
       signError_.clear();
+      asked_.clear();
     }
-    const auto open = OpenSignature();
-    const bool mine = open && open->key == key;
-    if (mine && now_.sign->state_id == urnet::SidecarTeamStepDone && became_.empty()) {
-      became_ = SignedWords(now_.sign->signature_id,
+    const auto* sign = now_.sign && now_.sign->key == key ? &*now_.sign : nullptr;
+    if (sign && sign->state_id == urnet::SidecarTeamStepDone && became_.empty()) {
+      became_ = SignedWords(sign->signature_id,
                             T_("team_sign_done", "Signed. The change is in effect."),
                             found ? found->ends_millis : 0);
       Announce(*this, became_.front());
     }
-    if (mine && open->failed && saidId_ != open->id) {
-      saidId_ = open->id;
-      signError_ = SignatureError(now_.sign->error_id, now_.sign->presence_id);
-      Announce(*this, signError_);
-    }
-    const bool may = found && found->reason_id.empty() && ShowsWhole(*found) && became_.empty();
+    const bool may = found && found->reason_id.empty() && became_.empty();
+    // what is signed is what the page says: a change that says something else is asked anew
     const std::string request = may ? RequestOf(*found) : std::string();
-    if (steps_.Opens(may ? key : std::string(), request, open ? &*open : nullptr))
-      Act([key](const Controller& c) { c.openSign(key); });
+    bool asks = may && asked_ != request;
+    if (sign && sign->state_id == urnet::SidecarTeamStepFailed && saidId_ != sign->id) {
+      saidId_ = sign->id;
+      signError_ = SignatureError(sign->error_id, sign->presence_id);
+      Announce(*this, signError_);
+      asks = may;
+    }
+    asked_ = request;
+    if (asks) Act([key](const Controller& c) { c.openSign(key); });
     SetFootRequest(may ? request : std::string());
     if (found && found->reason_id == urnet::SidecarTeamChangeOnApprovals) {
       ShowFoot({{ButtonKind::Primary, {T_("other_device_review", "Review"), [this] {
@@ -702,22 +706,21 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
       ShowFoot({});
       return;
     }
-    Action sign{T_("team_sign", "Sign"), [this, id = mine ? open->id : 0] {
-                  signError_.clear();
-                  steps_.Confirmed(id);
-                  Act([id](const Controller& c) { c.confirmSign(id); });
-                }};
-    sign.enabled = mine && now_.sign->state_id == urnet::SidecarTeamStepConfirm;
-    sign.approves = true;
+    Action act{T_("team_sign", "Sign"), [this, id = sign ? sign->id : 0] {
+                 signError_.clear();
+                 Act([id](const Controller& c) { c.confirmSign(id); });
+               }};
+    act.enabled = sign && sign->state_id == urnet::SidecarTeamStepConfirm;
+    act.approves = true;
     // none missing and still not in effect: an Owner's is, and the change's notes say so
-    const int64_t missing = MissingAfter(found->needed_count, found->signed_count);
     std::string comes;
     if (found->completes)
       comes = T_("team_sign_completes", "The change takes effect with your signature.");
-    else if (0 < missing)
+    else if (sign && 0 < sign->missing_after)
       comes = Format(T_("team_sign_missing", "Signatures still missing after yours: {}"),
-                     CountText(missing));
-    ShowFoot({{ButtonKind::Primary, sign, mine && open->sending}},
+                     CountText(sign->missing_after));
+    ShowFoot({{ButtonKind::Primary, act,
+               sign && sign->state_id == urnet::SidecarTeamStepSending}},
              signError_.empty() ? comes : signError_);
   }
 
@@ -727,11 +730,11 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
       becameOf_.clear();
       became_.clear();
       signError_.clear();
-      steps_.Opens({}, {}, nullptr);
+      asked_.clear();
     }
-    const auto open = OpenSignature();
-    if (steps_.Closes(shownKey, open ? &*open : nullptr))
-      Act([id = open->id](const Controller& c) { c.cancelSign(id); });
+    // one that is on its way is let be by the controller
+    if (now_.sign && now_.sign->key != shownKey)
+      Act([id = now_.sign->id](const Controller& c) { c.cancelSign(id); });
   }
 
   // The head's rows say which of them is open, as the list's do.
@@ -784,7 +787,7 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
   RulesChangeSheet change_;
 
   // the signature of the change that is open
-  SignSteps steps_;
+  std::string asked_;                // all that it said as its signature was opened
   std::string becameOf_;             // the change that the next two are about
   std::vector<std::string> became_;  // what the person's signature came to
   std::string signError_;
@@ -890,6 +893,8 @@ urnet::SidecarTeamRuleEditor SampleEditor(const char* kind) {
   editor.kind_id = kind;
   editor.approver_count = 1;
   editor.max_duration_millis = 8 * 60 * 60 * 1000;
+  editor.max_duration_choices =
+      std::vector<int64_t>{60 * 60 * 1000, editor.max_duration_millis, urnet::SidecarTeamRuleNoEnd};
   for (const char* way : {"attach", "dial", "listen", "read", "route", "ssh", "write"}) {
     if (!editor.ways) editor.ways = urnet::SidecarTeamRuleWayList{};
     urnet::SidecarTeamRuleWay each;
@@ -992,6 +997,17 @@ void AddEditingPreviews(const Add& add) {
     changed.signer = SampleSubject(email);
     return changed;
   };
+  urnet::SidecarTeamRulesRepo moved;
+  moved.repo_id = "0192f0c4-0000-7000-8000-000000000001";
+  moved.added_count = 2;
+  moved.removed_count = moved.unseated_count = 1;
+  change.repos = urnet::SidecarTeamRulesRepoList{moved};
+  change.repo_count = 1;
+  urnet::SidecarTeamRulePart closed;
+  closed.text = "tag:enclave";
+  closed.kind_id = urnet::SidecarTeamAccessTag;
+  closed.name = "enclave";
+  change.closed_enclaves = urnet::SidecarTeamRulePartList{closed};
   change.pending = urnet::SidecarTeamLeftOutList{record("policy.hujson", "ana@northwind.example"),
                                                  record("bridge/block", "ana@northwind.example")};
   change.left_out =

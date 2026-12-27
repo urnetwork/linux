@@ -12,6 +12,7 @@
 #include "UrMotion.hpp"
 #include "sidecar/Areas.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
 #include "sidecar/Screen.hpp"
 
 namespace urnw::sidecar {
@@ -126,7 +127,11 @@ class ShellFrame::MigrationLine : public ShellLine {
   void Show(const MigrationBar& bar) {
     screen_ = bar.screen;
     // its numbers move many times in a move; only another kind of news is said
-    ShellLine::Show(Line(bar), bar.action.empty() ? nullptr : ActionTitle(bar.action),
+    const bool opens = bar.kind == "plan_end";
+    ShellLine::Show(Line(bar),
+                    opens                ? ActionTitle("open")
+                    : bar.action.empty() ? nullptr
+                                         : ActionTitle(bar.action),
                     std::exchange(kind_, bar.kind) != bar.kind);
   }
 
@@ -135,16 +140,13 @@ class ShellFrame::MigrationLine : public ShellLine {
     const std::string size = InSentence(StoredSize(bar.byteCount));
     const std::string holder = InSentence(bar.holderName);
     const std::string destination = InSentence(bar.destinationName);
-    if (bar.kind == "waiting") {
-      // a store that names no repo or holder still knows how much
-      if (bar.repoCount == 0 || holder.empty() || destination.empty()) {
-        return Format(
-            T_("migration_bar_outside", "{} isn’t in your network’s current store yet"), size);
-      }
+    if (bar.kind == "waiting")
       return Format(TN_("migration_bar_waiting", "{0} repo, {1} on {2} isn’t on {3} yet",
                         "{0} repos, {1} on {2} aren’t on {3} yet", bar.repoCount),
                     bar.repoCount, size, holder, destination);
-    }
+    if (bar.kind == "outside")
+      return Format(T_("migration_bar_outside", "{} isn’t in your network’s current store yet"),
+                    size);
     if (bar.kind == "moving") {
       return Format(T_("migration_bar_moving", "Moving to {0}: {1} of {2}"), destination,
                     InSentence(StoredSize(bar.movedByteCount)), size);
@@ -156,10 +158,13 @@ class ShellFrame::MigrationLine : public ShellLine {
       }
       return Format(T_("migration_bar_skipped", "{0} is still only on {1}"), names, holder);
     }
-    if (bar.kind == "countdown") {
+    if (bar.kind == "countdown")
       return Format(T_("migration_bar_countdown", "Storage on {0} ends {1}"), holder,
-                    InSentence(InOwnDigits(LocalDate(bar.endsAtMillis / 1000))));
-    }
+                    InSentence(InDaysText(bar.daysLeft)));
+    if (bar.kind == "plan_end") return bar.text;
+    if (bar.kind == "ends")
+      return Format(T_("migration_bar_ends", "Your network’s storage ends {}"),
+                    InSentence(InDaysText(bar.daysLeft)));
     return {};
   }
 
@@ -259,6 +264,8 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
         [this] { ApplyBreakpoint(windowDip_); });
   }
   stateConnection_ = host_.signal_state().connect(sigc::mem_fun(*this, &ShellFrame::ShowState));
+  // a page that comes by itself waits for the window to be in sight
+  content_.signal_map().connect(sigc::mem_fun(*this, &ShellFrame::ShowState));
   ShowState();
   for (const Areas::Follower& make : areas_.followers()) {
     followers_.push_back(make(host_, notices_));
@@ -266,6 +273,7 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
 }
 
 ShellFrame::~ShellFrame() {
+  over_.reset();
   followers_.clear();
   stateConnection_.disconnect();
   textConnection_.disconnect();
@@ -321,6 +329,32 @@ ScreenContext ShellFrame::ContextFor(const Route& route) {
           [this, route](Route next) { OpenFrom(route, std::move(next)); },
           [this](Section section, std::vector<Route> routes) { Follow(section, std::move(routes)); },
           [this] { Back(); }};
+}
+
+// Bring this device's files in: the page comes by itself where the sdk says so, over whatever
+// is on show, and the person is there again once they close it. That it came is the sdk's to
+// remember, by its page's own controller.
+void ShellFrame::OpenStorageJoin() {
+  auto* window = dynamic_cast<Gtk::Window*>(content_.get_root());
+  if (!window || over_) return;
+  const std::weak_ptr<bool> alive = alive_;
+  over_ = std::make_unique<ScreenWindow>(
+      *window, host_, areas_, T_("storage_join_title", "Bring this device’s files in"),
+      Route{"storage_join"},
+      [this, alive](Section section, std::vector<Route> routes) {
+        host_.loops().main([this, alive, section, routes = std::move(routes)] {
+          if (alive.expired()) return;
+          over_.reset();
+          Follow(section, routes);
+        });
+      });
+  // after the press that closed it
+  over_->signal_hide().connect([this, alive] {
+    host_.loops().main([this, alive] {
+      if (!alive.expired() && over_ && !over_->get_visible()) over_.reset();
+    });
+  });
+  over_->present();
 }
 
 Screen* ShellFrame::MakeScreen(const Route& route) {
@@ -516,6 +550,7 @@ void ShellFrame::ShowState() {
   limit_->Show(state.deviceLimit);
   migration_->Show(state.bar);
   unlock_.Follow();
+  if (state.opensStorageJoin && content_.get_mapped()) OpenStorageJoin();
 }
 
 #ifdef UR_DEVELOPER_SHELL

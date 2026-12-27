@@ -12,6 +12,8 @@
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/TeamWords.hpp"
+#include "sidecar/account/LetIn.hpp"
+#include "sidecar/account/TeamAccessWords.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::account {
@@ -44,11 +46,23 @@ std::string ScopeTitle(const std::string& id) {
   return T_("team_scope_all", "Everything");
 }
 
-std::vector<Option> DayOptions(const std::vector<int64_t>& days, int64_t most) {
+// Why a key can't let devices in without a question, "" where it can.
+std::string LetsInReason(const std::string& id) {
+  if (id == urnet::SidecarTeamKeyNeedsRole)
+    return T_("team_key_lets_in_needs_role",
+              "Choose a role first. These devices belong to the team, not to a person.");
+  if (id == urnet::SidecarTeamKeyNoStorage)
+    return T_("team_key_lets_in_no_storage",
+              "This network’s storage is only on this device, so no other device can join by "
+              "itself.");
+  return TeamReason(id);
+}
+
+// How long it is good for: the controller's choices, in seconds or in days.
+std::vector<Option> DayOptions(const std::vector<int64_t>& choices, int64_t secondsEach) {
   std::vector<Option> options;
-  for (const int64_t each : days) {
-    if (each <= most) options.push_back({std::to_string(each), DaysText(each)});
-  }
+  for (const int64_t each : choices)
+    options.push_back({std::to_string(each), DaysText(each * secondsEach / kDaySeconds)});
   return options;
 }
 
@@ -74,6 +88,14 @@ class FormFields : public Gtk::Box {
   void Show(const Form& form) {
     if (email_) email_->SetWrong(!form.email_error_id.empty());
     if (uses_) uses_->SetWrong(!form.uses_error_id.empty());
+    if (name_) {
+      name_->set_visible(form.key_name_reason_id.empty());
+      name_->SetWrong(!form.key_name_error_id.empty(),
+                      form.key_name_error_id.empty()
+                          ? std::string()
+                          : T_("team_key_name_bad", "A key can’t have this name."));
+      ShowKeyRole(form);
+    }
     if (days_) {
       days_->Set(std::to_string(form.way_id == urnet::SidecarTeamWayInvite
                                     ? form.expire_days
@@ -108,6 +130,7 @@ class FormFields : public Gtk::Box {
           });
     });
     if (full_) full_->set_visible(form.seats_full);
+    if (stillWaits_) stillWaits_->set_visible(!form.pre_approved);
     why_.Show(TeamReason(form.send_reason_id));
     refused_.Show(RefusalText(form.error_id, form.error_message));
     set_sensitive(form.state_id != urnet::SidecarTeamStepSending);
@@ -124,7 +147,7 @@ class FormFields : public Gtk::Box {
     email_->onLeave = [this] { send_([](const Controller& c, int64_t id) { c.leaveEmail(id); }); };
     append(*email_);
     append(roles_);
-    MakeDays({1, 7, 30}, form.max_expire_days,
+    MakeDays(ValuesOf(form.expire_days_choices), kDaySeconds,
              [](const Controller& c, int64_t id, int64_t days) { c.setExpireDays(id, days); });
     append(*MakeNote(T_("team_invite_send",
                         "You send the invitation yourself. Their first device waits for "
@@ -136,7 +159,57 @@ class FormFields : public Gtk::Box {
     append(*full_);
   }
 
+  // Whose the devices of a key are, and whether they get in without a question.
+  void ShowKeyRole(const Form& form) {
+    const auto& roles = ValuesOf(form.key_roles);
+    std::vector<std::string> keys;
+    if (form.key_role_reason_id.empty()) {
+      keys.push_back("");
+      for (const auto& role : roles) keys.push_back(role.key);
+    }
+    roleTitle_->set_visible(!keys.empty());
+    const std::string chosen = form.key_role ? form.key_role->key : std::string();
+    keyRoles_.Show(keys, [&](Row& row, size_t i) {
+      row.SetTitle(i == 0 ? T_("team_key_role_own", "Your own device") : ChoiceTitle(roles[i - 1]));
+      row.SetChoice(keys[i] == chosen);
+      row.OnPress([this, key = keys[i]] {
+        send_([key](const Controller& c, int64_t id) { c.setKeyRole(id, key); });
+      });
+    });
+    const std::string why = LetsInReason(form.pre_approved_reason_id);
+    letsIn_.Show({why.empty() ? "in" : "off"}, [&](Row& row, size_t) {
+      row.ShowWhole();
+      row.SetTitle(T_("team_key_lets_in", "Let devices in without asking"));
+      row.SetNoteLines(-1);
+      if (!why.empty()) {
+        row.SetOff(why);
+        return;
+      }
+      row.SetSwitch(form.pre_approved, [this](bool on) {
+        send_([on](const Controller& c, int64_t id) { c.setPreApproved(id, on); });
+      });
+    });
+    letsInMeans_->set_visible(form.pre_approved);
+    letsInMeans_->set_text(
+        Format(T_("team_key_lets_in_note",
+                  "Whoever has this key can add up to {0} devices until {1}, and nobody is asked. "
+                  "They get the role you chose."),
+               InSentence(CountText(form.uses)),
+               InSentence(DayText(g_get_real_time() / 1000 + form.expire_seconds * 1000))));
+  }
+
   void MakeKey(const Form& form) {
+    if (form.way_id != urnet::SidecarTeamWayQrCode) {
+      name_ = Gtk::make_managed<LineField>(T_("team_key_name", "Name"), LineField::Kind::Text);
+      name_->Fill(form.key_name);
+      name_->onEdit = [this](const std::string& text) {
+        send_([text](const Controller& c, int64_t id) { c.setKeyName(id, text); });
+      };
+      append(*name_);
+      roleTitle_ = MakeSectionTitle(T_("team_key_role", "Role of its devices"));
+      append(*roleTitle_);
+      append(keyRoles_);
+    }
     // a code is for the one device that reads it
     if (form.way_id != urnet::SidecarTeamWayQrCode) {
       uses_ = Gtk::make_managed<LineField>(T_("settings_approval_uses", "Number of uses"),
@@ -148,21 +221,29 @@ class FormFields : public Gtk::Box {
       };
       append(*uses_);
     }
-    MakeDays({1, 30, 90}, 90, [](const Controller& c, int64_t id, int64_t days) {
-      c.setExpireSeconds(id, days * kDaySeconds);
-    });
+    // one that lets devices in may not run as long as another
+    MakeDays(ValuesOf(form.expire_seconds_choices), 1,
+             [](const Controller& c, int64_t id, int64_t seconds) {
+               c.setExpireSeconds(id, seconds);
+             });
     append(ephemeral_);
-    append(*MakeNote(
-        T_("team_key_still_waits", "A device added with this key still waits for approval.")));
+    if (name_) {
+      append(letsIn_);
+      letsInMeans_ = MakeNote({});
+      append(*letsInMeans_);
+    }
+    stillWaits_ = MakeNote(
+        T_("team_key_still_waits", "A device added with this key still waits for approval."));
+    append(*stillWaits_);
   }
 
-  void MakeDays(const std::vector<int64_t>& days, int64_t most,
+  void MakeDays(const std::vector<int64_t>& choices, int64_t secondsEach,
                 std::function<void(const Controller&, int64_t, int64_t)> set) {
     days_ = Gtk::make_managed<Choice>(
-        T_("expires", "Expires"), DayOptions(days, most),
+        T_("expires", "Expires"), DayOptions(choices, secondsEach),
         [this, set = std::move(set)](const std::string& chosen) {
-          send_([set, days = std::stoll(chosen)](const Controller& c, int64_t id) {
-            set(c, id, days);
+          send_([set, value = std::stoll(chosen)](const Controller& c, int64_t id) {
+            set(c, id, value);
           });
         });
     append(*days_);
@@ -171,6 +252,12 @@ class FormFields : public Gtk::Box {
   const Send send_;
   LineField* email_ = nullptr;
   LineField* uses_ = nullptr;
+  LineField* name_ = nullptr;  // a key's, which has a role and may let devices in
+  Gtk::Label* roleTitle_ = nullptr;
+  Gtk::Label* letsInMeans_ = nullptr;
+  Gtk::Label* stillWaits_ = nullptr;
+  KeyedGroup keyRoles_;
+  KeyedGroup letsIn_;
   Choice* days_ = nullptr;
   Gtk::Label* full_ = nullptr;
   KeyedGroup roles_;
@@ -220,7 +307,13 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
     }
     ShowNew(snapshot);
     ShowForm(snapshot ? snapshot->form : std::nullopt);
-    ShowEnd(snapshot ? snapshot->end : std::nullopt);
+    bool letsIn = false;  // the key that is to end lets devices in without a question
+    if (snapshot && snapshot->end) {
+      for (const auto& key : ValuesOf(snapshot->auth_keys))
+        letsIn = letsIn || (key.id == snapshot->end->target_id &&
+                            (key.pre_approved || key.only_admits));
+    }
+    ShowEnd(snapshot ? snapshot->end : std::nullopt, letsIn);
   }
 
   void OpenForm(const std::string& way) {
@@ -302,6 +395,10 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
     const std::string name = WayTitle(form.way_id);
     if (form.way_id == urnet::SidecarTeamWayQrCode)
       words.append(*Gtk::make_managed<CodePicture>(form.secret, name));
+    if (form.pre_approved)
+      words.append(*MakeParagraph(
+          T_("team_key_lets_in_done",
+             "Keep this key secret. Devices that have it get in without a question.")));
     words.append(*MakeParagraph(T_("team_secret_once", "Copy it now. It’s shown only once.")));
     auto* card = Gtk::make_managed<Group>();
     if (!form.client_id.empty()) {
@@ -317,10 +414,13 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
                 form.secret, {}, true);
     card->Add(*secret);
     words.append(*card);
+    if (form.name_unsaved)
+      words.append(*MakeNote(
+          T_("team_key_name_unsaved", "The key works. Its name couldn’t be saved.")));
   }
 
   // Asked once before a key or a client ends, and then what became of it.
-  void ShowEnd(const std::optional<End>& end) {
+  void ShowEnd(const std::optional<End>& end, bool letsIn) {
     if (!end) {
       end_.Show(std::nullopt);
       return;
@@ -340,7 +440,11 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
     if (!end_.Show(face)) return;
     Gtk::Box& words = end_.column();
     if (!told) {
-      words.append(*MakeParagraph(end->way_id == urnet::SidecarTeamWayAuthKey
+      words.append(*MakeParagraph(letsIn
+                                      ? T_("team_key_end_lets_in",
+                                           "No more devices get in with this key. Those already "
+                                           "in stay.")
+                                  : end->way_id == urnet::SidecarTeamWayAuthKey
                                       ? T_("team_auth_key_end_effect",
                                            "It adds no more devices. Devices already added stay.")
                                       : T_("team_oauth_client_end_effect",
@@ -430,15 +534,29 @@ class TeamAuthKeysScreen : public AccessScreen {
     for (const auto& key : all) keys.push_back(key.id);
     rows().Show(keys, [&](Row& row, size_t i) {
       const auto& key = all[i];
-      row.SetTitle(Outside(key.id));
+      row.SetTitle(KeyTitle(key.name));
+      row.SetPill(key.pre_approved ? std::optional<Pill>(
+                                         Pill{T_("team_key_lets_in_short", "Lets devices in")})
+                                   : std::nullopt);
       row.SetNoteLines(-1);
-      row.SetNote(JoinFacts({key.mine ? T_("team_people_you", "You") : "",
+      std::string note =
+          JoinFacts({key.role ? ChoiceTitle(*key.role) : std::string(), key.mine ? T_("team_people_you", "You") : "",
                              Format(T_("team_key_used", "Used {0} of {1}"), CountText(key.uses),
                                     CountText(key.max_uses)),
                              0 < key.expire_millis ? std::string(T_("expires", "Expires")) + " " +
                                                          DayText(key.expire_millis)
                                                    : std::string(),
-                             key.ephemeral ? T_("team_key_ephemeral", "Temporary devices") : ""}));
+                             key.ephemeral ? T_("team_key_ephemeral", "Temporary devices") : "",
+                             key.name.empty() ? Outside(key.id) : std::string()});
+      if (0 < key.admits_until_millis)
+        note += "\n" + Format(T_("team_key_lets_in_left", "{0} more devices until {1}"),
+                              CountText(key.let_in_left),
+                              InSentence(DayAndTime(key.admits_until_millis)));
+      if (key.only_admits)
+        note += "\n" + std::string(T_("team_key_only_admits",
+                                      "This key was ended, but a copy of it still lets devices "
+                                      "in. Revoke it here to stop that."));
+      row.SetNote(note);
       OfferEnd(row, key.revoke_reason_id, urnet::SidecarTeamWayAuthKey, key.id);
     });
   }
@@ -472,6 +590,14 @@ class TeamOauthClientsScreen : public AccessScreen {
 };
 
 #ifdef UR_DEVELOPER_SHELL
+urnet::SidecarTeamAccessChoice SampleTag(const char* name) {
+  urnet::SidecarTeamAccessChoice tag;
+  tag.key = std::string("tag:") + name;
+  tag.kind_id = urnet::SidecarTeamAccessTag;
+  tag.name = name;
+  return tag;
+}
+
 Snapshot Sample() {
   Snapshot snapshot;
   snapshot.read = SampleRead<urnet::SidecarReadState>("content");
@@ -500,7 +626,18 @@ Snapshot Sample() {
   other.uses = 0;
   other.max_uses = 1;
   other.revoke_reason_id = urnet::SidecarTeamNotRole;
-  snapshot.auth_keys = {key, other};
+  urnet::SidecarTeamAuthKeyRow letsIn = key;
+  letsIn.id = "tskey-51d0e2aa";
+  letsIn.name = "Build machines";
+  letsIn.pre_approved = true;
+  letsIn.role = SampleTag("build");
+  letsIn.admits_until_millis = 1'768'000'000'000;
+  letsIn.let_in_left = 7;
+  urnet::SidecarTeamAuthKeyRow ended = letsIn;
+  ended.id = "tskey-c2f7904b";
+  ended.name = "Old lab";
+  ended.only_admits = true;
+  snapshot.auth_keys = {letsIn, key, other, ended};
   urnet::SidecarTeamOauthClientRow client;
   client.id = "1";
   client.client_id = "urn-client-2f6c1b7e";
@@ -522,6 +659,7 @@ Snapshot SampleForm(const char* way, const char* step = urnet::SidecarTeamStepCo
   form.role_id = urnet::SidecarTeamRoleMember;
   form.expire_days = 7;
   form.max_expire_days = 30;
+  form.expire_days_choices = std::vector<int64_t>{1, 7, 30};
   form.uses = 1;
   form.expire_seconds = 30 * kDaySeconds;
   if (std::string(way) == urnet::SidecarTeamWayOauthClient) {
@@ -552,7 +690,24 @@ void AddPreviews(Areas& areas) {
   wrong.form->seats_full = true;
   add("team-invite-wrong", wrong);
   add("team-invite-made", SampleForm(urnet::SidecarTeamWayInvite, urnet::SidecarTeamStepDone));
-  add("team-key", SampleForm(urnet::SidecarTeamWayAuthKey));
+  Snapshot key = SampleForm(urnet::SidecarTeamWayAuthKey);
+  key.form->max_expire_seconds = 90 * kDaySeconds;
+  key.form->expire_seconds_choices =
+      std::vector<int64_t>{kDaySeconds, 30 * kDaySeconds, 90 * kDaySeconds};
+  key.form->key_roles =
+      std::vector<urnet::SidecarTeamAccessChoice>{SampleTag("build"), SampleTag("kiosk")};
+  key.form->pre_approved_reason_id = urnet::SidecarTeamKeyNeedsRole;
+  add("team-key", key);
+  key.form->key_name = "Build machines";
+  key.form->key_role = SampleTag("build");
+  key.form->pre_approved_reason_id.clear();
+  key.form->pre_approved = true;
+  key.form->uses = 10;
+  add("team-key-lets-in", key);
+  key.form->state_id = urnet::SidecarTeamStepDone;
+  key.form->secret = "sample-key-that-opens-nothing";
+  key.form->name_unsaved = true;
+  add("team-key-lets-in-made", key);
   add("team-code", SampleForm(urnet::SidecarTeamWayQrCode, urnet::SidecarTeamStepDone));
   add("team-client", SampleForm(urnet::SidecarTeamWayOauthClient));
   add("team-client-made", SampleForm(urnet::SidecarTeamWayOauthClient, urnet::SidecarTeamStepDone));

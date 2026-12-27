@@ -40,6 +40,8 @@ inline constexpr Row kRows[] = {
     {"paused", "", {"sidecar_state_paused", "Paused while the app is in the background"}},
     {"starting", "", {"sidecar_state_starting", "Starting…"}},
     {"setting_up", "", {"sidecar_state_setting_up", "Setting up this device…"}},
+    {"locked", "locked",
+     {"ur_unlock_line", "Burner and Bot are locked on this computer."}, "unlock"},
     {"locked", "", {"sidecar_state_locked", "Unlock this device to use this"}},
     {"online", "", {"sidecar_state_online", "Online"}},
     {"revoked", "", {"sidecar_state_revoked", "This device was removed from this network"}},
@@ -57,7 +59,7 @@ inline constexpr Row kRows[] = {
     {"unenrolled", "keystore_lost",
      {"sidecar_state_keystore_lost", "This device lost its keys for this network"}},
     {"unenrolled", "", {"sidecar_state_unenrolled", "Not set up on this device"}},
-    // attached, and not in the person's network yet (StandingOf)
+    // attached, and not in the person's network yet
     {"set_up", "asked", {"sidecar_state_setting_up", "Setting up this device…"}},
     {"set_up", "", {"set_up_title", "Set up Burner and Bot"}},
     {"waiting", "device", {"waiting_line_device", "Another of your devices must let this one in."}},
@@ -153,37 +155,12 @@ inline Words WordsForState(std::string_view state, std::string_view reason,
   return {"sidecar_state_unavailable", "Not available right now"};
 }
 
-// Whether an attached sidecar's `ur` went away and is not back. The sdk looks for it
-// and starts it by itself, and gives a reason only once that did not help: a short
-// gap has none, and says nothing. The screens stay, with why over them.
-inline bool IsUrLost(std::string_view daemonState, std::string_view reason, std::string_view busy) {
-  return daemonState == "reconnecting" && !reason.empty() && busy.empty();
-}
-
-// Where an attached sidecar stands: as it says itself, but on a computer that isn't in the
-// person's network yet. Then Burner, Bot and Storage have nothing to show, though it may be
-// online: nobody started the network (`networkStart`, the daemon's), or this computer
-// `waits` to be let in, and `waitsFor` says who can do that, or that a restore from an
-// export brings the network back.
-struct Standing {
-  std::string state;
-  std::string reason;
-};
+// "waiting" for a restore from an export, which brings the network back.
 inline bool IsRestore(std::string_view reason) {
   return reason == "restore" || reason == "restore_words";
 }
-inline Standing StandingOf(std::string state, std::string reason, std::string_view networkStart,
-                           bool waits, const std::string& waitsFor) {
-  // what stands in the way of the sidecar itself comes first
-  if (state != "online" && state != "offline" && state != "starting")
-    return {std::move(state), std::move(reason)};
-  // in the set-up's place, so also while there is no network
-  if (waits && IsRestore(waitsFor)) return {"waiting", waitsFor};
-  if (networkStart == "absent") return {"set_up", ""};
-  if (networkStart == "asked" || networkStart == "return") return {"set_up", "asked"};
-  if (waits) return {"waiting", waitsFor};
-  return {std::move(state), std::move(reason)};
-}
+// This computer isn't in the person's network yet, so Burner, Bot and Storage have nothing to
+// show, though its sidecar may be online.
 inline bool IsOutsideNetwork(std::string_view state) {
   return state == "set_up" || state == "waiting";
 }

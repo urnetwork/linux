@@ -1,6 +1,7 @@
 sidecar_sources += files(
   'AllowedDomains.cpp',
   'BlockedScreen.cpp',
+  'BrowsersScreen.cpp',
   'BurnerArea.cpp',
   'BurnerParts.cpp',
   'CategoryScreen.cpp',
@@ -8,6 +9,7 @@ sidecar_sources += files(
   'ComposeScreen.cpp',
   'ComposeWords.cpp',
   'EditInboxSheet.cpp',
+  'ForwardingScreen.cpp',
   'GroupScreen.cpp',
   'HomeScreen.cpp',
   'IndexerNotice.cpp',
@@ -21,17 +23,25 @@ sidecar_sources += files(
   'NewCategoryScreen.cpp',
   'NewGroupScreen.cpp',
   'OutboxScreen.cpp',
+  'PasskeyScreen.cpp',
   'PeoplePicker.cpp',
+  'QuickLogin.cpp',
+  'QuickShortcut.cpp',
   'RecordsScreen.cpp',
   'RulesScreen.cpp',
   'SearchScreen.cpp',
   'SentBody.cpp',
+  'SpamScreen.cpp',
 )
 if developer_shell
   sidecar_sources += files('BurnerPreviews.cpp', 'PagePreviews.cpp')
 endif
 # tests/, one line each: GTK-free, in the unit binary
 sidecar_test_sources += files(
+  '../../../tests/SidecarBrowsersTest.cpp',
   '../../../tests/SidecarBurnerTest.cpp',
+  '../../../tests/SidecarMailForwardingTest.cpp',
   '../../../tests/SidecarMailIndexerTest.cpp',
+  '../../../tests/SidecarMailSpamTest.cpp',
+  '../../../tests/SidecarQuickLoginTest.cpp',
 )

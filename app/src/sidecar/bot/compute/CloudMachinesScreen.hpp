@@ -11,6 +11,7 @@
 #include <vector>
 
 #include "sidecar/bot/BotScreen.hpp"
+#include "sidecar/bot/compute/CloudParts.hpp"
 #include "sidecar/bot/compute/CloudWords.hpp"
 #include "sidecar/bot/compute/TiersPage.hpp"
 #include "urnetwork_sdk.hpp"
@@ -72,17 +73,24 @@ class CloudMachinesScreen final : public BotScreen<urnet::SidecarCloudMachinesVi
   std::string said_;  // what a card said last of the machine that is open
 
   MessageCard notice_;
+  CloudPartsCard left_;  // of the machine that was deleted
+  MessageCard leftIndexer_;
   HeadRead read_;
   KeyedGroup machines_;
   KeyedGroup new_;
 
   MessageCard openNotice_;
   MessageCard signIn_;
+  CloudLink link_{[this](const std::string& link) {
+    Act([link](const urnet::SidecarCloudMachinesViewController& c) { c.setConsoleLink(link); });
+  }};
   KeyedGroup gone_;
   Gtk::Label* stoppedBy_ = nullptr;
   HeadRead machineRead_;
   MessageCard unchecked_;
   KeyedGroup state_;
+  MessageCard emptied_;
+  CloudPartsCard parts_;
   FactsCard facts_;
   Gtk::Label* label_ = nullptr;
   Gtk::Label* bills_ = nullptr;

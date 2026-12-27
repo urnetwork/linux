@@ -1,5 +1,6 @@
 sidecar_sources += files(
   'AgentAccess.cpp',
+  'AgentAddress.cpp',
   'AgentScreen.cpp',
   'ApprovalParts.cpp',
   'AttachedParts.cpp',
@@ -9,6 +10,7 @@ sidecar_sources += files(
   'BotPreviews.cpp',
   'BotSamples.cpp',
   'BotWords.cpp',
+  'CalendarOffers.cpp',
   'DeliveryNotices.cpp',
   'DiffLines.cpp',
   'ExitsScreen.cpp',
@@ -21,6 +23,7 @@ sidecar_sources += files(
   'LeftOpenScreen.cpp',
   'QuestionParts.cpp',
   'RemoteScreen.cpp',
+  'RunActs.cpp',
   'RunCards.cpp',
   'RunComposer.cpp',
   'RunDeadline.cpp',
@@ -41,8 +44,10 @@ sidecar_sources += files(
 sidecar_test_sources += files(
   '../../../tests/SidecarAddCreditTest.cpp',
   '../../../tests/SidecarBotThreadTest.cpp',
+  '../../../tests/SidecarCalendarOffersTest.cpp',
   '../../../tests/SidecarDeliveryNoticesTest.cpp',
   '../../../tests/SidecarLeftOpenNoticeTest.cpp',
+  '../../../tests/SidecarRunActsTest.cpp',
   '../../../tests/SidecarSessionCountTest.cpp',
 )
 subdir('compute')

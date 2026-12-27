@@ -10,6 +10,7 @@
 #include <unicode/ulistformatter.h>
 #include <unicode/umachine.h>
 #include <unicode/unumberformatter.h>
+#include <unicode/ureldatefmt.h>
 #include <unicode/ustring.h>
 #include <unicode/utypes.h>
 #endif
@@ -38,6 +39,9 @@ struct FormatterClose {
 };
 struct ResultClose {
   void operator()(UFormattedNumber* result) const { unumf_closeResult(result); }
+};
+struct RelativeClose {
+  void operator()(URelativeDateTimeFormatter* formatter) const { ureldatefmt_close(formatter); }
 };
 struct ListClose {
   void operator()(UListFormatter* formatter) const { ulistfmt_close(formatter); }
@@ -111,6 +115,31 @@ std::string Format(const device_clock::Duration& duration, const std::string& la
   return ToUtf8(reinterpret_cast<const UChar*>(joined.data()), static_cast<int32_t>(joined.size()));
 #else
   (void)duration;
+  (void)language;
+  return std::string();
+#endif
+}
+
+std::string InDays(int64_t days, const std::string& language) {
+#ifdef UR_HAVE_ICU
+  if (days <= 0 || language.empty()) return std::string();
+  UErrorCode status = U_ZERO_ERROR;
+  std::unique_ptr<URelativeDateTimeFormatter, RelativeClose> formatter(
+      ureldatefmt_open(language.c_str(), nullptr, UDAT_STYLE_LONG,
+                       UDISPCTX_CAPITALIZATION_FOR_MIDDLE_OF_SENTENCE, &status));
+  if (U_FAILURE(status) || !formatter) return std::string();
+  const int32_t needed =
+      ureldatefmt_formatNumeric(formatter.get(), static_cast<double>(days), UDAT_REL_UNIT_DAY,
+                                nullptr, 0, &status);
+  if (status != U_BUFFER_OVERFLOW_ERROR && U_FAILURE(status)) return std::string();
+  std::u16string words(static_cast<size_t>(needed), u'\0');
+  status = U_ZERO_ERROR;
+  ureldatefmt_formatNumeric(formatter.get(), static_cast<double>(days), UDAT_REL_UNIT_DAY,
+                            reinterpret_cast<UChar*>(words.data()), needed, &status);
+  if (U_FAILURE(status)) return std::string();
+  return ToUtf8(reinterpret_cast<const UChar*>(words.data()), needed);
+#else
+  (void)days;
   (void)language;
   return std::string();
 #endif

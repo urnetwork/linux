@@ -12,7 +12,10 @@
 #include "sidecar/storage/LeftStorage.hpp"
 #include "sidecar/storage/Repositories.hpp"
 #include "sidecar/storage/RepositoryAccess.hpp"
+#include "sidecar/storage/RepositoryFolders.hpp"
 #include "sidecar/storage/Storage.hpp"
+#include "sidecar/storage/StorageBrought.hpp"
+#include "sidecar/storage/StorageLines.hpp"
 #include "sidecar/storage/StorageWords.hpp"
 #include "sidecar/storage/Takeout.hpp"
 #include "urnetwork_sdk.hpp"
@@ -139,7 +142,8 @@ std::vector<std::string> About(const Snapshot& storage) {
                            InSentence(DayText(ends))));
   if (storage.can_pair)
     lines.push_back(T_("storage_devices_own",
-                       "Each of your devices keeps its own. Pair them to reach one from another."));
+                       "Each of your devices keeps its own. Pair them, or keep everything on one "
+                       "of them."));
   return lines;
 }
 
@@ -171,17 +175,14 @@ std::string NotOpenText(const std::string& id) {
             "Your storage couldn’t be opened on this device. We keep trying.");
 }
 
-// Why this device keeps a storage of its own beside the network's: nothing is lost by it.
-std::string ApartText(const std::string& id) {
-  if (id == urnet::SidecarStorageApartKeeps)
-    return T_("storage_apart_keeps_own",
-              "This device keeps its own storage. Its files can’t move to your network’s storage "
-              "yet, so your other devices don’t show them.");
-  if (id == urnet::SidecarStorageApartOutside)
-    return T_("storage_apart_outside",
-              "This device keeps its own storage. It can’t join your network’s storage yet, so "
-              "your other devices don’t show what you save here.");
-  return {};
+// Where bringing this computer's files in stands, as its page says it.
+std::string JoinLine(const Snapshot& storage) {
+  const std::string& id = storage.join_state_id;
+  if (id == urnet::SidecarStorageJoinLooking)
+    return T_("storage_join_looking", "Reading your network’s storage");
+  if (id == urnet::SidecarStorageJoinBringing)
+    return T_("storage_join_bringing", "Bringing your files in");
+  return JoinText(id, storage.join_holder_kind_id, storage.join_holder_name);
 }
 
 class StorageScreen : public ControllerScreen<Controller, Snapshot> {
@@ -190,6 +191,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
       : ControllerScreen(context, T_("account_storage", "Storage")), read_(content_) {
     ShowsNetwork();
     column().AddCard(notice_);
+    column().AddCard(planEnd_);
     column().AddCard(moving_);
     column().AddCard(notOpen_);
     column().AddBlock(read_);
@@ -234,6 +236,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     repositoryFacts_ = inner().AddNote({});
     inner().AddCard(repositoryAddress_);
     inner().AddCard(repositoryKept_);
+    inner().AddCard(repositoryFolders_);
     access_.emplace(*this, inner(), [this](std::function<void(const AccessController&)> act) {
       if (accessHolder_) accessHolder_->Act(std::move(act));
     });
@@ -311,6 +314,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     const Action dismiss{T_("dismiss", "Dismiss"),
                          [this] { Act([](const Controller& c) { c.dismissNotice(); }); }};
     notice_.Show(notice, dismiss);
+    planEnd_.Show(snapshot ? snapshot->plan_end : std::nullopt);
     moving_.Show(snapshot && snapshot->moving ? MovingText(*snapshot->moving) : "");
     notOpen_.Show(snapshot ? NotOpenText(snapshot->not_open_id) : "");
     innerNotice_.Show(notice, dismiss);
@@ -322,8 +326,14 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
       DrawMore(*snapshot);
     }
     repositories_->Show(snapshot && snapshot->repositories ? &*snapshot->repositories : nullptr);
+    if (opensNew_ && snapshot && snapshot->repositories && snapshot->repositories->can_make) {
+      opensNew_ = false;
+      repositories_->OpenNew();
+    }
     // what the open page was of is no longer there
     if (page_ == Page::Cap && !(shown_ && shown_->part)) page_ = Page::Home;
+    if (opensExport_ && shown_ && shown_->can_export) page_ = Page::Export;
+    if (shown_) opensExport_ = false;
     if (page_ == Page::Export && !(shown_ && shown_->can_export)) page_ = Page::Home;
     if (page_ == Page::Repository && !OpenRepository()) page_ = Page::Home;
     ShowPage();
@@ -401,8 +411,6 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
                   row.OnPress([this] { context().open(Route{"CL10"}); });
                 });
     std::vector<std::string> about = storage.where ? About(storage) : std::vector<std::string>{};
-    const std::string apart = ApartText(storage.apart_id);
-    if (!apart.empty()) about.insert(about.begin(), apart);
     if (about != aboutShown_) {
       aboutShown_ = about;
       while (auto* child = about_.get_first_child()) about_.remove(*child);
@@ -443,10 +451,15 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     std::vector<std::string> keys = {"versions"};
     // what is only on this device stands first
     if (0 < storage.conflict_count) keys.insert(keys.begin(), "unsent");
+    if (!storage.join_state_id.empty()) keys.insert(keys.begin(), "join");
     if (storage.can_move_to_hosted) keys.push_back("move");
+    if (storage.can_move_home) keys.push_back("home");
+    if (storage.can_move_to_device) keys.push_back("device");
     if (storage.can_pair) keys.push_back("pair");
     if (storage.can_choose_indexer) keys.push_back("indexer");
+    if (storage.can_keep_copies) keys.push_back("copies");
     if (storage.can_export) keys.push_back("export");
+    if (storage.can_bring_back) keys.push_back("back");
     // on every plan, and after one has ended
     keys.push_back("takeout");
     more_.Show(keys, [this, &storage, &keys](Row& row, size_t index) {
@@ -458,6 +471,26 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
                             CountText(storage.conflict_count)));
         row.SetGo();
         row.OnPress([this] { context().open(Route{"ST20"}); });
+      } else if (keys[index] == "join") {
+        row.SetTitle(T_("storage_join_title", "Bring this device’s files in"));
+        row.SetNoteLines(-1);
+        row.SetNote(JoinLine(storage));
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{kStorageJoin}); });
+      } else if (keys[index] == "copies") {
+        row.SetTitle(T_("storage_copy_title", "Full copies"));
+        row.SetNoteLines(-1);
+        row.SetNote(storage.copy_count <= 0
+                        ? T_("storage_copy_none", "Your files are on one device only.")
+                        : Format(TN_("storage_copy_count", "{} full copy", "{} full copies",
+                                     storage.copy_count),
+                                 CountText(storage.copy_count)));
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{kStorageCopies}); });
+      } else if (keys[index] == "back") {
+        row.SetTitle(T_("storage_back_title", "Bring files back"));
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{kStorageBringBack}); });
       } else if (keys[index] == "versions") {
         row.SetTitle(T_("old_versions_title", "Old versions of files"));
         row.SetNoteLines(-1);
@@ -469,6 +502,15 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
         row.SetTitle(T_("storage_move_to_urnetwork", "Move to URnetwork"));
         row.SetGo();
         row.OnPress([this] { context().open(Route{"ST7", kMoveForPro}); });
+      } else if (keys[index] == "home") {
+        row.ShowWhole();
+        row.SetTitle(T_("storage_home_row", "Move to this device"));
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{"ST7", kMoveHome}); });
+      } else if (keys[index] == "device") {
+        row.SetTitle(T_("storage_device_row", "Move to another device"));
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{"ST7", kMoveToDevice}); });
       } else if (keys[index] == "pair") {
         row.SetTitle(T_("storage_pair_title", "Paired devices"));
         row.SetGo(storage.paired_count ? CountText(storage.paired_count) : std::string());
@@ -561,6 +603,16 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
                                 : std::vector<std::string>{},
                             [&](Row& row, size_t) { DrawRepositoryAddress(row, *repository); });
     DrawKept(repository);
+    repositoryFolders_.Show(repository && repository->can_open_folders
+                                ? std::vector<std::string>{repository->key}
+                                : std::vector<std::string>{},
+                            [&](Row& row, size_t) {
+                              row.SetTitle(T_("repo_folders_title", "Rules for folders"));
+                              row.SetGo();
+                              row.OnPress([this, key = repository->key, name = repository->name] {
+                                context().open(FoldersRoute(key, name));
+                              });
+                            });
     if (repository && !accessHolder_) {
       accessHolder_ = &Hold<AccessController, RepositoryAccess::Snapshot>(
           [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -607,12 +659,16 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     const bool saving = shown_->act_id == urnet::SidecarStorageActCap;
     capUsed_->set_text(
         Format(T_("storage_used_now", "{} used now"), SizeInSentence(part.used_byte_count)));
-    const std::vector<int64_t> choices = ValuesOf(part.cap_choices);
+    std::vector<int64_t> choices = ValuesOf(part.cap_choices);
+    if (part.has_usual_cap) choices.insert(choices.begin(), urnet::SidecarStorageCapUsual);
     std::vector<std::string> keys;
     for (const int64_t size : choices) keys.push_back(std::to_string(size));
     sizes_.Show(keys, [this, &choices, saving](Row& row, size_t index) {
       const int64_t size = choices[index];
-      row.SetTitle(size == 0 ? std::string(T_("storage_cap_none", "No cap")) : Size(size));
+      row.SetTitle(size == urnet::SidecarStorageCapUsual
+                       ? std::string(T_("storage_cache_default", "The usual size"))
+                   : size == 0 ? std::string(T_("storage_cap_none", "No cap"))
+                               : Size(size));
       row.SetChoice(size == chosen_);
       row.OnPress([this, size] {
         chosen_ = size;
@@ -717,6 +773,9 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
 
   std::optional<Snapshot> shown_;
   Page page_ = Page::Home;
+  bool opensNew_ = route().argument == kNewRepository;
+  bool opensExport_ = route().argument == kExport;  // what the page was opened for
+  PlanEndCard planEnd_{[this](const Route& route) { OpenAction(context(), route); }};
   int64_t chosen_ = 0;
   std::optional<int64_t> capWas_;
   std::string takeoutLine_ = TakeoutLine(nullptr);
@@ -746,6 +805,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* repositoryFacts_ = nullptr;
   KeyedGroup repositoryAddress_;
   KeyedGroup repositoryKept_;
+  KeyedGroup repositoryFolders_;
   std::optional<RepositoryAccess> access_;
   ControllerHolder<AccessController, RepositoryAccess::Snapshot>* accessHolder_ = nullptr;
 
@@ -933,7 +993,8 @@ void AddPreviews(Areas& areas) {
   newRepository("storage-repository-taken", git, "notes");
 
   Snapshot apart = island;
-  apart.apart_id = urnet::SidecarStorageApartOutside;
+  apart.join_state_id = urnet::SidecarStorageJoinCompare;
+  apart.can_bring_back = apart.can_keep_copies = true;
   apart.conflict_count = 3;
   add("storage-apart", MakesSample<StorageScreen>(apart));
   apart.not_open_id = urnet::SidecarStorageNotOpenHeld;

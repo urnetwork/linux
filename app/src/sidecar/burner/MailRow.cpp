@@ -107,7 +107,8 @@ void MailRow::Show(const urnet::SidecarMailRow& row, const std::string& day,
 
   const Line label = LabelWords(row.label);
   const std::string facts =
-      JoinFacts({SpamText(row.spam_reason, row.spam_percent),
+      JoinFacts({SpamText(row.spam_reason, row.spam_percent, row.spam_model_name),
+                 row.spam_reported ? T_("burner_spam_reported", "Reported") : "",
                  row.unsubscribed_rule_id.empty()
                      ? std::string()
                      : std::string(T_("burner_cleanup_unsubscribed", "Unsubscribed")),

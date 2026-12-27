@@ -11,6 +11,7 @@
 #include <gtkmm.h>
 
 #include "sidecar/bot/AgentAccess.hpp"
+#include "sidecar/bot/AgentAddress.hpp"
 #include "sidecar/bot/BotScreen.hpp"
 #include "sidecar/bot/FeedParts.hpp"
 #include "sidecar/bot/RunOpener.hpp"
@@ -27,7 +28,8 @@ class AgentScreen final
 #ifdef UR_DEVELOPER_SHELL
   // `access`: what the team may do with it, null for nothing said of that.
   void ShowSample(const urnet::SidecarAgentSnapshot& sample, const std::string& part,
-                  const urnet::SidecarTeamAgentsSnapshot* access = nullptr);
+                  const urnet::SidecarTeamAgentsSnapshot* access = nullptr,
+                  const urnet::SidecarAgentMailAddressSnapshot* address = nullptr);
 #endif
 
  protected:
@@ -39,6 +41,8 @@ class AgentScreen final
 
   void SetPart(Row& row, const char* part, int64_t count, const std::string& none);
   void ShowAccess(const AgentAccess::Snapshot* access);
+  void ShowAddress(const AgentAddress::Snapshot* address);
+  void DrawAddress();
   void DrawFacts();
   std::string NotEnded(const std::string& outcome) const;
   void DrawEnd();
@@ -67,6 +71,10 @@ class AgentScreen final
   Column shared_;  // what the team may do with it
   std::optional<AgentAccess> access_;
   ControllerHolder<AgentAccess::Controller, AgentAccess::Snapshot>* accessHolder_ = nullptr;
+  Column mail_;  // its email address
+  std::optional<AgentAddress> address_;
+  ControllerHolder<AgentAddress::Controller, AgentAddress::Snapshot>* addressHolder_ = nullptr;
+  std::optional<AgentAddress::Snapshot> addressShown_;
   KeyedGroup end_;
 
   std::string part_;  // the one whose page is open, "" for none

@@ -35,6 +35,7 @@
 #include "ExternalLaunch.hpp"
 #include "GuiScope.hpp"
 #include "MainWindow.hpp"
+#include "NativeHost.hpp"
 #include "NetworkMenuPresentation.hpp"
 #include "NetworkMenuProgress.hpp"
 #include "TrayDestination.hpp"
@@ -53,6 +54,7 @@
 #include "Ui.hpp"
 #include "UrTheme.hpp"
 #include "sidecar/NoticeTarget.hpp"
+#include "sidecar/burner/QuickLogin.hpp"
 
 // Where the message catalogs are installed: meson passes the configured
 // localedir (see meson.build). The fallback is the FHS default, so the file
@@ -120,6 +122,9 @@ urnw::networkmenu::Words NetworkMenuWords() {
 }  // namespace
 
 int main(int argc, char** argv) {
+  // before anything else: stdout is the browser's stream then
+  if (const std::optional<int> served = urnw::native_host::RunIfStarted(argc, argv)) return *served;
+
   // gettext (GNOME convention): pick up the user's locale, then bind the
   // "urnetwork" domain to the installed catalogs
   // (<localedir>/<locale>/LC_MESSAGES/urnetwork.mo, built from po/*.po, which
@@ -471,6 +476,16 @@ int main(int argc, char** argv) {
       if (!host->TrayNetworkMenuAuthCurrent(epoch)) return urnw::networkmenu::Menu{};
       return urnw::networkmenu::MenuOf(host->NetworkMenu(), NetworkMenuWords());
     };
+    // Find a login is there while the shell is (sidecar/burner/QuickLogin.hpp)
+    const auto offerFindLogin = [findLogin = std::weak_ptr<urnw::Tray>(tray)] {
+      if (const auto shown = findLogin.lock()) shown->SetFindLogin(urnw::sidecar::burner::QuickLogin::Current() != nullptr);
+    };
+    tray->on_find_login = [&] {
+      auto* const quick = urnw::sidecar::burner::QuickLogin::Current();
+      if (quick != nullptr && !quit.Begun()) quick->Open();
+    };
+    urnw::sidecar::burner::QuickLogin::signal_current().connect(offerFindLogin);
+    offerFindLogin();
     tray->on_menu_opened = [&] { host->NetworkMenuOpened(); };
     tray->on_menu_closed = [&] { host->NetworkMenuClosed(); };
     tray->network_menu_auth_current = [&](uint64_t epoch) {

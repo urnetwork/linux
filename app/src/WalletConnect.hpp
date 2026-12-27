@@ -86,6 +86,9 @@ class WalletConnect {
   void SignInThroughApi(const std::string& provider, const std::string& startUrl,
                         const std::string& state, const std::string& nonce);
   std::function<void(std::string provider, std::string returnUrl)> on_api_return;
+  // urnetwork://oauth/x-name: X's return for a claim on a network's name, whole. It is no
+  // sign-in, and the name's page judges whether it was asked for here.
+  std::function<void(const std::string& returnUrl)> on_name_return;
 
   // Route a urnetwork:// callback here. Returns true if it was a wallet or
   // sso callback.

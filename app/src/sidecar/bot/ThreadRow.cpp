@@ -400,6 +400,16 @@ class ToolPart : public FoldingPart {
              &head_, &mail_, line_, &notAdded_, &diff_, folded_, &whole_}) {
       column_.append(*part);
     }
+    stopping_.set_text(T_("run_act_stopping", "Stopping…"));
+    stopping_.add_css_class("ur-sc-detail");
+    stopping_.set_xalign(0);
+    stopJob_ = MakeButton(ButtonKind::Text, {T_("run_act_stop_job", "Stop this job"), [this] {
+                            if (!links_.job) return;
+                            if (const auto job = links_.job(tool_.job_id); job.stop) job.stop();
+                          }});
+    stopJob_->set_halign(Gtk::Align::START);
+    column_.append(stopping_);
+    column_.append(*stopJob_);
     card_.AddBlock(column_);
     append(card_);
     TogglesFrom(head_);
@@ -428,6 +438,7 @@ class ToolPart : public FoldingPart {
                    parked ? T_("bot_run_carries_on", "The agent is carrying on meanwhile.") : "",
                    tool_.parked_outcome.empty() ? "" : OutcomeWords(tool_.parked_outcome)}));
     whole_.SetWriting(tool_.state == urnet::SidecarThreadToolRunning);
+    ShowJob();
     ShowNotAdded();
     ShowSearch();
     Draw();
@@ -485,9 +496,14 @@ class ToolPart : public FoldingPart {
   }
 
   // The events that the agent proposed and no linked calendar took: the call ended well, so
-  // nothing else in the row says that they weren't added. It tells what the call came to, and
-  // not whether the person added them since.
+  // nothing else in the row says that they weren't added. Each has a card with which the
+  // person adds it by hand.
   void ShowNotAdded() {
+    const std::string offer =
+        tool_.calendar_not_added && links_.offers ? tool_.calendar_not_added->offer : std::string();
+    // its cards stay as they are while the row does: they follow their own controller
+    if (!offer.empty() && offer == offer_) return;
+    offer_ = offer;
     while (auto* child = notAdded_.get_first_child()) notAdded_.remove(*child);
     notAdded_.set_visible(tool_.calendar_not_added.has_value());
     if (!tool_.calendar_not_added) return;
@@ -498,7 +514,9 @@ class ToolPart : public FoldingPart {
            "URnetwork didn’t add this to your calendar. No linked calendar allowed it."),
         "ur-sc-body");
     const std::vector<std::string> titles = ValuesOf(tool_.calendar_not_added->titles);
-    if (!titles.empty()) {
+    if (!offer.empty()) {
+      notAdded_.append(*links_.offers(offer));
+    } else if (!titles.empty()) {
       const size_t shown = std::min<size_t>(titles.size(), 3);
       say(T_("calendar_not_added_proposed", "The agent proposed"), "ur-sc-detail");
       for (size_t i = 0; i < shown; ++i) say(Shown(titles[i]), "ur-sc-body");
@@ -619,6 +637,17 @@ class ToolPart : public FoldingPart {
     found_.push_back(&row);
   }
 
+  // A job that waits or runs in the background. The run itself goes on without it.
+  void ShowJob() {
+    const bool runs = tool_.state == urnet::SidecarThreadToolQueued ||
+                      tool_.state == urnet::SidecarThreadToolBackground;
+    const ThreadLinks::Job job = runs && !tool_.job_id.empty() && links_.job
+                                     ? links_.job(tool_.job_id)
+                                     : ThreadLinks::Job{};
+    stopping_.set_visible(job.stopping);
+    stopJob_->set_visible(!job.stopping && job.stop);
+  }
+
   // The whole of an output that was cut, on a page of its own.
   void ShowAll() {
     const bool more =
@@ -641,8 +670,11 @@ class ToolPart : public FoldingPart {
   Gtk::Label summary_;
   Gtk::Box state_{Gtk::Orientation::HORIZONTAL, 0};
   std::string stateId_ = "none yet";
+  Gtk::Label stopping_;
+  Gtk::Button* stopJob_ = nullptr;
   Gtk::Box mail_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Box notAdded_{Gtk::Orientation::VERTICAL, 2};
+  std::string offer_;  // whose cards stand in it
   Gtk::Label inbox_;
   Gtk::Label letter_;
   Gtk::Label* line_ = nullptr;
@@ -698,7 +730,11 @@ std::string LineWords(const urnet::SidecarThreadLineView& line) {
     return Format(T_("bot_run_retrying", "Trying again: {0} of {1}"), line.first, line.second);
   }
   if (what == urnet::SidecarThreadLineSpawned) {
-    return Format(T_("bot_run_spawned", "Started {}"), InSentence(line.text));
+    // where it runs, if that is elsewhere
+    return line.detail.empty()
+               ? Format(T_("bot_run_spawned", "Started {}"), InSentence(line.text))
+               : Format(T_("bot_run_spawned_on", "Started {0} on {1}"), InSentence(line.text),
+                        InSentence(Shown(line.detail)));
   }
   if (what == urnet::SidecarThreadLineExited) {
     return Format(T_("bot_run_exited", "{} finished"), InSentence(line.text));
@@ -825,6 +861,9 @@ class SaidPart : public RowPart {
                                                                     "this device’s check")
                                 : approval.state == "approved" ? T_("bot_run_approved", "Approved")
                                 : approval.state == "denied"   ? T_("bot_run_denied", "Denied")
+                                : approval.state.empty() && approval.answer_unsent
+                                    ? T_("bot_run_approval_unsent",
+                                         "You answered, but your answer hasn’t been sent yet")
                                 : approval.state.empty()
                                     ? T_("bot_run_approval_title", "Approval needed")
                                     : T_("bot_run_approval_closed", "No longer waiting");

@@ -112,6 +112,9 @@ class WaitingScreen : public ControllerScreen<Controller, Snapshot> {
         code_(T_("recovery_code", "Recovery code"), LineField::Kind::Secret) {
     LeadsIntoNetwork();
     column().AddBlock(read_);
+    refused_ = column().AddNote(
+        T_("device_key_refused",
+           "This key no longer lets devices in. Somebody has to approve this device."));
     line_ = MakeParagraph({});
     column().AddBlock(*line_);
     column().AddCard(setUp_);
@@ -171,6 +174,7 @@ class WaitingScreen : public ControllerScreen<Controller, Snapshot> {
     if (!snapshot || (now_ && now_->codes_used != snapshot->codes_used)) code_.Clear();
     now_ = snapshot ? std::optional(*snapshot) : std::nullopt;
     drawn_ = true;
+    refused_->set_visible(now_ && now_->key_refused);
     DrawNow();
     LeaveOnceIn();
   }
@@ -357,6 +361,7 @@ class WaitingScreen : public ControllerScreen<Controller, Snapshot> {
   sigc::connection online_;
 
   HeadRead read_;
+  Gtk::Label* refused_ = nullptr;
   Gtk::Label* line_ = nullptr;
   KeyedGroup setUp_;
   Gtk::Label* where_ = nullptr;

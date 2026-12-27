@@ -754,6 +754,11 @@ std::string ClockText(int64_t atMillis) {
   return InOwnDigits(time);
 }
 
+std::string PlanRetryWords(const std::string& company, int64_t atMillis) {
+  return Format(T_("plans_retry_at", "We’ll ask {0} again at {1}."),
+                InSentence(SanitizeExternalDisplayText(company)), ClockText(atMillis));
+}
+
 std::string CountText(int64_t count) {
   gchar* text = g_strdup_printf("%'" G_GINT64_FORMAT, count);
   const std::string grouped = text;

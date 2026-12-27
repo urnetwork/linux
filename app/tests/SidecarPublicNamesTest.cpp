@@ -109,6 +109,10 @@ UR_TEST(SidecarPublicNames_AnOwnDomainSaysWhatFollowsBeforePublish) {
   const std::string domains = wiring::FunctionBody(page, "void ShowDomains(");
   UR_EXPECT_TRUE(wiring::Before(domains, "urnet::SidecarPublishNameDomainsNone", "OpenDomains()"));
   UR_EXPECT_TRUE(wiring::Contains(domains, "urnet::SidecarPublishNameDomainsRole"));
+  // where this app holds no sign-in to the account, Retry would never help
+  UR_EXPECT_TRUE(wiring::Contains(domains, "urnet::SidecarPublishNameDomainsSignIn"));
+  const std::string signs = wiring::FunctionBody(page, "void SignInForDomains(");
+  UR_EXPECT_TRUE(wiring::Contains(signs, "if (kept && alive.lock()) Act("));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "void OpenDomains("),
                                   "context().open(Route{kTeamDomains})"));
 }
@@ -155,4 +159,22 @@ UR_TEST(SidecarPublicNames_ANameWithoutAnEndSaysSo) {
   UR_EXPECT_TRUE(wiring::Before(state, "if (name.until_ended)", "\"bot_thr_until\""));
   UR_EXPECT_TRUE(wiring::Before(page, "lengths[at] == urnet::SidecarPublishNameUntilEndedMillis",
                                 "bot::GoAppLengthWords(lengths[at])"));
+}
+
+// A name that waits after a restart may do so for days: it says what for, and has no time, no
+// address to copy and no way to open it. An id that is new to the app is `failed`.
+UR_TEST(SidecarPublicNames_AWaitingNameSaysWhatItWaitsFor) {
+  const std::string page = Page();
+  const std::string words = wiring::FunctionBody(page, "std::string WaitingText(");
+  for (const char* key : {"network", "port_closed", "changed", "plan", "rules", "taken"}) {
+    UR_EXPECT_TRUE(wiring::Contains(words, std::string("\"publish_name_waiting_") + key + "\""));
+  }
+  UR_EXPECT_TRUE(wiring::Contains(words, "return T_(\"publish_name_waiting_failed\","));
+  UR_EXPECT_FALSE(wiring::Contains(words, "SidecarPublishNameWaitsFailed"));
+  const std::string state = wiring::FunctionBody(page, "std::string StateText(");
+  // a limit of the plan is said as such, as it is for a name that ended
+  UR_EXPECT_TRUE(wiring::Before(state, "if (name.limit) return LimitText(name.limit);",
+                                "WaitingText(name.waits_id)"));
+  UR_EXPECT_TRUE(
+      wiring::Before(state, "urnet::SidecarPublishNameStateWaiting", "WaitingText(name.waits_id)"));
 }

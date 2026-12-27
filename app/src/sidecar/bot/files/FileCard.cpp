@@ -146,10 +146,14 @@ FileCard::FileCard(const urnet::FileEditorCard& card, bool reads, bool shown, co
                          FileChangedWords(card)}));
   if (!card.read_only.empty()) {
     note(*rest,
-         JoinFacts({T_("bot_file_cant_edit", "Can’t be edited here yet"), Shown(card.read_only)}));
+         JoinFacts({T_("bot_file_cant_edit", "Can’t be edited here"), Shown(card.read_only)}));
   }
   if (!ValuesOf(card.draft_ids).empty())
     note(*rest, T_("bot_file_draft", "You have unsaved changes"));
+  // the person's own editor has it open
+  if (!card.open_in.empty())
+    note(*rest, Format(T_("bot_file_open_in", "Open in {0} on {1}"),
+                       InSentence(Shown(card.open_in)), InSentence(Shown(card.open_on))));
 
   Gtk::Button* lines = nullptr;
   if (!card.preview.empty()) {

@@ -9,6 +9,7 @@
 #include <optional>
 #include <utility>
 
+#include "sidecar/bot/files/DocumentView.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -38,6 +39,11 @@ class FileEditor {
   void start() const {
     held_->started = true;
     controller_.start();
+    // before a file is opened: copies for other apps are made there
+    if (!held_->asked) {
+      const std::string folder = ElsewhereFolder();
+      if (!folder.empty()) controller_.setElsewhereFolder(folder);
+    }
     if (!std::exchange(held_->asked, true) && first_) first_(controller_);
   }
   void stop() const {

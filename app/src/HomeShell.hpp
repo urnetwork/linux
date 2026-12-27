@@ -74,6 +74,10 @@ class HomeShell : public Gtk::Box {
   // ---- window-level chrome ------------------------------------------------
   // The standing "this session carries no traffic" notice; empty hides it.
   void SetModeNotice(const Glib::ustring& message);
+  // That this computer's clock is wrong, over every page: a press opens its settings.
+  // Empty hides it.
+  void SetClockLine(const Glib::ustring& message, bool opensSettings);
+  std::function<void()> on_clock_open;
   kit::Snackbar& snackbar() { return snackbar_; }
 
   // ---- the status strip ---------------------------------------------------
@@ -122,6 +126,9 @@ class HomeShell : public Gtk::Box {
   Gtk::Overlay contentOverlay_;  // stack + snackbar overlay
   Gtk::Box contentColumn_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Label modeNotice_;
+  Gtk::Box clockLine_{Gtk::Orientation::HORIZONTAL, 8};
+  Gtk::Label clockWords_;
+  Gtk::Button* clockOpen_ = nullptr;
   Gtk::Stack stack_;
   std::vector<std::pair<std::string, Gtk::Widget*>> pages_;  // as SetPage was given them
   std::string currentTag_ = "connect";

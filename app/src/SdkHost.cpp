@@ -37,6 +37,7 @@
 #include "DnsMirror.hpp"
 #include "DnsSettingsEqual.hpp"
 #include "ExitLocationEdit.hpp"
+#include "ExternalLaunch.hpp"
 #include "I18n.hpp"
 #include "LocationSelection.hpp"
 #include "LogText.hpp"
@@ -522,28 +523,9 @@ logupload::PassedLogFiles OpenGuiLogFiles() {
   return files;
 }
 
-static_assert(std::string_view(auth_logout::kSessionRevoked) ==
-                  std::string_view(urnet::AuthLogoutCauseSessionRevoked),
-              "the sign-in page's notice reads the sdk's session-revoked cause");
-static_assert(std::string_view(auth_logout::kNetworkDeleted) ==
-                  std::string_view(urnet::AuthLogoutCauseNetworkDeleted),
-              "the sign-in page's notice reads the sdk's network-deleted cause");
-
 static_assert(std::string_view(session_limit::kRefusalCode) ==
                   std::string_view(urnet::SessionErrorCodeLimitReached),
               "the sign-in screens read the sdk's session cap refusal");
-
-// Device::getAuthLogoutCause through a handle the caller does not own: a device
-// listener runs on an sdk thread, where device_ is not its to read, and the
-// DeviceRemote it was added on is not shared. A handle released meanwhile
-// answers "" (the sdk never reuses one).
-std::string DeviceAuthLogoutCause(uint64_t device) {
-  char* cause = urnet_device_get_auth_logout_cause(device);
-  if (cause == nullptr) return std::string();
-  std::string out(cause);
-  urnet_free_string(cause);
-  return out;
-}
 
 }  // namespace
 
@@ -877,86 +859,6 @@ void SdkHost::AdoptSpaceApiLocked() {
   // emails are placed in the reader's day and written in their language
   // (server controller/mail_context.go).
   api_->setMailLocale(LocalTimeZoneId(), DeviceLanguages());
-  // ...and the Api's own sign-out is followed. The sdk clears the account
-  // credential the server rejects (a confirmed 401), or the one this app
-  // signed out from the account's Sessions list, and says so on the Api it
-  // was rejected on. That is the sign-out the device's listener reports for
-  // the client credential (BindRemoteDeviceLocked), so it goes to the same
-  // handler, which marshals and runs Logout(). The device listener alone
-  // missed it: this Api carries its own credential, and without a tunnel
-  // there is no device to report anything. Logout's own setByJwt("") does not
-  // fire it. A new subscription goes with every new Api, so a rejection on a
-  // replaced one cannot sign the next account out.
-  //
-  // The listener reads why (Api.getAuthLogoutCause, set before the listeners
-  // run) on the sdk thread it runs on, before anything is posted, through a
-  // handle of its own on this Api: api_ is mutex_'s.
-  apiLogoutSub_.reset();
-  auto api = std::make_shared<urnet::Api>(networkSpace_->getApi());
-  apiLogoutSub_.emplace(api_->addAuthLogoutListener([this, api] {
-    // an sdk thread: read, then marshal only (MainWindow's handler posts Logout)
-    ReportAuthLogout(api->getAuthLogoutCause());
-  }));
-  // The server can refuse the account's credential while this device's client
-  // stays signed in: when the client is not of that sign-in's session, the sdk
-  // clears only the account's credential and says the account's sign-in is
-  // needed instead of signing out (REVOKE-FINAL.md §10). It is reported with
-  // the sign-in it was heard in, as a sign-out is, and with its cause
-  // (Api.getAccountSignInRequiredCause, set before the listeners run), read
-  // the same way through the same handle of its own; the window decides what
-  // follows and what its notice says (MainWindow::OnAccountSignInRequired).
-  // Replaced with every Api, so a replaced one's report cannot reach the next
-  // account.
-  apiAccountSignInSub_.reset();
-  apiAccountSignInSub_.emplace(api_->addAccountSignInRequiredListener([this, api] {
-    // an sdk thread: read, then marshal only. The sdk has taken the account's
-    // credential out of the stored sign-in, so that is read again first, off
-    // the main loop (StoredSignIn), and the window told once it is published;
-    // the report keeps the sign-in it was heard in.
-    const auth_logout::Report report = authLogouts_.Hear(api->getAccountSignInRequiredCause());
-    ReadStoredSignInOffMain([this, report] {
-      if (onAccountSignInRequired_) onAccountSignInRequired_(report);
-    });
-  }));
-}
-
-void SdkHost::ReportKeptAccountSignInNotice() {
-  // api_ is mutex_'s: read on the command queue, never on the main loop, and
-  // heard in the sign-in it was read in
-  auto report = std::make_shared<std::optional<auth_logout::Report>>();
-  RunCommand(
-      ConnectCommandQueue::Kind::Device,
-      [this, report] {
-        std::string cause;
-        {
-          std::scoped_lock lock(mutex_);
-          if (!api_ || !api_->hasAccountSignInNotice()) return;
-          cause = api_->getAccountSignInRequiredCause();
-        }
-        *report = authLogouts_.Hear(std::move(cause));
-      },
-      [this, report] {
-        if (*report && onAccountSignInRequired_) onAccountSignInRequired_(**report);
-      });
-}
-
-void SdkHost::DismissAccountSignInNotice() {
-  // The sdk writes the dismissal into the stored sign-in, under its auth lock
-  // and through its sync to disk (StoredSignIn), and api_ is mutex_'s: on the
-  // command queue. A sign-out, a sign-in or another space meanwhile ended the
-  // notice already, and the next one is not this one to dismiss.
-  const uint64_t authEpoch = signInEpoch_.load();
-  RunCommand(ConnectCommandQueue::Kind::Device, [this, authEpoch] {
-    std::scoped_lock lock(mutex_);
-    if (!AuthEpochCurrent(authEpoch) || !api_) return;
-    api_->dismissAccountSignInNotice();
-  });
-}
-
-void SdkHost::ReportAuthLogout(std::string cause) {
-  // the sign-in it was heard in goes with it: a second listener's report of
-  // the same rejection, or one that lands after a sign-out, signs nothing out
-  if (onAuthInvalid_) onAuthInvalid_(authLogouts_.Hear(std::move(cause)));
 }
 
 std::string SdkHost::SdkVersion() { return urnet::version(); }
@@ -1011,9 +913,7 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     // writes the stored sign-in yet, and the space just made read the same
     // file here. Every later read is off the main loop.
     const StoredSignIn launch = ReadStoredSignInNow();
-    // a launch signed in (IsLoggedIn) is a sign-in the server can reject
     hasClientJwt_.store(!launch.byClientJwt.empty());
-    if (hasClientJwt_.load()) authLogouts_.SignedIn();
     // the SDK's client event queue over this network space: it persists,
     // batches and sends the product events (ClientEvents.hpp)
     events_ = std::make_unique<ClientEventQueue>(networkSpace_->handle(), UR_APP_VERSION,
@@ -1043,6 +943,8 @@ bool SdkHost::Initialize(const std::string& storageDir, const std::string& logDi
     // It is this device's client, and the account's sign-in only where an older
     // version stored it: the account's pages ask for one (AccountSignIn.hpp).
     networkSpace_->restoreApiAuthorization();
+    // the sidecar's host, which reads that sign-in from the Api
+    StartDesktopLocked();
     // sign-up name availability rides the SDK's shared view controller (the
     // apple CreateNetworkViewModel binds the same one)
     OpenNetworkNameVcLocked();
@@ -1360,49 +1262,33 @@ std::string SidecarHelperDirectory() {
   return g_file_test(directory.c_str(), G_FILE_TEST_IS_DIR) ? directory : std::string();
 }
 
-urnet::SidecarDaemon OpenDaemon(const urnet::Api& api, const urnet::LocalState& local) {
-  urnet::SidecarDaemonSettings settings;
-  if (const auto defaults = urnet::defaultSidecarDaemonSettings()) settings = *defaults;
-  // Burner, Bot and Storage run in this process: the app starts no `ur` (sidecar
-  // owner decisions 1226 and 1227)
-  settings.in_app = true;
-  if (const std::string helpers = SidecarHelperDirectory(); !helpers.empty()) {
-    settings.helper_directory = helpers;
-  }
-  // no presence signer: on Linux the daemon's own authenticator holds the key
-  return api.openSidecarDaemon(local, {}, settings);
-}
-
 }  // namespace
 
-urnet::SidecarDaemon SdkHost::OpenSidecarDaemon(uint64_t epoch) {
-  urnet::Api api;
-  urnet::LocalState local;
-  {
-    std::scoped_lock lock(mutex_);
-    if (!AuthEpochCurrent(epoch) || !IsLoggedIn() || !networkSpace_ || !asyncLocalState_) return {};
-    api = networkSpace_->getApi();
-    local = asyncLocalState_->getLocalState();
+void SdkHost::StartDesktopLocked() {
+  if (desktop_) return;
+  // Burner, Bot and Storage run in this process: the app starts no `ur` (sidecar
+  // owner decisions 1226 and 1227)
+  urnet::SidecarDesktopHostSettings settings;
+  if (const auto defaults = urnet::defaultSidecarDesktopHostSettings()) settings = *defaults;
+  if (const std::string helpers = SidecarHelperDirectory(); !helpers.empty()) {
+    if (!settings.daemon) settings.daemon = urnet::SidecarDaemonSettings{};
+    settings.daemon->in_app = true;
+    settings.daemon->helper_directory = helpers;
   }
-  return OpenDaemon(api, local);
-}
-
-urnet::SidecarDaemon SdkHost::OpenSignedOutSidecarDaemon() {
-  urnet::Api api;
-  urnet::LocalState local;
-  {
-    std::scoped_lock lock(mutex_);
-    if (IsLoggedIn() || !networkSpace_ || !asyncLocalState_) return {};
-    api = networkSpace_->getApi();
-    local = asyncLocalState_->getLocalState();
-  }
-  return OpenDaemon(api, local);
-}
-
-void SdkHost::GiveDeviceToSidecar(const urnet::Sidecar& sidecar) {
-  // a connect holds the lock through its rpc, and gives the device as it settles
-  std::unique_lock lock(mutex_, std::try_to_lock);
-  if (lock && device_) sidecar.setForwardingDevice(*device_);
+#ifdef UR_DEVELOPER_SHELL
+  settings.developer_switch_allowed = true;
+#endif
+  // no presence signer: on Linux the daemon's own authenticator holds the key
+  auto host = std::make_shared<urnet::SidecarDesktopHost>(urnet::newSidecarDesktopHost(settings, {}));
+  if (!*host) return;
+  // The page of a sign-in that ur runs, on one of the sdk's threads. Without it no service,
+  // cloud or plan can be connected.
+  host->setPageOpener(
+      [](const std::string& url) { return !url.empty() && ext_launch::OpenSignInPage(url); });
+  // the notices come in the person's language
+  host->setLocale(ClientEventLocale());
+  host->setNetworkSpace(*networkSpace_);
+  desktop_ = std::move(host);
 }
 
 urnet::Api SdkHost::ApiFor(uint64_t epoch) {
@@ -2435,12 +2321,8 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
             // the new space's stored credential is the answer, not a sign-out made
             // in another space
             signedOut_.store(!loggedIn);
-            // ...and a report from the replaced space signs nothing out
-            if (loggedIn) {
-              authLogouts_.SignedIn();
-            } else {
-              authLogouts_.SignedOut();
-            }
+            // the sidecar's host follows the new space, and hears nothing of the old one's any more
+            if (desktop_) desktop_->setNetworkSpace(*networkSpace_);
             ok = true;
           } catch (const std::exception& e) {
             std::fprintf(stderr, "[sdk] switch network space to '%s' failed: %s\n",
@@ -2466,9 +2348,6 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
         // always LoggedOut — a fresh server has no jwt — and saying so is the
         // point: the old session is genuinely gone.
         if (onAuth_) onAuth_(loggedIn, authEpoch);
-        // ...and its account sign-in notice, kept in its storage, in its
-        // sign-in
-        ReportKeptAccountSignInNotice();
         EmitDrawerEvent(DrawerEvent::DeviceLifecycle);
         // stop_tunnel retired the old server's provider-only device with the
         // rest; a space this device is already signed in to provides again on
@@ -4378,6 +4257,12 @@ void SdkHost::AuthNetworkClientWithLocale(const urnet::AuthNetworkClientArgs& ar
 }
 
 void SdkHost::HandleDeepLink(const std::string& url) {
+  // the way back from a cloud's own console, before all else. It is a secret of a few
+  // minutes: it goes to the sidecar alone, and into no log
+  if (url.rfind("ur://cloud", 0) == 0) {
+    if (onCloudLink_) onCloudLink_(url);
+    return;
+  }
   if (url.rfind("urnetwork://onboarding/", 0) == 0) {
     if (onOnboardingLink_) onOnboardingLink_(url);
     return;
@@ -4681,7 +4566,6 @@ void SdkHost::FinishNetworkClientRegistration(const std::string& byClientJwt,
         authAttemptSinceLogout_ = false;
         hasClientJwt_.store(true);
         signedOut_.store(false);
-        authLogouts_.SignedIn();
         *answer = AuthResult{true, false, ""};
         published = true;
       }
@@ -5218,6 +5102,8 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
     const uint64_t rpcGeneration = ++rpcSessionGeneration_;
     device_->setRpcServer(session.client_pem, session.server_cert_pem, session.host_port);
     rpcHostPort_ = session.host_port;
+    // it forwards for the sidecar
+    if (desktop_) desktop_->setDevice(*device_);
     // WHICH daemon connection this device belongs to. The daemon's DeviceLocal
     // — the only thing on the other end of the rpc we just pinned — dies with
     // the daemon process, so a control session that has been rebuilt since
@@ -5256,20 +5142,6 @@ TunnelStartResult SdkHost::BindRemoteDeviceLocked(const std::string& clientJwt,
           RememberSyncedSessionLocked();
         });
       });
-    }));
-
-    // The jwt refresh (which runs immediately at device creation) tells us
-    // when the stored client no longer exists on the server. Only marshal from
-    // the callback: it runs on an sdk thread, and Logout() clears subs_ --
-    // which would destroy the sub whose callback is running. Its cause
-    // (Device.getAuthLogoutCause, set before the listeners run) is read there
-    // first, through the handle the listener was added on: device_ is mutex_'s.
-    // The device signs out because the Api it is bound to did, so the Api's
-    // listener has reported the same rejection already; ReportAuthLogout's
-    // sign-in makes that one sign-out.
-    const uint64_t deviceHandle = device_->handle();
-    subs_.push_back(device_->addAuthLogoutListener([this, deviceHandle] {
-      ReportAuthLogout(DeviceAuthLogoutCause(deviceHandle));
     }));
 
     // A jwt refresh hands the stored jwt to the balance store's Pro decision
@@ -5821,6 +5693,8 @@ void SdkHost::OpenManageDevices(bool forSignIn, ManageDevicesHandler handler) {
     std::scoped_lock lock(manageDevicesMutex_);
     manageDevicesHandler_ = std::make_shared<ManageDevicesHandler>(std::move(handler));
     manageDevicesForSignIn_ = forSignIn;
+    manageDevicesQuery_.clear();
+    manageDevicesFilterId_.clear();
   }
   RunCommand(ConnectCommandQueue::Kind::Device, [this, generation] {
     std::scoped_lock lock(mutex_);
@@ -5899,6 +5773,8 @@ void SdkHost::StartManageDevicesLocked(uint64_t generation) {
         if (generation != manageDevicesGeneration_.load()) return;
         (*handler)(ManageDevicesUpdate{std::move(*snapshot), canManage});
       });
+  if (!manageDevicesQuery_.empty()) manageDevicesVc_.setSearch(manageDevicesQuery_);
+  if (!manageDevicesFilterId_.empty()) manageDevicesVc_.setFilter(manageDevicesFilterId_);
   // loads the list; its first snapshot (loading) reaches the sheet from here
   manageDevicesVc_.start();
 }
@@ -5941,6 +5817,28 @@ void SdkHost::RemoveManagedDevice(const std::string& clientId) {
   if (!manageDevicesVc_) return;
   g_message("sdkhost: the device list removes a device");
   manageDevicesVc_.removeDevice(clientId);
+}
+
+void SdkHost::SearchManagedDevices(const std::string& query) {
+  std::scoped_lock lock(manageDevicesMutex_);
+  manageDevicesQuery_ = query;
+  if (manageDevicesVc_) manageDevicesVc_.setSearch(query);
+}
+
+void SdkHost::FilterManagedDevices(const std::string& filterId) {
+  std::scoped_lock lock(manageDevicesMutex_);
+  manageDevicesFilterId_ = filterId;
+  if (manageDevicesVc_) manageDevicesVc_.setFilter(filterId);
+}
+
+void SdkHost::LoadMoreManagedDevices() {
+  std::scoped_lock lock(manageDevicesMutex_);
+  if (manageDevicesVc_) manageDevicesVc_.loadMore();
+}
+
+void SdkHost::LoadEarlierManagedDevices() {
+  std::scoped_lock lock(manageDevicesMutex_);
+  if (manageDevicesVc_) manageDevicesVc_.loadBefore();
 }
 
 void SdkHost::CloseManageDevices() {
@@ -8113,6 +8011,10 @@ int64_t SdkHost::ConnectedPeerCount() {
   });
 }
 
+bool SdkHost::PeersListOff() {
+  return ReadOnMain<bool>("PeersListOff", [&] { return peerVc_ && peerVc_->getListOff(); });
+}
+
 // ---- post quantum identity (PQI) --------------------------------------------
 
 std::optional<urnet::PostQuantumIdentityRowList> SdkHost::ProviderIdentityRows() {
@@ -10167,6 +10069,7 @@ void SdkHost::TeardownDeviceLocked() {
   if (device_) {
     if (const auto claim = FleetClaim()) claim->clearDevice();
   }
+  if (device_ && desktop_) desktop_->setDevice(urnet::Device());
   if (device_) { device_->close(); device_.reset(); }
   provideHasNetworkKey_.store(false);
   // with no device the split screens are the stored rules' again, read anew
@@ -10232,8 +10135,16 @@ void SdkHost::ShutdownOffMainLoop(std::function<void()> done) {
 
 void SdkHost::EndSidecar(std::function<void()> done) {
   if (sidecarEnder_.joinable()) return;
-  sidecarEnder_ = std::thread([done = std::move(done)] {
+  sidecarEnder_ = std::thread([desktop = desktop_, done = std::move(done)] {
     try {
+      // the host first, which lets go of what runs here
+      if (desktop) {
+        const auto told = std::make_shared<std::promise<void>>();
+        desktop->close([told](std::optional<urnet::SidecarResult>, std::optional<std::string>) {
+          told->set_value();
+        });
+        told->get_future().wait_for(std::chrono::seconds(2));
+      }
       if (!urnet::closeSidecarInApp(urnet::SidecarInAppCloseMillis)) {
         g_warning("sdkhost: the sidecar did not end in time; the end of the process ends it");
       }
@@ -10273,16 +10184,6 @@ urnet::DeviceRemote* SdkHost::LockedDevice(std::unique_lock<std::mutex>& lock) {
   return &*device_;
 }
 
-bool SdkHost::LogoutIfStill(const auth_logout::Report& signIn) {
-  if (!authLogouts_.SignsOut(signIn)) {
-    g_message("sdkhost: sign-out for a sign-in that has ended (%s): nothing to do",
-              signIn.cause.c_str());
-    return false;
-  }
-  Logout();
-  return true;
-}
-
 // See the contract in the header. On the main loop it ends the session for
 // the app at once: a second sign-out is refused, the row click still settling
 // is dropped, no connect is admitted (apple 5c174fda), and the app reads
@@ -10310,16 +10211,19 @@ void SdkHost::Logout() {
   {
     std::scoped_lock authLock(authStateMutex_);
     if (signedOut_.load() && !authAttemptSinceLogout_) {
+      // what asked for it has its answer, at once or as the one under way ends
+      if (desktop_ && !commands_.SigningOut()) desktop_->signedOut();
       return;
     }
     signedOut_.store(true);
     authAttemptSinceLogout_ = false;
     authEpoch = signInEpoch_.fetch_add(1) + 1;
-    authLogouts_.SignedOut();
     // the main loop's reads of the stored sign-in answer none from here, and
     // no read made before the wipe shows (StoredSignIn)
     HoldStoredSignIn();
   }
+  // the sidecar closes at once, and stays closed until somebody signs in
+  if (desktop_) desktop_->beginSignOut();
   // The tray menu's network rows go with the account. Their own lock, never
   // mutex_, so this does not wait on a command.
   CloseNetworkMenu();
@@ -10342,8 +10246,6 @@ void SdkHost::Logout() {
   // with the device, when LogoutNow has run: the next sign-in's commands
   // carry the new generation and are never blocked by it.
   commands_.BeginSignOut();
-  // ...and a sign-out the sdk reports for it from here signs nothing out
-  // again (AuthLogout.hpp)
   RunCommand(
       ConnectCommandQueue::Kind::Disconnect, [this] { LogoutNow(); },
       [this] {
@@ -10493,6 +10395,7 @@ void SdkHost::LogoutNow() {
   // and the credential the api attaches to its calls, which the next sign-in's
   // own calls would otherwise carry until it installs its own
   if (api_) api_->setByJwt("");
+  if (desktop_) desktop_->signedOut();
   if (events_) events_->NewSession();  // the next sign-in is a new session
   TeardownDeviceLocked();
   // The daemon as Quit stops it (Shutdown), owed until it has (SignOut.hpp). A

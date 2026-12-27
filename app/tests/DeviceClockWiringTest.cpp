@@ -257,3 +257,13 @@ UR_TEST(DeviceClockWiring_EveryTextIsTheCatalogs) {
     UR_EXPECT_TRUE(catalogs >= 30);
   }
 }
+
+// The line over the tabs says it wherever the Connect page, which has its own, is not in
+// sight; the sidecar's measure stands in where the tunnel has none.
+UR_TEST(DeviceClockWiring_TheLineOverTheTabsIsSaidOnce) {
+  const std::string window = Source("MainWindow.cpp");
+  const std::string line = Body(window, "void MainWindow::ShowClockLine(");
+  UR_EXPECT_TRUE(Has(line, "notice.Shows() && shell_->CurrentTag() == \"connect\""));
+  UR_EXPECT_TRUE(Has(line, "sidecarClockAhead_"));
+  UR_EXPECT_TRUE(Has(Body(window, "void MainWindow::PushDeviceClock("), "ShowClockLine();"));
+}

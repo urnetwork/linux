@@ -118,6 +118,35 @@ UR_TEST(ManageDevicesWiring_TheHostOpensTheListOnTheRightThing) {
        "StartManageDevicesLocked(generation);"}));
 }
 
+// The search and the filter are the list's own, and stay with one that is opened again.
+UR_TEST(ManageDevicesWiring_TheSearchAndThePagesAreTheSdks) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(ManageDevicesInOrder(
+      wiring::FunctionBody(host, "void SdkHost::StartManageDevicesLocked(uint64_t generation) {"),
+      {"manageDevicesVc_.setSearch(manageDevicesQuery_);",
+       "manageDevicesVc_.setFilter(manageDevicesFilterId_);", "manageDevicesVc_.start();"}));
+  const std::string sheet = wiring::ReadCode("ManageDevicesSheet.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "host_.SearchManagedDevices(search_->get_text().raw());"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(sheet, "void ManageDevicesSheet::LoadNear() {"),
+      "host_.LoadMoreManagedDevices();"));
+}
+
+// With more devices than the platform lists live nobody is said to be offline: each place that
+// shows the others says why and leads to the devices.
+UR_TEST(ManageDevicesWiring_APeersListThatIsOffIsNeverACountOfNone) {
+  const std::string connect = wiring::ReadCode("ConnectPage.cpp");
+  const std::string line = wiring::FunctionBody(connect, "void ConnectPage::ApplyPeerCount() {");
+  UR_EXPECT_TRUE(wiring::Before(line, "} else if (peersOff_) {", "network_peer_count"));
+  const std::string list = wiring::FunctionBody(connect, "void ConnectPage::ApplyPeersList() {");
+  UR_EXPECT_TRUE(wiring::Before(list, "if (peersOff_) {", "network_peer_count"));
+  for (const char* page : {"ConnectPage.cpp", "NetworkPage.cpp", "LocationsSheet.cpp"}) {
+    const std::string code = wiring::ReadCode(page);
+    UR_EXPECT_TRUE(wiring::Contains(code, "host_.PeersListOff()"));
+    UR_EXPECT_TRUE(wiring::Contains(code, "MakePeersListOff("));
+  }
+}
+
 // A sign-in the client limit refused is kept for its list, offered to the
 // window from whichever screen signed in, ended by one that goes through and by
 // a sign-out, and run again, with its own token and epoch, by the list's retry.

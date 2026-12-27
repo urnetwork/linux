@@ -8,6 +8,7 @@
 #include "LocationFeed.hpp"
 #include "LocationSelection.hpp"
 #include "PaneKit.hpp"
+#include "PeersListOff.hpp"
 #include "ThemeHost.hpp"
 #include "Ui.hpp"
 
@@ -193,7 +194,9 @@ bool LocationsSheet::Shows(const urnet::ConnectLocation& location) const {
 void LocationsSheet::Refresh() { RebuildSections(); }
 
 void LocationsSheet::OnPeersEvent() {
-  if (SamePeerFeed(host_.ConnectedProvidePeers(), drawnPeers_)) return;
+  if (host_.PeersListOff() == drawnPeersOff_ &&
+      SamePeerFeed(host_.ConnectedProvidePeers(), drawnPeers_))
+    return;
   RebuildSections();
 }
 
@@ -313,7 +316,15 @@ void LocationsSheet::RebuildSections() {
   drawnPeers_ = host_.ConnectedProvidePeers();
   const auto& peers = drawnPeers_;
   const int peerCount = peers ? static_cast<int>(peers->size()) : 0;
-  if (0 < peerCount) {
+  drawnPeersOff_ = host_.PeersListOff();
+  if (drawnPeersOff_ && !searching) {
+    sectionsBox_.append(*MakeCaption(T_("network_peers", "Network peers")));
+    sectionsBox_.append(*MakePeersListOff([this] {
+      // both are modal: the devices come in this sheet's place
+      set_visible(false);
+      if (on_open_manage_devices) on_open_manage_devices();
+    }));
+  } else if (0 < peerCount) {
     auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
     for (const auto& peer : *peers) {
       if (!Shows(PeerConnectLocation<urnet::ConnectLocation>(peer))) continue;

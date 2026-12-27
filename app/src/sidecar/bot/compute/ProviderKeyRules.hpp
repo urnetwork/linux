@@ -4,21 +4,11 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
-#include <algorithm>
 #include <cstdint>
 #include <string>
 #include <string_view>
-#include <vector>
 
 namespace urnw::sidecar::bot {
-
-// How many of a key's notices ask for the person, and not only tell of something.
-inline int64_t AsksOfPerson(const std::vector<std::string>& notices) {
-  return std::count_if(notices.begin(), notices.end(), [](const std::string& notice) {
-    return notice == "type_again" || notice == "refused" || notice == "choices" ||
-           notice == "former";
-  });
-}
 
 // What makes a step's sheet another one: its fields and what is typed in them stay while this
 // does. A text that the person says yes to is a new one with every change of it.

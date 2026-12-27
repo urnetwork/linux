@@ -15,8 +15,8 @@ Keywords=VPN;URnetwork;proxy;privacy;
 StartupNotify=true
 StartupWMClass=com.bringyour.network
 # Register the urnetwork:// scheme so OAuth/SSO callbacks and wallet deep
-# links route back to the app. Shipped as a plain dpkg file so the
+# links route back to the app, and ur:// for the way back from a cloud's console. Shipped as a plain dpkg file so the
 # desktop-file-utils dpkg trigger refreshes mimeinfo.cache automatically
 # (Debian Policy 9.6); the tarball's install.sh has to run
 # update-desktop-database itself (APPIMAGE.md section 5 callout).
-MimeType=x-scheme-handler/urnetwork;
+MimeType=x-scheme-handler/urnetwork;x-scheme-handler/ur;

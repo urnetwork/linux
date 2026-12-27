@@ -287,8 +287,9 @@ UR_TEST(BittensorKeyWiring_SignOutAndDeleteAccountWarn) {
   UR_EXPECT_TRUE(Contains(FunctionBody(account, "void AccountPage::SignOut()"),
                           "if (!on_sign_out || !on_sign_out()) host_.Logout();"));
   const std::string deletion = FunctionBody(account, "void AccountPage::ShowDeleteAccountSheet()");
-  UR_EXPECT_TRUE(Before(deletion, "BittensorKeyForgetNetwork(deleteSheet_->DeletedNetworkId(), nullptr);",
-                        "host_.LogoutIfStill(signIn);"));
+  // the sdk's host says that the network is gone, whichever page deleted it
+  UR_EXPECT_TRUE(Contains(FunctionBody(ReadCode("MainWindow.cpp"), "void MainWindow::ApplySignInSaid() {"),
+                          "BittensorKeyForgetNetwork(said.deletedNetworkId, nullptr);"));
   UR_EXPECT_TRUE(Contains(deletion, "deleteSheet_->Open(needsBackup);"));
   UR_EXPECT_TRUE(Contains(account, "T_(\"bittensor_key_delete_account_message_2\""));
   const std::string sessions = ReadCode("SessionsPage.cpp");

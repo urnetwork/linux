@@ -199,8 +199,8 @@ void GoAppPage::DrawNow() {
   build_.Show(shown);
   buildBox_.get_ancestor(GTK_TYPE_LIST_BOX_ROW)->set_visible(build_.get_visible());
   runOn_.Show(shown.can_run_on ? std::vector<std::string>{"run-on"} : std::vector<std::string>{},
-              [this](Row& row, size_t) {
-                row.SetTitle(T_("go_app_run_on", "Keep running on"));
+              [this, runsHere = shown.runs_here](Row& row, size_t) {
+                row.SetTitle(GoAppRunOnWords(runsHere));
                 row.SetGo();
                 row.OnPress([this] {
                   screen_.act([](const Controller& c) { c.openPlaces(true); });

@@ -288,6 +288,7 @@ class ComposeScreen : public Screen {
     auto* card = fields->AddGroup();
     from_ = Gtk::make_managed<Row>(T_("burner_from", "From"));
     card->Add(*from_);
+    from_->SetNoteLines(-1);
     to_ = std::make_unique<Recipients>(*card, T_("burner_to_label", "To"));
     cc_ = std::make_unique<Recipients>(*card, T_("burner_cc", "Cc"));
     bcc_ = std::make_unique<Recipients>(*card, T_("burner_bcc", "Bcc"));
@@ -329,9 +330,6 @@ class ComposeScreen : public Screen {
     Flush(*attach_);
     attach_->set_margin_start(16);
     fields->AddBlock(*attach_);
-    // only the device that has the mail sends files, and it is another
-    attachElsewhere_ = MakeNote({});
-    fields->AddBlock(*attachElsewhere_);
     notPicked_ =
         Line({T_("burner_attach_failed", "A file couldn’t be attached. Try again."), Tone::Danger});
     notPicked_->set_margin_start(16);
@@ -339,6 +337,13 @@ class ComposeScreen : public Screen {
     fields->AddBlock(*notPicked_);
     attached_ = Gtk::make_managed<KeyedRows>();
     fields->AddCard(*attached_);
+    notCopied_ = Gtk::make_managed<MessageCard>();
+    notCopied_->Say(T_("burner_files_not_copied", "Some files that came with it couldn’t be copied."),
+                    Action{T_("try_again", "Try again"), [this] {
+                             Act([](const Compose& compose) { compose.copyFilesAgain(); });
+                           }});
+    notCopied_->set_visible(false);
+    fields->AddCard(*notCopied_);
     gtk_box_append(form_->gobj(), Clamped(*fields));
 
     text_ = Gtk::make_managed<Gtk::TextView>();
@@ -387,8 +392,6 @@ class ComposeScreen : public Screen {
 
     auto* notes = Gtk::make_managed<Column>();
     notes->set_margin(16);
-    files_ =
-        notes->AddNote(T_("burner_files_stay", "The files that came with it don’t go along yet."));
     keepsLine_ = notes->AddNote({});
     gtk_box_append(form_->gobj(), Clamped(*notes));
   }
@@ -418,7 +421,6 @@ class ComposeScreen : public Screen {
     text_->set_sensitive(!locked);
     ShowCopies(locked);
     DrawFrom(snapshot);
-    files_->set_visible(snapshot.leaves_files);
     fromLink_->set_visible(snapshot.from_link);
     needsComputer_->set_visible(snapshot.needs_computer);
     keptHere_ = snapshot.kept;
@@ -433,14 +435,7 @@ class ComposeScreen : public Screen {
                                         StoredSize(snapshot.files_max_byte_count));
     if (attach_->get_label() != attach) attach_->set_label(attach);
     if (!snapshot.can_attach) notPicked_->set_visible(false);
-    const std::string receiver = CalledText(snapshot.receiver);
-    shipped::SetTextOrCollapse(
-        *attachElsewhere_,
-        snapshot.files_on_receiver
-            ? Format(T_("burner_attach_other_device", "Only {} can send files."),
-                     receiver.empty() ? T_("burner_provider_other_device", "another device")
-                                      : receiver)
-            : "");
+    notCopied_->set_visible(snapshot.can_copy_files_again);
     std::vector<KeyedRows::Item> rows;
     if (snapshot.files) {
       for (const auto& file : *snapshot.files) {
@@ -532,7 +527,14 @@ class ComposeScreen : public Screen {
     froms_ = snapshot.froms.value_or(std::vector<std::string>{});
     fromNow_ = snapshot.from;
     const bool chooses =
-        !snapshot.locked && (froms_.size() > 1 || (fromNow_.empty() && !froms_.empty()));
+        !snapshot.locked && !snapshot.from_category &&
+        (froms_.size() > 1 || (fromNow_.empty() && !froms_.empty()));
+    // from any other address an answer would say who the person is
+    from_->SetNote(snapshot.from_category
+                       ? Format(T_("burner_reply_as_category",
+                                   "Sent from {}. Your own address isn’t shown."),
+                                AddressText(fromNow_))
+                       : std::string());
     if (!drawnFrom_.Changes({fromNow_, chooses})) return;
     const Glib::ustring address = fromNow_.empty()
                                       ? Glib::ustring(T_("burner_choose_from", "Choose an address"))
@@ -830,11 +832,8 @@ class ComposeScreen : public Screen {
       read_->ShowMessage(T_("burner_gone", "This message isn’t here any more."));
     } else if (snapshot.state == urnet::SidecarMailComposeStateNoAddress) {
       read_->ShowMessage(T_("burner_no_from", "You have no address to write from yet."));
-    } else if (snapshot.state == urnet::SidecarMailComposeStateFromCategory) {
-      // from any other address an answer would say who the person is
-      read_->ShowMessage(T_("burner_reply_from_category",
-                            "You can’t reply from a category’s address yet. A reply from "
-                            "another address would show it to the sender."));
+    } else if (const std::string blocked = ReplyBlockedText(snapshot.state); !blocked.empty()) {
+      read_->ShowMessage(blocked);
     } else {
       ReadWords words;
       words.empty = T_("burner_gone", "This message isn’t here any more.");
@@ -939,11 +938,10 @@ class ComposeScreen : public Screen {
   Gtk::TextView* text_ = nullptr;
   Numbered bodyText_;
   Gtk::Label* hint_ = nullptr;
-  Gtk::Label* files_ = nullptr;
   Gtk::Widget* needsComputer_ = nullptr;
   Gtk::Label* fromLink_ = nullptr;
   Gtk::Button* attach_ = nullptr;
-  Gtk::Label* attachElsewhere_ = nullptr;
+  MessageCard* notCopied_ = nullptr;
   Gtk::Label* notPicked_ = nullptr;
   KeyedRows* attached_ = nullptr;
   Gtk::Label* keepsLine_ = nullptr;

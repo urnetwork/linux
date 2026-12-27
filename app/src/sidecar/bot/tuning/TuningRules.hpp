@@ -58,21 +58,4 @@ inline TuningDate TuningDateOf(std::string_view day) {
   return date;
 }
 
-// The one act that a model's page has at its foot, and what may stand before it.
-enum class TuningAct { None, Stop, GoOn, Use, Start };
-struct TuningFoot {
-  TuningAct second = TuningAct::None;
-  TuningAct first = TuningAct::None;  // the filled one, but for Stop
-};
-inline TuningFoot TuningFootOf(const std::string& state, bool canGoOn, bool goesOn, bool isUsed,
-                               bool canStart) {
-  const TuningAct start = canStart ? TuningAct::Start : TuningAct::None;
-  if (state == "running") return {TuningAct::None, TuningAct::Stop};
-  // a person may start anew instead
-  if (state == "paused" && (canGoOn || goesOn)) return {start, TuningAct::GoOn};
-  // what it found stands above another try
-  if (state == "better" && !isUsed) return {start, TuningAct::Use};
-  return {TuningAct::None, start};
-}
-
 }  // namespace urnw::sidecar::bot

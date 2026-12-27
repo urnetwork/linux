@@ -17,6 +17,7 @@
 #include "sidecar/account/StepSheet.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "sidecar/bot/BotParts.hpp"
+#include "sidecar/storage/RepositoryFolders.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::account {
@@ -79,6 +80,9 @@ class TeamProjectsScreen : public ControllerScreen<Controller, Snapshot> {
     noMatch_ = column().AddNote(T_("repo_access_no_match", "No repositories match."));
     column().AddCard(projects_);
     column().AddCard(more_);
+    about_ = inner().AddNote("");
+    facts_ = inner().AddNote("");
+    inner().AddCard(inside_);
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openTeamProjectsViewController(api);
     });
@@ -110,18 +114,57 @@ class TeamProjectsScreen : public ControllerScreen<Controller, Snapshot> {
     search_->set_visible(!now.query.empty() || (now.project_count > 0 &&
                                                 now.size_id != urnet::SidecarSizeSmall));
     noMatch_->set_visible(!now.query.empty() && now.match_count == 0 && now.project_count > 0);
-    std::vector<std::string> keys;
-    for (const Project& project : projects) keys.push_back(project.key);
-    projects_.Show(keys, [&](Row& row, size_t at) { DrawProject(row, projects[at]); });
+    ShowProjects(projects);
     more_.Show(now.more_projects ? std::vector<std::string>{"more"} : std::vector<std::string>{},
                [this](Row& row, size_t) {
                  row.SetTitle(T_("bot_run_show_more", "Show more"));
                  row.OnPress([this] { Act([](const Controller& c) { c.loadMore(); }); });
                });
+    ShowOpen(projects);
     ShowAsk(now.ask ? &*now.ask : nullptr);
   }
 
+  // The row whose page is open says so.
+  void OnInner() override {
+    if (const Snapshot* last = lastSnapshot()) ShowProjects(ValuesOf(last->projects));
+  }
+
  private:
+  void ShowProjects(const std::vector<Project>& projects) {
+    std::vector<std::string> keys;
+    for (const Project& project : projects) keys.push_back(project.key);
+    projects_.Show(keys, [&](Row& row, size_t at) { DrawProject(row, projects[at]); });
+  }
+
+  // One repository's own page, which leads to its rules for folders.
+  void ShowOpen(const std::vector<Project>& projects) {
+    const Project* open = nullptr;
+    for (const Project& project : projects) {
+      if (!open_.empty() && project.key == open_ && project.can_open_folders) open = &project;
+    }
+    if (!open) {
+      open_.clear();
+      CloseInner();
+      return;
+    }
+    const std::string about = OneLine(open->description);
+    about_->set_text(about);
+    about_->set_visible(!about.empty());
+    facts_->set_text(JoinFacts(
+        {open->person_name.empty() ? "" : PersonName(open->person_name), StateText(*open)}));
+    inside_.Show({"folders"}, [this, open](Row& row, size_t) {
+      row.SetTitle(T_("repo_folders_title", "Rules for folders"));
+      row.SetGo();
+      row.OnPress([this, key = open->key, name = open->name] {
+        context().open(storage::FoldersRoute(key, name));
+      });
+    });
+    OpenInner("repository " + open->key, OneLine(open->name), [this] {
+      open_.clear();
+      if (const Snapshot* last = lastSnapshot()) Draw(last);
+    });
+  }
+
   void DrawProject(Row& row, const Project& project) {
     row.ShowWhole();
     row.SetTitle(OneLine(project.name));
@@ -136,6 +179,15 @@ class TeamProjectsScreen : public ControllerScreen<Controller, Snapshot> {
       if (!line.empty()) note += (note.empty() ? "" : "\n") + line;
     }
     row.SetNote(note);
+    row.SetSelected(openKey() == "repository " + project.key);
+    if (project.can_open_folders) {
+      row.OnPress([this, key = project.key] {
+        open_ = key;
+        if (const Snapshot* last = lastSnapshot()) Draw(last);
+      });
+    } else {
+      row.OnPress({});
+    }
     if (project.can_take_back || project.is_taking_back) {
       row.SetAction({T_("approvals_lasting_take_back", "Take back"),
                      [this, key = project.key] {
@@ -147,6 +199,8 @@ class TeamProjectsScreen : public ControllerScreen<Controller, Snapshot> {
                        ask_.Close();
                        Act([key](const Controller& c) { c.startAsk(key); });
                      }});
+    } else if (project.can_open_folders) {
+      row.SetGo();
     } else {
       row.SetValue({});
     }
@@ -249,6 +303,10 @@ class TeamProjectsScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
   bool leaves_ = false;
+  std::string open_;  // the repository whose page is open
+  Gtk::Label* about_ = nullptr;
+  Gtk::Label* facts_ = nullptr;
+  KeyedGroup inside_;
   MessageCard notice_;
   Gtk::SearchEntry* search_ = nullptr;
   HeadRead read_;

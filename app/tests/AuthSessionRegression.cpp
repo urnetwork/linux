@@ -267,7 +267,8 @@ struct AsyncLocalState {
   std::shared_ptr<LocalState> local;
   void logout(std::function<void(bool)> done) { storageTasks.push_back([local=local,done] { local->logout(); done(true); }); }
 };
-struct Tracker { bool in = false; void SignedIn() { in=true; } void SignedOut() { in=false; } };
+// the sdk's host of the sidecar, as SdkHost tells it of a sign-out
+struct Desktop { mutable int begun=0,ended=0; void beginSignOut() const { ++begun; } void signedOut() const { ++ended; } };
 struct Flow { uint64_t value=0; uint64_t Begin() { return ++value; } uint64_t Latest() const { return value; } bool IsCurrent(uint64_t f) const { return value==f; } };
 struct WalletSession { int state() { return urnet::BittensorWalletStateSigned; } void cancel() {} };
 struct Wallet { std::string key = "A"; std::shared_ptr<WalletSession> bittensorSession() { return {}; } std::string publicKey() const { return key; } };
@@ -338,7 +339,7 @@ struct SdkHost {
   std::vector<std::string> abandonedClientIds_;
   bool authAttemptSinceLogout_=false;
   std::atomic<bool> signedOut_{false},hasClientJwt_{true};
-  Tracker authLogouts_;
+  std::shared_ptr<const Desktop> desktop_=std::make_shared<const Desktop>();
   ConnectCommandQueue commands_;
   std::shared_ptr<Api> api_=std::make_shared<Api>();
   std::shared_ptr<LocalState> localState_=std::make_shared<LocalState>();

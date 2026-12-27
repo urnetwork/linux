@@ -50,7 +50,8 @@ std::string NoticeWords(const urnet::SidecarCloudSetupSnapshot& snapshot,
               "No answer came for "
               "that change. Check "
               "what’s shown here.");
-  return CloudErrorWords(snapshot.notice_error_id, cloud);
+  return CloudErrorWords(snapshot.notice_error_id,
+                         snapshot.left_cloud_id.empty() ? cloud : snapshot.left_cloud_id);
 }
 
 const urnet::SidecarCloudChoice& ChoiceOf(const urnet::SidecarCloudSetupSnapshot& snapshot) {
@@ -98,7 +99,12 @@ std::string PriceWords(const urnet::SidecarCloudSetupSnapshot& snapshot) {
   const std::string cloud = InSentence(CloudName(choice.cloud_id));
   if (snapshot.price) {
     const std::string month = CloudMoney(snapshot.price->monthly_micros);
-    return snapshot.account_name.empty()
+    const std::string day = CloudDay(snapshot.price->prices_date);
+    const std::string of =
+        day.empty() ? std::string()
+                    : "\n" + Format(T_("cloud_price_date", "{0}’s prices of {1}"), cloud,
+                                    InSentence(day));
+    return (snapshot.account_name.empty()
                ? Format(T_("cloud_price_about",
                            "About {0} a month at {1}’s list prices, billed by {1}. Traffic "
                            "comes on top."),
@@ -106,7 +112,8 @@ std::string PriceWords(const urnet::SidecarCloudSetupSnapshot& snapshot) {
                : Format(T_("cloud_price_billed_to",
                            "About {0} a month at {1}’s list prices, billed by {1} to {2}. "
                            "Traffic comes on top."),
-                        month, cloud, InSentence(Shown(snapshot.account_name)));
+                        month, cloud, InSentence(Shown(snapshot.account_name)))) +
+           of;
   }
   if (snapshot.price_read) {
     if (!snapshot.price_read->error_id.empty())
@@ -125,6 +132,8 @@ CloudSetupScreen::CloudSetupScreen(const ScreenContext& context, BotLinkPtr link
     : BotScreen(context, T_("cloud_setup_title", "Choose a cloud"), std::move(link)) {
   const auto refresh = [this] { Act([](const Controller& c) { c.refresh(); }); };
   column().AddCard(notice_);
+  column().AddBlock(left_);
+  column().AddCard(testVersion_);
   column().AddBlock(read_);
   read_.OnRetry(refresh);
   cloudList_.SetUnder(0);
@@ -157,9 +166,11 @@ CloudSetupScreen::CloudSetupScreen(const ScreenContext& context, BotLinkPtr link
   column().AddCard(kinds_);
   column().AddCard(store_);
   column().AddCard(place_);
+  column().AddCard(prices_);
 
   column().AddCard(waits_);
   column().AddCard(console_);
+  column().AddBlock(linkPart_);
   column().AddCard(approval_);
   column().AddCard(failed_);
   column().AddCard(makes_);
@@ -221,7 +232,9 @@ void CloudSetupScreen::Draw(const Snapshot* snapshot) {
   // a machine that is made is shown whatever became of the list of clouds
   const bool made = making || step == urnet::SidecarCloudSetupDone;
   const ReadView view = ReadViewFor(
-      snapshot, ReadWords{T_("cloud_setup_empty", "No cloud can be set up from this device yet."),
+      snapshot, ReadWords{T_("cloud_setup_not_here",
+                             "Setting up your own cloud isn’t available on this device right "
+                             "now."),
                           T_("cloud_setup_unavailable",
                              "The clouds couldn’t "
                              "be read."),
@@ -231,9 +244,12 @@ void CloudSetupScreen::Draw(const Snapshot* snapshot) {
                           T_("cloud_setup_not_here",
                              "Setting up your own cloud isn’t available on this "
                              "device right now.")});
-  read_.set_visible(!made);
-  if (!made) read_.Show(view);
-  const bool content = !made && view.body == ReadBody::Content;
+  left_.ShowLeft(state.left_cloud_id, state.left);
+  const bool test = !made && state.missing_id == urnet::SidecarCloudMissingTestVersion;
+  testVersion_.Show(test ? CloudTestVersion() : std::string());
+  read_.set_visible(!made && !test);
+  if (!made && !test) read_.Show(view);
+  const bool content = !made && !test && view.body == ReadBody::Content;
   DrawClouds(state, content && step == urnet::SidecarCloudSetupCloud);
   DrawProjects(state, content && step == urnet::SidecarCloudSetupAccount);
   DrawKinds(state, content && step == urnet::SidecarCloudSetupKind);
@@ -427,6 +443,19 @@ void CloudSetupScreen::DrawPlace(const Snapshot& snapshot, bool shows) {
     });
     row.set_sensitive(idle);
   });
+  FactsCard::Facts prices;
+  if (shows && snapshot.price) {
+    const auto add = [&prices](const char* name, int64_t micros) {
+      if (0 < micros)
+        prices.emplace_back(name, Format(T_("cloud_cost_month", "About {} a month"),
+                                         CloudMoney(micros)));
+    };
+    add(T_("cloud_part_vm", "The machine"), snapshot.price->machine_micros);
+    add(T_("cloud_disk", "Disk"), snapshot.price->disk_micros);
+    add(T_("cloud_price_boot_disk", "The machine's own disks"), snapshot.price->boot_disk_micros);
+    add(T_("cloud_price_address", "Public address"), snapshot.price->address_micros);
+  }
+  prices_.Show(prices);
   DrawPick();
 }
 
@@ -519,7 +548,10 @@ void CloudSetupScreen::DrawMaking(const Snapshot& snapshot, bool shows) {
                      "finishes, open "
                      "Return to the app in "
                      "its outputs."),
-                  {}, {});
+                  {},
+                  {{T_("cloud_console_open_again", "Open the AWS console again"),
+                    [this] { Act([](const Controller& c) { c.openConsoleAgain(); }); }}});
+  linkPart_.Show(shows && snapshot.can_paste_link, snapshot.link_error_id);
   approval_.set_visible(machine && snapshot.waits_for_approval);
   if (approval_.get_visible()) {
     approval_.Show(T_("cloud_waits_approval", "The machine is waiting for your approval."), {}, {},

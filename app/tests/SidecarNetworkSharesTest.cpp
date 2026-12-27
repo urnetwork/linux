@@ -61,15 +61,22 @@ UR_TEST(SidecarNetworkShares_OneOfBridgeIsPickedOnce) {
   UR_EXPECT_TRUE(wiring::Contains(bridge, "context().open(Route{kNetworkShares, key})"));
 }
 
-// A network whose storage isn't with us can't share for now: the page, a share and a step
-// that was refused each say so, and none of them falls back to a word for something else.
-UR_TEST(SidecarNetworkShares_OwnStorageSaysWhy) {
+// Every network can share, wherever its storage is. With the device that holds it offline, a
+// step says so, and an ended share says when it leaves the list.
+UR_TEST(SidecarNetworkShares_AnyStorageCanShare) {
   const std::string page = Page();
-  for (const char* id :
-       {"id == urnet::SidecarNetworkSharesBlockedOwnStorage)",
-        "id == urnet::SidecarNetworkShareReasonOwnStorage)",
-        "id == urnet::SidecarNetworkShareOutcomeOwnStorage)"})
+  UR_EXPECT_FALSE(wiring::Contains(page, "OwnStorage"));
+  for (const char* id : {"id == urnet::SidecarNetworkShareOutcomeStorageOffline)",
+                         "id == urnet::SidecarNetworkShareReasonEndedHere)"})
     UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, id));
+}
+
+// What our servers learn stands in the question itself, before the person says yes.
+UR_TEST(SidecarNetworkShares_WhatTheServersLearnStandsInTheQuestion) {
+  const std::string draws = wiring::FunctionBody(Page(), "void DrawReview(");
+  UR_EXPECT_TRUE(wiring::Contains(draws, "ServersLearnText(asks.servers_learn_id)"));
+  UR_EXPECT_EQ(size_t{2}, wiring::CountOf(draws, "servers();"));
+  UR_EXPECT_TRUE(wiring::Before(draws, "servers();", "T_(\"filelink_ends\""));
 }
 
 // What came of a press is said where the person is: on the open share's page, which covers the

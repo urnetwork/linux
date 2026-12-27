@@ -337,9 +337,12 @@ class TeamAgentsScreen : public ControllerScreen<Controller, Snapshot> {
     replaces_->set_text(replaces);
     replaces_->set_visible(!replaces.empty());
     // of every level but the one that gives nothing to do
-    const std::string cant = ask->level_id == urnet::SidecarAgentLevelLook
-                                 ? std::string()
-                                 : AgentCant(agent.person_name, agent.device_name);
+    std::string cant = ask->level_id == urnet::SidecarAgentLevelLook
+                           ? std::string()
+                           : AgentCant(agent.person_name, agent.device_name);
+    if (agent.is_copied)
+      cant += (cant.empty() ? "" : "\n") +
+              AgentCopyTheirs(agent.person_name, agent.device_name, agent.harness_name);
     cant_->set_text(cant);
     cant_->set_visible(!cant.empty());
     const std::string why = ask->state_id == urnet::SidecarTeamStepFailed
@@ -415,6 +418,7 @@ class TeamAgentsScreen : public ControllerScreen<Controller, Snapshot> {
   void MakeUse() {
     inner().AddCard(useNotice_);
     where_ = inner().AddNote({});
+    useCopy_ = inner().AddNote({});
     inner().AddCard(given_);
     inner().AddBlock(useRead_);
     inner().AddCard(state_);
@@ -460,6 +464,10 @@ class TeamAgentsScreen : public ControllerScreen<Controller, Snapshot> {
     const std::string whose = OneLineOf(agent.person_name);
     where_->set_text(where + (where.empty() || whose.empty() ? "" : "\n") + whose);
     where_->set_visible(!where_->get_text().empty());
+    useCopy_->set_text(agent.is_copied ? AgentCopyTheirs(agent.person_name, agent.device_name,
+                                                         agent.harness_name)
+                                       : std::string());
+    useCopy_->set_visible(agent.is_copied);
     const bool prompts = agent.level_id == urnet::SidecarAgentLevelPrompt;
     FactsCard::Facts facts;
     const auto add = [&facts](const char* name, const std::string& value) {
@@ -637,6 +645,7 @@ class TeamAgentsScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* taskTitle_ = nullptr;
   bot::AnswerField* task_ = nullptr;
   Gtk::Label* useCant_ = nullptr;
+  Gtk::Label* useCopy_ = nullptr;
   KeyedGroup askMore_;
   KeyedGroup leave_;
   StepSheet giveUp_;

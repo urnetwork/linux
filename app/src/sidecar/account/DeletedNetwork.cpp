@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/account/DeletedNetwork.hpp"
 
-#include "AppPrefs.hpp"
 #include "I18n.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/DeletedNetworkRules.hpp"
@@ -99,33 +98,7 @@ std::string TextOf(const Snapshot& now) {
   return text;
 }
 
-// The page's one way to a daemon that no sign-in leads to any more.
-SignedOutNetwork OpenSignedOut(const std::function<urnet::SidecarDaemon()>& open,
-                               const KeptNetwork& network) {
-  urnet::SidecarDaemon daemon = open();
-  if (!daemon) return {};
-  // whether it was the person's own account or a Team they were in isn't known here
-  urnet::SidecarDeletedNetworkViewController controller = daemon.openDeletedNetworkViewController(
-      network.id, urnet::SidecarDeletedNetworkEither, network.name);
-  if (!controller) {
-    daemon.close();
-    return {};
-  }
-  return {std::move(daemon), std::move(controller)};
-}
-
-constexpr const char* kIdPref = "deleted_network_id";
-constexpr const char* kNamePref = "deleted_network_name";
-
 }  // namespace
-
-KeptNetwork KeptDeletedNetwork() {
-  return {prefs::Get<std::string>(kIdPref, {}), prefs::Get<std::string>(kNamePref, {})};
-}
-
-void KeepDeletedNetwork(const KeptNetwork& network) {
-  prefs::SetAll({{kIdPref, network.id}, {kNamePref, network.name}});
-}
 
 DeletedNetworkScreen::DeletedNetworkScreen(const ScreenContext& context) : Screen(context, {}) {
   ShowsWithoutSidecar();
@@ -174,10 +147,9 @@ void DeletedNetworkScreen::Draw(const Snapshot& now) {
   SetFoot(hasFoot_ ? &foot_ : nullptr);
 }
 
-DeletedNetworkPane::DeletedNetworkPane(Host& host, std::function<urnet::SidecarDaemon()> daemon,
-                                       std::function<void()> changed)
-    : notices_(host),
-      daemon_(std::move(daemon)),
+DeletedNetworkPane::DeletedNetworkPane(Host& host, std::function<void()> changed)
+    : host_(host),
+      notices_(host),
       changed_(std::move(changed)),
       // it leads nowhere
       screen_(std::make_unique<DeletedNetworkScreen>(
@@ -186,10 +158,10 @@ DeletedNetworkPane::DeletedNetworkPane(Host& host, std::function<urnet::SidecarD
       holder_(host.loops(), [this](const auto& snapshot) { Draw(snapshot.get()); }) {
   EnsureKitCss();
   screen_->onErase = [this](const std::string& key) {
-    holder_.Act([key](const SignedOutNetwork& network) { network.erase(key); });
+    holder_.Act([key](const Controller& c) { c.erase(key); });
   };
   screen_->onDismiss = [this](const std::string& key) {
-    holder_.Act([key](const SignedOutNetwork& network) { network.dismiss(key); });
+    holder_.Act([key](const Controller& c) { c.dismiss(key); });
   };
 }
 
@@ -200,10 +172,10 @@ DeletedNetworkPane::~DeletedNetworkPane() {
 void DeletedNetworkPane::SetSignedOut(bool signedOut) {
   if (signedOut_ == signedOut) return;
   signedOut_ = signedOut;
-  const KeptNetwork network = signedOut ? KeptDeletedNetwork() : KeptNetwork{};
-  networkId_ = network.id;
-  if (!network.id.empty()) {
-    holder_.Open([open = daemon_, network] { return OpenSignedOut(open, network); });
+  if (signedOut) {
+    holder_.Open([host = host_.desktop()] {
+      return host ? host->openDeletedNetworkViewController() : Controller();
+    });
   } else {
     holder_.Close();
     shows_ = false;
@@ -211,10 +183,6 @@ void DeletedNetworkPane::SetSignedOut(bool signedOut) {
 }
 
 void DeletedNetworkPane::Draw(const Snapshot* now) {
-  // "Not now" is not for good: the next start offers it again
-  if (now && now->state_id == urnet::SidecarDeletedNetworkErased &&
-      KeptDeletedNetwork().id == networkId_)
-    KeepDeletedNetwork({});
   const bool shows = now && ShowsDeletedNetwork(now->state_id);
   if (shows) screen_->Draw(*now);
   if (shows_ == shows) return;

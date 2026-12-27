@@ -34,6 +34,8 @@ namespace urnw::sidecar {
 
 // When a thing was: "9 min. ago", and its date once that is long past. "" for 0.
 std::string AgoText(int64_t atMillis);
+// "in 3 days".
+std::string InDaysText(int64_t days);
 // The day a thing ends or began. "" for 0.
 std::string DayText(int64_t atMillis);
 // A month of a year, 1 to 12, inside a sentence: "December 2025". "" for none.
@@ -47,10 +49,14 @@ std::string LockedLine();
 // Why the person's storage can't be used now, by the id of a read's error or a review's
 // problem; `device` is what its move waits for. "" for any other id.
 std::string StorageLine(const std::string& id, const std::string& device = {});
+// That `ur` on this computer is from before what a page or an act asks of it.
+std::string OlderProgramLine();
+// Why a read has nothing, by the id of its error, where every page says it alike.
+std::string ReadErrorLine(const std::string& id, const std::string& device);
 template <typename Read>
 ReadView ReadViewOf(const Read& read, const ReadWords& words) {
   return ReadViewOf(read, words, UnavailableLine({}), LockedLine(),
-                    StorageLine(read.error_id, read.error_device_name));
+                    ReadErrorLine(read.error_id, read.error_device_name));
 }
 template <typename Snapshot>
 ReadView ReadViewFor(const Snapshot* snapshot, const ReadWords& words) {
@@ -63,6 +69,12 @@ template <typename T>
 const std::vector<T>& ValuesOf(const std::optional<std::vector<T>>& list) {
   static const std::vector<T> none;
   return list ? *list : none;
+}
+
+// Only a large list has a search over it, which stays while something is searched.
+template <typename List>
+bool WantsSearch(const std::optional<List>& list, const std::string& query) {
+  return !query.empty() || (list && KitSettings().mediumCount < list->total_count);
 }
 
 // ---- parts ---------------------------------------------------------------------

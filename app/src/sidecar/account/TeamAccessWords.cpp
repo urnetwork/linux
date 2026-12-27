@@ -4,6 +4,7 @@
 #include "I18n.hpp"
 #include "sidecar/KitRules.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/account/InboxLoss.hpp"
 #include "sidecar/account/TeamOwnRoleParts.hpp"
 #include "sidecar/account/TeamRoleChange.hpp"
 #include "sidecar/account/TeamRuleWords.hpp"
@@ -228,6 +229,8 @@ std::string KnownChange(const std::string& id) {
   if (id == urnet::SidecarTeamChangeRoles) return T_("team_change_roles", "Change roles");
   if (id == urnet::SidecarTeamChangeRoleRights)
     return T_("team_change_role_rights", "Rights of a role");
+  if (id == urnet::SidecarTeamChangeRoleFollow)
+    return T_("team_change_role_follow", "Group of a role");
   if (id == urnet::SidecarTeamChangeMemberAdmit)
     return T_("team_change_member_admit", "Let a person in");
   if (id == urnet::SidecarTeamChangeMemberRemove)
@@ -260,9 +263,26 @@ std::string ChangeSignatures(const urnet::SidecarTeamAccessChange& change) {
 
 std::string OwnerSigns() { return T_("team_sign_owner_needed", "An Owner has to sign it too."); }
 
+// What becomes of a role that follows a group of the identity provider, "" for any other
+// change.
+std::string FollowLine(const urnet::SidecarTeamAccessChange& change) {
+  if (change.change_id != urnet::SidecarTeamChangeRoleFollow) return {};
+  const std::string role =
+      InSentence(change.role_name.empty() ? TeamRole(change.role_id) : Outside(change.role_name));
+  return change.follows
+             ? Format(T_("team_change_role_follow_to",
+                         "{0} follows {1}. Whoever leaves the group loses the role."),
+                      role, InSentence(Outside(change.follow_group)))
+             : Format(T_("team_change_role_follow_none",
+                         "{} stops following a group. Whoever has the role keeps it."),
+                      role);
+}
+
 std::string ChangeLine(const urnet::SidecarTeamAccessChange& change) {
   std::string whom;
-  if (change.subject && change.change_id == urnet::SidecarTeamChangeEnclaveAdmit) {
+  if (std::string line = FollowLine(change); !line.empty()) {
+    whom = std::move(line);
+  } else if (change.subject && change.change_id == urnet::SidecarTeamChangeEnclaveAdmit) {
     // it has no name yet: whose it is, and which
     whom = JoinFacts({PersonName(change.subject->email), ShortId(change.subject->device_id)});
   } else if (change.subject) {
@@ -325,6 +345,7 @@ AccessFacts ChangeFacts(const urnet::SidecarTeamAccessChange& change) {
 
 std::vector<std::string> ChangeNotes(const urnet::SidecarTeamAccessChange& change) {
   std::vector<std::string> notes;
+  if (std::string line = FollowLine(change); !line.empty()) notes.push_back(std::move(line));
   if (change.change_id == urnet::SidecarTeamChangeEnclaveAdmit) {
     notes.push_back(T_("team_change_enclave_admit_body",
                        "This person’s agents work on it. It can read and change everything that "
@@ -335,6 +356,7 @@ std::vector<std::string> ChangeNotes(const urnet::SidecarTeamAccessChange& chang
                              DayAndTime(change.enclave_ends_millis)));
   }
   if (change.needs_owner) notes.push_back(OwnerSigns());
+  for (std::string& line : InboxLossLines(change.inbox_keys)) notes.push_back(std::move(line));
   const bool code = change.change_id == urnet::SidecarTeamChangeRecoveryCode;
   if (code) {
     notes.push_back(change.replaces
@@ -367,19 +389,12 @@ std::vector<std::string> ChangeNotes(const urnet::SidecarTeamAccessChange& chang
   return notes;
 }
 
-bool ShowsWhole(const urnet::SidecarTeamAccessChange& change) {
-  if (KnownChange(change.change_id).empty()) return false;
-  return change.change_id != urnet::SidecarTeamChangeRoleRights ||
-         SaysRights(change.rights_before, change.rights_after, change.people);
-}
-
 std::string ChangeReason(const urnet::SidecarTeamAccessChange& change) {
   if (change.reason_id == urnet::SidecarTeamChangeSigned)
     return T_("team_change_signed", "You signed this on this device.");
   if (change.reason_id == urnet::SidecarTeamChangeNotCounted)
     return T_("team_change_not_counted", "Your signature doesn’t count for this change.");
-  if (change.reason_id == urnet::SidecarTeamChangeNotShown ||
-      (change.reason_id.empty() && !ShowsWhole(change)))
+  if (change.reason_id == urnet::SidecarTeamChangeNotShown)
     return T_("team_change_not_shown",
               "This app can’t show all of this change, so you can’t agree to it here. Update the "
               "app.");
@@ -393,6 +408,13 @@ std::string ChangeReason(const urnet::SidecarTeamAccessChange& change) {
     return T_("team_sign_on_approvals", "Approve or deny this device in Approvals.");
   if (change.reason_id == urnet::SidecarTeamChangeNoDevice)
     return T_("team_right_no_device", "None of their devices is in the team’s network yet.");
+  if (change.reason_id == urnet::SidecarTeamErrorAddressUnconfirmed)
+    return AddressWords(change.reason_id);
+  // it may be there all the same
+  if (change.reason_id == urnet::SidecarTeamChangeNoAnswer)
+    return T_("team_sign_no_answer",
+              "Your signature got no answer, so it may be there already. Open this change again "
+              "to see.");
   // the change's notes say it already
   if (change.reason_id == urnet::SidecarTeamChangeOwnerFirst)
     return change.needs_owner ? std::string() : OwnerSigns();

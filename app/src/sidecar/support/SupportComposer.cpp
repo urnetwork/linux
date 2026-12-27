@@ -225,8 +225,10 @@ void SupportComposer::ShowTags(const Snapshot& snapshot) {
                       if (onClearReply) onClearReply();
                     }});
   }
-  if (snapshot.attached && snapshot.attached->files_checked) {
+  if (snapshot.attached) {
     for (const auto& file : ValuesOf(snapshot.attached->files)) {
+      // the pictures go by their check, this computer's logs while they are there
+      if (!file.device_logs && !snapshot.attached->files_checked) continue;
       tags.push_back({file.name, [this, key = file.key] {
                         if (onRemoveFile) onRemoveFile(key);
                       }});

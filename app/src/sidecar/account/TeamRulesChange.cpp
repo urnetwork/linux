@@ -70,8 +70,9 @@ std::string RefusedWords(const std::string& errorId) {
   if (errorId == urnet::SidecarTeamOwnSessionsEnclavesOff ||
       errorId == urnet::SidecarTeamRulesNoPolicy)
     return OwnSessionsReason(errorId);
-  if (errorId == urnet::SidecarViewNotBuilt) return T_("coming_soon", "Coming soon");
-  if (errorId == urnet::SidecarViewUpdateRequired) return NewerVersion();
+  if (errorId == urnet::SidecarViewNotBuilt)
+    return T_("sidecar_state_unavailable", "Not available right now");
+  if (errorId == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   return T_("storage_act_refused", "That change didn’t go through.");
 }
 
@@ -156,6 +157,12 @@ std::string WarningWords(const urnet::SidecarTeamRulesWarning& warning) {
   if (id == urnet::SidecarTeamRulesWarnApprover)
     return Format(T_("team_rules_warn_approver", "People can ask, but nobody can approve: {}"),
                   who);
+  if (id == urnet::SidecarTeamRulesWarnFollows)
+    return Format(T_("team_rules_warn_follows_group",
+                     "{0}: the role follows the group {1} at your sign-in provider. A person who "
+                     "has left that group loses the role again, usually within minutes. An Admin, "
+                     "Billing admin or Auditor may keep it for up to a day."),
+                  who, InSentence(PartsLine(warning.parts)));
   return {};
 }
 
@@ -167,10 +174,7 @@ bool SaysAll(const Change& change) {
       if (EffectWords(effect).empty()) return false;
     }
   }
-  for (const urnet::SidecarTeamRulesWarning& warning : ValuesOf(change.warnings)) {
-    if (WarningWords(warning).empty()) return false;
-  }
-  return true;
+  return KnowsRulesWarnings(change.warnings);
 }
 
 std::string CheckWords(const urnet::SidecarTeamRulesFailedCheck& failed) {
@@ -232,6 +236,92 @@ void AddRecords(Gtk::Box& words, const char* title, const char* about,
   }
   words.append(*MakeFacts(facts));
 }
+
+}  // namespace
+
+// The first repositories whose readers the save moves, and those without a place for a device.
+void AddRepos(Gtk::Box& words, const std::optional<urnet::SidecarTeamRulesRepoList>& repos) {
+  if (ValuesOf(repos).empty()) return;
+  words.append(*MakeSectionTitle(T_("team_rules_repos_moved", "Repositories this changes")));
+  auto* card = Gtk::make_managed<Group>();
+  for (const urnet::SidecarTeamRulesRepo& repo : ValuesOf(repos)) {
+    std::string note;
+    const auto add = [&note](int64_t count, const std::string& line) {
+      if (count != 0) note += (note.empty() ? "" : "\n") + line;
+    };
+    add(repo.added_count, Format(T_("team_rules_repo_gains",
+                                    "Devices that can read it from then on: {}"),
+                                 CountText(repo.added_count)));
+    add(repo.removed_count,
+        Format(T_("team_rules_repo_loses", "Devices that can’t read it any more: {}"),
+               CountText(repo.removed_count)));
+    add(repo.unseated_count,
+        Format(T_("team_rules_repo_unseated",
+                  "Devices that may read it and get no key, because all its places are taken: {}"),
+               CountText(repo.unseated_count)));
+    AddLine(*card, {}, note)->SetExact(repo.repo_id);
+  }
+  words.append(*card);
+}
+
+// What the save does to the addresses of the Team's devices. One that moves connects again.
+void AddAddresses(Gtk::Box& words, const urnet::SidecarTeamAddressMoves& addresses) {
+  words.append(*MakeSectionTitle(T_("team_addresses_title", "Addresses")));
+  if (addresses.state_id == urnet::SidecarTeamAddressesStay) {
+    const auto& updates = ValuesOf(addresses.updates);
+    words.append(*MakeParagraph(
+        updates.empty()
+            ? T_("team_role_moves_unknown",
+                 "Devices keep their addresses. Whether every device can move yet isn’t known "
+                 "here.")
+            : T_("team_role_moves_update",
+                 "Devices keep their addresses until these are updated:")));
+    if (!updates.empty()) {
+      auto* card = Gtk::make_managed<Group>();
+      for (const auto& device : updates) AddLine(*card, SubjectTitle(device));
+      words.append(*card);
+    }
+    if (addresses.more_updates) words.append(*MakeNote(T_("team_role_moves_more", "And more")));
+    return;
+  }
+  if (addresses.state_id == urnet::SidecarTeamAddressesTurnOn)
+    words.append(*MakeParagraph(
+        T_("team_role_moves_save",
+           "From this save on, a device’s address moves with its first role. This can’t be "
+           "turned off again.")));
+  const auto& moves = ValuesOf(addresses.moves);
+  if (moves.empty()) return;
+  bool reconnects = false;
+  auto* card = Gtk::make_managed<Group>();
+  for (const auto& move : moves) {
+    const std::string role =
+        !move.role_id.empty() ? TeamRole(move.role_id) : Outside(move.role);
+    const std::string address = InSentence(move.address);
+    const std::string range = InSentence(move.range);
+    reconnects = reconnects || !move.waits;
+    AddLine(*card, move.device ? SubjectTitle(*move.device) : move.address,
+            move.waits
+                ? Format(T_("team_address_waits",
+                            "Keeps {0} for now, since no address in {1} is free or it changed too "
+                            "often lately"),
+                         address, range)
+            : role.empty()
+                ? Format(T_("team_address_moves_out",
+                            "From {0} into the range for devices without a role, {1}"),
+                         address, range)
+                : Format(T_("team_address_moves_to", "From {0} into the range of {1}, {2}"),
+                         address, InSentence(role), range));
+  }
+  words.append(*card);
+  if (const int64_t more = addresses.move_count - static_cast<int64_t>(moves.size()); 0 < more)
+    words.append(*MakeNote(Format(
+        T_("team_rules_effects_more", "Not all of them are listed. {} more"), CountText(more))));
+  if (reconnects)
+    words.append(*MakeNote(
+        T_("team_addresses_reconnect", "A device whose address changes connects again.")));
+}
+
+namespace {
 
 void AddItem(Gtk::Box& words, const urnet::SidecarTeamRulesChangeItem& item) {
   words.append(*MakeSectionTitle(MarkWords(item.mark_id)));
@@ -345,21 +435,8 @@ void RulesChangeSheet::FillAsked(const Change& change) {
   if (const std::string turns = SwitchWords(change); !turns.empty())
     words.append(*MakeParagraph(turns));
 
-  Group* warned = nullptr;
-  for (const urnet::SidecarTeamRulesWarning& warning : ValuesOf(change.warnings)) {
-    if (!warned) {
-      warned = Gtk::make_managed<Group>();
-      words.append(*warned);
-    }
-    AddLine(*warned, WarningWords(warning))->SetIcon("dialog-warning-symbolic");
-  }
-  if (change.needs_understood) {
-    auto* card = Gtk::make_managed<Group>();
-    AddLine(*card, T_("bot_run_understand", "I understand"))
-        ->SetSwitch(change.understood,
-                    [this, id = change.id](bool on) { calls_.understand(id, on); });
-    words.append(*card);
-  }
+  AddRulesWarnings(words, change.warnings, change.needs_understood, change.understood,
+                   [this, id = change.id](bool on) { calls_.understand(id, on); });
 
   AddEffects(words, T_("team_rules_gains", "Who gets access"), change.gains);
   AddEffects(words, T_("team_rules_loses", "Who loses access"), change.loses);
@@ -378,10 +455,25 @@ void RulesChangeSheet::FillAsked(const Change& change) {
                                 CountText(person.device_count))}));
     words.append(*card);
   }
+  if (change.addresses) AddAddresses(words, *change.addresses);
   if (0 < change.repo_count)
     words.append(*MakeNote(Format(
         T_("team_rules_repos", "Repositories that other devices can read after this: {}"),
         CountText(change.repo_count))));
+  AddRepos(words, change.repos);
+
+  if (const auto& closed = ValuesOf(change.closed_enclaves); !closed.empty()) {
+    words.append(*MakeSectionTitle(T_("team_rules_closed_enclaves",
+                                      "An SSH rule lets nobody into these cloud computers")));
+    auto* card = Gtk::make_managed<Group>();
+    for (const urnet::SidecarTeamRulePart& enclave : closed) AddLine(*card, PartTitle(enclave));
+    words.append(*card);
+    auto* why = MakeParagraph(T_("team_rules_closed_enclaves_why",
+                                 "The rule asks for a sign-in check, and cloud computers can’t "
+                                 "make one. Take the check out of the rule to let people in."));
+    why->add_css_class("ur-sc-warned");
+    words.append(*why);
+  }
 
   for (const urnet::SidecarTeamRulesChangeItem& item : ValuesOf(change.items))
     AddItem(words, item);
@@ -420,6 +512,32 @@ std::vector<FootButton> DraftFoot(Gtk::Widget& over, int64_t edits,
             }}},
           {ButtonKind::Primary,
            {T_("bot_thr_review", "Review"), std::move(review), false, reviewReasonId.empty()}}};
+}
+
+bool KnowsRulesWarnings(const std::optional<urnet::SidecarTeamRulesWarningList>& warnings) {
+  for (const urnet::SidecarTeamRulesWarning& warning : ValuesOf(warnings)) {
+    if (WarningWords(warning).empty()) return false;
+  }
+  return true;
+}
+
+void AddRulesWarnings(Gtk::Box& words,
+                      const std::optional<urnet::SidecarTeamRulesWarningList>& warnings,
+                      bool needsUnderstood, bool understood,
+                      std::function<void(bool understood)> understand) {
+  Group* warned = nullptr;
+  for (const urnet::SidecarTeamRulesWarning& warning : ValuesOf(warnings)) {
+    if (!warned) {
+      warned = Gtk::make_managed<Group>();
+      words.append(*warned);
+    }
+    AddLine(*warned, WarningWords(warning))->SetIcon("dialog-warning-symbolic");
+  }
+  if (!needsUnderstood) return;
+  auto* card = Gtk::make_managed<Group>();
+  AddLine(*card, T_("bot_run_understand", "I understand"))
+      ->SetSwitch(understood, std::move(understand));
+  words.append(*card);
 }
 
 }  // namespace urnw::sidecar::account

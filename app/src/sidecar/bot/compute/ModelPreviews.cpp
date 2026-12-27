@@ -168,6 +168,7 @@ urnet::SidecarModelSettingsSnapshot SearchOffOf() {
   sample.search_engine = "kagi";  // of a newer app
   sample.search_engines->at(1).state_id = urnet::SidecarModelSearchEngineTeamOff;
   sample.search_engines->at(2).state_id = urnet::SidecarModelSearchEngineTierOff;
+  sample.search_engines->at(2).tier_id = urnet::SidecarModelTierNotPrivate;
   sample.error_act = urnet::SidecarModelActSearch;
   sample.error_id = urnet::SidecarModelErrorRefused;
   return sample;

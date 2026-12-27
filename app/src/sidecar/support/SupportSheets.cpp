@@ -30,6 +30,25 @@ FootButton CloseButton(Gtk::Window& sheet) {
   return {ButtonKind::Secondary, {T_("close", "Close"), [&sheet] { sheet.close(); }}};
 }
 
+// Hundreds of lines in a scroller of their own, as they are.
+Gtk::ScrolledWindow* MakeLines(Gtk::TextView& lines, const char* name) {
+  lines.set_editable(false);
+  lines.set_cursor_visible(false);
+  lines.set_monospace(true);
+  lines.set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
+  lines.set_margin(8);
+  lines.add_css_class("ur-sc-code");
+  kit::SetAccessibleLabel(lines, name);
+  auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
+  scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
+  scroller->set_propagate_natural_height(true);
+  scroller->set_min_content_height(kBundleHeight);
+  scroller->set_max_content_height(kBundleHeight);
+  scroller->set_child(lines);
+  scroller->add_css_class("ur-sc-field");
+  return scroller;
+}
+
 // Draws the picture at `path` in `into`, decoded off the main loop, its longest side
 // `edge` at most.
 void LoadPicture(const std::string& path, int edge, const Glib::RefPtr<Gtk::Picture>& into,
@@ -156,12 +175,6 @@ AttachSheet::AttachSheet(Gtk::Widget& over, Asks ask, std::function<void()> pick
   refused_->set_visible(false);
   column().append(*refused_);
   column().append(bundle_);
-  // none is taken here yet
-  logs_.Show({"logs"}, [](Row& row, size_t) {
-    row.SetTitle(T_("support_attach_device_logs_computer", "This computer’s logs"));
-    row.SetNote(T_("coming_soon", "Coming soon"));
-    row.set_sensitive(false);
-  });
   column().append(logs_);
   column().append(*MakeNote(
       T_("support_attach_note",
@@ -172,7 +185,11 @@ AttachSheet::AttachSheet(Gtk::Widget& over, Asks ask, std::function<void()> pick
 void AttachSheet::Show(const Snapshot& snapshot, bool picking, bool failed) {
   static const urnet::SidecarSupportAttachments nothing;
   const auto& selection = snapshot.selection ? *snapshot.selection : nothing;
-  const auto& files = ValuesOf(selection.files);
+  // the logs are a file of the message too, with a row of their own
+  std::vector<urnet::SidecarSupportFile> files;
+  for (const auto& file : ValuesOf(selection.files))
+    if (!file.device_logs) files.push_back(file);
+  const auto held = static_cast<int64_t>(ValuesOf(selection.files).size());
   const bool busy = picking || snapshot.selection_busy;
   // an action is made anew each time it is set, so the row is another one without
   const std::string kind = busy ? "busy" : files.empty() ? "none" : "some";
@@ -192,7 +209,7 @@ void AttachSheet::Show(const Snapshot& snapshot, bool picking, bool failed) {
       });
     }
   });
-  ShowPictures(files, static_cast<int64_t>(files.size()) < snapshot.file_max_count && !busy);
+  ShowPictures(files, held < snapshot.file_max_count && !busy);
   std::string refused;
   if (snapshot.selection_error_id == urnet::SidecarSupportFileErrorLimit) {
     refused = Format(TN_("support_image_limit", "At most {} screenshot in one message",
@@ -218,12 +235,55 @@ void AttachSheet::Show(const Snapshot& snapshot, bool picking, bool failed) {
     row.OnPress([this] { ask_([](const Controller& c) { c.readBundle(); }); });
   });
 
+  ShowLogs(snapshot);
+
   const int64_t count = selection.checked_count;
   foot_.Show({{ButtonKind::Primary,
                {count == 0 ? std::string(T_("done", "Done"))
                            : Format(TN_("support_attach_add", "Add {} item", "Add {} items", count),
                                     count),
                 [this] { ask_([](const Controller& c) { c.attach(); }); }, false, !busy}}});
+}
+
+// Switched on, the logs are shown whole first, and are added there and nowhere else.
+void AttachSheet::ShowLogs(const Snapshot& snapshot) {
+  const std::string state = snapshot.device_logs ? snapshot.device_logs->state_id : std::string();
+  const auto read = [this] { ask_([](const Controller& c) { c.readDeviceLogs(); }); };
+  // a way to act is made anew each time it is set, so the row is another one without
+  const bool reading = state == urnet::SidecarSupportDeviceLogsReading;
+  std::vector<std::string> keys;
+  if (!state.empty()) keys.push_back(reading ? "reading" : "logs");
+  if (state == urnet::SidecarSupportDeviceLogsFailed) keys.push_back("failed");
+  if (state == urnet::SidecarSupportDeviceLogsAdded) keys.push_back("preview");
+  logs_.Show(keys, [&](Row& row, size_t index) {
+    if (keys[index] == "failed") {
+      row.ShowWhole();
+      row.SetTitle(T_("support_device_logs_failed", "The logs couldn’t be read."));
+      row.SetAction({T_("retry", "Retry"), read});
+      return;
+    }
+    if (keys[index] == "preview") {
+      row.SetTitle(T_("support_preview", "Preview"));
+      row.SetGo();
+      row.OnPress(read);
+      return;
+    }
+    const bool added = state == urnet::SidecarSupportDeviceLogsAdded;
+    row.SetTitle(T_("support_attach_device_logs_computer", "This computer’s logs"));
+    row.SetNoteLines(-1);
+    row.SetNote(added ? StoredSize(snapshot.device_logs->byte_count)
+                      : std::string(T_("support_device_logs_hint",
+                                       "What the app wrote down about its own work. You see all "
+                                       "of it before you add it.")));
+    if (reading) {
+      row.SetBusy(true);
+      return;
+    }
+    row.SetSwitch(added || state == urnet::SidecarSupportDeviceLogsShown, [this, read](bool on) {
+      if (on) return read();
+      ask_([](const Controller& c) { c.removeDeviceLogs(); });
+    });
+  });
 }
 
 // Each picture as it will be sent, small: a press shows it whole.
@@ -271,6 +331,58 @@ void AttachSheet::OpenPicture(const urnet::SidecarSupportFile& file) {
   sheet->present();
 }
 
+// ---- this computer's logs --------------------------------------------------------
+
+DeviceLogsSheet::DeviceLogsSheet(Gtk::Widget& over, Asks ask, Main main, std::function<void()> left)
+    : LiveSheet(over, T_("support_device_logs_title", "Logs to add"), std::move(left)),
+      ask_(std::move(ask)),
+      main_(std::move(main)) {
+  column().append(*MakeParagraph(T_(
+      "support_device_logs_warning",
+                                    "This is everything that will be sent. Addresses, ids and "
+                                    "secrets are masked. Names of your devices and networks can "
+                                    "still be in it.")));
+  column().append(*MakeLines(lines_, T_("support_device_logs_title", "Logs to add")));
+  full_ = MakeNote(T_("support_device_logs_files_full",
+                      "This message can’t take another file. Remove one first."));
+  full_->set_visible(false);
+  column().append(*full_);
+  SetFoot(foot_);
+}
+
+void DeviceLogsSheet::Show(const urnet::SidecarSupportDeviceLogs& logs) {
+  const std::string text =
+      std::to_string(logs.part_count) + "/" + std::to_string(logs.byte_count);
+  if (text != read_) {
+    read_ = text;
+    there_ = false;
+    Read(logs.part_count);
+  }
+  full_->set_visible(!logs.can_add);
+  foot_.Show({{ButtonKind::Secondary, {T_("cancel", "Cancel"), [this] { close(); }}},
+              // only what stands above goes
+              {ButtonKind::Primary,
+               {T_("support_device_logs_add", "Add to message"),
+                [this] { ask_([](const Controller& c) { c.addDeviceLogs(); }); }, false,
+                there_ && logs.can_add}}});
+}
+
+void DeviceLogsSheet::Read(int64_t parts) {
+  ask_([this, main = main_, alive = std::weak_ptr<bool>(alive_), parts,
+        of = read_](const Controller& c) {
+    std::string text;
+    for (int64_t at = 0; at < parts; ++at) text += c.deviceLogsPart(at);
+    main([this, alive, of, text = std::move(text)] {
+      if (alive.expired() || of != read_) return;
+      gchar* const shown = g_utf8_make_valid(text.data(), static_cast<gssize>(text.size()));
+      lines_.get_buffer()->set_text(shown);
+      g_free(shown);
+      there_ = !text.empty();
+      if (foot_.primary()) foot_.primary()->set_sensitive(there_ && !full_->get_visible());
+    });
+  });
+}
+
 // ---- the support bundle ----------------------------------------------------------
 
 BundleSheet::BundleSheet(Gtk::Widget& over, Asks ask, std::function<void()> left)
@@ -281,22 +393,7 @@ BundleSheet::BundleSheet(Gtk::Widget& over, Asks ask, std::function<void()> left
   omitted_->set_margin_start(0);
   content_.append(*count_);
   content_.append(*omitted_);
-  // its own scroller: a bundle holds hundreds of lines
-  lines_.set_editable(false);
-  lines_.set_cursor_visible(false);
-  lines_.set_monospace(true);
-  lines_.set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
-  lines_.set_margin(8);
-  lines_.add_css_class("ur-sc-code");
-  kit::SetAccessibleLabel(lines_, T_("support_attach_bundle", "Support bundle"));
-  auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
-  scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
-  scroller->set_propagate_natural_height(true);
-  scroller->set_min_content_height(kBundleHeight);
-  scroller->set_max_content_height(kBundleHeight);
-  scroller->set_child(lines_);
-  scroller->add_css_class("ur-sc-field");
-  content_.append(*scroller);
+  content_.append(*MakeLines(lines_, T_("support_attach_bundle", "Support bundle")));
   read_.OnRetry([ask = std::move(ask)] { ask([](const Controller& c) { c.readBundle(); }); });
   column().append(read_);
   SetFoot(foot_);
@@ -323,21 +420,51 @@ void BundleSheet::Show(const urnet::SidecarSupportBundle& bundle) {
 
 // ---- agents ----------------------------------------------------------------------
 
-AgentsSheet::AgentsSheet(Gtk::Widget& over, Asks ask, std::function<void()> left)
-    : LiveSheet(over, T_("support_agents", "Your agents"), std::move(left)), ask_(std::move(ask)) {
+AgentsSheet::AgentsSheet(Gtk::Widget& over, Asks ask, std::function<void(bool on)> setAutomatic,
+                         std::function<void()> left)
+    : LiveSheet(over, T_("support_agents", "Your agents"), std::move(left)),
+      ask_(std::move(ask)),
+      setAutomatic_(std::move(setAutomatic)) {
   MakeError(error_);
   column().append(error_);
   column().append(may_);
+  column().append(reports_);
   SetFoot(foot_);
   foot_.Show({CloseButton(*this)});
 }
 
-void AgentsSheet::Show(const Snapshot& snapshot) {
-  if (!snapshot.agents) return;
-  const urnet::SidecarSupportAgents agents = *snapshot.agents;
-  SetLine(error_, snapshot.failed_act_id == urnet::SidecarSupportActAgents
+void AgentsSheet::Show(const Snapshot& snapshot, const std::optional<Automatic>& automatic) {
+  const bool reports = automatic && automatic->shown;
+  SetLine(error_, snapshot.failed_act_id == urnet::SidecarSupportActAgents ||
+                          (reports && automatic->failed)
                       ? T_("support_not_saved", "That wasn’t saved")
                       : "");
+  reports_.Show(reports ? std::vector<std::string>{"automatic"} : std::vector<std::string>{},
+                [&](Row& row, size_t) {
+                  row.SetTitle(T_("support_automatic", "Send failure reports automatically"));
+                  row.ShowWhole();
+                  row.SetNoteLines(-1);
+                  std::string note = Format(
+                      T_("support_automatic_detail",
+                         "When the app or an agent fails, support gets the failure's code, how "
+                         "often it happened, and the app's version, with no text, names, or "
+                         "files. Stops after {} days."),
+                      CountText(automatic->day_count));
+                  if (automatic->on && 0 < automatic->until_millis)
+                    note += "\n" + Format(T_("support_automatic_until", "On until {}"),
+                                          InSentence(DayText(automatic->until_millis)));
+                  if (automatic->network_off && !automatic->on)
+                    note += "\n" + std::string(T_("support_agents_policy",
+                                                  "Your network’s policy keeps this off."));
+                  row.SetNote(note);
+                  row.SetSwitch(automatic->on, setAutomatic_);
+                  row.set_sensitive(automatic->can_set);
+                });
+  if (!snapshot.agents || !snapshot.agents->known) {
+    may_.Show({}, {});
+    return;
+  }
+  const urnet::SidecarSupportAgents agents = *snapshot.agents;
   may_.Show({"write", "attach"}, [&](Row& row, size_t index) {
     const bool write = index == 0;
     const bool off = write ? agents.network_write_off : agents.network_attach_off;
@@ -386,6 +513,14 @@ void ErasureSheet::Show(const urnet::SidecarSupportErasure& erasure) {
     words =
         Format(T_("support_erase_failed", "Your record of #{} couldn’t be erased."), erasure.entry);
   }
+  if (erasure.waits)
+    words += "\n\n" + std::string(T_("support_record_waiting",
+                                     "Waiting. Your device tries again by itself."));
+  // said once it is done too, since those entries stay
+  if (0 < erasure.unread_count)
+    words += "\n\n" + std::string(T_("support_record_unread",
+                                     "This device couldn't read some entries, so they are still "
+                                     "in your vault."));
   words_->set_text(words);
   team_->set_visible(erasure.team_keeps_row);
   if (!offered && !failed) {

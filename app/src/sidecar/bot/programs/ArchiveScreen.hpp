@@ -77,6 +77,8 @@ class ArchiveScreen final : public BotScreen<urnet::SidecarProgramArchiveViewCon
   Column choices_;
   Row* whole_ = nullptr;
   Row* smaller_ = nullptr;
+  AnswerField* description_ = nullptr;
+  FailedLine descriptionLong_;
   FormField* goal_ = nullptr;
   Audience audience_;  // of the whole program
   Row* history_ = nullptr;

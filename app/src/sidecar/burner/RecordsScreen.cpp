@@ -432,6 +432,14 @@ class RecordsScreen : public Screen {
         },
         [this](const RecordsSnapshot* snapshot) { Draw(snapshot); });
     if (!allowed_) return;
+    Hold<urnet::SidecarBrowsersViewController, urnet::SidecarBrowsersSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openBrowsersViewController(api);
+        },
+        [this](const urnet::SidecarBrowsersSnapshot* browsers) {
+          browsers_->set_visible(browsers &&
+                                 browsers->blocked != urnet::SidecarBrowsersBlockedApp);
+        });
     allowedMail_ = &Hold<MailAllowed, MailAllowedSnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
           return sidecar.openMailAllowedViewController(api);
@@ -527,6 +535,19 @@ class RecordsScreen : public Screen {
     tools_->SetGo();
     tools_->OnPress([this] { this->context().open({place::kMailTools}); });
     card->Add(*tools_);
+    // what fills in logins outside this app
+    auto* logins = column().AddGroup();
+    browsers_ = Gtk::make_managed<Row>(T_("browsers_title", "Web browsers"));
+    browsers_->SetNote(T_("browsers_line", "Fill in logins on web pages"));
+    browsers_->SetGo();
+    browsers_->OnPress([this] { this->context().open({place::kBrowsers}); });
+    browsers_->set_visible(false);
+    logins->Add(*browsers_);
+    auto* quick = Gtk::make_managed<Row>(T_("quick_login_title", "Find a login"));
+    quick->SetNote(T_("quick_login_line", "Use a login in any program"));
+    quick->SetGo();
+    quick->OnPress([this] { this->context().open({place::kQuickLogin}); });
+    logins->Add(*quick);
     recordsTitle_ = column().AddTitle(T_("burner_records_title", "Mail records"));
     column().AddBlock(*read_);
     search_ = MakeSearch(T_("burner_search_title", "Search"), [this](const std::string& query) {
@@ -1132,6 +1153,7 @@ class RecordsScreen : public Screen {
   AllowedDomains* allowed_ = nullptr;
   ControllerHolder<MailAllowed, MailAllowedSnapshot>* allowedMail_ = nullptr;
   Row* indexer_ = nullptr;
+  Row* browsers_ = nullptr;
   Row* tools_ = nullptr;
   Gtk::Label* recordsTitle_ = nullptr;
   Gtk::Button* turnOff_ = nullptr;

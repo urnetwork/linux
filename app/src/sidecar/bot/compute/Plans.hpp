@@ -50,22 +50,17 @@ class Plans {
   void Act(std::function<void(const Controller&)> action) { holder_.Act(std::move(action)); }
 
  private:
-  // What outlives a restart, for one member, by a digest that names nobody. On the worker.
-  class Kept;
-
   void OpenController();
   void Ask(std::function<void(const Controller&)> open);
   void Draw(const std::shared_ptr<const Snapshot>& snapshot);
   void DrawSheet();
   void DropSheet();
   void Run(const urnet::SidecarComputeHandoff& handoff);
-  void TellAccount();
 
   Host& host_;
   std::function<void(Route)> open_;
   std::function<void(Section, std::vector<Route>)> follow_;
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
-  std::shared_ptr<Kept> kept_;
   ControllerHolder<Controller, Snapshot> holder_;
   std::unique_ptr<PlanSheet> sheet_;
   std::string why_;  // of the enclave's form that was opened last

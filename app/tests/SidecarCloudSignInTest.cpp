@@ -23,13 +23,11 @@ UR_TEST(SidecarCloudSignIn_AnUnfinishedMachineOffersIt) {
   const std::string draw =
       wiring::FunctionBody(wiring::ReadCode("sidecar/bot/compute/CloudMachinesScreen.cpp"),
                            "void CloudMachinesScreen::DrawUnfinished(");
-  UR_EXPECT_TRUE(wiring::Before(draw, "refused == urnet::SidecarCloudErrorSignInEnded",
-                                "const bool signsIn ="));
-  UR_EXPECT_TRUE(wiring::Before(draw, "refused == urnet::SidecarCloudErrorOtherAccount",
-                                "const bool signsIn ="));
-  UR_EXPECT_TRUE(wiring::Contains(draw, "(snapshot->needs_sign_in || shutOut || ended)"));
+  // the sdk alone says that a sign-in is what is missing
+  UR_EXPECT_TRUE(wiring::Contains(draw, "const bool signsIn = open && snapshot->needs_sign_in &&"));
+  UR_EXPECT_FALSE(wiring::Contains(draw, "urnet::SidecarCloudError"));
   // and its words stay: they say that nothing was lost
-  UR_EXPECT_TRUE(wiring::Contains(draw, "open && !shutOut ? NoticeWords("));
+  UR_EXPECT_TRUE(wiring::Contains(draw, ": open ? NoticeWords("));
 }
 
 UR_TEST(SidecarCloudSignIn_AFailedMakingSignsInFirst) {

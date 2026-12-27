@@ -21,6 +21,7 @@ struct HeadRoutes {
   std::function<void()> sessions;
   std::function<void()> harnesses;
   std::function<void()> models;
+  std::function<void()> plans;
   std::function<void()> agents;
   std::function<void()> balance;
   std::function<void()> leftOpen;
@@ -115,7 +116,7 @@ class RunHead {
   Gtk::Box under_{Gtk::Orientation::HORIZONTAL, 0};
   Gtk::ScrolledWindow scroller_;
   Gtk::Box pills_{Gtk::Orientation::HORIZONTAL, 8};
-  Pill harness_, model_, agents_, balance_, leftOpen_, kept_;
+  Pill harness_, model_, plan_, agents_, balance_, leftOpen_, kept_;
   bool wide_ = true;
   bool low_ = false;
   bool counted_ = false;

@@ -36,6 +36,8 @@ std::string StateWords(const Domain& domain) {
 std::string UseWords(const std::string& id) {
   if (id == urnet::SidecarTeamRecordOwnership)
     return T_("team_record_ownership", "Proves you own it");
+  if (id == urnet::SidecarTeamRecordMailZone)
+    return T_("team_mail_way", "Mail signing records");
   if (id == urnet::SidecarTeamRecordCertificate)
     return T_("team_record_certificate", "Certificate");
   return T_("team_record_mail", "Mail");
@@ -57,6 +59,10 @@ class TeamDomainsScreen : public ControllerScreen<Controller, Snapshot> {
     inner().AddCard(records_);
     unread_ =
         inner().AddNote(T_("team_domain_records_unread", "Its DNS records couldn’t be read."));
+    wayTitle_ = inner().AddTitle(T_("team_mail_way", "Mail signing records"));
+    inner().AddCard(ways_);
+    zoneSet_ = inner().AddNote(
+        T_("team_mail_zone_set", "Your domain points to our name servers"));
     inner().AddCard(mail_);
     inner().AddCard(remove_);
     KeepTitleEnd();
@@ -144,6 +150,7 @@ class TeamDomainsScreen : public ControllerScreen<Controller, Snapshot> {
       }
       row.SetBusy(checking);
     });
+    DrawMailWay(domain);
     const auto& records = ValuesOf(domain.records);
     std::vector<std::string> keys;
     for (const Record& record : records)
@@ -172,6 +179,33 @@ class TeamDomainsScreen : public ControllerScreen<Controller, Snapshot> {
       open_.clear();
       CloseInner();
     });
+  }
+
+  // Records for the names that sign the Team's mail: one for each, or a zone handed over once.
+  void DrawMailWay(const Domain& domain) {
+    std::vector<std::string> ways;
+    for (const std::string& way : ValuesOf(domain.mail_way_ids)) {
+      if (way == urnet::SidecarTeamMailZone || way == urnet::SidecarTeamMailNames)
+        ways.push_back(way);
+    }
+    wayTitle_->set_visible(!ways.empty());
+    ways_.Show(ways, [&](Row& row, size_t i) {
+      const bool zone = ways[i] == urnet::SidecarTeamMailZone;
+      row.SetTitle(zone ? T_("team_mail_way_zone", "One time")
+                        : T_("team_mail_way_names", "One by one"));
+      row.SetNoteLines(-1);
+      row.SetNote(zone ? T_("team_mail_way_zone_note",
+                            "Hand the name below to our name servers once. We keep every later "
+                            "key up to date.")
+                       : T_("team_mail_way_names_note",
+                            "Set a record for each key. When a key changes, you set a new "
+                            "record."));
+      row.SetChoice(ways[i] == domain.mail_way_id);
+      row.OnPress([this, name = domain.domain, way = ways[i]] {
+        Act([name, way](const Controller& c) { c.setMailWay(name, way); });
+      });
+    });
+    zoneSet_->set_visible(!ways.empty() && domain.zone_set);
   }
 
   void ShowForm(const std::optional<Form>& form) {
@@ -244,6 +278,9 @@ class TeamDomainsScreen : public ControllerScreen<Controller, Snapshot> {
   KeyedGroup ownership_;
   KeyedGroup records_;
   Gtk::Label* unread_ = nullptr;
+  Gtk::Label* wayTitle_ = nullptr;
+  KeyedGroup ways_;
+  Gtk::Label* zoneSet_ = nullptr;
   KeyedGroup mail_;
   KeyedGroup remove_;
   ActSheet form_;
@@ -284,6 +321,14 @@ Snapshot Sample() {
            "ur-verify=2f6c1b7e88f17a4f");
     record(urnet::SidecarTeamRecordCertificate, "CNAME", "_acme-challenge." + domain.domain,
            "2f6c1b7e.example.com");
+    if (domain.state_id == urnet::SidecarTeamDomainVerified) {
+      domain.mail_way_ids =
+          urnet::StringList{urnet::SidecarTeamMailZone, urnet::SidecarTeamMailNames};
+      domain.mail_way_id = urnet::SidecarTeamMailZone;
+      domain.zone_set = true;
+      record(urnet::SidecarTeamRecordMailZone, "NS", "_domainkey." + domain.domain,
+             "ns1.example.com");
+    }
     snapshot.domains->push_back(domain);
   };
   add("northwind.example", urnet::SidecarTeamDomainVerified);

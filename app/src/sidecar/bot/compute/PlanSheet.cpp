@@ -18,8 +18,6 @@
 namespace urnw::sidecar::bot {
 namespace {
 
-// The web page where pay as you go is set.
-constexpr const char* kWebPage = "https://ur.io/app/account/compute";
 constexpr const char* kIndexer = "indexer";
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
@@ -315,11 +313,16 @@ void PlanSheet::MakeBody() {
                                   "them or your balance runs out. That cost is set aside now, "
                                   "and comes back as you store less."));
   body_.AddBlock(launch_);
-  body_.AddCard(unsettled_);
+  body_.AddCard(payment_);
   body_.AddCard(balance_);
   body_.AddBlock(read_);
   read_.OnRetry([this] { actions_.act([](const Controller& c) { c.refresh(); }); });
 
+  pageLeft_ = MakeWords(
+      T_("compute_pay_left_page",
+         "Close the payment page in your browser, because paying there still counts."));
+  pageLeft_->add_css_class("ur-sc-warned");
+  body_.AddBlock(*pageLeft_);
   why_ = MakeWords({});
   body_.AddBlock(*why_);
   includes_ = body_.AddNote(
@@ -418,17 +421,18 @@ void PlanSheet::Show(const Snapshot& snapshot) {
   SetHeld(!snapshot.can_dismiss);
   const auto& purchase = PurchaseOf(snapshot);
   const bool launches = snapshot.launch.has_value();
-  const bool unsettled = !launches && Unsettled(snapshot);
+  // while a payment is open or was made, nothing beside it can be chosen
+  const bool pays = !launches && (snapshot.payment_only || Unsettled(snapshot));
   // credit came: the balance as it is now, in the place of the amount to buy
-  const bool credited = !launches && !unsettled &&
+  const bool credited = !launches && !pays &&
                         purchase.state == urnet::SidecarComputePurchaseDone && purchase.has_balance;
-  const bool reads = !launches && !unsettled && !credited;
+  const bool reads = !launches && !pays && !credited;
   const bool content = reads && !ValuesOf(snapshot.plans).empty();
 
   DrawStorage(snapshot);
   launch_.set_visible(launches);
   if (launches) launch_.Show(snapshot);
-  DrawUnsettled(snapshot, unsettled);
+  DrawPayment(snapshot, pays);
   balance_.Show(credited ? std::vector<std::string>{"balance"} : std::vector<std::string>{},
                 [&](Row& row, size_t) {
                   row.SetTitle(T_("balance", "Balance"));
@@ -442,6 +446,8 @@ void PlanSheet::Show(const Snapshot& snapshot) {
   read_.set_visible(reads && !content &&
                     (view.body == ReadBody::Loading || (view.body == ReadBody::Message && !moved)));
   if (read_.get_visible()) read_.Show(view);
+
+  pageLeft_->set_visible(content && snapshot.page_left);
 
   const std::string& sheet = snapshot.sheet;
   DrawChoice(snapshot, content && sheet == urnet::SidecarComputeSheetPlans);
@@ -465,6 +471,10 @@ void PlanSheet::Show(const Snapshot& snapshot) {
                                  plan.plan == snapshot.chosen_plan);
                        }));
   DrawCredits(snapshot, content && sheet == urnet::SidecarComputeSheetCredits);
+  const bool invoiced =
+      snapshot.invoice && (pays || (content && sheet == urnet::SidecarComputeSheetCredits));
+  invoice_.set_visible(invoiced);
+  if (invoiced) invoice_.Show(*snapshot.invoice);
   DrawComparison(snapshot, content && sheet == urnet::SidecarComputeSheetPlans);
 
   // the second choice beside a plan of another store: to change it there
@@ -483,20 +493,20 @@ void PlanSheet::Show(const Snapshot& snapshot) {
                     });
                   });
   renewals_.Show(&snapshot, purchase.state == urnet::SidecarComputePurchaseDone);
-  raise_.Show(snapshot.raise_cap && snapshot.may_buy ? std::vector<std::string>{"raise"}
-                                                     : std::vector<std::string>{},
+  raise_.Show(snapshot.raise_cap && snapshot.may_buy && !pays ? std::vector<std::string>{"raise"}
+                                                              : std::vector<std::string>{},
               [this](Row& row, size_t) {
                 ShowAll(row);
-                row.SetTitle(T_("compute_tier_raise", "Raise your cap on the web"));
+                row.SetTitle(T_("compute_paygo_raise", "Raise your monthly cap"));
                 row.SetGo();
-                row.OnPress([this] { actions_.openPage(kWebPage); });
+                row.OnPress([this] { actions_.act([](const Controller& c) { c.openPaygo(); }); });
               });
   DrawFoot(snapshot);
 }
 
 // What keeping a file costs, before it is kept.
 void PlanSheet::DrawStorage(const Snapshot& snapshot) {
-  const bool shows = snapshot.storage_byte_count != 0;
+  const bool shows = snapshot.storage_byte_count != 0 && !snapshot.payment_only;
   storage_.Show(
       !shows ? FactsCard::Facts{}
              : FactsCard::Facts{
@@ -508,19 +518,21 @@ void PlanSheet::DrawStorage(const Snapshot& snapshot) {
   storageNote_->set_visible(shows);
 }
 
-// What a payment was for that took money, or may have, who can help, and paying a second
-// time, which only the person asks for.
-void PlanSheet::DrawUnsettled(const Snapshot& snapshot, bool shows) {
+// What an open payment or one that was made is for, the way back to another choice, who can
+// help where money moved, and paying a second time, which only the person asks for.
+void PlanSheet::DrawPayment(const Snapshot& snapshot, bool shows) {
   const auto& purchase = PurchaseOf(snapshot);
   const PlanRow* plan = PlanOf(snapshot, purchase.plan);
   std::vector<std::string> keys;
   if (shows) {
     if (plan || purchase.credits > 0) keys.push_back("what");
     if (purchase.has_balance) keys.push_back("balance");
-    if (purchase.money_moved == urnet::SidecarComputeMoneyYes) keys.push_back("support");
+    if (Unsettled(snapshot) && purchase.money_moved == urnet::SidecarComputeMoneyYes)
+      keys.push_back("support");
+    if (!purchase.choose_another.empty()) keys.push_back("other");
     if (purchase.can_pay_again) keys.push_back("again");
   }
-  unsettled_.Show(keys, [&](Row& row, size_t index) {
+  payment_.Show(keys, [&](Row& row, size_t index) {
     const std::string& key = keys[index];
     ShowAll(row);
     if (key == "what" && plan) {
@@ -538,6 +550,18 @@ void PlanSheet::DrawUnsettled(const Snapshot& snapshot, bool shows) {
       row.OnPress([this] {
         close();
         actions_.openSupport();
+      });
+    } else if (key == "other") {
+      // whether it was paid is read first
+      const bool busy = purchase.choose_another == urnet::SidecarComputeButtonBusy;
+      row.SetTitle(purchase.credits > 0
+                       ? T_("compute_pay_other_credit", "Choose another amount or way to pay")
+                       : T_("compute_pay_other_plan", "Choose another plan"));
+      row.SetGo();
+      row.SetBusy(busy);
+      row.set_sensitive(!busy);
+      row.OnPress([this, id = purchase.purchase_id] {
+        actions_.act([id](const Controller& c) { c.chooseAnother(id); });
       });
     } else {
       // it buys nothing: the sheet then sells again, with its price and its button
@@ -671,11 +695,8 @@ void PlanSheet::DrawUpgrade(const Snapshot& snapshot, bool shows) {
 
 // T65: how much credit, and the way to pay, or the invoice of a coin in its place.
 void PlanSheet::DrawCredits(const Snapshot& snapshot, bool shows) {
-  const bool invoice = shows && snapshot.invoice;
-  invoice_.set_visible(invoice);
-  if (invoice) invoice_.Show(*snapshot.invoice);
   const auto& methods = ValuesOf(snapshot.methods);
-  const bool buys = shows && !invoice;
+  const bool buys = shows && !snapshot.invoice;
   const bool sold = buys && snapshot.credits_max > 0 && !methods.empty();
   amountLine_.set_visible(sold);
   const bool changed = credits_ != 0 && credits_ != snapshot.credits;
@@ -717,14 +738,21 @@ void PlanSheet::DrawInForce(const Snapshot& snapshot, bool shows) {
     ShowAll(row);
     if (index == 0) {
       row.SetTitle(PlanCreditsWords(now->compute_credits));
+      const std::string day = DayText(snapshot.paid_end_millis);
       row.SetNote(snapshot.paid_end_millis == 0 ? std::string()
-                                                : Format(T_("compute_tier_renews", "Renews {}"),
-                                                         DayText(snapshot.paid_end_millis)));
+                  : snapshot.paid_ending
+                      ? Format(T_("site_sub_ends_on", "Ends on {}"), InSentence(day))
+                      : Format(T_("compute_tier_renews", "Renews {}"), day));
       row.SetValue("");
       row.OnPress({});
       return;
     }
     row.SetTitle(market);
+    // the store's own page is on the device that it was bought on
+    row.SetNote(snapshot.paid_device_name.empty()
+                    ? std::string()
+                    : Format(T_("compute_monthly_device", "You change it on {}."),
+                             InSentence(Shown(snapshot.paid_device_name))));
     row.SetGo();
     row.OnPress([this, id = snapshot.paid_market] {
       actions_.act([id](const Controller& c) { c.manageRenewal(id); });
@@ -838,6 +866,8 @@ void PlanSheet::DrawFoot(const Snapshot& snapshot) {
     if (purchase.money_moved == urnet::SidecarComputeMoneyYes) {
       notes[4] = T_("compute_pay_no_second_charge", "You won’t be charged again.");
     }
+  }
+  if (checks || !purchase.choose_another.empty()) {
     notes[5] = PlanErrorWords(purchase.check_error_id, T_("compute_pay_check_failed",
                                                           "That couldn’t be checked just now. "
                                                           "Try again in a moment."));

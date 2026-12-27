@@ -82,6 +82,15 @@ class ConnectedAppsScreen : public ListScreen<Controller, Snapshot, Site> {
           Act([query](const Controller& c) { c.setQuery(query); });
         });
     search_->set_visible(false);
+    auto* applications = head().AddGroup();
+    auto* row = Gtk::make_managed<Row>(T_("applications_title", "Applications you allowed"));
+    row->SetNote(T_("applications_line",
+                    "What can use your account without asking you each time"));
+    row->ShowWhole();
+    row->SetNoteLines(-1);
+    row->SetGo();
+    row->OnPress([this] { this->context().open(Route{kApplications}); });
+    applications->Add(*row);
     head().AddBlock(*search_);
     head().AddBlock(read());
     none_ = head().AddNote({});

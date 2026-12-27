@@ -67,6 +67,7 @@
 #include "Ui.hpp"
 
 namespace urnw::sidecar {
+class Host;
 class ComputeBarSource;
 }
 
@@ -221,6 +222,8 @@ class AccountPage : public Gtk::Box {
   // password reset mails a link to it, so a leftover value would mail the
   // PREVIOUS owner.
   void ResetForSignOut();
+  // The deletion's sheet goes: the window itself says what this computer does about it.
+  void CloseDeletion();
 
   // ---- preview harness (--preview-ui) ---------------------------------------
   // Preview runs with NO jwt and NO device: SetPreviewMode makes every server
@@ -284,6 +287,12 @@ class AccountPage : public Gtk::Box {
   // the Custom domain row, there while the sdk lists it for this network: a Team's stands in
   // Team
   std::function<void()> on_open_domains;
+  // The page of the network's name, from its row; the form that changes the name stays here.
+  std::function<void()> on_open_name;
+  void EditName() { OpenNameEditor(); }
+  void ShowNewName(const std::string& name) { ApplyNetworkName(name); }
+  // Over everything of the page: somebody claims the network's name.
+  void SetNameBanner(Gtk::Widget& banner);
   void SetDomainsRow(bool shown);
   // Back up first, from the sign-out and account-deletion warnings: the window
   // opens Earnings on the one-tap key's Key screen
@@ -293,6 +302,9 @@ class AccountPage : public Gtk::Box {
   // it has the Team's pages now
   std::function<void(const std::string& networkId)> on_open_team;
   std::function<bool()> team_pages;
+  // The sections' host, whose sidecar ends the sign-ins at other companies before the
+  // account is deleted. Null before there is one
+  std::function<const sidecar::Host*()> sections_host;
   // The page of the readable copy, from the account-deletion warning, where team_pages
   std::function<void()> on_take_out;
   // The window asks a guest that has paid before the sign-out goes on, and
@@ -300,13 +312,6 @@ class AccountPage : public Gtk::Box {
   std::function<void(std::function<void()> signOut)> before_sign_out;
   // The person signs out: true where the window asks them first and signs out itself.
   std::function<bool()> on_sign_out;
-  // The account's deletion went out, and it failed or was never answered: true where the
-  // server has said meanwhile that the network is gone.
-  std::function<void()> on_deletion_sent;
-  std::function<bool()> on_deletion_failed;
-  // The account was deleted: what this computer keeps of `networkId` goes, and `then`
-  // signs out. Called once, on the main loop, also where something stayed.
-  std::function<void(const std::string& networkId, std::function<void()> then)> on_erase_deleted;
   // The window's one-modal-at-a-time gate (§0.8): every sheet path asks first
   // and reports both edges.
   std::function<bool()> sheet_open;

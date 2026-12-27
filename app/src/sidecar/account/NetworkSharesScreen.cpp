@@ -16,6 +16,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/NameParts.hpp"
 #include "sidecar/account/StepSheet.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "urnetwork_sdk.hpp"
@@ -57,10 +58,6 @@ std::string BlockedText(const std::string& id) {
     return T_("netshare_blocked_device", "This device only shows shares. Use another device.");
   if (id == urnet::SidecarNetworkSharesBlockedPlan)
     return T_("netshare_blocked_plan", "Your plan doesn’t include sharing with other networks.");
-  if (id == urnet::SidecarNetworkSharesBlockedOwnStorage)
-    return T_("netshare_blocked_own_storage",
-              "Sharing with another network needs your storage with us for now.");
-  if (id == urnet::SidecarNetworkSharesBlockedBetaOff) return T_("coming_soon", "Coming soon");
   return T_("sidecar_state_unavailable", "Not available right now");
 }
 
@@ -73,8 +70,6 @@ std::string ReasonText(const Share& share) {
     return T_("netshare_reason_too_large", "A shared subnet is too large");
   if (id == urnet::SidecarNetworkShareReasonOwnPlan)
     return T_("netshare_reason_own_plan", "Your plan doesn’t include it now");
-  if (id == urnet::SidecarNetworkShareReasonOwnStorage)
-    return T_("netshare_reason_own_storage", "It needs your storage with us for now");
   if (id == urnet::SidecarNetworkShareReasonOwnStanding)
     return T_("netshare_reason_own_standing", "Your network can’t share right now");
   if (id == urnet::SidecarNetworkShareReasonOtherNetwork)
@@ -86,6 +81,12 @@ std::string ReasonText(const Share& share) {
     return T_("netshare_reason_time", "Its time is over");
   if (id == urnet::SidecarNetworkShareReasonEndedThere)
     return T_("netshare_reason_ended_there", "The other network ended it");
+  if (id == urnet::SidecarNetworkShareReasonEndedHere)
+    return share.storage_device_name.empty()
+               ? T_("netshare_reason_ended_here_unnamed",
+                    "It leaves this list when the device that holds your storage is online")
+               : Format(T_("netshare_reason_ended_here", "It leaves this list when {} is online"),
+                        InSentence(Outside(share.storage_device_name)));
   if (id == urnet::SidecarNetworkShareReasonMakerLeft)
     return T_("netshare_reason_maker_left", "The person who set it up left your network");
   // paused until they are an admin again
@@ -195,6 +196,7 @@ std::string LookText(const std::string& id) {
 
 std::string NoticeText(const std::string& id) {
   if (id.empty()) return {};
+  if (id == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   if (id == urnet::SidecarNetworkShareOutcomeInvited)
     return T_("netshare_notice_invited", "The invite is made");
   if (id == urnet::SidecarNetworkShareOutcomeAccepted)
@@ -216,8 +218,9 @@ std::string NoticeText(const std::string& id) {
     return T_("team_reason_role", "Your role doesn’t include this.");
   if (id == urnet::SidecarNetworkShareOutcomePlan)
     return BlockedText(urnet::SidecarNetworkSharesBlockedPlan);
-  if (id == urnet::SidecarNetworkShareOutcomeOwnStorage)
-    return BlockedText(urnet::SidecarNetworkSharesBlockedOwnStorage);
+  if (id == urnet::SidecarNetworkShareOutcomeStorageOffline)
+    return T_("unsent_error_holder_offline",
+              "The device that holds your storage is offline. Nothing changed.");
   if (id == urnet::SidecarNetworkShareOutcomeStanding)
     return T_("netshare_reason_own_standing", "Your network can’t share right now");
   if (id == urnet::SidecarNetworkShareOutcomeNoRoom ||
@@ -228,6 +231,19 @@ std::string NoticeText(const std::string& id) {
   if (id == urnet::SidecarNetworkShareOutcomeUnsure)
     return T_("netshare_notice_unsure", "No answer came. The list will show how it went.");
   return T_("storage_act_refused", "That change didn’t go through.");
+}
+
+// What URnetwork's servers learn by a step. "" for nothing new.
+std::string ServersLearnText(const std::string& id) {
+  if (id == urnet::SidecarNetworkShareServersLearnTurnOn)
+    return T_("netshare_servers_turn_on",
+              "URnetwork’s servers learn that your two networks share, which of your devices "
+              "take part and until when. They never learn what is shared.");
+  if (id == urnet::SidecarNetworkShareServersLearnUse)
+    return T_("netshare_servers_use",
+              "URnetwork’s servers learn that this device uses it and until when. They never "
+              "learn what is shared.");
+  return {};
 }
 
 std::string LifetimeText(const std::string& id) {
@@ -282,6 +298,7 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
     inner().AddCard(targets_);
     hereTitle_ = inner().AddTitle(T_("netshare_here", "On this device"));
     inner().AddCard(here_);
+    inner().AddCard(report_);
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openNetworkSharesViewController(api);
     });
@@ -415,8 +432,20 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
       ShowCopyRow(row, TargetName(here[at]), here[at].here_address, here[at].here_address,
                   false);
     });
+    ShowReportName(report_, urnet::SidecarNameReportPlaceShare, share.network_name,
+                   context().open);
     OpenInner("share " + share.key, NetworkOf(share.network_name),
               [this] { Act([](const Controller& c) { c.select(std::string()); }); });
+  }
+
+  // In place of the sheet: not within the press, whose button goes with it.
+  void ReportFromLook(const std::string& name) {
+    Glib::signal_idle().connect_once(sigc::track_object(
+        [this, name] {
+          look_.sheet().close();
+          context().open(ReportNameRoute(urnet::SidecarNameReportPlaceShare, name));
+        },
+        *this));
   }
 
   // What the open share offers, in the controller's order, else the two ways in.
@@ -604,6 +633,12 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
           Format(T_("netshare_look_from", "{} shares this with your network:"), network)));
       if (!look.network_id.empty()) words.append(*MakeNote(IdText(look.network_id)));
       words.append(*MakeTargets(ValuesOf(look.targets)));
+      if (!look.network_name.empty())
+        words.append(*MakeButton(ButtonKind::Text,
+                                 {T_("name_report",
+                                     "Report this name"), [this, name = look.network_name] {
+                                    ReportFromLook(name);
+                                  }}));
       words.append(*MakeParagraph(
           Format(T_("netshare_accept_line",
                     "Every admin and device of yours sees the share. {} sees your network’s "
@@ -655,11 +690,15 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
     Gtk::Box& words = review_.column();
     lifetime_ = nullptr;
     const std::string& act = asks.act_id;
+    const auto servers = [&words, text = ServersLearnText(asks.servers_learn_id)] {
+      if (!text.empty()) words.append(*MakeNote(text));
+    };
     if (act == kTurnOn) {
       words.append(*MakeParagraph(
           Format(T_("netshare_turn_on_line", "{} can then reach:"), network)));
       if (!share.network_id.empty()) words.append(*MakeNote(IdText(share.network_id)));
       words.append(*MakeTargets(ValuesOf(share.targets)));
+      servers();
       const Glib::ustring how = T_("filelink_ends", "How long it works");
       words.append(*MakeSectionTitle(how));
       std::vector<Option> options;
@@ -685,6 +724,7 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
              "This device alone can then reach what is shared, for 30 days at most. The other "
              "network can’t reach this device.")));
       words.append(*MakeTargets(ValuesOf(share.targets)));
+      servers();
     } else if (act == kEnd) {
       words.append(*MakeParagraph(
           T_("netshare_end_line",
@@ -722,6 +762,7 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
   KeyedGroup targets_;
   Gtk::Label* hereTitle_ = nullptr;
   KeyedGroup here_;
+  KeyedGroup report_;
   // the sheets
   StepSheet draft_;
   Gtk::SearchEntry* search_ = nullptr;
@@ -783,7 +824,10 @@ Snapshot SampleShares() {
       invited,
       SampleShare("2", kGiven, urnet::SidecarNetworkShareStateAccepted, "", {kTurnOn, kWithdraw}),
       SampleShare("3", kGiven, urnet::SidecarNetworkShareStateEnded,
-                  urnet::SidecarNetworkShareReasonTime, {kTurnOn, kRemove})};
+                  urnet::SidecarNetworkShareReasonTime, {kTurnOn, kRemove}),
+      SampleShare("7", kGiven, urnet::SidecarNetworkShareStateEnded,
+                  urnet::SidecarNetworkShareReasonEndedHere, {})};
+  snapshot.given->back().storage_device_name = "office-desktop";
   Share on =
       SampleShare("4", urnet::SidecarNetworkShareSideTaken, urnet::SidecarNetworkShareStateOn,
                   "", {kEnd});
@@ -809,6 +853,10 @@ Snapshot SampleAsk(const Share& share, const char* act) {
   snapshot.review->revision = 1;
   snapshot.review->act_id = act;
   snapshot.review->share = share;
+  if (act == std::string(kTurnOn))
+    snapshot.review->servers_learn_id = urnet::SidecarNetworkShareServersLearnTurnOn;
+  if (act == std::string(kUse))
+    snapshot.review->servers_learn_id = urnet::SidecarNetworkShareServersLearnUse;
   if (act == std::string(kTurnOn)) {
     snapshot.review->lifetimes = std::vector<std::string>{
         urnet::SidecarNetworkShareLifetimeHour, urnet::SidecarNetworkShareLifetimeDay,

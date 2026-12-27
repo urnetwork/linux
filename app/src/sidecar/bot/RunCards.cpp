@@ -4,6 +4,7 @@
 #include <algorithm>
 
 #include "DisplayText.hpp"
+#include "ExternalLaunch.hpp"
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
@@ -156,6 +157,9 @@ class ElsewhereCard : public Card {
                                    "destination.")
                               : "",
              approval.parked ? T_("bot_run_carries_on", "The agent is carrying on meanwhile.") : "",
+             approval.answer_unsent ? T_("bot_run_approval_unsent",
+                                         "You answered, but your answer hasn’t been sent yet")
+                                    : "",
              AnswerOn(ValuesOf(approval.answer_devices), approval.answer_devices_more),
              approval.shortened ? T_("bot_run_approval_cut", "This isn’t the whole request.")
                                 : ""}),
@@ -290,7 +294,11 @@ std::string LimitWords(const urnet::SidecarRunRequest& request) {
       request.reset_millis > 0
           ? Format(T_("plan_limit_resets", "It resets at {}"), ClockText(request.reset_millis))
           : T_("plan_limit_resets_unknown", "The company didn’t say when it resets");
-  return reset + "\n" +
+  const std::string again =
+      request.reset_millis > 0 || request.retry_millis <= 0
+          ? std::string()
+          : PlanRetryWords(request.plan_company, request.retry_millis) + "\n";
+  return reset + "\n" + again +
          T_("plan_limit_nothing_yet", "Nothing runs and nothing is charged until you choose.");
 }
 
@@ -316,6 +324,15 @@ std::string KeyMendWords(const urnet::SidecarRunRequest& request) {
                   InSentence(Shown(request.provider_key_name)));
   }
   return T_("provider_key_replace_it", "Replace the key");
+}
+
+// A service that the agent asks for, or more of a connection that is there.
+std::string ServiceTitle(const urnet::SidecarRunRequestService& asked) {
+  return asked.connection.empty()
+             ? Format(T_("bot_run_connect_title", "The agent asks you to connect {}"),
+                      InSentence(Shown(asked.service_name)))
+             : Format(T_("bot_run_connect_more", "The agent asks for more from {}"),
+                      InSentence(Shown(asked.connection)));
 }
 
 // The title of a question that a model's failure brings, or of the lists it leads to. ""
@@ -356,7 +373,8 @@ std::string FailureWords(const urnet::SidecarRunRequest& request) {
 }
 
 // An answer the app has words for; else the program's own.
-std::string ChoiceWords(const urnet::SidecarRunRequestOption& option) {
+std::string ChoiceWords(const urnet::SidecarRunRequest& request,
+                        const urnet::SidecarRunRequestOption& option) {
   const std::string& choice = option.choice;
   if (choice == urnet::SidecarRunChoicePaidModel && option.has_price) {
     return Format(T_("plan_limit_paid", "Carry on with {0}: {1} in, {2} out per million tokens"),
@@ -369,7 +387,9 @@ std::string ChoiceWords(const urnet::SidecarRunRequestOption& option) {
     return T_("bot_run_choose_paid", "Choose a paid model");
   if (choice == urnet::SidecarRunChoiceLocalModel)
     return T_("bot_run_use_local", "Use a local model");
-  if (choice == urnet::SidecarRunChoiceRetry) return T_("retry", "Retry");
+  if (choice == urnet::SidecarRunChoiceRetry)
+    return request.purpose == urnet::SidecarRunPurposePlanLimit ? T_("plans_try_again", "Try again")
+                                                                : T_("retry", "Retry");
   if (choice == urnet::SidecarRunChoiceAnotherModel)
     return T_("bot_run_another_model", "Another model");
   if (choice == urnet::SidecarRunChoiceAnotherProvider)
@@ -380,7 +400,8 @@ std::string ChoiceWords(const urnet::SidecarRunRequestOption& option) {
   if (choice == urnet::SidecarRunChoiceOnce) return T_("approval_word_once", "Once");
   if (choice == urnet::SidecarRunChoiceAlways) return T_("always", "Always");
   if (choice == urnet::SidecarRunChoiceWaitForReset)
-    return T_("plan_limit_wait", "Wait until it resets");
+    return request.reset_millis > 0 ? T_("plan_limit_wait", "Wait until it resets")
+                                    : T_("plan_limit_wait_unknown", "Wait and try again");
   if (choice == urnet::SidecarRunChoiceStop) return T_("bot_run_stop", "Stop");
   if (choice == urnet::SidecarRunChoiceConfirmSettings)
     return T_("settings_confirm_do", "Confirm");
@@ -440,7 +461,8 @@ class RequestCard : public Card {
     const bool enabled = request.can_answer && !request.sending;
     if (card_) {
       card_->Show(title_, body_, {}, CardActs(request, enabled),
-                  request.kind == urnet::SidecarRunRequestConfirm);
+                  request.kind == urnet::SidecarRunRequestConfirm,
+                  request.connect ? digest : std::string());
     }
     if (said_) {
       said_->SetRequest(digest);
@@ -498,7 +520,34 @@ class RequestCard : public Card {
                [this, key = request.key] { actions_.seeTiers(key); }, false, !request.sending},
               later};
     }
+    if (request.connect && actions_.openService) {
+      Action later = Cancel(request);
+      later.label = T_("bot_run_not_now", "Not now");
+      return {{request.connect->connection.empty() ? T_("connect", "Connect") : T_("add", "Add"),
+               [this, asked = *request.connect] { actions_.openService(asked); }, false,
+               !request.sending},
+              later};
+    }
     return {Cancel(request)};
+  }
+
+  // What the agent wants a service for, and why, in its own words: exact, and no link.
+  void AddService(const urnet::SidecarRunRequestService& asked) {
+    const auto& features = ValuesOf(asked.features);
+    if (!features.empty()) {
+      card_->parts().append(*MakeWords(T_("connections_features", "What agents may do")));
+      auto* group = Gtk::make_managed<Group>();
+      for (const auto& feature : features) {
+        auto* row = Gtk::make_managed<Row>(
+            Shown(feature.words.empty() ? feature.id : feature.words));
+        row->ShowWhole();
+        group->Add(*row);
+      }
+      card_->parts().append(*group);
+    }
+    if (asked.agent_reason.empty()) return;
+    card_->parts().append(*MakeWords(T_("approval_field_agent_reason", "What the agent says")));
+    card_->parts().append(*MakeExact(asked.agent_reason));
   }
 
   void Build(const urnet::SidecarRunRequest& request) {
@@ -524,6 +573,7 @@ class RequestCard : public Card {
                               InSentence(request.plan))
              : ofKey ? KeyStopWords(request)
              : ofSettings ? T_("settings_confirm_run_title", "Confirm your model settings")
+             : request.connect ? ServiceTitle(*request.connect)
              : !request.title.empty() ? Shown(request.title)
                                       : T_("bot_run_request_title", "The agent asks");
     std::string last;
@@ -531,10 +581,12 @@ class RequestCard : public Card {
       last = T_("bot_run_notice_asks", "The run needs you to read a notice before it goes on");
     } else if (tiers) {
       last = T_("model_tiers_waits", "Your agent is waiting for you to see who can read your work.");
+    } else if (request.connect) {
+      if (request.connect->tainted)
+        last = T_("private_outside", "This run read outside content. Check the destination.");
     } else if (kind != urnet::SidecarRunRequestSelect && kind != urnet::SidecarRunRequestConfirm &&
                kind != urnet::SidecarRunRequestInput) {
-      // a connection is made on its own page, and one this build does not know is
-      // answered elsewhere
+      // one that can't be read, or that this build doesn't know, is answered elsewhere
       last = T_("bot_run_request_elsewhere", "This can be answered on another device");
     }
     body_ =
@@ -553,6 +605,8 @@ class RequestCard : public Card {
                               ? std::string(T_("model_tiers_run_stopped",
                                                "This model’s privacy tier is off. Pick another "
                                                "model."))
+                          // its parts say it, in the person's language
+                          : request.connect ? std::string()
                           : failed ? FailureWords(request)
                                    : Shown(request.message),
                           limit ? LimitWords(request) : "",
@@ -567,6 +621,7 @@ class RequestCard : public Card {
     } else {
       append(*(card_ = Gtk::make_managed<AttentionCard>()));
     }
+    if (request.connect && card_) AddService(*request.connect);
     if (kind == urnet::SidecarRunRequestInput) {
       field_ = Gtk::make_managed<AnswerField>(
           request.placeholder.empty() ? T_("bot_thr_reply", "Reply") : Shown(request.placeholder),
@@ -625,7 +680,7 @@ class RequestCard : public Card {
       group->Add(*row);
     }
     for (const auto& option : options) {
-      auto* row = Gtk::make_managed<Row>(ChoiceWords(option));
+      auto* row = Gtk::make_managed<Row>(ChoiceWords(request, option));
       // an answer is chosen by its words, a paid model by its price, and any by who reads it
       row->ShowWhole();
       SetTier(*row, option.tier_id);
@@ -651,6 +706,13 @@ class RequestCard : public Card {
       row->ShowWhole();
       row->SetGo();
       row->OnPress([this] { actions_.openToConfirm(); });
+      group->Add(*row);
+    }
+    if (!request.usage_url.empty()) {
+      auto* row = Gtk::make_managed<Row>(T_("plans_manage_usage", "Manage usage"));
+      row->ShowWhole();
+      row->SetGo();
+      row->OnPress([url = request.usage_url] { ext_launch::OpenUri(url); });
       group->Add(*row);
     }
     if (request.can_always_wait) {

@@ -103,14 +103,12 @@ UR_TEST(ExternalLaunch_TheMainLoopAnswersOrOpensNothing) {
 
 // Without an opener the sdk says of every service, cloud and plan that it can't be connected here.
 UR_TEST(ExternalLaunch_EverySidecarOpensItsSignInPages) {
-  const std::string host = wiring::ReadCode("sidecar/Host.cpp");
-  const std::string opens = wiring::FunctionBody(host, "void OpenSignInPagesOf(");
-  UR_EXPECT_TRUE(wiring::Before(opens, "urnet_sidecar_set_page_opener(", "sidecar.handle(),"));
-  UR_EXPECT_TRUE(wiring::Contains(opens, "ext_launch::OpenSignInPage(url)"));
-  // the only place a Sidecar comes from, and before the shell and the pages have it
-  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(host, "getSidecar()"));
-  UR_EXPECT_TRUE(wiring::Before(host, "OpenSignInPagesOf(sidecar);",
-                                "SetSidecar(std::make_shared<const urnet::Sidecar>("));
+  const std::string sdk = wiring::ReadCode("SdkHost.cpp");
+  const std::string starts = wiring::FunctionBody(sdk, "void SdkHost::StartDesktopLocked() {");
+  UR_EXPECT_TRUE(wiring::Contains(starts, "ext_launch::OpenSignInPage(url)"));
+  // the sdk's host gives it to each Sidecar, and has it before any sign-in is read
+  UR_EXPECT_TRUE(wiring::Before(starts, "host->setPageOpener(", "host->setNetworkSpace("));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(sdk, "newSidecarDesktopHost("));
 }
 
 UR_TEST(ExternalLaunch_SystemdRunArgv) {
@@ -245,6 +243,19 @@ std::string LaunchAroundTheLauncher(const std::string& code) {
 }
 
 }  // namespace
+
+// Started from a browser: the AppImage's file, not the program in its mount, and an
+// installed app that an update replaced since goes by its name.
+UR_TEST(ExternalLaunch_TheAppStartsItsOwnProgram) {
+  using urnw::ext_launch::OwnProgram;
+  UR_EXPECT_TRUE(OwnProgram("/home/p/ur.AppImage", "/tmp/.mount/usr/bin/urnetwork-gui", "") ==
+                 "/home/p/ur.AppImage");
+  UR_EXPECT_TRUE(OwnProgram("ur.AppImage", "/usr/bin/urnetwork-gui", "/usr/bin/urnetwork") ==
+                 "/usr/bin/urnetwork-gui");
+  UR_EXPECT_TRUE(OwnProgram("", "/usr/bin/urnetwork-gui (deleted)", "/usr/bin/urnetwork") ==
+                 "/usr/bin/urnetwork");
+  UR_EXPECT_TRUE(OwnProgram("", "", "").empty());
+}
 
 // Each form the scan refuses, and the nearest ones it lets by.
 UR_TEST(ExternalLaunch_TheScanKnowsEveryLaunch) {

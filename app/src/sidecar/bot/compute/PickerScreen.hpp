@@ -92,7 +92,7 @@ class PickerScreen final
   WindowedList<urnet::SidecarModelRow> rows_;
   Column tail_;
   Gtk::Label* localNone_ = nullptr;
-  KeyedGroup google_;
+  KeyedGroup ownPlan_;
   KeyedGroup ownKey_;
   Gtk::Label* searchesTitle_ = nullptr;
   KeyedGroup searches_;

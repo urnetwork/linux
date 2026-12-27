@@ -15,11 +15,13 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/WindowedList.hpp"
 #include "sidecar/bot/BotScreen.hpp"
+#include "sidecar/bot/compute/ChangePage.hpp"
 #include "sidecar/bot/compute/PaygoPage.hpp"
 #include "sidecar/bot/compute/PlanSheet.hpp"
 #include "sidecar/bot/compute/Plans.hpp"
 #include "sidecar/bot/compute/ProviderParts.hpp"
 #include "sidecar/bot/compute/RefundSheet.hpp"
+#include "sidecar/storage/StorageLines.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -76,6 +78,9 @@ class ComputeScreen final
   // Pay as you go as the plans' controller would say it, over a balance that is drawn.
   void ShowPaygo(const urnet::SidecarComputePaygo& sample,
                  const urnet::SidecarComputeViewSnapshot& balance);
+  // Another plan, over a balance that is drawn.
+  void ShowChange(const urnet::SidecarComputePlansSnapshot& sample,
+                  const urnet::SidecarComputeViewSnapshot& balance);
 #endif
 
  protected:
@@ -108,19 +113,28 @@ class ComputeScreen final
   void OpenPaygo();
   void DrawPaygo();
   void LeavePaygo();
+  // Another plan, the plans' controller's too: null before it said anything.
+  const urnet::SidecarComputePlansSnapshot* changes() const;
+  void OpenChange();
+  void DrawChange();
+  void LeaveChange();
 
   Plans* const plans_;  // the link's, null in a preview
   std::string payAct_;
   bool redeeming_ = false;
   bool refundLeft_ = false;  // the person closed the question, and the sdk hasn't yet
+  bool changeAsked_ = false;  // as paygoAsked_ below
   bool paygoAsked_ = false;  // from the press on its row until the person leaves its page
 #ifdef UR_DEVELOPER_SHELL
   std::optional<urnet::SidecarComputePaygo> paygoSample_;
+  std::optional<urnet::SidecarComputePlansSnapshot> changeSample_;
 #endif
 
   ProviderCards* providers_ = nullptr;
   AttentionCard state_;
-  AttentionCard storageWarning_;
+  // what our servers still hold of a plan that ended
+  storage::PlanEndCard planEnd_{
+      [this](const Route& route) { storage::OpenAction(this->context(), route); }};
   HeadRead read_;
   Group balance_;
   ComputeBarDrawing bar_;
@@ -135,6 +149,8 @@ class ComputeScreen final
   KeyedGroup plan_;
   Row* paygoRow_ = nullptr;
   PaygoPage* paygo_ = nullptr;
+  Row* changeRow_ = nullptr;
+  ChangePage* change_ = nullptr;
   OtherRenewals* renewals_ = nullptr;
   Gtk::Label* reservedTitle_ = nullptr;
   KeyedGroup reserves_;

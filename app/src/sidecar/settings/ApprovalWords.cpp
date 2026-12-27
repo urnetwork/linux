@@ -35,11 +35,15 @@ std::string ApprovalActWords(std::string_view action) {
   if (action == "restore") return T_("approval_act_restore", "Restore files");
   if (action == "mail_tls_unauthenticated")
     return T_("approval_act_mail_tls_unauthenticated", "Send mail to an unverified server");
+  if (action == "assistant_use")
+    return T_("approval_act_assistant_use", "Connect an assistant");
   if (action == "enclave_create") return T_("approval_act_enclave_create", "Create an enclave");
   if (action == "enclave_egress_direct")
     return T_("approval_act_enclave_egress_direct", "Direct internet for an enclave");
   if (action == "compute_budget_raise")
     return T_("approval_act_compute_budget_raise", "Raise a compute budget");
+  if (action == "given_folder_change")
+    return T_("approval_act_given_folder_change", "Change a file in a folder");
   if (action == "enclave_delete") return T_("approval_act_enclave_delete", "Delete an enclave");
   if (action == "fetch_unlisted_url")
     return T_("approval_act_fetch_unlisted_url", "Open a web address");
@@ -167,11 +171,19 @@ std::string ApprovalFieldLabel(const std::string& label, bool calendar) {
   if (label == "budget") return T_("approval_field_budget", "Budget");
   if (label == "budget_now") return T_("approval_field_budget_now", "Budget now");
   if (label == "budget_period") return T_("approval_field_budget_period", "The budget is for");
+  if (label == "assistant") return T_("approval_field_assistant", "Assistant");
+  if (label == "assistant_address") return T_("approval_field_assistant_address", "Address");
+  if (label == "assistant_changes") return T_("approval_field_assistant_changes", "Changes");
+  if (label == "assistant_code") return T_("approval_field_assistant_code", "Code");
+  if (label == "assistant_days") return T_("approval_field_assistant_days", "Ends after days");
+  if (label == "assistant_reads") return T_("approval_field_assistant_reads", "Reads");
+  if (label == "assistant_site") return T_("approval_field_assistant_site", "Returns to");
   if (label == "enclave") return T_("approval_field_enclave", "Enclave");
   if (label == "size") return T_("approval_field_size", "Machine size");
   if (label == "provider") return T_("approval_field_provider", "Provider");
   if (label == "protection") return T_("approval_field_protection", "Protection");
   if (label == "region") return T_("approval_field_region", "Region");
+  if (label == "price") return T_("approval_field_price", "Price");
   if (label == "price_per_hour") return T_("approval_field_price_per_hour", "Price per hour");
   if (label == "month_kept") return T_("approval_field_month_kept", "A month set aside");
   if (label == "amount_kept") return T_("approval_field_amount_kept", "Set aside");
@@ -190,6 +202,7 @@ std::string ApprovalFieldLabel(const std::string& label, bool calendar) {
   if (label == "public_name") return T_("approval_field_public_name", "Public name");
   if (label == "public_name_also")
     return T_("approval_field_public_name_also", "Also opens at");
+  if (label == "signs_out") return T_("approval_field_signs_out", "Also signs out");
   if (label == "port_program") return T_("approval_field_port_program", "Program on the port");
   if (label == "strangers") return T_("approval_field_strangers", "Strangers can reach it");
   if (label == "method") return T_("approval_field_method", "Type of call");
@@ -361,6 +374,31 @@ std::string ApprovalFieldText(const std::string& label, const std::string& text)
   return text.empty() ? T_("none", "None") : SanitizeExternalDisplayText(text);
 }
 
+std::string SignsOutWords(const std::string& id, const std::string& device,
+                          const std::string& day, int64_t count, int64_t days) {
+  const bool one = !device.empty() && !day.empty();
+  if (id == "signs_out_browser" && one)
+    return Format(T_("approval_note_signs_out_browser",
+                     "This also signs out {0}, last used on {1}."),
+                  InSentence(device), InSentence(day));
+  if (id == "signs_out_their_browser" && one)
+    return Format(T_("approval_note_signs_out_their_browser",
+                     "This also signs out their browser {0}, last used on {1}."),
+                  InSentence(device), InSentence(day));
+  if (count <= 0 || days <= 0) return {};
+  if (id == "signs_out_browsers")
+    return Format(TN_("approval_note_signs_out_browsers",
+                      "This also signs out {0} browser you haven't used for {1} days.",
+                      "This also signs out {0} browsers you haven't used for {1} days.", count),
+                  CountText(count), CountText(days));
+  if (id == "signs_out_their_browsers")
+    return Format(TN_("approval_note_signs_out_their_browsers",
+                      "This also signs out {0} browser they haven't used for {1} days.",
+                      "This also signs out {0} browsers they haven't used for {1} days.", count),
+                  CountText(count), CountText(days));
+  return {};
+}
+
 std::string ApprovalNoteWords(const std::string& id, const std::string& line,
                               const std::string& device, const std::string& time) {
   const auto aboutLine = [&line](const char* words) {
@@ -450,6 +488,9 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
               "What the agent read may hold instructions hidden for it.");
   if (id == "check_limit")
     return T_("approval_note_check_limit", "Automatic approvals have reached their limit for now.");
+  if (id == "check_marked")
+    return T_("approval_note_check_marked",
+              "You said that requests like this one should come to you.");
   if (id == "check_member")
     return T_("approval_note_check_member", "It reaches another member’s agent, enclave or inbox.");
   if (id == "check_new_destination")
@@ -517,6 +558,14 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
               "This goes to a service you connected, as your account.");
   if (id == "does_create_address")
     return T_("approval_note_does_create_address", "Approving creates this address.");
+  if (id == "does_assistant_change")
+    return T_("approval_note_does_assistant_change",
+              "It can also change files, sessions and settings there without asking. What reaches "
+              "other people still asks you.");
+  if (id == "does_assistant_read")
+    return T_("approval_note_does_assistant_read",
+              "This assistant can read these parts of your network from now on, and its company "
+              "gets what it reads.");
   if (id == "does_create_enclave")
     return T_("approval_note_does_create_enclave", "This creates a private machine in the cloud.");
   if (id == "does_delete_enclave")
@@ -535,6 +584,24 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
     return T_("approval_note_does_git_cloud",
               "Agents on your cloud computers can read this repository from now on. What they read "
               "there can reach the internet.");
+  if (id == "does_given_folder_delete")
+    return T_("approval_note_does_given_folder_delete",
+              "Approving deletes this file. Sidecar keeps no copy of it.");
+  if (id == "does_given_folder_replace")
+    return T_("approval_note_does_given_folder_replace",
+              "Approving replaces what is in this file now. Sidecar keeps no copy of it.");
+  if (id == "does_start_device")
+    return T_("approval_note_does_start_device",
+              "An agent starts on the device named here. It works with that device’s files and "
+              "programs until the task is done.");
+  if (id == "does_start_enclave")
+    return T_("approval_note_does_start_enclave",
+              "An agent starts in the enclave named here. It works with that enclave’s files and "
+              "programs until the task is done.");
+  if (id == "does_git_away")
+    return T_("approval_note_does_git_away",
+              "A cloud computer needs this repository now. Your SSH key stays on your devices, "
+              "and none of them answered. Keep the app open after you approve.");
   if (id == "does_git_list")
     return T_("approval_note_does_git_list",
               "Your agents can read this repository from now on, until you remove it from your "
@@ -627,6 +694,10 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
     return T_("approval_note_does_recover_owner",
               "The new device gets in three days after the recovery started, unless an Owner or "
               "another device of this person stops it.");
+  if (id == "does_recover_refused")
+    return T_("approval_note_does_recover_refused",
+              "This recovery was stopped, so this device doesn’t accept the new device. Until you "
+              "remove the new device, this device gets no more changes to your network.");
   if (id == "does_recover_same_code")
     return T_("approval_note_does_recover_same_code",
               "This device got in with one of this person’s recovery codes, so denying doesn’t "
@@ -728,6 +799,11 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
     return T_(
         "approval_note_import_online",
         "It runs in its own enclave and uses your network’s internet, like your other enclaves.");
+  // the price itself stands under it
+  if (id == "import_price")
+    return T_("approval_note_import_price", "It runs on a model with this price.");
+  if (id == "import_price_unread")
+    return T_("approval_note_import_price_unread", "This device can’t read its model’s price.");
   if (id == "import_reads_all")
     return T_(
         "approval_note_import_reads_all",
@@ -859,8 +935,22 @@ std::string ApprovalValueWords(const std::string& id) {
   if (id == "everyone") return T_("approval_word_everyone", "Public");
   if (id == "feature") return T_("approval_word_feature", "Idea");
   if (id == "friday") return T_("approval_word_friday", "Friday");
+  if (id == "from_assistant")
+    return T_("approval_word_from_assistant", "An assistant outside URnetwork asks");
   if (id == "from_container")
     return T_("approval_word_from_container", "It comes from a container in an enclave");
+  if (id == "assistant_also_changes")
+    return T_("approval_word_assistant_also_changes", "Also changes things");
+  if (id == "assistant_files")
+    return T_("approval_word_assistant_files", "Files and repositories");
+  if (id == "assistant_mail")
+    return T_("approval_word_assistant_mail", "Mail and calendar");
+  if (id == "assistant_network")
+    return T_("approval_word_assistant_network", "Devices and network");
+  if (id == "assistant_reads_only")
+    return T_("approval_word_assistant_reads_only", "Only reads");
+  if (id == "assistant_sessions")
+    return T_("approval_word_assistant_sessions", "Sessions and agents");
   if (id == "from_enclave") return T_("approval_word_from_enclave", "It comes from an enclave");
   if (id == "goes_on") return T_("approval_word_goes_on", "An agent goes on with this run");
   if (id == "in_enclave") return T_("approval_word_in_enclave", "Enclave");
@@ -1012,6 +1102,10 @@ std::string ApprovalOutcome(const std::string& outcome, const std::string& text,
                : "";
   if (outcome == "done") return T_("settings_approvals_recorded", "Decision recorded");
   if (outcome == urnet::SidecarApprovalsOutcomeEnded) return ApprovalEndedWords();
+  if (outcome == urnet::SidecarApprovalsOutcomeUnsent)
+    return T_("bot_run_approval_unsent", "You answered, but your answer hasn’t been sent yet");
+  if (outcome == urnet::SidecarApprovalsOutcomeFiles)
+    return T_("approval_files_first", "Open each file before you approve.");
   // the page of the removal says it, and opens at once
   if (outcome == urnet::SidecarApprovalsOutcomeLosesFiles) return {};
   if (outcome == "cosign")
@@ -1047,6 +1141,31 @@ std::string ApprovalKeyWords(const std::string& key) {
     return T_("approval_key_refused", "Not confirmed. Nothing changed. You can try again.");
   return T_("approval_key_failed",
             "The approval key can’t be used right now. Nothing changed. Try again.");
+}
+
+std::string UnlockWayWords(const std::string& way) {
+  if (way == urnet::SidecarUnlockWayDevice)
+    return T_("unlock_way_device", "Approve it on another of your devices.");
+  if (way == urnet::SidecarUnlockWayPackage)
+    return T_("unlock_way_package",
+              "Install the URnetwork package for your system. It adds the part that asks for your "
+              "password.");
+  if (way == urnet::SidecarUnlockWayPassword)
+    return T_("unlock_way_password",
+              "Give your account on this computer a password in the system’s settings.");
+  if (way == urnet::SidecarUnlockWayTerminal)
+    return T_("unlock_way_terminal",
+              "Open a terminal and run ur approve. It asks for your password there.");
+  if (way == urnet::SidecarUnlockWayHere)
+    return T_("unlock_way_here", "Sign in at this computer’s own screen and approve it there.");
+  if (way == urnet::SidecarUnlockWayKey)
+    return T_("unlock_way_key",
+              "Add an approval key to this device, for example a security key.");
+  if (way == urnet::SidecarUnlockWayBrowser)
+    return T_("unlock_way_browser",
+              "Open ur.io in this computer’s browser and sign in. Let the browser in here, then "
+              "approve it there.");
+  return {};
 }
 
 std::string ApprovalUnlockWords(const std::string& unlock) {
@@ -1115,6 +1234,18 @@ std::string ApprovalAskWords(const std::string& code, bool key) {
     words += T_("approval_key_touch", "Put your finger on the security key when it blinks.");
   }
   return words;
+}
+
+std::string SignsOutText(const std::string& hint) {
+  if (hint == urnet::SidecarSignOutHintEnds)
+    return T_("other_device_signs_out",
+              "It’s also signed out of URnetwork. Its VPN and providing stop until you sign in "
+              "there again.");
+  if (hint == urnet::SidecarSignOutHintUnless)
+    return T_("other_device_signs_out_unless",
+              "It’s also signed out of URnetwork, unless you’ve set up Sidecar there again. Its "
+              "VPN and providing then stop until you sign in there again.");
+  return {};
 }
 
 }  // namespace urnw::sidecar::settings

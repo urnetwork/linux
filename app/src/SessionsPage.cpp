@@ -976,8 +976,6 @@ void SessionsPage::ShowConfirmation(const sessions::Confirmation& confirmation,
       if (!*alive) return;
       // where this computer would lose something the window asks, and signs out itself
       if (self && on_sign_out_here && on_sign_out_here()) return;
-      // this app's own session: the window follows it with the app's sign-out
-      if (self && on_own_session_sign_out) on_own_session_sign_out();
       binding_.Revoke(target);
     };
     if (self && before_own_sign_out) {

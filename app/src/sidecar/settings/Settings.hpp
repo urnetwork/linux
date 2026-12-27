@@ -5,10 +5,12 @@
 #include <string>
 
 #include "sidecar/Areas.hpp"
+#include "sidecar/Navigation.hpp"
 
 namespace urnw::sidecar::settings {
 
 void AddApprovals(Areas& areas);
+void AddAssistants(Areas& areas);
 void AddAutoApprovals(Areas& areas);
 void AddLastingApprovals(Areas& areas);
 void AddDisclosures(Areas& areas);
@@ -16,6 +18,10 @@ void AddOtherDevices(Areas& areas);
 void AddToConfirm(Areas& areas);
 void AddRemovedDeletions(Areas& areas);
 void AddConnections(Areas& areas);
+// The connected services with what an agent asks for: a service with those features chosen, or
+// the connection of that name. Nothing is connected without the person's own press there.
+Route ConnectAskedRoute(const std::string& serviceId, const std::string& featureIds,
+                        const std::string& connection);
 void AddCalendars(Areas& areas);
 void AddMemory(Areas& areas);
 void AddPrivacy(Areas& areas);

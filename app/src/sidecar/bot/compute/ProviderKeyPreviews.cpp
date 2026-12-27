@@ -58,6 +58,7 @@ Snapshot KeysOf() {
   keys[1] = Connected("openai", "OpenAI");
   keys[1].state = urnet::SidecarProviderKeyRefused;
   keys[1].notices = urnet::StringList{urnet::SidecarProviderKeyNoticeRefused};
+  keys[1].asks_count = 1;
   keys[1].spent_known = false;
   auto lab = Connected("lab", "lab");
   lab.provider = urnet::SidecarProviderKeyCustom;
@@ -97,6 +98,7 @@ Snapshot KeyPageOf(bool asks) {
         urnet::SidecarProviderKeyNoticeTypeAgain, urnet::SidecarProviderKeyNoticeChoices,
         urnet::SidecarProviderKeyNoticeFormer, urnet::SidecarProviderKeyNoticeUnchecked,
         urnet::SidecarProviderKeyNoticeUnpriced};
+    row.asks_count = 3;
     row.state = urnet::SidecarProviderKeyTypeAgain;
     row.unconfirmed_limit_nano_usd = 200 * kDollar;
     row.unconfirmed_model_count = 12;
@@ -162,7 +164,7 @@ void AddProviderKeyPreviews(Areas& areas) {
           // the plans are the other previews'
           urnet::SidecarPersonalPlansSnapshot plans;
           plans.version = 1;
-          plans.read = plans.machines_read = SampleRead<urnet::SidecarReadState>("content");
+          plans.read = SampleRead<urnet::SidecarReadState>("content");
           return plans;
         },
         [sample](PersonalPlansScreen& screen, const urnet::SidecarPersonalPlansSnapshot&) {

@@ -86,6 +86,12 @@ RemoteScreen::RemoteScreen(const ScreenContext& context, BotLinkPtr link)
     if (!row) return {};
     return [this, key = row->key] { return list_->rows().GoTo(key); };
   };
+  links->job = [this](const std::string& id) {
+    ThreadLinks::Job job;
+    job.stopping = IsStoppingJob(rest_.acts, id);
+    if (can_.stop_job) job.stop = [this, id] { Act([id](const auto& c) { c.stopJob(id); }); };
+    return job;
+  };
   list_ = Gtk::make_managed<ThreadList>(links);
   list_->set_vexpand(true);
   list_->rows().onOlder = [this] { Act([](const auto& c) { c.loadOlder(); }); };
@@ -101,11 +107,6 @@ RemoteScreen::RemoteScreen(const ScreenContext& context, BotLinkPtr link)
   waitingRoom_.set_propagate_natural_height(true);
   waitingRoom_.set_child(cards_);
   waitingRoom_.set_visible(false);
-  waits_.add_css_class("ur-sc-detail");
-  waits_.set_xalign(0);
-  waits_.set_wrap(true);
-  waits_.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
-  waits_.set_visible(false);
   under_.append(waitingRoom_);
   under_.append(link_);
   under_.append(waits_);
@@ -348,18 +349,22 @@ void RemoteScreen::DrawFoot(const urnet::SidecarThreadSnapshot& snapshot) {
     }
   }
   link_.Show(words, action);
-  std::string waits;
-  for (const auto* list : {&snapshot.steering, &snapshot.follow_up}) {
-    for (const std::string& text : ValuesOf(*list)) {
-      waits +=
-          (waits.empty() ? "" : "\n") + Format(T_("bot_run_waiting_to_go", "Waiting to go: {}"),
-                                               InSentence(SanitizeExternalDisplayText(text)));
-    }
+  waits_.Show(snapshot.queued, snapshot.acts);
+  // the text comes back into the composer, beside what is typed there
+  const int64_t returned = snapshot.acts ? snapshot.acts->returned_count : 0;
+  if (returned > returned_) {
+    prompt_.SetText(urnet::sidecarReturnedDraft(snapshot.acts->returned_text, prompt_.text()));
+    prompt_.FocusField();
   }
-  SetWords(waits_, waits);
-  waits_.set_visible(!waits.empty());
+  returned_ = returned;
+  std::vector<std::string> stops;
+  if (snapshot.acts) stops = ValuesOf(snapshot.acts->stopping_job_ids);
+  if (stops != jobStops_) {
+    jobStops_ = std::move(stops);
+    list_->rows().RedrawRows();
+  }
   DrawTelling(snapshot);
-  under_.set_visible(waitingRoom_.get_visible() || !words.empty() || !waits.empty() ||
+  under_.set_visible(waitingRoom_.get_visible() || !words.empty() || waits_.get_visible() ||
                      unsent_.get_visible() || prompt_.get_visible());
 }
 

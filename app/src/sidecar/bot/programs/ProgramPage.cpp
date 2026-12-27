@@ -41,6 +41,14 @@ ProgramPage::ProgramPage(Column& into, Screen screen)
   partial_ = content_.AddNote(
       T_("programs_partial", "Some details of your programs couldn't be read."));
 
+  apart_ = content_.AddNote(T_("programs_import_runs_apart",
+                               "It runs in an enclave of its own, apart from your other "
+                               "programs."));
+  // back from where a refused run sent the person: its form stands as it was
+  screen_.over.signal_map().connect([this, alive = std::weak_ptr<bool>(alive_)] {
+    if (!alive.expired()) BackToRun();
+  });
+
   goal_ = MakeOutside({});
   nowBox_.append(*goal_);
   work_ = Gtk::make_managed<WorkLine>([this] {
@@ -153,11 +161,13 @@ void ProgramPage::Leave() {
   memory_.reset();
   runs_.Clear();
   allRuns_ = false;
+  runLeft_ = false;
   opened_.clear();
   refineModel_.clear();
   graph_.Forget();
   sheetGraph_ = nullptr;
   graphSheet_.reset();
+  tiers_.reset();
   runSheet_.reset();
   trustSheet_.reset();
   refineSheet_.reset();
@@ -195,6 +205,7 @@ void ProgramPage::Redraw() {
   if (!page()) return;
   failed_->set_visible(!shown_->failed.empty());
   partial_->set_visible(page()->partial || shown_->status_failed);
+  apart_->set_visible(!page()->import_name.empty());
   DrawNow();
   DrawAgents();
   DrawRuns();
@@ -715,10 +726,19 @@ std::vector<FootButton> ProgramPage::foot() {
              {T_("bot_run_stop", "Stop"), [this] { AskStop(); }, true},
              shown_->making == urnet::SidecarProgramActStop}};
   }
+  // a skill that runs apart is talked to, stopped and started on a page of its own
+  if (!shown->import_name.empty()) {
+    return {{ButtonKind::Primary,
+             {T_("programs_open_import", "Open and talk to it"),
+              [this, name = shown->import_name] { screen_.context.open(SkillImportRoute(name)); }}}};
+  }
   if (shown->can_run) {
     return {{ButtonKind::Primary,
              {T_("programs_run_again", "Run again"),
-              [this] { screen_.act([](const Controller& c) { c.openRun(); }); }},
+              [this] {
+                BackToRun();
+                screen_.act([](const Controller& c) { c.openRun(); });
+              }},
              shown_->making == urnet::SidecarProgramActRun}};
   }
   return {};
@@ -776,16 +796,69 @@ void ProgramPage::AskNarrow(const urnet::SidecarProgramLink& link) {
           });
 }
 
+// Where a refusal leads. The form is open in the controller, with what was typed in it, and
+// shows again as the person comes back.
+void ProgramPage::LeaveRun(const urnet::SidecarProgramRunRefusal& refusal) {
+  // over the form, which stands with what was typed. Once it is accepted the refusal is
+  // gone, and the person starts the run themselves
+  if (refusal.way_id == urnet::SidecarProgramRunWayDisclosure && refusal.needs_tiers) {
+    tiers_.reset();  // one that was left before
+    tiersWanted_ = true;
+    DrawTiers();
+    return;
+  }
+  Route route;
+  if (refusal.way_id == urnet::SidecarProgramRunWayModels) route = ModelSettingsRoute();
+  if (refusal.way_id == urnet::SidecarProgramRunWayDisclosure)
+    route = Route{"disclosures", refusal.disclosure_id};
+  if (refusal.way_id == urnet::SidecarProgramRunWayEnclave)
+    route = CloudSetupRoute(urnet::SidecarCloudForAgents);
+  if (refusal.way_id == urnet::SidecarProgramRunWayImport && page())
+    route = SkillImportRoute(page()->import_name);
+  if (refusal.way_id == urnet::SidecarProgramRunWayModel && page() && page()->models) {
+    const auto& models = *page()->models;
+    route = ProgramModelRoute(program_, models.version, models.task, models.pick);
+  }
+  if (route.screen.empty()) return;
+  // not within the press, whose sheet goes
+  Glib::signal_idle().connect_once([this, route, alive = std::weak_ptr<bool>(alive_)] {
+    if (alive.expired()) return;
+    if (runSheet_) runSheet_->Finish();
+    tiers_.reset();
+    runSheet_.reset();
+    runLeft_ = true;
+    screen_.context.open(route);
+  });
+}
+
+void ProgramPage::DrawTiers() {
+  const bool needs = runSheet_ && shown_ && shown_->refusal && shown_->refusal->needs_tiers;
+  if (!needs) tiersWanted_ = false;
+  if (!tiers_ && !tiersWanted_) return;
+  KeepTiers(tiers_, tiersWanted_, runSheet_ ? static_cast<Gtk::Widget&>(*runSheet_) : screen_.over,
+            screen_.context.host, [this] { tiersWanted_ = false; });
+}
+
+void ProgramPage::BackToRun() {
+  if (!runLeft_) return;
+  runLeft_ = false;
+  DrawSheets();
+}
+
 // ---- its sheets ----------------------------------------------------------------------
 
 void ProgramPage::DrawSheets() {
   const std::string sheet = shown_ ? shown_->sheet : std::string();
+  if (sheet != urnet::SidecarProgramSheetRun) {
+    runLeft_ = false;
+    tiers_.reset();  // before the sheet it stands over
+  }
   const auto left = [this] { screen_.act([](const Controller& c) { c.closeSheet(); }); };
   const auto confirm = [this](int64_t version) {
     screen_.act([version](const Controller& c) { c.confirm(version); });
   };
   Keep(
-      runSheet_, sheet == urnet::SidecarProgramSheetRun && shown_->form,
+      runSheet_, sheet == urnet::SidecarProgramSheetRun && shown_->form && !runLeft_,
       [&] {
         ProgramRunSheet::Acts acts;
         acts.input = [this](const std::string& name, const std::string& value) {
@@ -794,10 +867,15 @@ void ProgramPage::DrawSheets() {
         acts.due = [this](int64_t at) {
           screen_.act([at](const Controller& c) { c.setDueAtMillis(at); });
         };
+        acts.place = [this](const std::string& key) {
+          screen_.act([key](const Controller& c) { c.pickPlace(key); });
+        };
+        acts.way = [this](const urnet::SidecarProgramRunRefusal& refusal) { LeaveRun(refusal); };
         acts.start = [this] { screen_.act([](const Controller& c) { c.startRun(); }); };
         return std::make_unique<ProgramRunSheet>(screen_.over, std::move(acts), left);
       },
       [&](ProgramRunSheet& each) { each.Show(*shown_); });
+  DrawTiers();
   Keep(
       trustSheet_, sheet == urnet::SidecarProgramSheetTrust,
       [&] {

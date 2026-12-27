@@ -5,6 +5,7 @@
 #include <algorithm>
 #include <functional>
 #include <map>
+#include <optional>
 #include <string>
 #include <utility>
 
@@ -16,6 +17,7 @@
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/account/TeamDelete.hpp"
 #include "sidecar/account/TeamLeave.hpp"
+#include "sidecar/account/TeamPlan.hpp"
 #include "sidecar/account/TeamRepair.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "sidecar/storage/Storage.hpp"
@@ -31,6 +33,7 @@ using TeamRow = urnet::SidecarTeamRow;
 using Network = urnet::SidecarTeamNetworkRow;
 using Charges = urnet::SidecarTeamCharges;
 using OwnKeys = urnet::SidecarTeamOwnKeys;
+using Plan = urnet::SidecarTeamPlanSnapshot;
 
 constexpr const char* kServicesUrl = "https://ur.io/services";
 
@@ -152,9 +155,21 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
           letInBy_ = waiting ? waiting->by_id : std::string();
           ShowAsk();
         });
+    // and how its plan stands, for the row that opens Billing
+    HoldByApi<urnet::SidecarTeamPlanViewController, Plan>(
+        OpensPlan(context), [this](const Plan* plan) {
+          planRead_ = plan ? std::optional(*plan) : std::nullopt;
+          if (const Snapshot* last = lastSnapshot()) Draw(last);
+        });
   }
 
 #ifdef UR_DEVELOPER_SHELL
+  // The page as the plan's own controller changes it.
+  void ShowPlanSample(const Snapshot& page, const Plan& plan) {
+    ShowSample(page);
+    planRead_ = plan;
+    Draw(&page);
+  }
   // The page with the sheet over it that leaves the Team.
   void ShowLeaveSample(const Snapshot& page, const TeamLeaveSheet::Snapshot& sample,
                        bool keyAtRisk) {
@@ -334,7 +349,12 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
       row.SetOff(TeamReason(state.reason_id));
       return;
     }
-    row.SetNote(TeamReason(state.reason_id));
+    std::string note = TeamReason(state.reason_id);
+    if (state.id == urnet::SidecarTeamRowBilling && note.empty()) {
+      note = BillingWords();
+      row.SetNoteLines(-1);
+    }
+    row.SetNote(note);
     row.SetGo(Tally(state));
     row.OnPress([this, id = state.id] {
       if (id == urnet::SidecarTeamRowDevices) {
@@ -343,6 +363,25 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
         this->context().open(Route{RowPage(id)});
       }
     });
+  }
+
+  // How the plan stands, over the page that says it whole: a payment that failed is not first
+  // learned there. "" until it was read, and for one that may not read it.
+  std::string BillingWords() const {
+    if (!planRead_ || !planRead_->read || planRead_->read->state != urnet::SidecarReadContent)
+      return {};
+    const int64_t waiting = planRead_->seats ? planRead_->seats->waiting_count : 0;
+    return JoinFacts(
+        {planRead_->plan_on ? std::string()
+                            : T_("team_plan_none",
+                                 "This team has no plan. It has the limits of Community."),
+         waiting > 0 ? Format(T_("team_seats_waiting", "Waiting for a seat: {}"),
+                              CountText(waiting))
+                     : std::string(),
+         planRead_->payment_due
+             ? T_("team_plan_payment_due",
+                  "The last payment failed. Update the payment method to change the seats.")
+             : std::string()});
   }
 
   // Whether the Team pays for its members' data on other people's sites. The server says
@@ -525,7 +564,6 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   // Each opening of the sheet has a controller of its own.
   void OpenLeaving(const std::string& team) {
     EndLeaving();
-    leavesTeam_ = team;
     leave_.Open(team, keyAtRisk_);
     StartLeaving();
   }
@@ -569,29 +607,22 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
     leaving_.reset();
   }
 
-  // Sent once: the window keeps the sign-in it is sent by, and ends that one alone.
+  // Sent once. The sdk's host hears that they left, and ends this sign-in alone.
   void Leave(int64_t id) {
-    const auto& begin = this->context().host.window().leaveTeam;
-    if (!begin || !leaving_) return;
-    leaving_->Act([id, left = begin(leavesTeam_)](const Leaving& c) { c.confirm(id, left); });
+    if (leaving_) leaving_->Act([id](const Leaving& c) { c.confirm(id, {}); });
   }
 
   void ShowDeletion(const std::optional<urnet::SidecarTeamDeletion>& deletion) {
     deletion_.Show(deletion, keyAtRisk_);
     if (!deletion) deleting_ = 0;
-    if (deletion && deletion->id == deleting_ &&
-        deletion->state_id == urnet::SidecarTeamStepFailed && deletionFailed_)
-      std::exchange(deletionFailed_, {})();
   }
 
-  // Sent once: the window keeps the sign-in it is sent by, and ends that one alone.
+  // Sent once. The sdk's host hears that the Team is gone, clears this computer of it, and ends
+  // this sign-in alone.
   void Delete(int64_t id) {
-    const auto& begin = this->context().host.window().deleteTeam;
-    if (!begin || deleting_ == id) return;
+    if (deleting_ == id) return;
     deleting_ = id;
-    auto told = begin();
-    deletionFailed_ = std::move(told.failed);
-    Act([id, gone = std::move(told.gone)](const Controller& c) { c.confirmDeletion(id, gone); });
+    Act([id](const Controller& c) { c.confirmDeletion(id, {}); });
   }
 
   HeadRead read_;
@@ -605,6 +636,7 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   KeyedGroup join_;
   MessageCard standing_;
   Gtk::Label* plan_ = nullptr;
+  std::optional<Plan> planRead_;  // what the plan's own controller says
   KeyedGroup aboutPlan_;
   KeyedGroup team_;
   std::map<std::string, Section> sections_;
@@ -614,11 +646,10 @@ class TeamScreen : public ControllerScreen<Controller, Snapshot> {
   ActSheet ownKeys_;
   TeamLeaveSheet leave_;
   std::unique_ptr<ControllerHolder<Leaving, TeamLeaveSheet::Snapshot>> leaving_;
-  std::string leavesTeam_;  // the Team that is being left, by its name
+
   TeamDeleteSheet deletion_;
   bool keyAtRisk_ = false;
   int64_t deleting_ = 0;  // the deletion that was confirmed
-  std::function<void()> deletionFailed_;
 };
 
 // ---- the person's networks (A3) --------------------------------------------------------
@@ -633,6 +664,8 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
     column().AddBlock(read_);
     column().AddCard(refused_);
     column().AddCard(networks_);
+    more_ = column().AddNote(
+        T_("team_network_more", "You have more networks than are shown here."));
     closedTitle_ = column().AddTitle(T_("team_networks_closed", "Closed to you for now"));
     column().AddCard(closed_);
     Open([](const urnet::Sidecar& sidecar,
@@ -683,6 +716,7 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
       });
       row.set_sensitive(!going);
     });
+    more_->set_visible(view.body == ReadBody::Content && snapshot->networks_more);
     ShowRefusal(change, going);
     ShowClosed(view.body == ReadBody::Content ? ValuesOf(snapshot->networks_closed)
                                               : std::vector<Closed>{},
@@ -795,6 +829,7 @@ class TeamNetworksScreen : public ControllerScreen<Controller, Snapshot> {
   HeadRead read_;
   MessageCard refused_;
   KeyedGroup networks_;
+  Gtk::Label* more_ = nullptr;
   Gtk::Label* closedTitle_ = nullptr;
   KeyedGroup closed_;
   bool repairs_ = false;  // its window was opened for the act that is there now
@@ -902,6 +937,17 @@ void AddPreviews(Areas& areas) {
   };
   add("team", SampleTeam(urnet::SidecarTeamRoleOwner));
   add("team-member", SampleTeam(urnet::SidecarTeamRoleMember));
+  areas.AddPreview("team-payment-due",
+                   {Section::Account, {}, [](const ScreenContext& context) -> Screen* {
+                      Plan due;
+                      due.read = SampleRead<urnet::SidecarReadState>("content");
+                      due.team = due.plan_on = due.payment_due = true;
+                      due.seats = urnet::SidecarTeamPlanSeats{};
+                      due.seats->waiting_count = 2;
+                      auto* screen = Gtk::make_managed<TeamScreen>(context);
+                      screen->ShowPlanSample(SampleTeam(urnet::SidecarTeamRoleOwner), due);
+                      return screen;
+                    }});
   Snapshot asks = SampleTeam(urnet::SidecarTeamRoleOwner);
   asks.charges->change = urnet::SidecarTeamChargesChange{};
   asks.charges->change->id = 1;

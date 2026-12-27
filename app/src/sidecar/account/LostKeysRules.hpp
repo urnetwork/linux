@@ -22,9 +22,6 @@ inline bool IsTakeBackOver(std::string_view step, std::string_view read, std::st
   return step == "returned" || (read == "empty" && error.empty());
 }
 
-// Not where nobody could let the new device in.
-inline bool OffersStartNew(std::string_view admitter) { return admitter != "nobody"; }
-
 // What starting new costs.
 enum class StartCost { Final, BackWithPass, BackWithCode };
 inline StartCost StartCostOf(bool canComeBack, bool passOpens) {

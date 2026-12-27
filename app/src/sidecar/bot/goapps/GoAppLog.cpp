@@ -5,6 +5,7 @@
 #include <utility>
 
 #include "I18n.hpp"
+#include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/bot/goapps/GoAppWords.hpp"
 #include "sidecar/bot/programs/ProgramWords.hpp"
@@ -19,7 +20,7 @@ std::string AwayWords(const std::string& device) {
   return device.empty()
              ? std::string(T_("go_app_log_failed", "The log couldn’t be read."))
              : Format(T_("go_app_log_elsewhere",
-                         "Its log is on {}, and this app can’t read it from here yet."),
+                         "{} is off, and none of this log was kept."),
                       Within(device));
 }
 
@@ -30,6 +31,15 @@ ReadWords LogWords(const std::optional<urnet::SidecarReadState>& read, const std
       GoAppReadWords(read, empty, T_("go_app_log_failed", "The log couldn’t be read."), away);
   words.notAllowed = words.locked = away;
   return words;
+}
+
+// Over the lines of a device that is off: they are what it left behind.
+void ShowAsOf(Gtk::Label& note, const urnet::SidecarGoAppLogSnapshot* snapshot,
+              const std::string& device) {
+  kit::SetTextOrCollapse(note, !snapshot || snapshot->as_of_millis <= 0
+                    ? std::string()
+                    : Format(T_("go_app_log_as_of", "{0} is off. This is its log as of {1}."),
+                             Within(device), AgoText(snapshot->as_of_millis)));
 }
 
 }  // namespace
@@ -67,6 +77,7 @@ GoAppLogTail::GoAppLogTail(std::function<void()> all) {
   loading_ = MakeSkeletonRows(3, 1);
   AddBlock(*loading_);
   none_ = AddNote({});
+  asOf_ = AddNote({});
   lines_.set_margin_start(CodeText::kMargin);
   lines_.set_margin_end(CodeText::kMargin);
   card_.AddBlock(lines_);
@@ -79,6 +90,7 @@ void GoAppLogTail::Clear() {
   Draw({});
   all_->set_visible(false);
   none_->set_visible(false);
+  asOf_->set_visible(false);
   loading_->set_visible(true);
 }
 
@@ -103,6 +115,7 @@ void GoAppLogTail::Show(const urnet::SidecarGoAppLogSnapshot* snapshot,
   const bool none = lines.empty() && view.body != ReadBody::Loading;
   if (none) SetWords(*none_, view.body == ReadBody::Content ? empty : view.message);
   none_->set_visible(none);
+  ShowAsOf(*asOf_, lines.empty() ? nullptr : snapshot, device);
 }
 
 // What was printed one after the other is one text, so more than one line of it can be
@@ -143,6 +156,8 @@ GoAppLogScreen::GoAppLogScreen(const ScreenContext& context, BotLinkPtr link)
   search_->set_visible(false);
   head_.AddBlock(*search_);
   head_.AddBlock(read_);
+  asOf_ = head_.AddNote({});
+  asOf_->set_visible(false);
   head_.SetUnder(kGapBlock);
   read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
 
@@ -191,6 +206,7 @@ void GoAppLogScreen::Draw(const urnet::SidecarGoAppLogSnapshot* snapshot) {
                      : Format(T_("go_app_log_none_found", "No lines match “{}”."), Within(search));
   read_.Show(ReadViewFor(
       snapshot, LogWords(snapshot ? snapshot->read : std::nullopt, empty, log_.device_name)));
+  ShowAsOf(*asOf_, snapshot, log_.device_name);
 }
 
 }  // namespace urnw::sidecar::bot

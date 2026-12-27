@@ -42,6 +42,17 @@ std::string PlanErrorWords(const std::string& error, const std::string& other) {
     return T_("compute_launch_credit_first",
               "Your balance doesn’t cover the 30 days to set aside. Add credit, or start without "
               "setting them aside.");
+  if (error == urnet::SidecarComputeErrorNotKept)
+    return T_("compute_pay_not_kept",
+              "This device couldn’t save your purchase, so it didn’t go ahead. Free up some "
+              "storage and try again.");
+  if (error == urnet::SidecarComputeErrorPlanPayer)
+    return T_("compute_change_payer",
+              "Another member’s card pays for this plan. Only they can change it.");
+  if (error == urnet::SidecarComputeErrorPlanPaid)
+    return T_("compute_pay_plan_paid",
+              "A plan for this account was just paid for on another page, so a second one "
+              "wasn’t sold. It shows here in a moment.");
   if (error == urnet::SidecarComputeErrorOffline)
     return T_("compute_pay_offline",
               "You’re offline. Connect, then try "

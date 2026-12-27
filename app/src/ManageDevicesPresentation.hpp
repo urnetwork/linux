@@ -54,6 +54,25 @@ inline constexpr Text kSignInRequiredText{"manage_devices_sign_in_required",
 inline constexpr Text kLoadFailedText{"manage_devices_load_failed", "Couldn't load your devices."};
 inline constexpr Text kRemoveFailedText{"manage_devices_remove_failed",
                                         "Couldn't remove the device. Try again."};
+// the search and the two filters, once there are more devices than fit; {} is a
+// count, and the ones ending in _more say that the server counts no further
+inline constexpr Text kSearchText{"manage_devices_search", "Search devices"};
+inline constexpr Text kFilterAllText{"manage_devices_filter_all", "All ({})"};
+inline constexpr Text kFilterAllMoreText{"manage_devices_filter_all_more", "All (over {})"};
+inline constexpr Text kFilterConnectedText{"manage_devices_filter_connected", "Connected ({})"};
+inline constexpr Text kFilterConnectedMoreText{"manage_devices_filter_connected_more",
+                                               "Connected (over {})"};
+inline constexpr Text kMatchCountText{"manage_devices_match_count", "{} devices match"};
+inline constexpr Text kMatchCountMoreText{"manage_devices_match_count_more",
+                                          "Over {} devices match"};
+// in the rows' place; {} is the search
+inline constexpr Text kNoMatchText{"manage_devices_no_match", "No device matches “{}”."};
+inline constexpr Text kNoneConnectedText{"manage_devices_none_connected",
+                                         "No device is connected."};
+inline constexpr Text kNoneText{"manage_devices_none", "This network has no devices."};
+// after the last row
+inline constexpr Text kLoadMoreFailedText{"manage_devices_load_more_failed",
+                                          "Couldn't load more devices."};
 // The SMTP warning: its title; {0} is when it was recorded and {1} a day later,
 // from when another try suspends the network; then {0} is that start and {1}
 // 30 days after the warning, until when (Formatters.hpp LocalDateTime)
@@ -75,7 +94,10 @@ inline constexpr Text kSmtpWarningRepeatText{
 inline constexpr const char* kSeparator = " · ";
 
 // The snapshot's ErrorId (the sdk's ManageDevicesError*).
-enum class Error { None, SignInRequired, LoadFailed, RemoveFailed };
+enum class Error { None, SignInRequired, LoadFailed, LoadMoreFailed, RemoveFailed };
+
+// Why there are no rows (the sdk's ManageDevicesEmpty*).
+enum class Empty { None, NoMatch, NoneConnected, NoDevices };
 
 // One ManagedDevice in plain values.
 struct Device {
@@ -95,7 +117,20 @@ struct Device {
 
 // One ManageDevicesSnapshot in plain values.
 struct Snapshot {
+  // the part of the list that is loaded, of which more is read as it scrolls
   std::vector<Device> devices;
+  bool hasMore = false;
+  bool hasBefore = false;
+  bool loadingMore = false;
+  // the search and the filters, where the sdk says that the list has them
+  bool showsSearch = false;
+  std::string search;
+  bool connectedOnly = false;
+  int64_t totalCount = 0;
+  int64_t connectedCount = 0;
+  int64_t matchCount = 0;
+  bool countsMore = false;
+  Empty empty = Empty::None;
   bool loaded = false;
   bool loading = false;
   // the client a removal is in flight for, "" with none
@@ -174,6 +209,39 @@ struct Status {
   // Remove is offered: no removal is in flight (one at a time)
   bool removeEnabled = true;
 };
+
+// "3 devices match", over the rows of a search; "" for none.
+inline std::string MatchOf(const Snapshot& snapshot, const Words& words) {
+  if (snapshot.search.empty() || snapshot.empty != Empty::None) return {};
+  return words.format(words.lookup(snapshot.countsMore ? kMatchCountMoreText : kMatchCountText),
+                      std::to_string(snapshot.matchCount));
+}
+
+// What stands in the rows' place; "" where there are rows, or none to tell of.
+inline std::string EmptyOf(const Snapshot& snapshot, const Words& words) {
+  switch (snapshot.empty) {
+    case Empty::NoMatch:
+      return words.format(words.lookup(kNoMatchText), snapshot.search);
+    case Empty::NoneConnected:
+      return words.lookup(kNoneConnectedText);
+    case Empty::NoDevices:
+      return words.lookup(kNoneText);
+    case Empty::None:
+      break;
+  }
+  return {};
+}
+
+inline std::string AllOf(const Snapshot& snapshot, const Words& words) {
+  return words.format(words.lookup(snapshot.countsMore ? kFilterAllMoreText : kFilterAllText),
+                      std::to_string(snapshot.totalCount));
+}
+
+inline std::string ConnectedOf(const Snapshot& snapshot, const Words& words) {
+  return words.format(
+      words.lookup(snapshot.countsMore ? kFilterConnectedMoreText : kFilterConnectedText),
+      std::to_string(snapshot.connectedCount));
+}
 
 inline Status StatusOf(const Snapshot& snapshot, bool canManage) {
   Status status;

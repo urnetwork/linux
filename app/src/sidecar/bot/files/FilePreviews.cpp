@@ -161,6 +161,7 @@ FileShown ConflictOf() {
   auto& conflict = shown.view.conflict.emplace();
   conflict.writer = "build-helper";
   conflict.changed_at_millis = kChanged;
+  conflict.can_resolve = true;
   const auto line = [](const char* kind, const std::string& text, int64_t count = 0) {
     urnet::SidecarDiffLine diff;
     diff.kind = kind;
@@ -199,6 +200,7 @@ void AddFilePreviews(Areas& areas) {
   add("file-read-only", ReadOnlyOf);
   add("file-long", LongOf);
   add("file-conflict", ConflictOf);
+  AddDocumentPreviews(areas);
 }
 
 }  // namespace urnw::sidecar::bot

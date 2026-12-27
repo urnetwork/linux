@@ -17,6 +17,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <cstdint>
 #include <string>
 
 #include "DeviceClock.hpp"
@@ -29,6 +30,9 @@ namespace duration_words {
 // caller chooses which (device_clock::NamedUnits). "" for an empty duration,
 // without ICU, or when ICU fails.
 std::string Format(const device_clock::Duration& duration, const std::string& language);
+
+// "in 3 days", as the language says a time to come; "" as above.
+std::string InDays(int64_t days, const std::string& language);
 
 }  // namespace duration_words
 }  // namespace urnw

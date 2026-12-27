@@ -1,25 +1,16 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/bot/compute/Plans.hpp"
 
-#include <array>
-#include <nlohmann/json.hpp>
-#include <optional>
 #include <utility>
 
 #include "ExternalLaunch.hpp"
 #include "NetworkSpaceConfig.hpp"
-#include "PrefsFile.hpp"
 #include "sidecar/ScreenWindow.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
 
 constexpr int64_t kAskedMillis = 5000;
-
-// In the order that they come (T68).
-constexpr std::array<const char*, 4> kSuggestions = {
-    urnet::SidecarComputeSuggestionBurner, urnet::SidecarComputeSuggestionBot,
-    urnet::SidecarComputeSuggestionCompute, urnet::SidecarComputeSuggestionDone};
 
 int64_t UptimeMillis() { return g_get_monotonic_time() / 1000; }
 
@@ -36,57 +27,12 @@ Gtk::Window* TopWindow() {
 
 }  // namespace
 
-class Plans::Kept {
- public:
-  Kept() : path_(std::string(g_get_user_data_dir()) + "/urnetwork/compute_plans.json") {}
-
-  // What was kept for this member, for a controller that hasn't started yet.
-  void Restore(const Controller& controller, const std::string& memberId) {
-    gchar* digest = g_compute_checksum_for_string(G_CHECKSUM_SHA256, memberId.c_str(), -1);
-    member_ = digest;
-    g_free(digest);
-    const nlohmann::json all = prefs::ReadAllAt(path_);
-    state_ = prefs::ValueOr<std::string>(all, member_.c_str(), "");
-    suggestion_ = prefs::ValueOr<std::string>(all, Suggestion().c_str(), "");
-    controller.setSuggestion(suggestion_);
-    if (!state_.empty()) controller.restoreState(state_);
-  }
-
-  void Save(const Controller& controller, const std::string& suggestion) {
-    if (member_.empty()) return;
-    const std::string state = controller.savedState();
-    if (state != state_ && Write(member_, state)) state_ = state;
-    for (const char* known : kSuggestions) {
-      if (suggestion == known && suggestion != suggestion_ && Write(Suggestion(), suggestion)) {
-        suggestion_ = suggestion;
-      }
-    }
-  }
-
- private:
-  std::string Suggestion() const { return member_ + ".suggestion"; }
-  bool Write(const std::string& key, const std::string& value) {
-    const std::string directory = std::string(g_get_user_data_dir()) + "/urnetwork";
-    g_mkdir_with_parents(directory.c_str(), 0700);
-    const int failure = prefs::SetAt(path_, key.c_str(), value);
-    if (failure != 0) g_warning("plans: could not save their state: %s", g_strerror(failure));
-    return failure == 0;
-  }
-
-  const std::string path_;
-  std::string member_;
-  std::string state_;
-  std::string suggestion_;
-};
-
 Plans::Plans(const ScreenContext& context)
     : host_(context.host),
-      kept_(std::make_shared<Kept>()),
       holder_(context.host.loops(),
               [this](const std::shared_ptr<const Snapshot>& snapshot) { Draw(snapshot); }) {
   Use(context);
   connections_.push_back(host_.signal_sidecar().connect([this] { OpenController(); }));
-  connections_.push_back(host_.signal_account().connect([this] { TellAccount(); }));
   holder_.SetShown(true);
   OpenController();
 }
@@ -107,40 +53,19 @@ void Plans::OpenController() {
   const bool goesOn =
       (sheet_ && sheet_->get_visible()) || UptimeMillis() - askedAt_ <= kAskedMillis;
   if (!attached.sidecar) {
-    // whoever signs in next has a state of their own
-    kept_ = std::make_shared<Kept>();
     DropSheet();
     holder_.Close();
     changed_.emit();
     if (!host_.signIn()) return;
   }
   // paying needs the sign-in alone, so it never waits for a sidecar to be set up
-  holder_.Open([attached, api = host_.api(), member = host_.member(), kept = kept_] {
+  holder_.Open([attached, api = host_.api()] {
     const urnet::Api now = attached.sidecar ? urnet::Api() : api();
     if (!attached.sidecar && !now) return Controller();
-    Controller plans =
-        attached.sidecar ? OpenPlans(attached.sidecar.get(), *attached.api) : OpenPlans(nullptr, now);
-    const auto who = member();
-    if (plans && who) kept->Restore(plans, who->memberId);
-    return plans;
+    return attached.sidecar ? OpenPlans(attached.sidecar.get(), *attached.api)
+                            : OpenPlans(nullptr, now);
   });
-  TellAccount();
   if (attached.sidecar && asked && goesOn) holder_.Act(asked);
-}
-
-// What the app knows of the person's account, and a payment depends on.
-void Plans::TellAccount() {
-  holder_.Act([account = host_.account()](const Controller& c) {
-    c.setGuest(!account.guest   ? urnet::SidecarComputeGuestUnknown
-               : *account.guest ? urnet::SidecarComputeGuestYes
-                                : urnet::SidecarComputeGuestNo);
-    c.setProStore(account.proStore);
-    if (!account.proRenewals) return;  // not read yet
-    for (const char* store : {"google", "apple", "stripe"}) {
-      const auto renews = account.proRenewals->find(store);
-      c.setProRenewal(store, renews == account.proRenewals->end() ? 0 : renews->second);
-    }
-  });
 }
 
 void Plans::Ask(std::function<void(const Controller&)> open) {
@@ -177,12 +102,10 @@ void Plans::Draw(const std::shared_ptr<const Snapshot>& snapshot) {
       paid_ = purchase->purchase_id;
       host_.ReadAccount();
     }
-    // kept first: what a page takes money for is on disk before the page opens. A handoff
-    // is taken once, whoever asks.
-    holder_.Act([this, kept = kept_, suggestion = snapshot->suggestion,
-                 handoffs = ValuesOf(snapshot->handoffs), main = host_.loops().main,
+    // a payment is on this computer's disk before its handoff is there: the sdk keeps it. A
+    // handoff is taken once, whoever asks.
+    holder_.Act([this, handoffs = ValuesOf(snapshot->handoffs), main = host_.loops().main,
                  alive = std::weak_ptr<bool>(alive_)](const Controller& c) {
-      kept->Save(c, suggestion);
       for (const auto& handoff : handoffs) {
         if (!c.takeHandoff(handoff.handoff_id)) continue;
         main([this, alive, handoff] {
@@ -217,14 +140,13 @@ void Plans::DrawSheet() {
   if (!window) return;
   // back from the page where the person pays
   active_.disconnect();
-  active_ = window->property_is_active().signal_changed().connect([this] {
-    if (sheet_) holder_.Act([](const Controller& c) { c.refresh(); });
+  active_ = window->property_is_active().signal_changed().connect([this, window] {
+    if (window->property_is_active()) holder_.Act([](const Controller& c) { c.returned(); });
   });
   sheet_ = std::make_unique<PlanSheet>(
       *window, PlanSheet::Actions{[this](std::function<void(const Controller&)> act) {
                                     holder_.Act(std::move(act));
                                   },
-                                  [](const std::string& url) { ext_launch::OpenUri(url); },
                                   [this] {
                                     holder_.Act([](const Controller& c) { c.dismiss(); });
                                     if (open_) open_(CloudSetupRoute());

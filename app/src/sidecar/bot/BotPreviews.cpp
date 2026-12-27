@@ -398,6 +398,30 @@ urnet::SidecarRunRequest LimitRequest() {
   return request;
 }
 
+// An agent that asks for a service, after it read text from outside.
+urnet::SidecarRunRequest ServiceRequest() {
+  urnet::SidecarRunRequest request;
+  request.key = "service";
+  request.version = 1;
+  request.kind = urnet::SidecarRunRequestConnect;
+  request.can_cancel = true;
+  urnet::SidecarRunRequestService& asked = request.connect.emplace();
+  asked.service_id = "google";
+  asked.service_name = "Google";
+  asked.feature_ids = "calendar_read calendar_write";
+  urnet::SidecarConnectionFeature reads;
+  reads.id = "calendar_read";
+  reads.words = "Read your calendar";
+  reads.on = true;
+  urnet::SidecarConnectionFeature writes = reads;
+  writes.id = "calendar_write";
+  writes.words = "Change your calendar";
+  asked.features = urnet::SidecarConnectionFeatureList{reads, writes};
+  asked.agent_reason = "To find an hour for the review with the others.";
+  asked.tainted = true;
+  return request;
+}
+
 // A run that stopped at one of the person's own provider keys.
 urnet::SidecarRunRequest KeyRequest() {
   urnet::SidecarRunRequest request = LimitRequest();
@@ -891,6 +915,30 @@ void AddBotPreviews(Areas& areas) {
                }});
   };
 
+  // its email address: none, its own, and why it can't have one
+  const auto addressed = [&areas](const char* name, const char* state, const char* address) {
+    areas.AddPreview(name, {Section::Bot, {}, [state, address](ScreenContext context) -> Screen* {
+                              const urnet::SidecarAgentSnapshot sample = AgentOf();
+                              context.route = AgentRoute(sample.name);
+                              auto* screen = Gtk::make_managed<AgentScreen>(
+                                  context, std::make_shared<BotLink>());
+                              urnet::SidecarAgentMailAddressSnapshot shown;
+                              shown.read = SampleRead<urnet::SidecarReadState>("content");
+                              shown.state_id = state;
+                              shown.address = address;
+                              shown.can_create =
+                                  shown.state_id == urnet::SidecarAgentMailAddressNone;
+                              shown.can_delete =
+                                  shown.state_id == urnet::SidecarAgentMailAddressOwn;
+                              screen->ShowSample(sample, "", nullptr, &shown);
+                              return screen;
+                            }});
+  };
+  addressed("bot-agent-address", urnet::SidecarAgentMailAddressNone, "writer@lee.ur.xyz");
+  addressed("bot-agent-address-own", urnet::SidecarAgentMailAddressOwn, "writer@lee.ur.xyz");
+  addressed("bot-agent-address-taken", urnet::SidecarAgentMailAddressTaken, "writer@lee.ur.xyz");
+  addressed("bot-agent-address-refused", urnet::SidecarAgentMailAddressRefused, "");
+
   run("bot-run", [] { return Running(ShortThread()); });
   run("bot-run-mail", [] { return Running(MailThread()); });
   run("bot-run-calendar", [] { return Running(CalendarThread()); });
@@ -1015,6 +1063,11 @@ void AddBotPreviews(Areas& areas) {
   run("bot-key-stop", [] {
     Sample sample = Running(ShortThread());
     sample.requests = RequestsOf({KeyRequest()});
+    return sample;
+  });
+  run("bot-asks-service", [] {
+    Sample sample = Running(ShortThread());
+    sample.requests = RequestsOf({ServiceRequest()});
     return sample;
   });
   run("bot-question", [] {
@@ -1309,10 +1362,34 @@ void AddBotPreviews(Areas& areas) {
     page.can_manage = page.can_show = false;
     page.answered_on_name = "studio";
   });
-  shared("bot-agent-team-harness", [](urnet::SidecarTeamAgentPage& page) {
-    page.can_show = false;
-    page.harness_name = "Claude Code";
-    page.show_reason_id = urnet::SidecarAgentShowHarness;
+  // a session of another maker's harness: before it is shown, without a folder, while the copy
+  // is made, and once it is there
+  const auto copied = [&shared](const char* name,
+                                std::function<void(urnet::SidecarTeamAgentPage&)> set) {
+    shared(name, [set](urnet::SidecarTeamAgentPage& page) {
+      page.is_copied = true;
+      page.harness_name = "Claude Code";
+      page.folder =
+          "/home/ana/projects/customers/northwind/warehouse-planning-and-forecasting/service";
+      set(page);
+    });
+  };
+  copied("bot-agent-team-copy", [](urnet::SidecarTeamAgentPage&) {});
+  copied("bot-agent-team-copy-no-folder", [](urnet::SidecarTeamAgentPage& page) {
+    page.folder.clear();
+    page.harness_name.clear();
+  });
+  copied("bot-agent-team-copy-making",
+         [](urnet::SidecarTeamAgentPage& page) { page.is_changing = true; });
+  copied("bot-agent-team-copy-shown", [](urnet::SidecarTeamAgentPage& page) {
+    page.shown = true;
+    page.copied_file_count = 1284;
+  });
+  copied("bot-agent-team-copy-left-out", [](urnet::SidecarTeamAgentPage& page) {
+    page.shown = true;
+    page.copied_file_count = 1284;
+    page.left_out_file_count = 3;
+    page.access = GuestsOf();
   });
   const auto answered = [&shared](const char* name, const std::string& text,
                                   std::function<void(urnet::SidecarTeamAgentWaitingAnswer&)> set) {

@@ -56,6 +56,7 @@ class AgentAccess {
   Gtk::Label* title_ = nullptr;
   HeadRead read_;
   KeyedGroup shown_;
+  Gtk::Label* copied_ = nullptr;  // of another maker's harness: what the Team works in
   Gtk::Label* said_ = nullptr;
   Gtk::Label* who_ = nullptr;
   Gtk::Label* nobody_ = nullptr;

@@ -2,6 +2,7 @@
 // says by its ids (sidecar/storage/StorageMoveRules.hpp).
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
+#include "WiringSource.hpp"
 
 #include <cstdint>
 #include <string>
@@ -11,6 +12,7 @@
 
 namespace {
 
+namespace wiring = urnw::testing::wiring;
 using urnw::sidecar::FormatStoredSize;
 
 constexpr int64_t kGigabyte = 1'000'000'000;
@@ -42,66 +44,8 @@ UR_TEST(StoredSizesRoundUpToTheNextUnitAndNotPastIt) {
 
 std::string KeyOf(const urnw::sidecar::Words& words) { return words.key ? words.key : ""; }
 
-UR_TEST(AMoveThatCantBeginSaysWhy) {
-  using urnw::sidecar::storage::MoveBlockedWords;
-  for (const bool pro : {false, true}) {
-    const auto key = [pro](const char* blocked, bool space = false) {
-      return KeyOf(MoveBlockedWords(blocked, pro, space));
-    };
-    UR_EXPECT_TRUE(key("").empty());
-    UR_EXPECT_TRUE(key("device") ==
-                   (pro ? "storage_move_blocked_device_pro" : "storage_move_blocked_device"));
-    UR_EXPECT_TRUE(key("owner") == "storage_move_blocked_owner");
-    UR_EXPECT_TRUE(key("update") == "storage_move_blocked_update");
-    UR_EXPECT_TRUE(key("let_in") == "storage_move_blocked_let_in");
-    UR_EXPECT_TRUE(key("repo_admin") == "storage_move_blocked_repo_admin");
-    UR_EXPECT_TRUE(key("room", true) == "storage_move_blocked_room");
-    UR_EXPECT_TRUE(key("room", false) == "storage_move_wait_room");
-    UR_EXPECT_TRUE(key("busy") == "storage_move_blocked_busy");
-    UR_EXPECT_TRUE(key("connection") == "storage_move_wait_connection");
-    UR_EXPECT_TRUE(key("server") == "storage_move_wait_server");
-    UR_EXPECT_TRUE(key("refused") == "storage_move_blocked_refused");
-    // one that a newer sdk has still stops the move
-    UR_EXPECT_TRUE(key("later") == "storage_move_blocked_refused");
-  }
-}
-
-UR_TEST(AMoveSaysWhatItWaitsForAndNothingOfThisComputerForAnother) {
-  using urnw::sidecar::storage::MoveWaitWords;
-  const auto key = [](const char* waits, bool here, bool more = false) {
-    return KeyOf(MoveWaitWords(waits, here, more));
-  };
-  for (const bool here : {true, false}) {
-    UR_EXPECT_TRUE(key("", here).empty());
-    UR_EXPECT_TRUE(key("later", here).empty());
-    // each has its own place on the page
-    UR_EXPECT_TRUE(key("device", here).empty());
-    UR_EXPECT_TRUE(key("removed_device", here).empty());
-    UR_EXPECT_TRUE(key("server", here) == "storage_move_wait_server");
-    UR_EXPECT_TRUE(key("credit", here) == "storage_move_wait_credit");
-    UR_EXPECT_TRUE(key("payment", here) == "storage_move_wait_payment");
-    UR_EXPECT_TRUE(key("approval", here) == "storage_move_wait_approval");
-  }
-  UR_EXPECT_TRUE(key("connection", true) == "storage_move_wait_connection");
-  UR_EXPECT_TRUE(key("unmetered", true) == "storage_move_wait_connection");
-  UR_EXPECT_TRUE(key("room", true) == "storage_move_wait_room");
-  UR_EXPECT_TRUE(key("room", false) == "storage_move_wait_room_there");
-  UR_EXPECT_TRUE(key("session", true) == "storage_move_wait_session");
-  UR_EXPECT_TRUE(key("session", true, true) == "storage_move_wait_session_more");
-  for (const char* own : {"connection", "unmetered", "session"}) {
-    UR_EXPECT_TRUE(key(own, false).empty());
-  }
-}
-
 UR_TEST(ASecondDevicesPartSaysWhatIsDone) {
   using urnw::sidecar::storage::MovePartWords;
-  using urnw::sidecar::storage::MovePhaseWords;
-  UR_EXPECT_TRUE(KeyOf(MovePhaseWords("wait")) == "storage_move_wait_first");
-  UR_EXPECT_TRUE(KeyOf(MovePhaseWords("switch")) == "storage_move_switch");
-  UR_EXPECT_TRUE(KeyOf(MovePhaseWords("together")) == "storage_move_together");
-  for (const char* files : {"", "files", "later"}) {
-    UR_EXPECT_TRUE(KeyOf(MovePhaseWords(files)).empty());
-  }
   UR_EXPECT_TRUE(KeyOf(MovePartWords("waiting", "device")) == "storage_move_device_waits");
   UR_EXPECT_TRUE(KeyOf(MovePartWords("waiting", "")) == "storage_move_device_waits_payment");
   UR_EXPECT_TRUE(KeyOf(MovePartWords("moved", "")) == "storage_repo_moved");
@@ -112,56 +56,31 @@ UR_TEST(ASecondDevicesPartSaysWhatIsDone) {
   }
 }
 
-UR_TEST(AMoveOnAnotherDeviceSaysWhatThatOneNeeds) {
-  using urnw::sidecar::storage::HasMover;
-  using urnw::sidecar::storage::MoveDeviceWords;
-  const auto key = [](const char* step, bool mine, bool phone, bool away) {
-    return KeyOf(MoveDeviceWords(step, mine, phone, away));
-  };
-  UR_EXPECT_TRUE(key("moving", false, false, false) == "storage_move_done_by");
-  UR_EXPECT_TRUE(key("moving", false, true, false) == "storage_move_done_by_phone");
-  UR_EXPECT_TRUE(key("moving", false, false, true) == "storage_moving_waits");
-  UR_EXPECT_TRUE(key("moving", false, true, true) == "storage_move_open_there");
-  UR_EXPECT_TRUE(key("paused", false, false, false) == "storage_move_open_there");
-  // a pause that this device can end isn't ended there
-  UR_EXPECT_TRUE(key("paused", true, false, false) == "storage_move_done_by");
-  UR_EXPECT_TRUE(key("failed", false, true, false) == "storage_move_stopped_there");
-  for (const char* step : {"account", "moving", "paused", "lost"}) UR_EXPECT_TRUE(HasMover(step));
-  for (const char* step : {"offer", "ask", "unpaid", "failed", "done"})
-    UR_EXPECT_FALSE(HasMover(step));
+// The sdk lists the lines and the buttons, and the page draws them as they come.
+UR_TEST(TheMovesPageDrawsTheSdksLinesAndButtons) {
+  const std::string page = wiring::ReadCode("sidecar/storage/StorageMoveScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(page, "ValuesOf(move->lines)"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "ValuesOf(move->buttons)"));
+  // a yes names the plan that was drawn
+  const std::string press = wiring::FunctionBody(page, "void Press(const StorageButton& button) {");
+  UR_EXPECT_TRUE(wiring::Contains(press, "version = move->plan_version"));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.press(version, key, id)"));
+  for (const char* own : {"c.startMove(", "c.goOnWithout(", "c.pause(", "c.resume("})
+    UR_EXPECT_TRUE_MSG(own, !wiring::Contains(page, own));
+  // what this version doesn't know has no button
+  UR_EXPECT_TRUE(wiring::Contains(page, "!IsKnownAction(button.action_id)"));
+  // and a yes to all of it waits for the end of what is said
+  UR_EXPECT_TRUE(wiring::Before(page, "if (button.primary && asks) {", "action.approves = true;"));
 }
 
-UR_TEST(OnlyAYesThatWouldBeRefusedWithoutThePasswordWaitsForIt) {
-  using urnw::sidecar::storage::NeedsPassword;
-  for (const bool letsIn : {false, true}) {
-    UR_EXPECT_TRUE(NeedsPassword("ask", letsIn));
-    UR_EXPECT_TRUE(NeedsPassword("lost", letsIn));
-    UR_EXPECT_TRUE(NeedsPassword("offer", letsIn) == letsIn);
-    for (const char* step : {"new", "review", "unpaid", "moving"})
-      UR_EXPECT_FALSE(NeedsPassword(step, letsIn));
-  }
-}
-
-UR_TEST(TheCreditThatIsMissingIsNeverSaidTooSmall) {
-  using urnw::sidecar::storage::UpToCent;
-  UR_EXPECT_TRUE(UpToCent(0) == 0);
-  UR_EXPECT_TRUE(UpToCent(-5) == 0);
-  UR_EXPECT_TRUE(UpToCent(1) == 10'000'000);
-  UR_EXPECT_TRUE(UpToCent(10'000'000) == 10'000'000);
-  UR_EXPECT_TRUE(UpToCent(1'234'567'890) == 1'240'000'000);
-}
-
-UR_TEST(AStoppedMoveSaysWhyAndAnUnknownStepIsKnownAsOne) {
-  using urnw::sidecar::storage::IsMoveStep;
-  using urnw::sidecar::storage::MoveFailedWords;
-  UR_EXPECT_TRUE(KeyOf(MoveFailedWords("STORAGE_NO_ROOM")) == "storage_move_no_room");
-  UR_EXPECT_TRUE(KeyOf(MoveFailedWords("STORAGE_REFUSED")) == "storage_move_blocked_refused");
-  UR_EXPECT_TRUE(KeyOf(MoveFailedWords("")) == "storage_move_stopped");
-  UR_EXPECT_TRUE(KeyOf(MoveFailedWords("STORAGE_LATER")) == "storage_move_stopped");
-  UR_EXPECT_TRUE(IsMoveStep("offer"));
-  UR_EXPECT_TRUE(IsMoveStep("ask"));
-  UR_EXPECT_TRUE(IsMoveStep("lost"));
-  UR_EXPECT_FALSE(IsMoveStep("later"));
+// Whatever a line needs has its place, and each tone its way.
+UR_TEST(EachLineOfAMoveIsDrawnByItsTone) {
+  const std::string lines = wiring::ReadCode("sidecar/storage/StorageLines.cpp");
+  for (const char* tone : {"Title", "Quiet", "Caution", "Good", "Waiting", "Progress", "Card"})
+    UR_EXPECT_TRUE_MSG(tone,
+                       wiring::Contains(lines, std::string("SidecarStorageLineTone") + tone));
+  // written by a person: text alone, isolated
+  UR_EXPECT_TRUE(wiring::Contains(lines, "return DeviceIn(line.name);"));
 }
 
 }  // namespace

@@ -37,6 +37,7 @@ class ApprovalKeyController {
   void close() const { controller_.close(); }
   void refresh() const { controller_.refresh(); }
   void add() const { controller_.add(); }
+  void addWithoutRecoveryCode() const { controller_.addWithoutRecoveryCode(); }
   void remove(const std::string& key) const { controller_.remove(key); }
 
  private:
@@ -51,7 +52,8 @@ class ApprovalKeyPart : public Gtk::Box {
   // Whether this computer can have a key at all.
   static bool CanBeHere();
 
-  ApprovalKeyPart();
+  // `makeCode` leads to the page where a recovery code is made.
+  explicit ApprovalKeyPart(std::function<void()> makeCode);
   // The page's own holder of the controller, which it makes with Hold.
   void SetHolder(Holder& holder) { holder_ = &holder; }
   void Show(const Snapshot* snapshot);
@@ -59,14 +61,20 @@ class ApprovalKeyPart : public Gtk::Box {
  private:
   void ShowOwn(const Snapshot& now);
   void ShowOthers(const Snapshot& now);
-  void AskToAdd();
+  // The person's only device, and no recovery code: a lost key would lock them out, so the
+  // code comes first.
+  void ShowCodeFirst(bool shows, bool busy);
+  void AskToAdd(bool withoutCode);
   void AskToRemove(const std::string& key, const std::string& device);
   void Act(std::function<void(const ApprovalKeyController&)> act);
 
+  const std::function<void()> makeCode_;
   Holder* holder_ = nullptr;
   Column column_;
   MessageCard outcome_;
   MessageCard message_;
+  Gtk::Box codeFirst_{Gtk::Orientation::VERTICAL, 8};
+  Gtk::Button* withoutCode_ = nullptr;
   KeyedGroup own_;
   Gtk::Label* note_ = nullptr;
   Gtk::Label* othersTitle_ = nullptr;

@@ -117,6 +117,8 @@ std::string PortName(const Port& port) {
 
 // ---- the page -------------------------------------------------------------------
 
+using DirectLinks = urnet::SidecarDirectLinksSnapshot;
+
 class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
  public:
   // `link` is what the Bot's screens share: the form of a new enclave, and the sessions
@@ -145,6 +147,15 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
         c.deleteEnclave(id, version);
       });
     };
+    network_.onProviderKeys = [this](const DeviceNetwork::Enclave& enclave, bool on) {
+      Act([id = enclave.id, version = enclave.version, on](const Controller& c) {
+        c.setEnclaveProviderKeys(id, version, on);
+      });
+    };
+    network_.onInternet = [this](const DeviceNetwork::Enclave& enclave) {
+      internetOf_ = enclave.id;
+      ShowInternetWays();
+    };
     network_.onSupport = [this] { this->context().follow(Section::Support, {}); };
     network_.onHarness = [this](const DeviceNetwork::Harness& harness) { OpenHarness(harness); };
     MakeLinks();
@@ -156,6 +167,12 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
 #ifdef UR_DEVELOPER_SHELL
+  // The page of an enclave with the ways it can reach the internet over it.
+  void ShowInternetSample(const Snapshot& page) {
+    ShowSample(page);
+    internetOf_ = page.enclave->id;
+    ShowInternetWays();
+  }
   // The page with a sample of its file links, and the sheet over it that makes or opens one.
   enum class LinkSheet { None, Make, Open };
   void ShowLinksSample(const Snapshot& page, const FileLinks::Snapshot& links, LinkSheet sheet) {
@@ -270,6 +287,46 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
           return sidecar.openFileLinksViewController(api);
         },
         [this](const FileLinks::Snapshot* snapshot) { links_->Show(snapshot); }));
+    under_.AddCard(direct_);
+    directHold_ = &Hold<urnet::SidecarDirectLinksViewController, DirectLinks>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openDirectLinksViewController(api);
+        },
+        [this](const DirectLinks* snapshot) { DrawDirect(snapshot); });
+  }
+
+  // One switch for the whole network, there once it is known how it stands.
+  void DrawDirect(const DirectLinks* links) {
+    const bool shows = links && links->read && links->read->state == urnet::SidecarReadContent;
+    direct_.Show(
+        shows ? std::vector<std::string>{"direct"} : std::vector<std::string>{},
+        [&](Row& row, size_t) {
+          std::string said;
+          if (links->error_id == urnet::SidecarDirectLinksErrorOffline) {
+            said = T_("direct_links_error_offline", "No connection. Nothing changed.");
+          } else if (links->is_fixed || links->error_id == urnet::SidecarDirectLinksErrorRole) {
+            said = T_("direct_links_admin", "Only an Owner or Admin can change this.");
+          } else if (!links->error_id.empty()) {
+            said = T_("direct_links_error_failed", "That didn’t work. Try again.");
+          }
+          row.ShowWhole();
+          row.SetTitle(T_("direct_links_title", "Direct connections"));
+          row.SetNoteLines(-1);
+          row.SetNote(std::string(links->on ? T_("direct_links_on",
+                                                 "Devices of this network connect straight to "
+                                                 "each other where they can. That’s faster, and "
+                                                 "each one sees the other’s internet address. "
+                                                 "Guests always come through relays.")
+                                            : T_("direct_links_off",
+                                                 "Everything between the devices of this "
+                                                 "network goes through relays.")) +
+                      (said.empty() ? "" : "\n" + said));
+          row.SetSwitch(links->on, [this](bool on) {
+            directHold_->Act(
+                [on](const urnet::SidecarDirectLinksViewController& c) { c.setOn(on); });
+          });
+          row.set_sensitive(links->can_change && !links->saving);
+        });
   }
 
   // Nothing while the page follows the network, which is how it should be.
@@ -373,8 +430,18 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     const auto* enclave = snapshot && snapshot->enclave ? &*snapshot->enclave : nullptr;
     const bool stops = enclave && enclave->stop_step_id == urnet::SidecarBridgeStepConfirm;
     const bool deletes = enclave && enclave->delete_step_id == urnet::SidecarBridgeStepConfirm;
+    const bool changes = enclave && enclave->internet &&
+                         enclave->internet->step_id == urnet::SidecarBridgeStepConfirm;
+    const bool lends = enclave && enclave->provider_keys &&
+                       enclave->provider_keys->step_id == urnet::SidecarBridgeStepConfirm;
     if (!stops && !deletes) {
-      stop_.Show(std::nullopt);
+      if (lends) {
+        AskProviderKeys(enclave->id, enclave->provider_keys->warning_id);
+      } else if (changes) {
+        AskInternet(enclave->id, *enclave->internet);
+      } else {
+        stop_.Show(std::nullopt);
+      }
       return;
     }
     ActSheet::Face face;
@@ -414,6 +481,83 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
       stop_.column().append(*MakeParagraph(T_("bridge_enclave_stop_body",
                                               "Work that your agents haven’t pushed to a "
                                               "repository is lost.")));
+  }
+
+  // Its agents spend from the person's keys then, so what follows is read first.
+  void AskProviderKeys(const std::string& id, const std::string& warning) {
+    ActSheet::Face face;
+    face.id = 1;
+    face.phase = "provider keys " + id + "\n" + warning;
+    face.title = T_("bridge_enclave_keys_title",
+                    "Let this enclave’s agents use your provider keys?");
+    face.act = Action{T_("turn_on", "Turn on"), [this, id] {
+                        Act([id](const Controller& c) { c.confirmEnclaveProviderKeys(id); });
+                      }};
+    face.left = [this, id] {
+      Act([id](const Controller& c) { c.cancelEnclaveProviderKeys(id); });
+    };
+    if (!stop_.Show(face)) return;
+    stop_.column().append(*MakeParagraph(
+        T_("bridge_enclave_keys_body",
+           "They can spend from each key up to its limit, with the models you chose. The enclave "
+           "keeps a copy of the keys, out of its agents’ reach.")));
+    if (warning == urnet::SidecarBridgeProviderKeysCathedral)
+      stop_.column().append(*MakeParagraph(
+          T_("bridge_enclave_keys_cathedral",
+             "On Cathedral, URnetwork’s account key and Cathedral’s staff could read your "
+             "provider keys.")));
+  }
+
+  // Another way to the internet, with what follows from it. The yes files the request that
+  // the person approves.
+  void AskInternet(const std::string& id, const urnet::SidecarBridgeInternet& internet) {
+    const std::vector<std::string> says = InternetQuestion(internet);
+    ActSheet::Face face;
+    face.id = 1;
+    face.phase = "internet " + id;
+    for (const std::string& text : says) face.phase += "\n" + text;
+    face.title = T_("approval_act_egress_change", "Change internet access");
+    face.act = Action{T_("change", "Change"), [this, id] {
+                        Act([id](const Controller& c) { c.confirmEnclaveInternet(id); });
+                      }};
+    face.left = [this, id] { Act([id](const Controller& c) { c.cancelEnclaveInternet(id); }); };
+    if (!stop_.Show(face)) return;
+    for (const std::string& text : says) stop_.column().append(*MakeParagraph(text));
+  }
+
+  // The ways to choose from. They follow the page, and close with it and with the choice.
+  void ShowInternetWays() {
+    const bool open = enclave_ && enclave_->internet && enclave_->internet->can_change &&
+                      enclave_->id == internetOf_;
+    if (!open) internetOf_.clear();
+    bot::Keep(
+        waysSheet_, open,
+        [&] {
+          auto sheet = std::make_unique<LiveSheet>(
+              *this, T_("approval_field_internet", "Internet access"), [this] { LeaveWays(); });
+          ways_ = Gtk::make_managed<KeyedGroup>();
+          sheet->column().append(*ways_);
+          sheet->column().append(*MakeNote(
+              T_("bridge_internet_note", "Your own devices stay reachable with every choice.")));
+          return sheet;
+        },
+        [&](LiveSheet&) {
+          account::ShowInternetWays(
+              *ways_, *enclave_->internet,
+              [this, id = enclave_->id, version = enclave_->version](const std::string& key) {
+                LeaveWays();
+                Act([id, version, key](const Controller& c) {
+                  c.chooseEnclaveInternet(id, version, key);
+                });
+              });
+        });
+  }
+  // a sheet can't go while its own button or row is still being pressed
+  void LeaveWays() {
+    internetOf_.clear();
+    Glib::signal_idle().connect_once([this, alive = alive()] {
+      if (!alive.expired()) ShowInternetWays();
+    });
   }
 
   // A harness of the open device, in Bot: its session, its agents or its attached runs.
@@ -568,6 +712,8 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     updated_->set_text(updated);
     updated_->set_visible(!updated.empty());
     network_.Show(device ? snapshot : nullptr);
+    enclave_ = device ? snapshot->enclave : std::nullopt;
+    ShowInternetWays();
     harnesses_ = device ? ValuesOf(snapshot->harnesses) : std::vector<DeviceNetwork::Harness>{};
     // the sessions of another device's harness are another list
     if (another) openSessions_.clear();
@@ -732,23 +878,25 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     ShowRule(snapshot);
   }
 
-  // The public names of a device's ports. An enclave's have none, and the row says so.
+  // The public names of a device's ports. An enclave that isn't running has none, and the row
+  // says so.
   void ShowPublicNames(const Device* device) {
     const std::string can = device ? device->publish_name_id : std::string();
-    const bool enclave = can == urnet::SidecarBridgePublishNameEnclave;
-    const bool shows = enclave || can == urnet::SidecarBridgePublishNameCan;
+    const bool stopped = can == urnet::SidecarBridgePublishNameEnclave;
+    const bool shows = stopped || can == urnet::SidecarBridgePublishNameCan;
     publishDevice_.Show(shows ? std::vector<std::string>{device->key} : std::vector<std::string>{},
                         [&](Row& row, size_t) {
                           row.SetTitle(T_("publish_name_title", "Public names"));
                           row.SetNoteLines(-1);
-                          row.SetNote(enclave ? T_("publish_name_no_enclave",
-                                                   "An enclave’s ports can’t have public names.")
+                          row.SetNote(stopped ? T_("publish_name_enclave_stopped",
+                                                   "This enclave isn’t running, so its ports "
+                                                   "have no public names.")
                                               : "");
                           row.SetGo();
                           row.OnPress([this, key = device->key] {
                             context().open(Route{kPublicNames, "0 " + key});
                           });
-                          row.set_sensitive(!enclave);
+                          row.set_sensitive(!stopped);
                         });
   }
 
@@ -1047,6 +1195,8 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
   Column head_;
   Column under_;
   std::unique_ptr<FileLinks> links_;
+  KeyedGroup direct_;
+  ControllerHolder<urnet::SidecarDirectLinksViewController, DirectLinks>* directHold_ = nullptr;
   Gtk::Box waits_{Gtk::Orientation::VERTICAL, 12};
   KeyedGroup live_;
   std::string shownLive_ = "?";
@@ -1104,6 +1254,10 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
   ActSheet stop_;
   DeviceNetwork network_;
   std::vector<DeviceNetwork::Harness> harnesses_;  // the open device's
+  std::optional<urnet::SidecarBridgeEnclave> enclave_;  // of the open device
+  std::string internetOf_;                               // whose ways the sheet shows
+  std::unique_ptr<LiveSheet> waysSheet_;
+  KeyedGroup* ways_ = nullptr;
   std::string openSessions_;                       // whose sessions the sheet shows
   std::unique_ptr<LiveSheet> sessionsSheet_;
   KeyedGroup* sessions_ = nullptr;
@@ -1335,6 +1489,26 @@ void AddPreviews(Areas& areas) {
     harness.sessions->push_back(session);
   }
   enclave.harnesses->push_back(harness);
+  enclave.enclave->provider_keys.emplace().can_change = true;
+  auto& internet = enclave.enclave->internet.emplace();
+  internet.state_id = urnet::SidecarBridgeInternetReady;
+  internet.mode_id = internet.chosen_id = urnet::SidecarBridgeInternetAuto;
+  internet.can_change = true;
+  internet.choices.emplace();
+  const auto way = [&internet](const char* mode, const char* name, const char* whyNot) {
+    urnet::SidecarBridgeInternetChoice choice;
+    choice.key = std::string(mode) + ":" + name;
+    choice.mode_id = mode;
+    choice.name = name;
+    choice.is_chosen = internet.mode_id == mode;
+    choice.why_not_id = whyNot;
+    choice.is_available = choice.why_not_id.empty();
+    internet.choices->push_back(choice);
+  };
+  way(urnet::SidecarBridgeInternetNone, "", "");
+  way(urnet::SidecarBridgeInternetAuto, "", "");
+  way(urnet::SidecarBridgeInternetExit, "studio-desktop", urnet::SidecarBridgeInternetPolicy);
+  way(urnet::SidecarBridgeInternetDirect, "", urnet::SidecarBridgeInternetAfterInput);
   harness = {};
   harness.key = "h2";
   harness.status_id = urnet::SidecarHarnessReady;
@@ -1342,6 +1516,29 @@ void AddPreviews(Areas& areas) {
   harness.open_id = urnet::SidecarBridgeOpenAgents;
   enclave.harnesses->push_back(harness);
   add("bridge-enclave", enclave);
+  areas.AddPreview("bridge-enclave-internet",
+                   {Section::Account, {}, [enclave](const ScreenContext& context) -> Screen* {
+                      auto* screen = Gtk::make_managed<BridgeScreen>(context);
+                      screen->ShowInternetSample(enclave);
+                      return screen;
+                    }});
+  Snapshot lent = enclave;
+  lent.enclave->provider_keys->step_id = urnet::SidecarBridgeStepConfirm;
+  lent.enclave->provider_keys->warning_id = urnet::SidecarBridgeProviderKeysCathedral;
+  add("bridge-enclave-keys-ask", lent);
+  Snapshot online = enclave;
+  online.enclave->internet->step_id = urnet::SidecarBridgeStepConfirm;
+  online.enclave->internet->asked_id = urnet::SidecarBridgeInternetDirect;
+  online.enclave->internet->warning_id = urnet::SidecarBridgeInternetProviderSees;
+  add("bridge-enclave-internet-ask", online);
+  online.enclave->internet->step_id.clear();
+  online.enclave->internet->chosen_id = urnet::SidecarBridgeInternetDirect;
+  online.enclave->internet->reason_id = urnet::SidecarBridgeInternetChanging;
+  add("bridge-enclave-internet-changing", online);
+  online.enclave->internet->state_id = urnet::SidecarBridgeInternetUnasked;
+  online.enclave->internet->mode_id.clear();
+  online.enclave->internet->reason_id.clear();
+  add("bridge-enclave-internet-unasked", online);
   enclave.enclave->stop_step_id = urnet::SidecarBridgeStepConfirm;
   add("bridge-enclave-stop", enclave);
   enclave.enclave->stop_step_id.clear();

@@ -19,68 +19,35 @@ Read ReadOf(const std::string& state = "content") { return SampleRead<Read>(stat
 urnet::SidecarPersonalPlansSnapshot PersonalPlansOf() {
   urnet::SidecarPersonalPlansSnapshot sample;
   sample.version = 1;
-  sample.read = sample.machines_read = ReadOf();
+  sample.read = ReadOf();
   urnet::SidecarPersonalPlanRow chat;
   chat.key = urnet::SidecarPersonalPlanChatGpt;
   chat.name = "ChatGPT";
   chat.company = "OpenAI";
   chat.state = urnet::SidecarPersonalPlanLimited;
-  chat.account = "sam@acme.example · Plus";
-  chat.reset_millis = Now() + 90 * kMinuteMillis;
-  chat.can_replace = chat.can_disconnect = chat.apps_warn = true;
+  chat.account = "dana@example.com";
+  chat.retry_millis = Now() + 40 * kMinuteMillis;
+  chat.usage_url = "https://plans.example/usage";
+  chat.wait_at_limit = chat.apps_warn = true;
+  chat.can_try_again = chat.can_use_another = chat.can_disconnect = true;
+  chat.can_set_limit_wait = chat.can_set_background = true;
   urnet::SidecarPersonalPlanAppRow app;
-  app.key = "a1";
-  app.device_name = "ThinkPad X1";
-  app.here = app.allowed = true;
-  app.harness = "codex";
+  app.key = app.harness = "codex";
   app.name = "Codex";
+  app.allowed = true;
   urnet::SidecarPersonalPlanAppRow other = app;
-  other.key = "a2";
-  other.device_name.clear();
-  other.here = other.allowed = false;
+  other.key = other.harness = "opencode";
   other.name = "OpenCode";
+  other.allowed = false;
   chat.apps = urnet::SidecarPersonalPlanAppRowList{app, other};
   urnet::SidecarPersonalPlanRow grok;
   grok.key = urnet::SidecarPersonalPlanGrok;
   grok.name = "Grok";
   grok.company = "xAI";
   grok.state = urnet::SidecarPersonalPlanNotConnected;
-  grok.can_connect = true;
-  urnet::SidecarPersonalPlanRow google;
-  google.key = urnet::SidecarPersonalPlanGoogle;
-  google.name = "Google AI";
-  google.company = "Google";
-  google.state = urnet::SidecarPersonalPlanNotConnected;
-  google.can_connect = true;
-  sample.plans = urnet::SidecarPersonalPlanRowList{chat, grok, google};
-  return sample;
-}
-
-urnet::SidecarPersonalPlansSnapshot PlanMachinesOf() {
-  auto sample = PersonalPlansOf();
-  sample.machines_open = true;
-  urnet::SidecarPlanMachineRow here;
-  here.key = "m1";
-  here.name = "ThinkPad X1";
-  here.local = true;
-  here.state = urnet::SidecarPlanMachineSignedIn;
-  here.version = "1.5.2";
-  here.account = "sam@acme.example";
-  here.plan = "Google AI Pro";
-  here.can_disconnect = here.can_set_sandbox = here.sandbox = here.credits = true;
-  here.models = urnet::StringList{"Gemini 3.5 Pro", "Gemini 3.5 Flash", "Claude Opus 4.8"};
-  urnet::SidecarPlanMachineRow missing;
-  missing.key = "m2";
-  missing.name = "office-mini";
-  missing.state = urnet::SidecarPlanMachineNotFound;
-  urnet::SidecarPlanMachineRow enclave;
-  enclave.key = "m3";
-  enclave.name = "build-box";
-  enclave.enclave = true;
-  enclave.state = urnet::SidecarPlanMachineSignedOut;
-  enclave.can_sign_in = true;
-  sample.machines = urnet::SidecarPlanMachineRowList{here, missing, enclave};
-  sample.machine_count = 3;
+  grok.known_account = "dana@example.com";
+  grok.can_connect = grok.can_use_another = true;
+  sample.plans = urnet::SidecarPersonalPlanRowList{chat, grok};
   return sample;
 }
 
@@ -109,8 +76,11 @@ void AddOwnPlanPreviews(Areas& areas) {
   using Personal = urnet::SidecarPersonalPlansSnapshot;
   AddPage<PersonalPlansScreen, Personal>(areas, "compute-own-plans", Section::Account,
                                          PersonalPlansOf);
-  AddPage<PersonalPlansScreen, Personal>(areas, "compute-own-machines", Section::Account,
-                                         PlanMachinesOf);
+  AddPage<PersonalPlansScreen, Personal>(areas, "compute-own-background", Section::Account, [] {
+    auto sample = PlanStepOf(urnet::SidecarPersonalPlanStepConfirm);
+    sample.step->act = urnet::SidecarPersonalPlanBackground;
+    return sample;
+  });
   AddPage<PersonalPlansScreen, Personal>(areas, "compute-own-disclosure", Section::Account, [] {
     return PlanStepOf(urnet::SidecarPersonalPlanStepDisclosure);
   });

@@ -3,6 +3,7 @@
 
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
 #include "sidecar/account/TeamWords.hpp"
 
 namespace urnw::sidecar::account {
@@ -33,7 +34,7 @@ std::string LeaveRefusal(const std::string& errorId) {
               "You are offline. Nothing was sent, and you are still in the Team.");
   if (errorId == urnet::SidecarTeamErrorSignInAgain)
     return T_("api_error_sign_in_again", "Sign in again, then try once more.");
-  if (errorId == urnet::SidecarViewUpdateRequired) return NewerVersion();
+  if (errorId == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   return T_("team_leave_error_failed", "It did not work. You are still in the Team.");
 }
 

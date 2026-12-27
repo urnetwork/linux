@@ -84,3 +84,17 @@ UR_TEST(SidecarApprovalWords_ARequestThatNobodyWaitsForSaysSo) {
   UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(cards, "std::string ApprovalLine("),
                                 "SidecarApprovalsOutcomeEnded", "\"settings_approvals_recorded\""));
 }
+
+UR_TEST(SidecarApprovalWords_WhichBrowsersASignInSignsOut) {
+  const std::string words = wiring::FunctionBody(
+      wiring::ReadCode(kTable),
+      "std::string SignsOutWords(const std::string& id, const std::string& device, const "
+      "std::string& day, int64_t count, int64_t days)");
+  for (const char* id : {"signs_out_browser", "signs_out_browsers", "signs_out_their_browser",
+                         "signs_out_their_browsers"})
+    UR_EXPECT_TRUE(wiring::Contains(words, "id == \"" + std::string(id) + "\""));
+  // the same sentence in a team's request, and only then is the core told that it was shown
+  const std::string team = wiring::ReadCode("sidecar/account/TeamWaitingScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(team, "settings::SignsOutWords("));
+  UR_EXPECT_TRUE(wiring::Before(team, "Set(*browser_, browser);", "bool saysBrowser() const"));
+}

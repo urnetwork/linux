@@ -24,6 +24,7 @@ struct SidecarAgentApproval;
 struct SidecarDelivery;
 struct SidecarRunQuestion;
 struct SidecarRunRequest;
+struct SidecarRunRequestService;
 struct SidecarThreadApprovalView;
 struct SidecarThreadRequestView;
 }  // namespace urnet
@@ -51,6 +52,8 @@ struct CardActions {
   std::function<void(const std::string& key)> readNotice;
   std::function<void(const std::string& key)> seeTiers;  // who can read the work (T86)
   std::function<void(const std::string& plan, bool wait)> setAlwaysWait;
+  // the connected services, with what the agent asks for chosen
+  std::function<void(const urnet::SidecarRunRequestService& asked)> openService;
   // the page of one of the person's own provider keys
   std::function<void(const std::string& key)> openKey;
   // the compute balance, for a call that nothing was left to pay: it answers nothing, so

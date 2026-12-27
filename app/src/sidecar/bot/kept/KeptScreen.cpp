@@ -54,6 +54,7 @@ std::string WayWords(const std::string& way) {
 
 // Why an act was refused: the page's own reasons, else a git host's.
 std::string RefusalWords(const std::string& refusal) {
+  if (refusal == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   const auto is = [&](const char* id) { return refusal == id; };
   if (is(urnet::SidecarKeptRefusedBusy))
     return T_("kept_refused_busy", "This is in use right now. Try again in a moment.");

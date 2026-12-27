@@ -7,6 +7,7 @@
 #include "sidecar/burner/BurnerRules.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
 #include "sidecar/burner/MailFileSheet.hpp"
+#include "sidecar/burner/QuickLogin.hpp"
 
 namespace urnw::sidecar {
 
@@ -30,6 +31,7 @@ void AddBurner(Areas& areas) {
     burner::ClearMailFiles(host);
     return nullptr;
   });
+  areas.AddFollower(burner::FollowBrowsers);
   areas.AddScreen("B1", [suggests = bot::BurnerSuggestion(areas)](const ScreenContext& context) {
     return burner::MakeHome(context, suggests);
   });
@@ -54,15 +56,27 @@ void AddBurner(Areas& areas) {
   areas.AddScreen(place::kNewGroup, burner::MakeNewGroup);
   areas.AddScreen(place::kMailTools, burner::MakeMailTools);
   areas.AddScreen(place::kRules, burner::MakeRules);
+  areas.AddScreen(place::kSpam, burner::MakeSpam);
+  areas.AddScreen(place::kForwarding, burner::MakeForwarding);
   areas.AddScreen(place::kIndexer, [link = areas.bot](const ScreenContext& context) {
     return burner::MakeIndexer(context, link);
   });
   areas.AddScreen(place::kRecords, burner::MakeRecords);
+  areas.AddScreen(place::kBrowsers, burner::MakeBrowsers);
+#ifdef UR_DEVELOPER_SHELL
+  burner::AddBrowserPreviews(areas);
+#endif
   areas.AddScreen(place::kSearch, burner::MakeSearchScreen);
   for (const char* senders : {place::kCleanup, place::kBlockSender, place::kChangeSender}) {
     areas.AddScreen(senders, burner::MakeCleanup);
   }
   areas.AddScreen(place::kBlocked, burner::MakeBlocked);
+  // a login for any program, whichever screen is in sight
+  areas.AddFollower([](Host& host, Notices&) -> std::shared_ptr<void> {
+    return std::make_shared<burner::QuickLogin>(host);
+  });
+  areas.AddScreen(place::kQuickLogin, burner::MakeQuickLogin);
+  areas.AddScreen(place::kPasskey, burner::MakePasskey);
 #ifdef UR_DEVELOPER_SHELL
   burner::AddPreviews(areas);
 #endif

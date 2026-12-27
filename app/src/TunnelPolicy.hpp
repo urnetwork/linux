@@ -1500,6 +1500,21 @@ inline std::string BypassHostsSourceAcceptRule(bool ipv6, std::string_view set) 
   return std::string(ipv6 ? "ip6 saddr " : "ip saddr ") + std::string(set) + " counter accept";
 }
 
+// ---- the network's own devices ------------------------------------------------
+//
+// The sdk names the prefixes behind which the network's other devices are
+// (DeviceLocal's bridge routes). They lie inside the local destinations above, so
+// the capture set leaves them out: Tunnel::SetBridgeRoutes adds each to the same
+// table, and the ruleset refuses them on every other interface, before the lan
+// permit that would let them out. In every installed state: without a tunnel
+// (armed) the network's addresses mean nothing on whatever network this machine
+// is on. `set` is an NftSetText of one family's routes. The tun itself, this
+// daemon's own sockets, an app outside the tunnel and a host the user sends
+// around the VPN are let through by the rules above this one.
+inline std::string BridgeRoutesRefuseRule(bool ipv6, std::string_view set) {
+  return std::string(ipv6 ? "ip6 daddr " : "ip daddr ") + std::string(set) + " counter reject";
+}
+
 // ---- the egress witness's kernel log ----------------------------------------
 //
 // Leg 3 of Tunnel::VerifyEgressWitness stops a session on urnw_probe_tun, the

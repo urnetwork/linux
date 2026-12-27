@@ -14,7 +14,6 @@
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
-#include "sidecar/storage/ConflictRules.hpp"
 #include "sidecar/storage/Storage.hpp"
 #include "urnetwork_sdk.hpp"
 // after the SDK
@@ -27,6 +26,7 @@ using Controller = urnet::SidecarStorageConflictsViewController;
 using Snapshot = urnet::SidecarStorageConflictsSnapshot;
 using Conflict = urnet::SidecarStorageConflict;
 using Version = urnet::SidecarStorageConflictVersion;
+using Choice = urnet::SidecarStorageConflictChoice;
 
 std::string NameOf(const Conflict& conflict) {
   if (!conflict.name.empty()) return SanitizeExternalDisplayText(conflict.name);
@@ -61,6 +61,7 @@ std::string ReasonText(const std::string& id) {
 // Why nothing was done, "" for nothing.
 std::string ErrorText(const std::string& id) {
   if (id.empty()) return {};
+  if (id == urnet::SidecarViewUpdateRequired) return OlderProgramLine();
   if (id == urnet::SidecarStorageConflictErrorMoved)
     return T_("unsent_error_moved", "The file changed again. Look at both versions once more.");
   if (id == urnet::SidecarStorageConflictErrorWaits)
@@ -103,75 +104,48 @@ std::string TheirsText(const Version& theirs) {
   return Format(T_("unsent_there_deleted", "Deleted on {0}, {1}"), InSentence(name), when);
 }
 
-struct Choice {
-  std::string take;
-  std::string label;
-  bool danger = false;
-};
-
-// What the change offers, in the page's order. None is marked.
-std::vector<Choice> ChoicesOf(const Conflict& conflict) {
-  const bool mineRemoved = conflict.mine && conflict.mine->removed;
-  const bool theirsRemoved = conflict.theirs && conflict.theirs->removed;
-  std::vector<Choice> choices;
-  if (conflict.can_take_again)
-    choices.push_back(
-        {urnet::SidecarStorageConflictTakeAgain, T_("unsent_again", "Try again"), false});
-  if (conflict.can_take_mine) {
-    const std::string label = mineRemoved     ? T_("unsent_keep_deleted", "Delete the file")
-                              : theirsRemoved ? T_("unsent_keep_back", "Put the file back")
-                                              : T_("bot_file_keep", "Keep mine");
-    choices.push_back({urnet::SidecarStorageConflictTakeMine, label, mineRemoved});
-  }
-  if (conflict.can_take_theirs)
-    choices.push_back({urnet::SidecarStorageConflictTakeTheirs,
-                       mineRemoved ? T_("unsent_take_kept", "Keep the file")
-                                   : T_("bot_file_take", "Take theirs"),
-                       !mineRemoved});
-  if (conflict.can_take_both)
-    choices.push_back({urnet::SidecarStorageConflictTakeBoth,
-                       T_("bot_file_copy", "Save mine as a copy"), false});
-  if (conflict.can_delete)
-    choices.push_back({urnet::SidecarStorageConflictTakeDelete,
-                       mineRemoved ? T_("unsent_forget", "Forget it") : T_("delete", "Delete"),
-                       !mineRemoved});
-  return choices;
+std::string LabelText(const std::string& id) {
+  if (id == urnet::SidecarStorageConflictLabelKeepDeleted)
+    return T_("unsent_keep_deleted", "Delete the file");
+  if (id == urnet::SidecarStorageConflictLabelBringBack)
+    return T_("unsent_keep_back", "Put the file back");
+  if (id == urnet::SidecarStorageConflictLabelKeepFile)
+    return T_("unsent_take_kept", "Keep the file");
+  if (id == urnet::SidecarStorageConflictLabelForget) return T_("unsent_forget", "Forget it");
+  if (id == urnet::SidecarStorageConflictTakeAgain) return T_("unsent_again", "Try again");
+  if (id == urnet::SidecarStorageConflictTakeMine) return T_("bot_file_keep", "Keep mine");
+  if (id == urnet::SidecarStorageConflictTakeTheirs) return T_("bot_file_take", "Take theirs");
+  if (id == urnet::SidecarStorageConflictTakeBoth)
+    return T_("bot_file_copy", "Save mine as a copy");
+  if (id == urnet::SidecarStorageConflictTakeDelete) return T_("delete", "Delete");
+  return {};
 }
 
-// The question before a choice, none where nothing is lost by it.
-std::optional<Question> QuestionOf(const Conflict& conflict, const Choice& choice) {
+// The question before a choice, by the sdk's id of it.
+Question QuestionOf(const Conflict& conflict, const Choice& choice) {
   Question question;
-  question.act = choice.label;
+  question.act = LabelText(choice.label_id);
   question.danger = choice.danger;
   std::string line;
-  switch (ConflictAskOf(choice.take, conflict.mine && conflict.mine->removed,
-                        conflict.theirs && conflict.theirs->removed)) {
-    case ConflictAsk::Nothing:
-      return std::nullopt;
-    case ConflictAsk::Keep:
-    case ConflictAsk::KeepDeletes:
-      question.title = conflict.mine && conflict.mine->removed
-                           ? T_("unsent_keep_deleted_title", "Delete the file?")
-                           : T_("unsent_keep_title", "Keep your version?");
-      line = conflict.keeps_no_old_versions
-                 ? T_("unsent_keep_line_none",
-                      "This file keeps no old versions, so the other version can’t be brought back.")
-                 : T_("unsent_keep_line",
-                      "The other version stays among the file’s old versions.");
-      break;
-    case ConflictAsk::Take:
-      question.title = T_("unsent_take_title", "Take the other version?");
-      line = T_("unsent_take_line",
-                "Your version is only on this device and can’t be brought back.");
-      if (!conflict.theirs)
-        line += std::string(" ") + T_("unsent_take_unseen",
-                                      "You haven’t seen the other version: it can’t be read now.");
-      break;
-    case ConflictAsk::Delete:
-      question.title = T_("unsent_delete_title", "Delete your version?");
-      line = T_("unsent_delete_line", "It is only on this device and can’t be brought back.");
-      break;
+  if (choice.asks_id == urnet::SidecarStorageConflictAsksTake) {
+    question.title = T_("unsent_take_title", "Take the other version?");
+    line = T_("unsent_take_line",
+              "Your version is only on this device and can’t be brought back.");
+  } else if (choice.asks_id == urnet::SidecarStorageConflictAsksDelete) {
+    question.title = T_("unsent_delete_title", "Delete your version?");
+    line = T_("unsent_delete_line", "It is only on this device and can’t be brought back.");
+  } else {
+    question.title = choice.asks_id == urnet::SidecarStorageConflictAsksKeepDeleted
+                         ? T_("unsent_keep_deleted_title", "Delete the file?")
+                         : T_("unsent_keep_title", "Keep your version?");
+    line = choice.keeps_no_old_versions
+               ? T_("unsent_keep_line_none",
+                    "This file keeps no old versions, so the other version can’t be brought back.")
+               : T_("unsent_keep_line", "The other version stays among the file’s old versions.");
   }
+  if (choice.theirs_unseen)
+    line += std::string(" ") + T_("unsent_take_unseen",
+                                  "You haven’t seen the other version: it can’t be read now.");
   question.body = NameOf(conflict) + "\n\n" + line;
   return question;
 }
@@ -373,21 +347,22 @@ class StorageConflictsScreen : public ControllerScreen<Controller, Snapshot> {
             saved, false, conflict.saving, [this, key] { ChooseFolder(key); });
     };
     bool isSaveIn = false;
-    for (const Choice& choice : ChoicesOf(conflict)) {
+    for (const Choice& choice : ValuesOf(conflict.choices)) {
+      const std::string label = LabelText(choice.label_id);
+      if (label.empty()) continue;
       // it stands before what deletes the only version
-      if (choice.take == urnet::SidecarStorageConflictTakeDelete) {
+      if (choice.take_id == urnet::SidecarStorageConflictTakeDelete) {
         save();
         isSaveIn = true;
       }
-      const bool twice = choice.take == urnet::SidecarStorageConflictTakeAgain &&
-                         conflict.reason_id == urnet::SidecarStorageConflictReasonUncertain;
-      press("take " + choice.take, choice.label,
-            twice ? T_("unsent_again_twice", "If you try again, it may arrive twice.") : "",
-            choice.danger, conflict.taking_id == choice.take,
-            [this, &card, key, versionKey = conflict.version_key, take = choice.take,
-             question = QuestionOf(conflict, choice)] {
-              Take(card, key, versionKey, take, question);
-            });
+      const std::optional<Question> question =
+          choice.asks_id.empty() ? std::nullopt : std::optional(QuestionOf(conflict, choice));
+      press("take " + choice.take_id, label,
+            choice.may_be_twice ? T_("unsent_again_twice", "If you try again, it may arrive twice.")
+                                : "",
+            choice.danger, conflict.taking_id == choice.take_id,
+            [this, &card, key, versionKey = conflict.version_key, take = choice.take_id,
+             question] { Take(card, key, versionKey, take, question); });
     }
     if (!isSaveIn) save();
 
@@ -459,6 +434,27 @@ Version SampleVersion(bool here) {
   return version;
 }
 
+Choice SampleChoice(const char* take, const char* label, const char* asks = "",
+                    bool danger = false) {
+  Choice choice;
+  choice.take_id = take;
+  choice.label_id = label;
+  choice.asks_id = asks;
+  choice.danger = danger;
+  return choice;
+}
+
+Choice SampleTake(bool unseen) {
+  Choice take = SampleChoice(urnet::SidecarStorageConflictTakeTheirs,
+                             urnet::SidecarStorageConflictTakeTheirs,
+                             urnet::SidecarStorageConflictAsksTake, true);
+  take.theirs_unseen = unseen;
+  return take;
+}
+
+const Choice kSampleCopy = SampleChoice(urnet::SidecarStorageConflictTakeBoth,
+                                        urnet::SidecarStorageConflictTakeBoth);
+
 Conflict SampleConflict(const char* key, const char* name, const char* reason) {
   Conflict conflict;
   conflict.key = key;
@@ -475,14 +471,24 @@ Conflict SampleChanged(const char* key, const char* name) {
   Conflict changed = SampleConflict(key, name, urnet::SidecarStorageConflictReasonChanged);
   changed.folder_path = "projects/a-website";
   changed.theirs = SampleVersion(false);
-  changed.can_take_mine = changed.can_take_theirs = changed.can_take_both = true;
+  changed.choices = std::vector<Choice>{
+      SampleChoice(urnet::SidecarStorageConflictTakeMine, urnet::SidecarStorageConflictTakeMine,
+                   urnet::SidecarStorageConflictAsksKeep),
+      SampleTake(false), kSampleCopy};
   return changed;
 }
 
 Conflict SampleRefused(const char* key, const char* kind, const char* name, const char* reason) {
   Conflict refused = SampleConflict(key, name, reason);
   refused.kind_id = kind;
-  refused.can_take_again = refused.can_delete = true;
+  Choice again = SampleChoice(urnet::SidecarStorageConflictTakeAgain,
+                              urnet::SidecarStorageConflictTakeAgain);
+  again.may_be_twice = refused.reason_id == urnet::SidecarStorageConflictReasonUncertain;
+  refused.choices = std::vector<Choice>{
+      again,
+      SampleChoice(urnet::SidecarStorageConflictTakeDelete,
+                   urnet::SidecarStorageConflictTakeDelete,
+                   urnet::SidecarStorageConflictAsksDelete, true)};
   return refused;
 }
 
@@ -518,13 +524,23 @@ void AddPreviews(Areas& areas) {
   add("unsent-compared", {compared, other, reading});
   Conflict deletedHere = SampleChanged("1", "old.txt");
   deletedHere.mine->removed = deletedHere.mine->by_agent = true;
+  deletedHere.choices = std::vector<Choice>{
+      SampleChoice(urnet::SidecarStorageConflictTakeMine,
+                   urnet::SidecarStorageConflictLabelKeepDeleted,
+                   urnet::SidecarStorageConflictAsksKeepDeleted, true),
+      SampleChoice(urnet::SidecarStorageConflictTakeTheirs,
+                   urnet::SidecarStorageConflictLabelKeepFile)};
   Conflict deletedThere = SampleChanged("2", "kept.txt");
   deletedThere.theirs->removed = true;
   deletedThere.theirs->device_name = {};
+  deletedThere.choices = std::vector<Choice>{
+      SampleChoice(urnet::SidecarStorageConflictTakeMine,
+                   urnet::SidecarStorageConflictLabelBringBack),
+      SampleTake(false), kSampleCopy};
   Conflict offline = SampleChanged("3", "plan.txt");
   offline.theirs.reset();
   offline.theirs_offline = true;
-  offline.can_take_mine = offline.can_take_both = false;
+  offline.choices = std::vector<Choice>{SampleTake(true)};
   add("unsent-deleted", {deletedHere, deletedThere, offline});
   Conflict taking = changed;
   taking.taking_id = urnet::SidecarStorageConflictTakeBoth;
