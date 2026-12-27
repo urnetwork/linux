@@ -187,6 +187,7 @@ src/sidecar/bot/WaitCards.cpp
 src/sidecar/bot/WorkLine.cpp
 src/sidecar/bot/compute/AgentSettingsScreen.cpp
 src/sidecar/bot/compute/AmplifiersScreen.cpp
+src/sidecar/bot/compute/ChangePage.cpp
 src/sidecar/bot/compute/CloudMachinesScreen.cpp
 src/sidecar/bot/compute/CloudParts.cpp
 src/sidecar/bot/compute/CloudSetupScreen.cpp

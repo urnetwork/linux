@@ -24,6 +24,7 @@ constexpr size_t kServices = 5;
 constexpr const char* kActivityKey = "activity";
 constexpr const char* kCreditsKey = "credits";
 constexpr const char* kPaygoKey = "paygo";
+constexpr const char* kChangeKey = "change";
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
 
@@ -387,10 +388,16 @@ ComputeScreen::ComputeScreen(const ScreenContext& context, BotLinkPtr link)
         plans_->Act(std::move(act));
       }));
   inner().AddBlock(*paygo_);
+  change_ = Gtk::make_managed<ChangePage>(
+      ChangeWaysOf([this](std::function<void(const ChangeWays::Controller&)> act) {
+        plans_->Act(std::move(act));
+      }));
+  inner().AddBlock(*change_);
   connections_.push_back(plans_->signal_changed().connect([this] {
     renewals_->Show(plans_->snapshot(), true);
     DrawPlan(lastSnapshot());
     DrawPaygo();
+    DrawChange();
   }));
   renewals_->Show(plans_->snapshot(), true);
   const auto built = [](Controller compute) {
@@ -410,6 +417,7 @@ ComputeScreen::ComputeScreen(const ScreenContext& context, BotLinkPtr link)
 
 ComputeScreen::~ComputeScreen() {
   LeavePaygo();
+  LeaveChange();
   for (sigc::connection& connection : connections_) connection.disconnect();
 }
 
@@ -512,6 +520,7 @@ void ComputeScreen::MakeSpend() {
 
 void ComputeScreen::OpenList(bool credits) {
   LeavePaygo();
+  LeaveChange();
   OpenInner(
       credits ? kCreditsKey : kActivityKey,
       credits ? T_("compute_credits", "Credits") : T_("activity", "Activity"),
@@ -536,7 +545,53 @@ void ComputeScreen::OnInner() {
   activity_->SetSelected(openKey() == kActivityKey);
   creditsRow_->SetSelected(openKey() == kCreditsKey);
   if (paygoRow_) paygoRow_->SetSelected(openKey() == kPaygoKey);
+  if (changeRow_) changeRow_->SetSelected(openKey() == kChangeKey);
 }
+
+// ---- another plan ----------------------------------------------------------------------
+
+const urnet::SidecarComputePlansSnapshot* ComputeScreen::changes() const {
+#ifdef UR_DEVELOPER_SHELL
+  if (changeSample_) return &*changeSample_;
+#endif
+  const auto* plans = plans_ ? plans_->snapshot() : nullptr;
+  return plans && plans->change ? plans : nullptr;
+}
+
+void ComputeScreen::OpenChange() {
+  changeAsked_ = true;
+  plans_->Act([](const ChangeWays::Controller& c) { c.openChange(); });
+}
+
+void ComputeScreen::DrawChange() {
+  const auto* now = changes();
+  const bool open = changeAsked_ && now && now->change->open;
+  if (open && openKey() != kChangeKey) {
+    OpenInner(kChangeKey, T_("compute_change_title", "Change plan"), [this] {
+      LeaveChange();
+      CloseInner();
+    });
+    ReadLists();
+  } else if (!open && openKey() == kChangeKey) {
+    changeAsked_ = false;
+    CloseInner();
+  }
+  change_->Show(open ? now : nullptr);
+}
+
+void ComputeScreen::LeaveChange() {
+  if (std::exchange(changeAsked_, false)) change_->Leave();
+}
+
+#ifdef UR_DEVELOPER_SHELL
+void ComputeScreen::ShowChange(const urnet::SidecarComputePlansSnapshot& sample,
+                               const Snapshot& balance) {
+  changeSample_ = sample;
+  changeAsked_ = sample.change && sample.change->open;
+  DrawPlan(&balance);
+  DrawChange();
+}
+#endif
 
 // ---- pay as you go
 // -------------------------------------------------------------------------------
@@ -681,8 +736,10 @@ void ComputeScreen::DrawPlan(const Snapshot* snapshot) {
   const PaygoState paygoState =
       snapshot ? PaygoRowOf(snapshot->paygo_state, paygo() && paygo()->shows_off)
                : PaygoState::None;
+  if (snapshot && changes() && changes()->change->shows) keys.push_back("change");
   if (paygoState != PaygoState::None) keys.push_back("paygo");
   paygoRow_ = nullptr;
+  changeRow_ = nullptr;
   plan_.Show(keys, [&](Row& row, size_t index) {
     ShowAll(row);
     if (keys[index] == "plan") {
@@ -703,6 +760,13 @@ void ComputeScreen::DrawPlan(const Snapshot* snapshot) {
         plans_->Act(
             [id](const urnet::SidecarComputePlansViewController& c) { c.manageRenewal(id); });
       });
+    } else if (keys[index] == "change") {
+      changeRow_ = &row;
+      row.SetTitle(T_("compute_change_title", "Change plan"));
+      row.SetNote("");
+      row.SetGo();
+      row.SetSelected(openKey() == kChangeKey);
+      row.OnPress([this] { OpenChange(); });
     } else {
       paygoRow_ = &row;
       row.SetTitle(T_("compute_tier_paygo", "Pay as you go"));
