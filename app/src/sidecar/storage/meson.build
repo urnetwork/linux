@@ -5,6 +5,7 @@ sidecar_sources += files(
   'Repositories.cpp',
   'RepositoryAccess.cpp',
   'StorageArea.cpp',
+  'StorageConflictsScreen.cpp',
   'StorageMoveScreen.cpp',
   'StoragePairScreen.cpp',
   'StorageScreen.cpp',
@@ -12,6 +13,7 @@ sidecar_sources += files(
 # tests/, one line each: GTK-free, in the unit binary
 sidecar_test_sources += files(
   '../../../tests/SidecarOldVersionsTest.cpp',
+  '../../../tests/SidecarStorageConflictsTest.cpp',
   '../../../tests/SidecarStorageStatesTest.cpp',
   '../../../tests/SidecarRepositoriesTest.cpp',
   '../../../tests/SidecarStorageTest.cpp',

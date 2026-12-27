@@ -16,6 +16,11 @@ inline std::string Size(int64_t byteCount) { return StoredSize(byteCount); }
 // A size inside a sentence: "1.2 GB" stays one thing in a right-to-left one.
 inline std::string SizeInSentence(int64_t byteCount) { return InSentence(Size(byteCount)); }
 
+// A day and its time, "" for none.
+inline std::string MomentText(int64_t atMillis) {
+  return atMillis <= 0 ? std::string() : InOwnDigits(LocalDateTime(atMillis / 1000));
+}
+
 // What an act that did not simply succeed says, "" for nothing. The storage page,
 // its pairings and its moves share the ids.
 inline std::string NoticeText(const std::string& noticeId, const std::string& text) {

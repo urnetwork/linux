@@ -50,9 +50,18 @@ std::string WhereTitle(const urnet::SidecarStorageWhere& where) {
   return T_("storage_on_enclave", "On your storage enclave");
 }
 
-// ST2: "12 changes waiting for nas", or that nas is away.
+// ST2: "12 changes waiting for nas", or that nas is away. What holds them all up stands in
+// nas's place where the person can do something about it.
 std::string SyncLine(const urnet::SidecarStorageSync& sync) {
   const std::string holder = InSentence(sync.holder_name);
+  if (sync.waits_id == urnet::SidecarStorageWaitsFull)
+    return Format(TN_("unsaved_waits_full", "{} change waits until your storage has room",
+                      "{} changes wait until your storage has room", sync.queued_count),
+                  sync.queued_count);
+  if (sync.waits_id == urnet::SidecarStorageWaitsLocked)
+    return Format(TN_("unsaved_waits_locked", "{} change waits until this device is unlocked",
+                      "{} changes wait until this device is unlocked", sync.queued_count),
+                  sync.queued_count);
   if (sync.state_id != urnet::SidecarStorageSyncOffline) {
     return Format(TN_("storage_sync_waiting_for_holder", "{0} change waiting for {1}",
                       "{0} changes waiting for {1}", sync.queued_count),
@@ -419,12 +428,22 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   void DrawMore(const Snapshot& storage) {
     // what makes room is there on every device
     std::vector<std::string> keys = {"versions"};
+    // what is only on this device stands first
+    if (0 < storage.conflict_count) keys.insert(keys.begin(), "unsent");
     if (storage.can_move_to_hosted) keys.push_back("move");
     if (storage.can_pair) keys.push_back("pair");
     if (storage.can_choose_indexer) keys.push_back("indexer");
     if (storage.can_export) keys.push_back("export");
     more_.Show(keys, [this, &storage, &keys](Row& row, size_t index) {
-      if (keys[index] == "versions") {
+      if (keys[index] == "unsent") {
+        row.ShowWhole();
+        row.SetTitle(Format(TN_("unsent_row", "{} change made here isn’t in your storage",
+                                "{} changes made here aren’t in your storage",
+                                storage.conflict_count),
+                            CountText(storage.conflict_count)));
+        row.SetGo();
+        row.OnPress([this] { context().open(Route{"ST20"}); });
+      } else if (keys[index] == "versions") {
         row.SetTitle(T_("old_versions_title", "Old versions of files"));
         row.SetNoteLines(-1);
         row.SetNote(T_("old_versions_row_line",
@@ -887,6 +906,7 @@ void AddPreviews(Areas& areas) {
 
   Snapshot apart = island;
   apart.apart_id = urnet::SidecarStorageApartOutside;
+  apart.conflict_count = 3;
   add("storage-apart", MakesSample<StorageScreen>(apart));
   apart.not_open_id = urnet::SidecarStorageNotOpenHeld;
   add("storage-not-open", MakesSample<StorageScreen>(apart));
@@ -910,6 +930,10 @@ void AddPreviews(Areas& areas) {
   indexer.can_export = false;
   indexer.read = SampleRead<urnet::SidecarReadState>("content", "offline", true);
   add("storage-indexer", MakesSample<StorageScreen>(indexer));
+  indexer.sync->state_id = urnet::SidecarStorageSyncWaiting;
+  indexer.sync->waits_id = urnet::SidecarStorageWaitsFull;
+  indexer.conflict_count = 1;
+  add("storage-waits", MakesSample<StorageScreen>(indexer));
 
   Snapshot cloud = Sample(urnet::SidecarStorageWhereCloudVm);
   cloud.where->account_name = "side-project-4417";

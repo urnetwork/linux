@@ -39,10 +39,6 @@ constexpr size_t kFilesShown = 10;
 
 std::string Said(const std::string& name) { return SanitizeExternalDisplayText(name); }
 
-std::string Moment(int64_t atMillis) {
-  return atMillis <= 0 ? std::string() : InOwnDigits(LocalDateTime(atMillis / 1000));
-}
-
 std::string VersionsText(int64_t count) {
   return count <= 0 ? std::string()
                     : Format(TN_("old_versions_count", "{} old version", "{} old versions", count),
@@ -159,7 +155,7 @@ std::string StaysText(const std::string& id) {
 std::string StateText(const Deletion& deletion) {
   const std::string& id = deletion.state_id;
   if (id == urnet::SidecarOldVersionsStatePending)
-    return Format(T_("old_versions_state_pending", "Runs on {}"), Moment(deletion.runs_at_millis));
+    return Format(T_("old_versions_state_pending", "Runs on {}"), MomentText(deletion.runs_at_millis));
   if (id == urnet::SidecarOldVersionsStateRunning) return T_("old_versions_state_running", "Running");
   if (id == urnet::SidecarOldVersionsStateDone) return T_("old_versions_state_done", "Done");
   if (id == urnet::SidecarOldVersionsStateStopped) return T_("old_versions_state_stopped", "Stopped");
@@ -355,7 +351,7 @@ class OldVersionsScreen : public ControllerScreen<Controller, Snapshot> {
                                    "day."))
                   : Format(T_("old_versions_done_week",
                               "The old versions will be deleted on {}. You can stop it until then."),
-                           Moment(done->runs_at_millis));
+                           MomentText(done->runs_at_millis));
     if (done->small_files_stay)
       said += std::string("\n") +
               T_("old_versions_done_small",

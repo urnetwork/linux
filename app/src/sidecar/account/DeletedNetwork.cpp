@@ -26,6 +26,22 @@ Glib::ustring TitleOf(const std::string& kind) {
   return T_("deleted_network_either", "Your account or team was deleted");
 }
 
+// The changes made here that no storage has. Both may be said: there may be more than were counted.
+void AddUnsavedChanges(const Snapshot& now, std::vector<std::string>& lines) {
+  if (const int64_t count = now.unsaved_change_count; count > 0) {
+    lines.push_back(Format(TN_("deleted_network_unsaved_changes",
+                               "{} change made here isn’t saved anywhere else. It goes too.",
+                               "{} changes made here aren’t saved anywhere else. They go too.",
+                               count),
+                           CountText(count)));
+  }
+  if (now.changes_unread) {
+    lines.push_back(T_("deleted_network_unsaved_changes_unknown",
+                       "Changes that were never saved couldn’t be counted. If there are any, they "
+                       "go too."));
+  }
+}
+
 void AddUnsaved(const Snapshot& now, std::vector<std::string>& lines) {
   switch (DeletedUnsavedOf(now.state_id, now.unsaved_id)) {
     case DeletedUnsaved::Nothing:
@@ -37,6 +53,7 @@ void AddUnsaved(const Snapshot& now, std::vector<std::string>& lines) {
       lines.push_back(T_("deleted_network_unchecked",
                          "The sessions here couldn’t be checked for unsaved work. If they have "
                          "any, it goes too."));
+      AddUnsavedChanges(now, lines);
       return;
     case DeletedUnsaved::Counted:
       break;
@@ -59,6 +76,7 @@ void AddUnsaved(const Snapshot& now, std::vector<std::string>& lines) {
                                count),
                            CountText(count)));
   }
+  AddUnsavedChanges(now, lines);
 }
 
 std::string TextOf(const Snapshot& now) {
@@ -217,6 +235,7 @@ void AddDeletedNetwork(Areas& areas) {
   offer.unsaved_id = urnet::SidecarDeletedNetworkUnsavedKnown;
   offer.unsaved_session_count = 3;
   offer.unread_session_count = 1;
+  offer.unsaved_change_count = 5;
   offer.can_erase = true;
   add("deleted-network", offer);
   Snapshot reading = offer;
@@ -227,6 +246,8 @@ void AddDeletedNetwork(Areas& areas) {
   Snapshot unknown = offer;
   unknown.network_name = {};
   unknown.unsaved_id = urnet::SidecarDeletedNetworkUnsavedUnknown;
+  unknown.unsaved_change_count = 0;
+  unknown.changes_unread = true;
   add("deleted-network-unknown", unknown);
   for (const char* state : {urnet::SidecarDeletedNetworkErasing, urnet::SidecarDeletedNetworkFailed,
                             urnet::SidecarDeletedNetworkWaits, urnet::SidecarDeletedNetworkErased}) {

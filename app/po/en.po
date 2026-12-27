@@ -16512,6 +16512,18 @@ msgid_plural "{} sessions here have work that isn’t saved anywhere else. It go
 msgstr[0] "{} session here has work that isn’t saved anywhere else. It goes too."
 msgstr[1] "{} sessions here have work that isn’t saved anywhere else. It goes too."
 
+#. The page a device shows after the person's account, or a Team they were in, was deleted, under deleted_network_unsaved: how many changes made on this device were never saved in that network's storage. They are erased with the rest.
+msgctxt "deleted_network_unsaved_changes"
+msgid "{} change made here isn’t saved anywhere else. It goes too."
+msgid_plural "{} changes made here aren’t saved anywhere else. They go too."
+msgstr[0] "{} change made here isn’t saved anywhere else. It goes too."
+msgstr[1] "{} changes made here aren’t saved anywhere else. They go too."
+
+#. The page a device shows after the person's account, or a Team they were in, was deleted, in place of deleted_network_unsaved_changes: the app couldn’t count them, or not all of them.
+msgctxt "deleted_network_unsaved_changes_unknown"
+msgid "Changes that were never saved couldn’t be counted. If there are any, they go too."
+msgstr "Changes that were never saved couldn’t be counted. If there are any, they go too."
+
 #. The page a device shows in place of the sign-in screen after the person's account, or a Team they were in, was deleted (on another device, or by the Team's Owner). This device still keeps that network's data and keys, and the person can erase them here. After an erase that left something which only the next start of URnetwork on this computer can take. Under it: Not now.
 msgctxt "deleted_network_waits"
 msgid "Something couldn’t be erased yet. It goes the next time URnetwork starts."
@@ -33493,6 +33505,18 @@ msgid_plural "{} sessions have work that isn’t saved. Signing out deletes it."
 msgstr[0] "{} session has work that isn’t saved. Signing out deletes it."
 msgstr[1] "{} sessions have work that isn’t saved. Signing out deletes it."
 
+#. Under "Sign out?": how many changes made on this device the storage doesn't have. They still wait for it, or it didn't take them. Signing out deletes them for good.
+msgctxt "sign_out_unsaved_changes"
+msgid "{} change isn’t in your storage. Signing out deletes it."
+msgid_plural "{} changes aren’t in your storage. Signing out deletes them."
+msgstr[0] "{} change isn’t in your storage. Signing out deletes it."
+msgstr[1] "{} changes aren’t in your storage. Signing out deletes them."
+
+#. Under "Sign out?", in place of sign_out_unsaved_changes: the app couldn't count them, or not all of them. Never say that nothing is lost.
+msgctxt "sign_out_unsaved_changes_unknown"
+msgid "Changes that aren’t in your storage yet couldn’t be counted. Signing out deletes them."
+msgstr "Changes that aren’t in your storage yet couldn’t be counted. Signing out deletes them."
+
 #. Under "Sign out?": the app couldn't look into every Bot session's folder. Never say that nothing is lost.
 msgctxt "sign_out_unsaved_unknown"
 msgid "Some sessions couldn’t be checked. They may have work that isn’t saved."
@@ -46029,6 +46053,35 @@ msgctxt "unpaid_data_provided_help"
 msgid "Data SN25 counted in epoch {} but did not pay, because no payout wallet was connected. This is data, not money owed."
 msgstr "Data SN25 counted in epoch {} but did not pay, because no payout wallet was connected. This is data, not money owed."
 
+#. A file was saved while the storage was away or full, and this device can't keep any more changes until it is back. What was to be saved is not kept, so the person must not close it.
+msgctxt "unsaved_queue_full"
+msgid "This device has no room for more changes until your storage takes some. This one wasn’t saved."
+msgstr "This device has no room for more changes until your storage takes some. This one wasn’t saved."
+
+#. Storage (ST2 in DESIGN-UI.md). In place of storage_sync_waiting_for_holder: the storage is full, or its plan, or the disk of the device that holds it. The changes made here wait on this device.
+msgctxt "unsaved_waits_full"
+msgid "{} change waits until your storage has room"
+msgid_plural "{} changes wait until your storage has room"
+msgstr[0] "{} change waits until your storage has room"
+msgstr[1] "{} changes wait until your storage has room"
+
+#. Storage (ST2 in DESIGN-UI.md). In place of storage_sync_waiting_for_holder: this device is locked, so the changes made here can't be sent.
+msgctxt "unsaved_waits_locked"
+msgid "{} change waits until this device is unlocked"
+msgid_plural "{} changes wait until this device is unlocked"
+msgstr[0] "{} change waits until this device is unlocked"
+msgstr[1] "{} changes wait until this device is unlocked"
+
+#. Changes that aren’t in your storage (unsent_title, Account > Storage): the button that sends a refused change once more. It never replaces a newer version of a file.
+msgctxt "unsent_again"
+msgid "Try again"
+msgstr "Try again"
+
+#. Changes that aren’t in your storage (unsent_title, Account > Storage): beside unsent_again, only where the reason is unsent_reason_uncertain.
+msgctxt "unsent_again_twice"
+msgid "If you try again, it may arrive twice."
+msgstr "If you try again, it may arrive twice."
+
 #. Changes that aren’t in your storage (unsent_title, Account > Storage): a button on a file, which shows the text of its versions, one above the other.
 msgctxt "unsent_compare"
 msgid "Show what they say"
@@ -46043,6 +46096,11 @@ msgstr "It is only on this device and can’t be brought back."
 msgctxt "unsent_delete_title"
 msgid "Delete your version?"
 msgstr "Delete your version?"
+
+#. Changes that aren’t in your storage (unsent_title, Account > Storage): in place of a file’s name, for a message or a file that was left for somebody else and that their storage didn’t take.
+msgctxt "unsent_deposit"
+msgid "Something left for somebody else"
+msgstr "Something left for somebody else"
 
 #. Changes that aren’t in your storage (unsent_title, Account > Storage): after bot_file_copy (Save mine as a copy). {name} is the new file’s name.
 msgctxt "unsent_done_copy"
@@ -46144,6 +46202,11 @@ msgctxt "unsent_keep_title"
 msgid "Keep your version?"
 msgstr "Keep your version?"
 
+#. Changes that aren’t in your storage (unsent_title, Account > Storage): in place of a file’s name, for a message that the person sent while the storage was away and whose copy the storage then refused.
+msgctxt "unsent_mail"
+msgid "A message to send"
+msgstr "A message to send"
+
 #. Changes that aren’t in your storage (unsent_title, Account > Storage): the list is empty.
 msgctxt "unsent_none"
 msgid "There’s nothing to decide."
@@ -46153,6 +46216,11 @@ msgstr "There’s nothing to decide."
 msgctxt "unsent_reason_changed"
 msgid "This file changed on another device too."
 msgstr "This file changed on another device too."
+
+#. Changes that aren’t in your storage (unsent_title, Account > Storage): why the change isn’t in the storage, under the file’s name. Reading what was written from this device’s disk failed again and again. It is still there and may read later.
+msgctxt "unsent_reason_content_lost"
+msgid "What you wrote couldn’t be read on this device, after several tries."
+msgstr "What you wrote couldn’t be read on this device, after several tries."
 
 #. Changes that aren’t in your storage (unsent_title, Account > Storage): why the change isn’t in the storage, under the file’s name.
 msgctxt "unsent_reason_failed"
@@ -46183,6 +46251,11 @@ msgstr "The storage didn’t take it."
 msgctxt "unsent_reason_repository_gone"
 msgid "Its repository was deleted, or isn’t shared with you any more."
 msgstr "Its repository was deleted, or isn’t shared with you any more."
+
+#. Changes that aren’t in your storage (unsent_title, Account > Storage): why the change isn’t in the storage. It is something left for somebody else: it was sent, no answer came, and the storage can’t tell any more.
+msgctxt "unsent_reason_uncertain"
+msgid "It was sent, but nobody can tell whether it arrived."
+msgstr "It was sent, but nobody can tell whether it arrived."
 
 #. A row on Account > Storage, which opens unsent_title. It shows only while there are such changes.
 msgctxt "unsent_row"

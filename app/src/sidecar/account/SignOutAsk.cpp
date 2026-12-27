@@ -60,6 +60,15 @@ std::string Unsaved(int64_t count) {
                 CountText(count));
 }
 
+// The changes made here that the storage doesn't have: those that wait, and those it didn't take.
+std::string UnsavedChanges(int64_t count) {
+  if (count <= 0) return {};
+  return Format(TN_("sign_out_unsaved_changes",
+                    "{} change isn’t in your storage. Signing out deletes it.",
+                    "{} changes aren’t in your storage. Signing out deletes them.", Many(count)),
+                CountText(count));
+}
+
 // "nas · sam-phone · 1 more device"
 std::string Others(const Snapshot& now) {
   std::vector<std::string> others;
@@ -170,6 +179,13 @@ Face FaceOf(const Snapshot& now, const Acts& acts) {
               now.unsaved_id == urnet::SidecarSignOutUnsavedUnknown || now.unread_session_count > 0
                   ? T_("sign_out_unsaved_unknown",
                        "Some sessions couldn’t be checked. They may have work that isn’t saved.")
+                  : "",
+              UnsavedChanges(now.unsaved_change_count),
+              // also beside a count: there may be more
+              now.changes_unread
+                  ? T_("sign_out_unsaved_changes_unknown",
+                       "Changes that aren’t in your storage yet couldn’t be counted. Signing out "
+                       "deletes them.")
                   : "",
               WhereItStays(now)});
     face.act = {T_("sign_out", "Sign out"), acts.signOut, true};
@@ -416,6 +432,8 @@ void AddSignOutPreviews(Areas& areas) {
   Snapshot ask = Sample(urnet::SidecarSignOutStepAsk);
   ask.unsaved_session_count = 2;
   ask.unread_session_count = 1;
+  ask.unsaved_change_count = 3;
+  ask.changes_unread = true;
   ask.where = urnet::SidecarStorageWhere{};
   ask.where->id = urnet::SidecarStorageWhereIndexer;
   ask.where->holder_name = "nas";
