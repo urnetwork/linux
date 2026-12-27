@@ -98,3 +98,14 @@ UR_TEST(SidecarApprovalWords_WhichBrowsersASignInSignsOut) {
   UR_EXPECT_TRUE(wiring::Contains(team, "settings::SignsOutWords("));
   UR_EXPECT_TRUE(wiring::Before(team, "Set(*browser_, browser);", "bool saysBrowser() const"));
 }
+
+// A file counts as seen only from the frame that shows it, and one that can't be drawn never:
+// nothing else lets the message be approved here.
+UR_TEST(SidecarApprovalFiles_AFileIsSeenOnlyOnceItWasDrawn) {
+  const std::string files = wiring::ReadCode("sidecar/settings/ApprovalFiles.cpp");
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(files, "sayFileShown("));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(files, "SayShown(approval, index);"));
+  const std::string opens = wiring::FunctionBody(files, "void ApprovalFiles::OpenRead(");
+  UR_EXPECT_TRUE(wiring::Before(opens, "if (!drawn) {", "add_tick_callback("));
+  UR_EXPECT_TRUE(wiring::Before(opens, "!drawn->get_mapped()", "SayShown(approval, index);"));
+}

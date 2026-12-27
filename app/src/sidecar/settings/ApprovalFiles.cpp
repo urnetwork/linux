@@ -128,8 +128,27 @@ void ApprovalFiles::OpenRead(int64_t index,
     });
   });
   sheet_->column().append(*drawn);
+  // the frame after it was laid out: only then has the person seen it
+  drawn->add_tick_callback([this, drawn, approval = approval_, index, frames = 0](
+                               const Glib::RefPtr<Gdk::FrameClock>&) mutable {
+    if (!drawn->get_mapped() || drawn->get_height() <= 0 || ++frames < 2) return true;
+    SayShown(approval, index);
+    return false;
+  });
   sheet_->present();
   Draw();
+}
+
+void ApprovalFiles::SayShown(const std::string& approval, int64_t index) {
+  const Attached attached = host_.attached();
+  if (!attached.sidecar) return;
+  host_.loops().worker([sidecar = attached.sidecar, approval, index] {
+    try {
+      sidecar->getApprovals().sayFileShown(approval, index);
+    } catch (const std::exception&) {
+      // it stays unapproved, and the file can be opened again
+    }
+  });
 }
 
 }  // namespace urnw::sidecar::settings

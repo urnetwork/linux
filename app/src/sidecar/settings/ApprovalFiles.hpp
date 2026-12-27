@@ -1,6 +1,6 @@
 // The files of a message to support that waits for the person's word. Each one is read whole
-// as it is opened, which is what the sdk counts as shown: the message can't be approved
-// before (SidecarApprovalsOutcomeFiles). GTK main loop only.
+// as it is opened, and the sdk is told once it stands drawn before the person: the message
+// can't be approved before that, and never where a file can't be drawn. GTK main loop only.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -33,6 +33,7 @@ class ApprovalFiles : public Gtk::Box {
   void Draw();
   void Open(const urnet::SidecarApprovalFileCard& file);
   void OpenRead(int64_t index, const std::optional<urnet::SidecarApprovalFile>& file);
+  void SayShown(const std::string& approval, int64_t index);
 
   Gtk::Widget& over_;
   Host& host_;
