@@ -765,6 +765,46 @@ msgctxt "advanced_more"
 msgid "More"
 msgstr "أكثر"
 
+#. Advanced settings, under the Unique IP switch while it is on: the button that gives this device another exit IP address that no other device in the user's network uses. Keep it short: a button label.
+msgctxt "advanced_new_address"
+msgid "New address"
+msgstr "عنوان جديد"
+
+#. Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the device has its new exit IP address. Shown for a minute.
+msgctxt "advanced_new_address_changed"
+msgid "Address changed."
+msgstr "تم تغيير العنوان."
+
+#. Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address) after a tap: the device is getting its new exit IP address.
+msgctxt "advanced_new_address_changing"
+msgid "Changing address…"
+msgstr "جارٍ تغيير العنوان…"
+
+#. Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the change failed, for example because the server could not be reached. The device keeps the address it has.
+msgctxt "advanced_new_address_failed"
+msgid "Couldn't change the address. Try again in a minute."
+msgstr "تعذّر تغيير العنوان. حاول مرة أخرى بعد دقيقة."
+
+#. Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the location has no other exit IP address free that no other device in the user's network uses. Nothing changed for the device.
+msgctxt "advanced_new_address_no_supply"
+msgid "No other unique IP is available in this location right now. This device keeps its current one."
+msgstr "لا يتوفر عنوان IP فريد آخر في هذا الموقع حاليًا. يحتفظ هذا الجهاز بعنوانه الحالي."
+
+#. Advanced settings, under the Unique IP switch, beside the greyed New address button (advanced_new_address): a new address can only be asked for while the app is connected to a location.
+msgctxt "advanced_new_address_not_connected"
+msgid "Works while you're connected to a location."
+msgstr "يعمل أثناء اتصالك بموقع."
+
+#. Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the server refused because this device has changed its address too often. The device keeps the address it has.
+msgctxt "advanced_new_address_rate_limited"
+msgid "You can get a new address once a minute and up to 60 times a day. Try again later."
+msgstr "يمكنك الحصول على عنوان جديد مرة في الدقيقة وحتى 60 مرة في اليوم. حاول مرة أخرى لاحقًا."
+
+#. Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the answer to the change was lost, so the app does not know whether the address changed.
+msgctxt "advanced_new_address_unconfirmed"
+msgid "We couldn't confirm that the address changed."
+msgstr "تعذّر علينا تأكيد تغيّر العنوان."
+
 #. Connect screen and Advanced provider settings: a status shown when Residential exits only is on and the network has no residential exit for the chosen location, so the connection has no exit. It never falls back to other exits.
 msgctxt "advanced_no_residential_supply"
 msgid "No residential exits are available here right now."
@@ -9855,7 +9895,7 @@ msgctxt "reengage_auto_connect_apple"
 msgid "Turn on Connect On Demand, and URnetwork reconnects on its own after a restart or a network change, until you disconnect."
 msgstr "فعّل «الاتصال عند الطلب»، وسيعيد URnetwork الاتصال من تلقاء نفسه بعد إعادة التشغيل أو تغيّر الشبكة، إلى أن تقطع الاتصال."
 
-#. The Linux auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).
+#. The Linux and Windows auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).
 msgctxt "reengage_auto_connect_linux"
 msgid "Start URnetwork when you sign in, and have it connect automatically when it starts."
 msgstr "شغّل URnetwork عند تسجيل الدخول، واجعله يتصل تلقائيًا عند بدء تشغيله."
@@ -9865,7 +9905,7 @@ msgctxt "reengage_auto_connect_title"
 msgid "Connect automatically?"
 msgstr "الاتصال تلقائيًا؟"
 
-#. The auto-connect offer's button on Apple and Linux: turns the setting on (on Linux, both launch at startup and connect when the app starts).
+#. The auto-connect offer's button on Apple, Linux and Windows: turns the setting on (on Linux and Windows, both launch at startup and connect when the app starts).
 msgctxt "reengage_auto_connect_turn_on"
 msgid "Turn on"
 msgstr "تشغيل"
@@ -11103,6 +11143,11 @@ msgstr "تعذّر علينا إضافة طريقة تسجيل الدخول. ح�
 msgctxt "sign_in_method_added_successfully"
 msgid "Sign-in method added successfully"
 msgstr "تمت إضافة طريقة تسجيل الدخول بنجاح"
+
+#. Sign-in screen: the line shown when the user taps the greyed button of a sign-in service that URnetwork switched off for now, for example because the service has a security problem. {service} is the service's name: Google, Apple, Microsoft or X. A person whose account has no other sign-in writes to the support address.
+msgctxt "sign_in_method_off"
+msgid "Sign-in with {} is off right now. Use another sign-in of your account, or write to support@ur.io."
+msgstr "تسجيل الدخول باستخدام {} متوقف حاليًا. استخدم طريقة تسجيل دخول أخرى لحسابك، أو راسل support@ur.io."
 
 #. Account > sign-in methods, after an add or a remove whose answer was lost (outcome_unknown or in_progress; add-auth and remove-auth are not keyed in the sdk today, so a lost answer may also read failed), when the sign-in methods read again don't show the change. A repeat of a change that went through is refused, so the person checks the list first.
 msgctxt "sign_in_method_outcome_unknown"

@@ -757,6 +757,46 @@ msgctxt "advanced_more"
 msgid "More"
 msgstr "Ongeza"
 
+#. Advanced settings, under the Unique IP switch while it is on: the button that gives this device another exit IP address that no other device in the user's network uses. Keep it short: a button label.
+msgctxt "advanced_new_address"
+msgid "New address"
+msgstr "Anwani mpya"
+
+#. Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the device has its new exit IP address. Shown for a minute.
+msgctxt "advanced_new_address_changed"
+msgid "Address changed."
+msgstr "Anwani imebadilishwa."
+
+#. Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address) after a tap: the device is getting its new exit IP address.
+msgctxt "advanced_new_address_changing"
+msgid "Changing address…"
+msgstr "Inabadilisha anwani…"
+
+#. Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the change failed, for example because the server could not be reached. The device keeps the address it has.
+msgctxt "advanced_new_address_failed"
+msgid "Couldn't change the address. Try again in a minute."
+msgstr "Imeshindwa kubadilisha anwani. Jaribu tena baada ya dakika moja."
+
+#. Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the location has no other exit IP address free that no other device in the user's network uses. Nothing changed for the device.
+msgctxt "advanced_new_address_no_supply"
+msgid "No other unique IP is available in this location right now. This device keeps its current one."
+msgstr "Hakuna IP nyingine ya kipekee inayopatikana katika eneo hili kwa sasa. Kifaa hiki kinabaki na ya sasa."
+
+#. Advanced settings, under the Unique IP switch, beside the greyed New address button (advanced_new_address): a new address can only be asked for while the app is connected to a location.
+msgctxt "advanced_new_address_not_connected"
+msgid "Works while you're connected to a location."
+msgstr "Hufanya kazi ukiwa umeunganishwa kwenye eneo."
+
+#. Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the server refused because this device has changed its address too often. The device keeps the address it has.
+msgctxt "advanced_new_address_rate_limited"
+msgid "You can get a new address once a minute and up to 60 times a day. Try again later."
+msgstr "Unaweza kupata anwani mpya mara moja kwa dakika na hadi mara 60 kwa siku. Jaribu tena baadaye."
+
+#. Advanced settings, under the Unique IP switch, beside the New address button (advanced_new_address): the answer to the change was lost, so the app does not know whether the address changed.
+msgctxt "advanced_new_address_unconfirmed"
+msgid "We couldn't confirm that the address changed."
+msgstr "Hatukuweza kuthibitisha kwamba anwani ilibadilika."
+
 #. Connect screen and Advanced provider settings: a status shown when Residential exits only is on and the network has no residential exit for the chosen location, so the connection has no exit. It never falls back to other exits.
 msgctxt "advanced_no_residential_supply"
 msgid "No residential exits are available here right now."
@@ -9658,7 +9698,7 @@ msgctxt "reengage_auto_connect_apple"
 msgid "Turn on Connect On Demand, and URnetwork reconnects on its own after a restart or a network change, until you disconnect."
 msgstr "Washa “Unganisha inapohitajika”, na URnetwork itaunganisha tena yenyewe baada ya kuwasha upya au kubadilisha mtandao, hadi utenganishe."
 
-#. The Linux auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).
+#. The Linux and Windows auto-connect offer, once after a successful connection: its Turn on switches on both 'Launch URnetwork on system startup' and 'Connect automatically when the app starts' (keep the meaning of both settings).
 msgctxt "reengage_auto_connect_linux"
 msgid "Start URnetwork when you sign in, and have it connect automatically when it starts."
 msgstr "Fungua URnetwork unapoingia, na iache iunganishe kiotomatiki inapoanza."
@@ -9668,7 +9708,7 @@ msgctxt "reengage_auto_connect_title"
 msgid "Connect automatically?"
 msgstr "Unganisha kiotomatiki?"
 
-#. The auto-connect offer's button on Apple and Linux: turns the setting on (on Linux, both launch at startup and connect when the app starts).
+#. The auto-connect offer's button on Apple, Linux and Windows: turns the setting on (on Linux and Windows, both launch at startup and connect when the app starts).
 msgctxt "reengage_auto_connect_turn_on"
 msgid "Turn on"
 msgstr "Washa"
@@ -10882,6 +10922,11 @@ msgstr "Hatukuweza kuongeza njia ya kuingia. Jaribu tena."
 msgctxt "sign_in_method_added_successfully"
 msgid "Sign-in method added successfully"
 msgstr "Njia ya kuingia imeongezwa kwa mafanikio"
+
+#. Sign-in screen: the line shown when the user taps the greyed button of a sign-in service that URnetwork switched off for now, for example because the service has a security problem. {service} is the service's name: Google, Apple, Microsoft or X. A person whose account has no other sign-in writes to the support address.
+msgctxt "sign_in_method_off"
+msgid "Sign-in with {} is off right now. Use another sign-in of your account, or write to support@ur.io."
+msgstr "Kuingia kwa {} kumezimwa kwa sasa. Tumia njia nyingine ya kuingia ya akaunti yako, au andika kwa support@ur.io."
 
 #. Account > sign-in methods, after an add or a remove whose answer was lost (outcome_unknown or in_progress; add-auth and remove-auth are not keyed in the sdk today, so a lost answer may also read failed), when the sign-in methods read again don't show the change. A repeat of a change that went through is refused, so the person checks the list first.
 msgctxt "sign_in_method_outcome_unknown"
