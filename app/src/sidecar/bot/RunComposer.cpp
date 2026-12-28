@@ -60,7 +60,7 @@ bool Failed(const std::string& notice) {
 
 // Why the chosen model can't be sent to. "" for nothing in the way.
 std::string HoldWords(const std::string& reason) {
-  if (reason == urnet::SidecarBotHoldReview) return T_("attached_title", "Attached sessions");
+  if (reason == urnet::SidecarBotHoldReview) return T_("attached_title", "Connected harnesses");
   if (reason == urnet::SidecarBotHoldTeam)
     return T_("models_team_tee_floor",
               "Your team allows models in a TEE or on "
