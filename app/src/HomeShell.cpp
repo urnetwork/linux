@@ -13,7 +13,7 @@ constexpr int kNavExpandedWidth = 220;  // windows OpenPaneLength
 constexpr int kNavCompactWidth = 48;    // the compact rail
 // accent bar to icon to label, and accent bar to icon in the compact rail
 constexpr int kNavExpandedGap = 12;
-constexpr int kNavCompactGap = 6;
+constexpr int kNavCompactGap = 8;
 // the Advanced fields' fade on a mode flip (Windows' 180 in, 120 out)
 constexpr int kAdvancedFadeInMs = 180;
 constexpr int kAdvancedFadeOutMs = 120;

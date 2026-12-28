@@ -21,7 +21,7 @@ constexpr int kTitleBand = 14;
 constexpr double kCaptionSize = 11;
 constexpr int kCaptionGap = 2;
 // the bars: as tall as the Blocked chart's row, over a 1 px baseline
-constexpr int kPlotGap = 6;
+constexpr int kPlotGap = 8;
 constexpr int kPlotHeight = 66;
 // the axis ends under the baseline
 constexpr double kAxisSize = 11;

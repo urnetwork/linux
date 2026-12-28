@@ -41,7 +41,7 @@ constexpr int64_t kUnlaidVisibleRows = 16;  // a screenful before the pane has a
 // the chart's plot inside its box: room for the line's label above the 200
 // line and for the latest day's dot at the right edge
 constexpr double kChartPadX = 4.0;
-constexpr double kChartPadY = 6.0;
+constexpr double kChartPadY = 8.0;
 constexpr double kChartLabelPx = 11.0;
 
 // The accent the board marks the line, the tint, the trend up and the latest
