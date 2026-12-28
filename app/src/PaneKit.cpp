@@ -537,7 +537,7 @@ void SetPaneListRowSelected(PaneListRowButton& row, bool selected) {
 
 namespace {
 // The row button's grid spacing between title, value and chevron.
-constexpr int kRowButtonGridSpacing = 10;
+constexpr int kRowButtonGridSpacing = 12;
 static_assert(kRowButtonGridSpacing <= kRowIconGap, "the icon gap includes the grid's spacing");
 
 // A two-line row's leading icon, in front of everything else in `row`:

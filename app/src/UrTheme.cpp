@@ -437,7 +437,7 @@ entry.ur-pane-search, entry.ur-pane-search:focus {
 .ur-nav { background-color: $rail; border-right: 1px solid $hairline; }
 button.ur-nav-item {
   background: none; background-image: none; border: none; box-shadow: none;
-  border-radius: 8px; min-height: 44px; padding: 0 12px; margin: 0 8px;
+  border-radius: 8px; min-height: 48px; padding: 0 12px; margin: 0 8px;
   font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $textMuted;
   transition: background-color 150ms ease, color 150ms ease;
 }
@@ -533,9 +533,9 @@ button.ur-key-link:disabled { opacity: 0.38; }
 .ur-key-disclaimer-boxed { background-color: $card; border-radius: 8px; padding: 12px; }
 .ur-key-disclaimer-text { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; color: $text; }
 /* how many of the picked devices have signed (the Top 200 screen) */
-progressbar.ur-key-progress > trough { min-height: 6px; background-color: $hairline; border-radius: 0; }
+progressbar.ur-key-progress > trough { min-height: 6px; background-color: $hairline; border-radius: 999px; }
 progressbar.ur-key-progress > trough > progress {
-  min-height: 6px; background-color: $blue; background-image: none; border: none; border-radius: 0;
+  min-height: 6px; background-color: $blue; background-image: none; border: none; border-radius: 999px;
 }
 /* the backup banner that leads Earnings: the card fill, a yellow hairline */
 button.ur-key-banner {

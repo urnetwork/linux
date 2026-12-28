@@ -197,7 +197,7 @@ void SetPaneListRowSelected(PaneListRowButton& row, bool selected);
 // column. A line under them with no icon of its own (the Profile group's auth
 // and status lines) insets by kRowIconInset to stay in that column.
 inline constexpr int kRowIconPx = 16;
-inline constexpr int kRowIconGap = 10;
+inline constexpr int kRowIconGap = 12;
 inline constexpr int kRowIconInset = kRowIconPx + kRowIconGap;
 
 // The two-line row: title + one TRIMMED explanation line, trailing control
