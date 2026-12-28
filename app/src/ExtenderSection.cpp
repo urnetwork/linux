@@ -14,7 +14,7 @@ namespace urnw {
 namespace {
 
 // the pane's prose padding, matching the Account pane's own padded rows
-constexpr int kPadY = 10;
+constexpr int kPadY = 12;
 
 // A pane row whose height is its content: the pane's 12px inset and bottom
 // hairline come from the kit, so this cannot drift from the rows around it.

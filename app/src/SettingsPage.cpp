@@ -63,7 +63,7 @@ namespace {
 // ---- key numbers (spec §11) -------------------------------------------------
 constexpr int kRowTall = 44;      // the two-line row species this page is made of
 constexpr int kRowSingle = 40;    // the protocol-link row
-constexpr int kProsePadY = 10;    // supporting prose: padding 12,10
+constexpr int kProsePadY = 12;    // supporting prose: padding 12,12
 constexpr int kStatePadY = 8;     // a state line under a control: padding 12,8
 constexpr int kSheetDeviceName = 440;
 constexpr int kSheetBlocked = 440;

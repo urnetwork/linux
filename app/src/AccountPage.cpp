@@ -115,10 +115,10 @@ constexpr int kRowSingle = 40;       // single-line rows (Redeem)
 constexpr int kRowKeyValue = 34;     // key/value rows
 constexpr int kRowAuthLine = 38;     // the auth line (collapsed when empty)
 constexpr int kRowCode = 36;         // table rows
-constexpr int kProsePadY = 10;       // supporting prose: padding 12,10
+constexpr int kProsePadY = 12;       // supporting prose: padding 12,12
 constexpr int kComputeBarGap = 16;   // between the two balances' bars
 constexpr int kStatePadY = 8;        // a state line: padding 12,8
-constexpr int kPlanPadY = 14;        // the plan value row: padding 12,14
+constexpr int kPlanPadY = 16;        // the plan value row: padding 12,16
 constexpr int kPlanValuePx = 22;
 constexpr int kRingPx = 14;              // the confirmation ring
 constexpr int kSheetWidth = 440;         // the delete sheet (MinWidth 400)
@@ -523,7 +523,7 @@ class AccountUsageBar : public Gtk::Box {
   // account.md is the source of truth for this destination. The margin is the
   // right call here anyway: without it two adjacent segments of similar weight
   // read as one block rather than as three measured quantities.
-  static constexpr double kSegmentGap = 1.0;
+  static constexpr double kSegmentGap = 2.0;
 
   static Gtk::Box* MakeKey(const Glib::ustring& label, const Rgba& color) {
     auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);

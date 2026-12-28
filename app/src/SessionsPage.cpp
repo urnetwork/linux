@@ -23,8 +23,8 @@ namespace {
 
 constexpr int kDotPx = 40;           // §3: the country circle on Linux
 constexpr int kRowGap = 12;          // circle | lines | Sign out
-constexpr int kRowPadY = 10;         // a row's lines: padding 12,10
-constexpr int kProsePadY = 10;       // the notes under the list
+constexpr int kRowPadY = 12;         // a row's lines: padding 12,12
+constexpr int kProsePadY = 12;       // the notes under the list
 constexpr int kStateTopPx = 48;      // the state line, down from the header
 constexpr int kCopyGlyphPx = 14;
 constexpr int kRefreshGlyphPx = 16;

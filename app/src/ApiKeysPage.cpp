@@ -21,8 +21,8 @@
 namespace urnw {
 namespace {
 
-constexpr int kRowPadY = 10;         // a row's lines: padding 12,10
-constexpr int kProsePadY = 10;       // the intro and the notice
+constexpr int kRowPadY = 12;         // a row's lines: padding 12,12
+constexpr int kProsePadY = 12;       // the intro and the notice
 constexpr int kStateTopPx = 48;      // the state line, down from the header
 constexpr int kRefreshGlyphPx = 16;
 constexpr int kSheetWidth = 560;     // the create sheet
