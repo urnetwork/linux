@@ -381,6 +381,7 @@ src/sidecar/settings/MemoryScreen.cpp
 src/sidecar/settings/OtherDevicesScreen.cpp
 src/sidecar/settings/PrivacyParts.cpp
 src/sidecar/settings/PrivacyScreen.cpp
+src/sidecar/settings/SecretSaveSheet.cpp
 src/sidecar/settings/PrivateInput.cpp
 src/sidecar/settings/RecordEraseScreen.cpp
 src/sidecar/settings/RecordEraseWords.cpp

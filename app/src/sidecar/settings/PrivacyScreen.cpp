@@ -13,6 +13,7 @@
 #include "sidecar/settings/ApprovalKey.hpp"
 #include "sidecar/settings/PrivacyParts.hpp"
 #include "sidecar/settings/RecordErase.hpp"
+#include "sidecar/settings/SecretSaveSheet.hpp"
 #include "sidecar/settings/Settings.hpp"
 #include "urnetwork_sdk.hpp"
 
@@ -101,6 +102,7 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     savedTitle_ = column().AddTitle(T_("private_saved", "Saved secrets"));
     column().AddCard(savedNone_);
     column().AddCard(saved_);
+    column().AddCard(saveRow_);
     // always there: nothing on this page has to be read for it
     eraseRow_.Show({"erase"}, [this](Row& row, size_t) {
       row.SetTitle(T_("record_erase_title", "Erase from the record"));
@@ -140,6 +142,10 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
 
 #ifdef UR_DEVELOPER_SHELL
   void ShowKey(const ApprovalKeyPart::Snapshot& key) { key_.Show(&key); }
+  void ShowSave(const SecretSaveSheet::Snapshot& save) {
+    SaveSecret();
+    save_->Show(&save);
+  }
   void OpenSample(const std::string& key) {
     open_ = key;
     ShowInner();
@@ -177,6 +183,12 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
     search_->set_visible(shown && (shown_->now.Split || !search_->get_text().empty()));
     foundTitle_->set_visible(shown);
     savedTitle_->set_visible(shown);
+    saveRow_.Show(shown ? std::vector<std::string>{"save"} : std::vector<std::string>{},
+                  [this](Row& row, size_t) {
+                    row.SetTitle(T_("private_save_title", "Save a secret"));
+                    row.SetGo();
+                    row.OnPress([this] { SaveSecret(); });
+                  });
     if (shown) return;
     for (Gtk::Label* note : notices_) note->set_visible(false);
     flagsTitle_->set_visible(false);
@@ -277,6 +289,22 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
       row.SetSelected(rows[index].Key == openKey());
       row.OnPress([this, key = rows[index].Key] { OpenRow(key); });
     });
+  }
+
+  // Each opening has a controller of its own, so nothing of the last one is in it.
+  void SaveSecret() {
+    save_ = std::make_unique<SecretSaveSheet>(
+        *this, this->context().host,
+        SecretSaveSheet::Acts{[this] { Act([](const Controller& c) { c.refresh(); }); },
+                              [this] {
+                                // after the call that closed it, whose sheet this takes away
+                                this->context().host.loops().main([this, alive = alive()] {
+                                  if (!alive.expired() && save_ && !save_->get_visible())
+                                    save_.reset();
+                                });
+                              },
+                              [this] { this->context().open({"connected_services"}); }});
+    save_->present();
   }
 
   void ShowFlags() {
@@ -517,6 +545,8 @@ class PrivacyScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* savedTitle_ = nullptr;
   MessageCard savedNone_;
   KeyedGroup saved_;
+  KeyedGroup saveRow_;
+  std::unique_ptr<SecretSaveSheet> save_;
   KeyedGroup eraseRow_;
   KeyedGroup filesRow_;
   Gtk::Label* flagsTitle_ = nullptr;
@@ -673,6 +703,38 @@ void AddPrivacy(Areas& areas) {
                               return screen;
                             }});
   };
+  const auto addSave = [&areas](const std::string& name, const SecretSaveSheet::Snapshot& save) {
+    areas.AddPreview(name, {Section::Account, {}, [save](const ScreenContext& context) -> Screen* {
+                              auto* screen = Gtk::make_managed<PrivacyScreen>(context);
+                              screen->ShowSample(Sample());
+                              screen->signal_map().connect([screen, save] {
+                                Glib::signal_idle().connect_once(
+                                    [screen, save] { screen->ShowSave(save); });
+                              });
+                              return screen;
+                            }});
+  };
+  SecretSaveSheet::Snapshot save;
+  save.version = 1;
+  save.read = SampleRead<urnet::SidecarReadState>("empty");
+  addSave("privacy-save-none", save);
+  save.read = SampleRead<urnet::SidecarReadState>("content");
+  auto& places = save.places.emplace();
+  places.emplace_back().key = "p0";
+  places.back().label = "Registry";
+  places.back().address = "https://registry.example.com";
+  places.back().chosen = true;
+  places.emplace_back().key = "p1";
+  places.back().label = "Printer";
+  places.back().address = "http://printer.example.com";
+  places.back().address_flag = urnet::SidecarHumanInputAddressPlainHttp;
+  save.name = "Registry password";
+  save.name_character_count = 80;
+  save.name_error_id = urnet::SidecarSecretSaveNameTaken;
+  addSave("privacy-save", save);
+  save.name_error_id.clear();
+  save.error_id = urnet::SidecarSecretSaveErrorUnsure;
+  addSave("privacy-save-unsure", save);
   ApprovalKeyPart::Snapshot key;
   key.version = 1;
   key.state_id = urnet::SidecarPresenceKeyNone;
