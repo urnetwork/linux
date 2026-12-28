@@ -828,6 +828,10 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
     return T_("approval_note_indexer_reads_mail",
               "It will read every member’s incoming mail, and each mailbox that a member gives it "
               "access to.");
+  if (id == "instead_budget")
+    return T_("approval_note_instead_budget",
+              "Another device can approve this, or raise the budget yourself in a terminal: ur "
+              "compute budget raise.");
   if (id == "instead_device")
     return T_("approval_note_instead_device", "Approve it on another of your devices.");
   if (id == "instead_device_key")
@@ -840,6 +844,9 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
   if (id == "instead_key")
     return T_("approval_note_instead_key",
               "Add an approval key to this computer, then approve it here.");
+  if (id == "instead_rules_file")
+    return T_("approval_note_instead_rules_file",
+              "Another device can approve this, or change the file yourself.");
   if (id == "key_approves")
     return T_("approval_note_key_approves",
               "Your approval key on this computer approves this request.");
