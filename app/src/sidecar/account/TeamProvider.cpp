@@ -325,6 +325,12 @@ void ProviderChangeSheet::Show(const std::optional<ProviderChange>& change) {
                   T_("team_provider_remove_ends_required",
                      "Signing in through a provider is no longer required.")
             : words.effect));
+    if (change->effect_unknown)
+      column.append(*MakeParagraph(
+          T_("team_provider_remove_effect_unknown",
+             "Some people keep their access without the provider, maybe also someone it had "
+             "already shut out. This page can't say who. Once you're signed in, the Team's log "
+             "names them.")));
     if (change->effect) AddEffect(column, *change->effect);
     if (change->act_id == urnet::SidecarTeamSignInRenew) {
       secret_ = Gtk::make_managed<LineField>(T_("team_auth_client_secret", "Client secret"),
