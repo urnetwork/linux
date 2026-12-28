@@ -31,15 +31,15 @@ int ModeOf(const std::string& path) {
 
 UR_TEST(SidecarHandedFile_OnlyThisUserReadsItAndTheNextTakesItsPlace) {
   const std::string first = HandedFile("test-handed", "Dentist.ics", "BEGIN:VCALENDAR");
-  UR_EXPECT_EQ(ContentOf(first), std::string("BEGIN:VCALENDAR"));
+  UR_EXPECT_TRUE(ContentOf(first) == "BEGIN:VCALENDAR");
   UR_EXPECT_EQ(ModeOf(first), 0600);
-  UR_EXPECT_EQ(first.substr(first.rfind('/')), std::string("/Dentist.ics"));
+  UR_EXPECT_TRUE(first.substr(first.rfind('/')) == "/Dentist.ics");
 
   // a name can't lead out of the folder
   const std::string second = HandedFile("test-handed", "../../outside.ics", "two");
-  UR_EXPECT_EQ(second.substr(0, second.rfind('/')), first.substr(0, first.rfind('/')));
-  UR_EXPECT_EQ(ContentOf(second), std::string("two"));
-  UR_EXPECT_EQ(ContentOf(first), std::string("none"));
+  UR_EXPECT_TRUE(second.substr(0, second.rfind('/')) == first.substr(0, first.rfind('/')));
+  UR_EXPECT_TRUE(ContentOf(second) == "two");
+  UR_EXPECT_TRUE(ContentOf(first) == "none");
 
   g_unlink(second.c_str());
   g_rmdir(second.substr(0, second.rfind('/')).c_str());
