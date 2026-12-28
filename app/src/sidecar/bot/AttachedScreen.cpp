@@ -58,9 +58,9 @@ std::vector<std::string> NotesOf(const Run& run) {
 }  // namespace
 
 AttachedScreen::AttachedScreen(const ScreenContext& context, BotLinkPtr link)
-    : BotScreen(context, T_("attached_title", "Attached sessions"), std::move(link)),
+    : BotScreen(context, T_("attached_title", "Connected sessions"), std::move(link)),
       opened_(context.route.argument.empty()),
-      rows_(ListWindow::Newest::Top, T_("attached_title", "Attached sessions")),
+      rows_(ListWindow::Newest::Top, T_("attached_title", "Connected sessions")),
       ask_([this](std::function<void(const Controller&)> act) { Act(std::move(act)); }) {
   head_.SetUnder(12);
   search_ =
@@ -72,7 +72,7 @@ AttachedScreen::AttachedScreen(const ScreenContext& context, BotLinkPtr link)
   search_->set_visible(false);
   head_.AddBlock(*search_);
   filters_ = Gtk::make_managed<Filters>(
-      T_("attached_title", "Attached sessions"), [this](const std::string& id) {
+      T_("attached_title", "Connected sessions"), [this](const std::string& id) {
         filter_ = id == filter_ ? std::string() : id;
         Act([filter = filter_, query = query_](const Controller& c) { c.search(filter, query); });
       });
