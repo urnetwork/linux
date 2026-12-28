@@ -107,6 +107,8 @@ struct ShellState {
   // the network has as many devices connected as its plan allows, so this one isn't: the
   // words of the line over every section, "" for none
   std::string deviceLimit;
+  // what would be lost with this device alone (SidecarShellWarning*), "" for nothing
+  std::string warning;
   // "Bring this device's files in" is to open by itself now
   bool opensStorageJoin = false;
   // Advanced Mode is on: Account's list has Developer
@@ -120,10 +122,25 @@ struct ShellState {
            badges == other.badges && working == other.working && needing == other.needing &&
            settingsRows == other.settingsRows && bar == other.bar &&
            updateRequired == other.updateRequired && deviceLimit == other.deviceLimit &&
-           opensStorageJoin == other.opensStorageJoin && developer == other.developer;
+           warning == other.warning && opensStorageJoin == other.opensStorageJoin &&
+           developer == other.developer;
   }
   bool operator!=(const ShellState& other) const { return !(*this == other); }
 };
+
+// Whether that warning stands over the page in sight: on Storage each of them, and on Burner's
+// own first page the one that a recovery code ends.
+inline bool WarnsOver(const std::string& warning, const std::string& screen,
+                      bool firstOfBurner) {
+  if (warning.empty()) return false;
+  return screen == "ST3" || (firstOfBurner && warning == "only_device");
+}
+
+// Whether the line about storage in a cloud computer that needs the person stands over the
+// page in sight. Storage and the page of the move say it themselves.
+inline bool SaysEnclaveOver(const std::string& screen) {
+  return screen != "ST3" && screen != "ST7";
+}
 
 // Reads the shell controller's snapshot (any type with its fields) into `state`,
 // all but `open`, which the host has from the controller itself.
@@ -140,6 +157,7 @@ void TakeShell(ShellState& state, const Snapshot& shell) {
     }
   }
   state.updateRequired = shell.update_required;
+  state.warning = shell.warning_id;
   state.opensStorageJoin = shell.opens_storage_join;
   state.settingsRows.clear();
   if (shell.settings_rows) {

@@ -8,6 +8,7 @@
 #include "Ui.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
+#include "sidecar/storage/EnclaveCard.hpp"
 #include "sidecar/storage/GoCompiler.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/storage/LeftStorage.hpp"
@@ -199,6 +200,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
       : ControllerScreen(context, T_("account_storage", "Storage")), read_(content_) {
     ShowsNetwork();
     column().AddCard(notice_);
+    column().AddCard(enclaveCard_);
     column().AddCard(planEnd_);
     column().AddCard(moving_);
     column().AddCard(notOpen_);
@@ -278,6 +280,14 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
           return sidecar.openGoCompilerViewController(api);
         },
         [this](const CompilerSnapshot* compiler) { ShowCompiler(compiler); });
+    enclave_ = &Hold<EnclaveCard::Controller, EnclaveCard::Snapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openStorageEnclaveViewController(api);
+        },
+        [this](const EnclaveCard::Snapshot* enclave) {
+          enclaveShown_ = enclave ? std::optional<EnclaveCard::Snapshot>(*enclave) : std::nullopt;
+          ShowEnclave();
+        });
     // its state alone, for its row: the page itself counts what there is
     Hold<TakeoutController, TakeoutSnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -301,6 +311,10 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     access_->Show(&access);
   }
   void ShowCompilerSample(const CompilerSnapshot& compiler) { ShowCompiler(&compiler); }
+  void ShowEnclaveSample(const EnclaveCard::Snapshot& enclave) {
+    enclaveShown_ = enclave;
+    ShowEnclave();
+  }
   void ShowNewRepositorySample(const Snapshot& sample, const std::string& name) {
     ShowSample(sample);
     repositories_->ShowNewSample(*sample.repositories, name);
@@ -323,6 +337,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
                          [this] { Act([](const Controller& c) { c.dismissNotice(); }); }};
     notice_.Show(notice, dismiss);
     planEnd_.Show(snapshot ? snapshot->plan_end : std::nullopt);
+    ShowEnclave();
     moving_.Show(snapshot && snapshot->moving ? MovingText(*snapshot->moving) : "");
     notOpen_.Show(snapshot ? NotOpenText(snapshot->not_open_id) : "");
     innerNotice_.Show(notice, dismiss);
@@ -359,6 +374,12 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
 
  private:
   enum class Page { Home, Cap, Export, Repository };
+
+  // It stands also while the storage itself can't be read. Its "Move" looks for a device:
+  // without a look that page only has a move that stands already.
+  void ShowEnclave() {
+    enclaveCard_.Show(enclaveShown_ ? &*enclaveShown_ : nullptr, Route{"ST7", kMoveToDevice});
+  }
 
   void Refresh() {
     Act([](const Controller& c) { c.refresh(); });
@@ -812,6 +833,13 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   std::string takeoutLine_ = TakeoutLine(nullptr);
 
   MessageCard notice_;
+  EnclaveCard enclaveCard_{{[this](std::function<void(const EnclaveCard::Controller&)> act) {
+                              if (enclave_) enclave_->Act(std::move(act));
+                            },
+                            [this] { return CanAskPassword(); },
+                            [this](const Route& route) { this->context().open(route); }}};
+  ControllerHolder<EnclaveCard::Controller, EnclaveCard::Snapshot>* enclave_ = nullptr;
+  std::optional<EnclaveCard::Snapshot> enclaveShown_;
   MessageCard moving_;
   MessageCard notOpen_;
   Column content_;

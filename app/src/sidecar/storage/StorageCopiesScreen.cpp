@@ -40,6 +40,8 @@ std::string StateText(const Copy& copy) {
   if (id == urnet::SidecarStorageCopyDamaged)
     return T_("storage_copy_damaged", "Part of it is damaged and is copied again");
   if (id == urnet::SidecarStorageCopyLeaving) return T_("storage_copy_leaving", "Being deleted");
+  if (id == urnet::SidecarStorageCopyLeft)
+    return T_("storage_copy_left", "Has your storage from before it moved");
   if (id == urnet::SidecarStorageCopyAhead)
     return T_("storage_copy_ahead",
               "Has changes that your network’s storage doesn’t have, so it stays as it is. “Bring "
@@ -88,13 +90,21 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
                                  "A full copy on another device keeps your files if {} is lost."),
                               holder)
                      : std::string());
-    Set(*holder_, now.holder_removed
-                      ? Format(T_("storage_copy_removed", "{} is no longer in your network."),
-                               holder)
-                  : 0 < now.away_since_millis
-                      ? Format(T_("storage_copy_away", "{0} hasn’t been online since {1}."),
-                               holder, InSentence(MomentText(now.away_since_millis)))
-                      : std::string());
+    std::string away =
+        now.holder_removed
+            ? Format(T_("storage_copy_removed", "{} is no longer in your network."), holder)
+        : 0 < now.away_since_millis
+            ? Format(T_("storage_copy_away", "{0} hasn’t been online since {1}."), holder,
+                     InSentence(MomentText(now.away_since_millis)))
+            : std::string();
+    // nothing is lost yet, so no row offers to go on without it
+    if (now.holder_locked)
+      away += (away.empty() ? "" : "\n") +
+              Format(T_("storage_copy_holder_locked",
+                        "{} may only be locked, with everything on it. Unlock it. If it’s gone "
+                        "for good, delete it on the device that made it, and use the copy there."),
+                     holder);
+    Set(*holder_, away);
     DrawTakeOver(now);
     DrawRows(now);
     DrawQuestion(now);
@@ -374,6 +384,11 @@ void AddPreviews(Areas& areas) {
   lost.done_byte_count = 1'000'000'000;
   lost.total_byte_count = 3'000'000'000;
   add("storage-copies-taking-over", lost);
+  Snapshot locked = Sample();
+  locked.away_since_millis = 1'766'000'000'000;
+  locked.holder_locked = true;
+  locked.rows->at(1).state_id = urnet::SidecarStorageCopyLeft;
+  add("storage-copies-locked", locked);
   lost.take_over_id = urnet::SidecarStorageTakeOverWaits;
   lost.take_over_old_name = "nas";
   add("storage-copies-lost-stays", lost);
