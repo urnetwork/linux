@@ -13,7 +13,7 @@ LocationOverrideGuide::LocationOverrideGuide(Gtk::Window& parent,
   set_title(T_("mock_location_guide_title", "Sync device location"));
   set_transient_for(parent);
   set_modal(true);
-  set_default_size(460, 560);
+  set_default_size(440, 560);
   set_hide_on_close(true);
   CloseOnDismiss(*this);
 
@@ -22,7 +22,7 @@ LocationOverrideGuide::LocationOverrideGuide(Gtk::Window& parent,
   set_child(*scroller);
 
   auto* root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 16);
-  root->set_margin(20);
+  root->set_margin(16);
   scroller->set_child(*root);
 
   // what the feature does
@@ -35,7 +35,7 @@ LocationOverrideGuide::LocationOverrideGuide(Gtk::Window& parent,
   root->append(*intro);
 
   // the steps, each marked from its own raw signal
-  auto* steps = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 10);
+  auto* steps = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   steps->add_css_class("ur-card");
   geoclueStep_ = AppendStep(*steps, T_("location_override_step_geoclue",
                                        "Install GeoClue 2.7 or newer. It is not on every "
@@ -104,7 +104,7 @@ LocationOverrideGuide::LocationOverrideGuide(Gtk::Window& parent,
 
 LocationOverrideGuide::StepRow LocationOverrideGuide::AppendStep(Gtk::Box& box,
                                                                 const std::string& text) {
-  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   StepRow step;
   step.marker = Gtk::make_managed<Gtk::Label>();
   step.marker->set_valign(Gtk::Align::START);

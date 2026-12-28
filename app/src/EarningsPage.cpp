@@ -64,7 +64,7 @@ constexpr int kTwoPaneDip = 900;     // earnings | history
 constexpr int kPaneShownMs = 150;    // a pane that was folded away is laid out by then
 constexpr int kApiTimeoutMs = 20000;      // plain api calls; a keyed call has none (KeyedFlow.hpp)
 constexpr int kValidateDebounceMs = 300;
-constexpr int kSheetMinWidth = 480;
+constexpr int kSheetMinWidth = 560;
 constexpr int kClaimSheetMaxHeight = 560;
 constexpr int kReliabilityChartHeight = 110;
 // the provider and extender statistics' chart rows (EXTENDER.md O8): the
@@ -265,7 +265,7 @@ Gtk::Label* MakeGoldLabel(const Glib::ustring& text, int sizePx, bool condensed 
                           float xalign = 0.f) {
   auto* label = Gtk::make_managed<Gtk::Label>();
   if (condensed) label->add_css_class("ur-stat-value");
-  label->set_markup("<span foreground='" + HexForMarkup(kReferralGoldLight) + "' size='" +
+  label->set_markup("<span foreground='" + HexForMarkup(kProGold) + "' size='" +
                     std::to_string(sizePx * PANGO_SCALE) + "'>" +
                     Glib::Markup::escape_text(text) + "</span>");
   label->set_xalign(xalign);
@@ -307,7 +307,7 @@ PaddedRow MakePaddedRow(int padY) {
 // The gold tile (unclaimed SN25α, Top 200): a rounded faint-gold fill with a
 // gold hairline, laid out as a column.
 Gtk::Box* MakeGoldTile() {
-  auto* tile = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  auto* tile = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   tile->add_css_class("ur-earn-gold-tile");
   tile->set_hexpand(true);
   return tile;
@@ -827,7 +827,7 @@ Gtk::Widget* MakeReliabilityChart(std::vector<double> weights, std::vector<doubl
 // it draws, since a span's colour cannot carry the hairline's alpha, beside its
 // 12sp words.
 Gtk::Widget* MakeChartBandLegendEntry(const Glib::ustring& label) {
-  auto* entry = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* entry = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   auto* swatch = Gtk::make_managed<Gtk::DrawingArea>();
   swatch->set_content_width(8);
   swatch->set_content_height(8);
@@ -848,7 +848,7 @@ Gtk::Widget* MakeChartBandLegendEntry(const Glib::ustring& label) {
 
 // One legend entry: an 8px dot in the series colour beside its 12sp word.
 Gtk::Widget* MakeChartLegendEntry(const Rgba& color, const Glib::ustring& label) {
-  auto* entry = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* entry = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   auto* dot = Gtk::make_managed<Gtk::Label>();
   dot->set_markup("<span size='" + std::to_string(8 * PANGO_SCALE) + "' foreground='" +
                   HexForMarkup(color) + "'>●</span>");
@@ -1558,7 +1558,7 @@ ClaimAlphaSheet::ClaimAlphaSheet(Gtk::Window& parent, std::string coldkey,
   std::stable_sort(rows_.begin(), rows_.end(),
                    [](const Row& a, const Row& b) { return a.claim.epoch > b.claim.epoch; });
 
-  auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 10);
+  auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   column->set_margin(24);
   column->set_size_request(kSheetMinWidth, -1);
 
@@ -1570,7 +1570,7 @@ ClaimAlphaSheet::ClaimAlphaSheet(Gtk::Window& parent, std::string coldkey,
 
   // 2. one row per epoch
   rowsPanel_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
-  rowsPanel_->set_margin_top(6);
+  rowsPanel_->set_margin_top(8);
   column->append(*rowsPanel_);
   openNote_ = MakeSizedLabel(
       T_("claims_open_after_finalization",
@@ -1586,7 +1586,7 @@ ClaimAlphaSheet::ClaimAlphaSheet(Gtk::Window& parent, std::string coldkey,
                             13, "ur-value");
   to->set_tooltip_text(coldkey_);
   column->append(*to);
-  gasPanel_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  gasPanel_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   column->append(*gasPanel_);
 
   errorText_ = MakeSizedLabel({}, 12, "ur-danger-text");
@@ -1684,9 +1684,9 @@ void ClaimAlphaSheet::RebuildRows() {
   for (const auto& row : rows_) {
     if (row.phase == Phase::Open) anyOpen = true;
     auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
-    line->set_margin_top(6);
-    line->set_margin_bottom(6);
-    auto* left = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    line->set_margin_top(8);
+    line->set_margin_bottom(8);
+    auto* left = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     left->set_hexpand(true);
     left->append(*MakeSizedLabel(
         Glib::ustring(Format(T_("epoch_row_title", "Epoch {}"), row.claim.epoch)) + " · " +
@@ -1762,8 +1762,8 @@ void ClaimAlphaSheet::RebuildRows() {
   const bool shown = busy_ ? 0 < movingRao_ : !unsettled;
   totalValue_->set_visible(shown);
   totalCaption_->set_visible(shown);
-  totalValue_->set_markup("<span foreground='" + HexForMarkup(kReferralGoldLight) + "' size='" +
-                          std::to_string(36 * PANGO_SCALE) + "'>" +
+  totalValue_->set_markup("<span foreground='" + HexForMarkup(kProGold) + "' size='" +
+                          std::to_string(24 * PANGO_SCALE) + "'>" +
                           Glib::Markup::escape_text(FormatAlphaRao(figure)) + "</span>");
   const size_t count = busy_ ? movingCount_ : ClaimableEpochs().size();
   totalCaption_->set_text(
@@ -1979,7 +1979,7 @@ LedgerClaimSheet::LedgerClaimSheet(Gtk::Window& parent, std::string coldkey,
   set_default_size(kSheetMinWidth, -1);
   add_css_class("ur-sheet");
 
-  auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 10);
+  auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   column->set_margin(24);
   column->set_size_request(kSheetMinWidth, -1);
 
@@ -1990,7 +1990,7 @@ LedgerClaimSheet::LedgerClaimSheet(Gtk::Window& parent, std::string coldkey,
 
   // 2. one row per account
   rowsPanel_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
-  rowsPanel_->set_margin_top(6);
+  rowsPanel_->set_margin_top(8);
   column->append(*rowsPanel_);
 
   column->append(*kit::MakeDivider());
@@ -2000,7 +2000,7 @@ LedgerClaimSheet::LedgerClaimSheet(Gtk::Window& parent, std::string coldkey,
                             13, "ur-value");
   to->set_tooltip_text(coldkey_);
   column->append(*to);
-  gasPanel_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  gasPanel_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   column->append(*gasPanel_);
 
   errorText_ = MakeSizedLabel({}, 12, "ur-danger-text");
@@ -2065,9 +2065,9 @@ void LedgerClaimSheet::Rebuild() {
   RemoveAllChildren(*rowsPanel_);
   for (const snledger::ClaimRow& row : progress_->Rows()) {
     auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
-    line->set_margin_top(6);
-    line->set_margin_bottom(6);
-    auto* left = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    line->set_margin_top(8);
+    line->set_margin_bottom(8);
+    auto* left = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     left->set_hexpand(true);
     left->append(*MakeSizedLabel(LedgerPoolName(progress_->NameOf(row), row.noId), 13, "ur-value"));
     if (row.phase == snledger::Phase::Failed) {
@@ -2143,8 +2143,8 @@ void LedgerClaimSheet::Rebuild() {
   const std::optional<int64_t> figure = progress_->Figure();
   totalValue_->set_visible(figure.has_value());
   if (figure) {
-    totalValue_->set_markup("<span foreground='" + HexForMarkup(kReferralGoldLight) + "' size='" +
-                            std::to_string(36 * PANGO_SCALE) + "'>" +
+    totalValue_->set_markup("<span foreground='" + HexForMarkup(kProGold) + "' size='" +
+                            std::to_string(24 * PANGO_SCALE) + "'>" +
                             Glib::Markup::escape_text(FormatAlphaRao(*figure)) + "</span>");
   }
   // the sdk's top-up: one claim's gas for each account a press claims, as a
@@ -2775,7 +2775,7 @@ void EarningsPage::BuildEarningsPane() {
     keyBanner_->set_margin_start(12);
     keyBanner_->set_margin_end(12);
     keyBanner_->set_margin_top(12);
-    auto* inside = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+    auto* inside = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     auto* warning = Gtk::make_managed<Gtk::Image>();
     warning->set_from_icon_name("dialog-warning-symbolic");
     warning->set_valign(Gtk::Align::START);
@@ -2823,7 +2823,7 @@ void EarningsPage::BuildEarningsPane() {
   // 2. how and when SN payouts happen — collapsed until the coldkey is known
   {
     auto row = MakePaddedRow(10);
-    row.content->set_spacing(6);
+    row.content->set_spacing(8);
     payoutCard_ = row.root;
     payoutText_ = MakeWrappedNote({}, "ur-row-note");
     row.content->append(*payoutText_);
@@ -2881,7 +2881,7 @@ void EarningsPage::BuildEarningsPane() {
     ledgerCard_ = row.root;
     auto* tile = MakeGoldTile();
     tile->append(*MakeGoldLabel(T_("sn_ledger_title", "Settlement v2"), 12));
-    ledgerRows_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 10);
+    ledgerRows_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
     tile->append(*ledgerRows_);
     ledgerStatus_ = MakeWrappedNote({}, "ur-row-note");
     ledgerStatus_->set_visible(false);
@@ -2916,7 +2916,7 @@ void EarningsPage::BuildEarningsPane() {
   }
   {
     auto row = MakePaddedRow(12);
-    row.content->set_spacing(6);
+    row.content->set_spacing(8);
     consentCard_ = row.root;
     consentLine_ = MakeWrappedNote({}, "ur-key");
     row.content->append(*consentLine_);
@@ -2967,7 +2967,7 @@ void EarningsPage::BuildEarningsPane() {
   {
     // connected: the address, Change, and what being connected means
     auto row = MakePaddedRow(12);
-    row.content->set_spacing(6);
+    row.content->set_spacing(8);
     walletConnectedPanel_ = row.root;
     auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     walletAddressLabel_ = Gtk::make_managed<Gtk::Label>();
@@ -3005,7 +3005,7 @@ void EarningsPage::BuildEarningsPane() {
     // the one-tap key on this device, while no wallet is read: its address in
     // place of the connect call, which would invite a second wallet
     auto row = MakePaddedRow(12);
-    row.content->set_spacing(6);
+    row.content->set_spacing(8);
     walletKeyPanel_ = row.root;
     auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     walletKeyIcon_ = Gtk::make_managed<Gtk::Image>();
@@ -3026,7 +3026,7 @@ void EarningsPage::BuildEarningsPane() {
   {
     // not connected (or changing): the bridge, and the manual entry behind it
     auto row = MakePaddedRow(12);
-    row.content->set_spacing(10);
+    row.content->set_spacing(8);
     walletConnectPanel_ = row.root;
     // no wallet attached to the network at all: said plainly, above the hint
     walletNoPayoutNote_ = MakeWrappedNote(
@@ -3172,8 +3172,8 @@ void EarningsPage::BuildLedgerPane() {
     boards->set_halign(Gtk::Align::START);
     boards->set_margin_start(12);
     boards->set_margin_end(12);
-    boards->set_margin_top(6);
-    boards->set_margin_bottom(6);
+    boards->set_margin_top(8);
+    boards->set_margin_bottom(8);
     protocolBoardTab_ =
         Gtk::make_managed<Gtk::ToggleButton>(T_("leaderboard_tab_protocol", "Protocol"));
     pointsBoardTab_ = Gtk::make_managed<Gtk::ToggleButton>(T_("points", "Points"));
@@ -3383,7 +3383,7 @@ void EarningsPage::BuildNetworkPane() {
     extenderDot_->set_valign(Gtk::Align::CENTER);
     kit::MarkDecorative(*extenderDot_);
     rowBox->append(*extenderDot_);
-    auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 1);
+    auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     text->set_hexpand(true);
     text->set_valign(Gtk::Align::CENTER);
     auto* title = Gtk::make_managed<Gtk::Label>(T_("extender", "Extender"));
@@ -3429,8 +3429,8 @@ void EarningsPage::BuildNetworkPane() {
   providerTransportRow_ = kit::MakePaneRow(-1);
   providerTransportBar_ = Gtk::make_managed<TransportBar>();
   providerTransportBar_->set_hexpand(true);
-  providerTransportBar_->set_margin_top(10);
-  providerTransportBar_->set_margin_bottom(10);
+  providerTransportBar_->set_margin_top(12);
+  providerTransportBar_->set_margin_bottom(12);
   providerTransportBar_->SetSurfaceColor(kUrBackground);  // the pane fill, not the card
   providerTransportBar_->on_activate = [this] { OpenProviderTransportSheet(); };
   if (auto* inner = dynamic_cast<Gtk::Box*>(providerTransportRow_->get_first_child())) {
@@ -3459,7 +3459,7 @@ void EarningsPage::BuildNetworkPane() {
          "Times clients were offered this device, per minute, last hour"),
       T_("provider_status_histogram_start", "60 min ago"),
       T_("provider_status_histogram_end", "Now"));
-  demandChart_->set_margin_bottom(6);
+  demandChart_->set_margin_bottom(8);
   demandChartRow_ = kit::MakePaneRow(-1);
   if (auto* inner = dynamic_cast<Gtk::Box*>(demandChartRow_->get_first_child())) {
     inner->append(*demandChart_);
@@ -3474,7 +3474,7 @@ void EarningsPage::BuildNetworkPane() {
   // hidden while there is nothing to say.
   {
     auto row = MakePaddedRow(8);
-    row.content->set_spacing(2);
+    row.content->set_spacing(4);
     providedText_ = MakeWrappedNote({}, "ur-key");
     row.content->append(*providedText_);
     providedNotPaidText_ = MakeWrappedNote(
@@ -3487,7 +3487,7 @@ void EarningsPage::BuildNetworkPane() {
   }
   {
     auto row = MakePaddedRow(8);
-    row.content->set_spacing(2);
+    row.content->set_spacing(4);
     auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     auto* label =
         Gtk::make_managed<Gtk::Label>(T_("unpaid_data_provided", "Unpaid data provided"));
@@ -4116,8 +4116,8 @@ void EarningsPage::RebuildUnclaimedTile() {
   // the last known total (owner, 2026-12-08, through the coordinator)
   const bool known = claimsTotal_.known;
   const std::string figure = known ? FormatAlphaRao(claimsTotal_.claimable_rao) : std::string("-");
-  unclaimedValue_->set_markup("<span foreground='" + HexForMarkup(kReferralGoldLight) + "' size='" +
-                              std::to_string(34 * PANGO_SCALE) + "'>" +
+  unclaimedValue_->set_markup("<span foreground='" + HexForMarkup(kProGold) + "' size='" +
+                              std::to_string(24 * PANGO_SCALE) + "'>" +
                               Glib::Markup::escape_text(figure) + "</span>");
   kit::SetAccessibleLabel(*unclaimedValue_,
                           Glib::ustring(T_("unclaimed", "Unclaimed")) + ", " + figure);
@@ -4364,7 +4364,7 @@ void EarningsPage::RebuildTop200() {
     return sign;
   };
   // the gold tile while the spot is to be claimed; the status card once bound
-  auto* card = claimed ? Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6) : MakeGoldTile();
+  auto* card = claimed ? Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8) : MakeGoldTile();
   auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   auto* title = MakeGoldLabel(tile.title, 14);
   title->set_hexpand(true);
@@ -4380,7 +4380,7 @@ void EarningsPage::RebuildTop200() {
   projected->set_hexpand(true);
   projected->set_max_width_chars(40);
   projected->set_valign(Gtk::Align::END);
-  projected->set_margin_bottom(3);
+  projected->set_margin_bottom(4);
   place->append(*projected);
   kit::SetAccessibleLabel(*place, tile.position + " " + tile.projectedLine);
   kit::MarkDecorative(*position);
@@ -5395,7 +5395,7 @@ void EarningsPage::AskConsentColdkey(const std::string& walletId) {
       window ? window->gobj() : nullptr, T_("sn_consent_title", "Payout consent"),
       T_("sn_consent_body",
          "Sign once with your Bittensor wallet so this network's earnings are paid to it."));
-  auto* fields = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  auto* fields = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   auto* field = Gtk::make_managed<Gtk::Entry>();
   field->add_css_class("ur-input");
   field->set_placeholder_text(T_("earnings_address_placeholder", "Enter a Bittensor address"));
@@ -7234,7 +7234,7 @@ void EarningsPage::BuildPointsBoard() {
   sorts->set_halign(Gtk::Align::START);
   sorts->set_margin_start(12);
   sorts->set_margin_end(12);
-  sorts->set_margin_bottom(6);
+  sorts->set_margin_bottom(8);
   const char* const sortIds[3] = {urnet::PointsLeaderboardSortPoints,
                                   urnet::PointsLeaderboardSortBlocks,
                                   urnet::PointsLeaderboardSortStreak};
@@ -7305,7 +7305,7 @@ void EarningsPage::BuildPointsNetworkBlock() {
   // identity
   {
     auto row = MakePaddedRow(10);
-    auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+    auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     pointsEmojiLabel_ = Gtk::make_managed<Gtk::Label>();
     pointsEmojiLabel_->set_valign(Gtk::Align::CENTER);
     pointsEmojiLabel_->set_visible(false);
@@ -7350,7 +7350,7 @@ void EarningsPage::BuildPointsNetworkBlock() {
     const Glib::ustring labels[3] = {T_("points", "Points"), T_("blocks", "Blocks"),
                                      T_("streak", "Streak")};
     for (int i = 0; i < 3; ++i) {
-      auto* tile = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+      auto* tile = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
       tile->set_hexpand(true);
       auto* caption = Gtk::make_managed<Gtk::Label>(labels[i]);
       caption->add_css_class("ur-caption");
@@ -7367,7 +7367,7 @@ void EarningsPage::BuildPointsNetworkBlock() {
     }
     row.content->append(*tiles);
     pointsLongestLabel_ = MakeWrappedNote({}, "ur-row-note");
-    pointsLongestLabel_->set_margin_top(6);
+    pointsLongestLabel_->set_margin_top(8);
     pointsLongestLabel_->set_visible(false);
     row.content->append(*pointsLongestLabel_);
     pointsGroup_->append(*row.root);
@@ -8846,7 +8846,7 @@ void EarningsPage::RebuildWhyRows() {
   RemoveAllChildren(*whyRows_);
   for (const providerstatus::NumberRow& number : rows) {
     auto row = MakePaddedRow(8);
-    row.content->set_spacing(2);
+    row.content->set_spacing(4);
     auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     const Glib::ustring labelText = NumberLabelText(number.label);
     auto* label = Gtk::make_managed<Gtk::Label>(labelText);

@@ -141,7 +141,7 @@ ExtenderShareSheet::ExtenderShareSheet(Gtk::Window& parent, SdkHost& host) : hos
   set_transient_for(parent);
   set_modal(true);
   set_title(T_("share_extenders", "Share extenders"));
-  set_default_size(420, -1);
+  set_default_size(440, -1);
   set_resizable(false);
   add_css_class("ur-sheet");
   CloseOnDismiss(*this);

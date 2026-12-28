@@ -137,7 +137,7 @@ ProviderIdentitiesSheet::ProviderIdentitiesSheet(Gtk::Window& parent, SdkHost& h
   set_title(T_("provider_identities", "Provider Identities"));
   set_transient_for(parent);
   set_modal(true);
-  set_default_size(480, 560);
+  set_default_size(440, 560);
   set_hide_on_close(true);
   CloseOnDismiss(*this);
 

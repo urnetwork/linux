@@ -215,7 +215,7 @@ struct SettingRow {
 SettingRow MakeSettingRow(const Glib::ustring& label, const Glib::ustring& detail) {
   SettingRow row;
   row.root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
-  auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   text->set_hexpand(true);
   text->set_margin_end(16);
   text->set_valign(Gtk::Align::CENTER);
@@ -471,7 +471,7 @@ DeveloperPage::DevCard DeveloperPage::MakeDevCard(const Glib::ustring& heading) 
     label->set_xalign(0);
     card.root->append(*label);
   }
-  card.body = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 10);
+  card.body = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   card.root->append(*card.body);
   return card;
 }

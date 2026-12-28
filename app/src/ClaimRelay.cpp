@@ -15,7 +15,7 @@
 namespace urnw {
 namespace {
 
-constexpr int kSheetWidth = 480;
+constexpr int kSheetWidth = 440;
 constexpr int kSheetMaxHeight = 560;
 constexpr double kRaoPerUnit = 1e9;
 
@@ -185,7 +185,7 @@ void AppendWhoAndWhy(Gtk::Box& into, const urnet::SnClaimStatusResult& status) {
     pill->add_css_class("ur-earn-tag");
     pill->set_valign(Gtk::Align::START);
     pending->append(*pill);
-    auto* reason = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* reason = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     reason->set_hexpand(true);
     AppendReason(*reason, status.reason, status.automatic_threshold_tao_rao,
                  status.automatic_threshold_rao);
@@ -232,7 +232,7 @@ bool RowsLinkATransaction(const std::vector<snledger::RelayRow>& rows) {
 void AppendClaimedBanner(Gtk::Box& into, const urnet::SnClaimStatusResult& status,
                          const std::function<void(const std::string& url)>& openLink,
                          bool transaction = true) {
-  auto* banner = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+  auto* banner = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   banner->add_css_class("ur-key-notice");
   banner->add_css_class("ur-key-notice-green");
   auto* icon = Gtk::make_managed<Gtk::Image>();
@@ -241,7 +241,7 @@ void AppendClaimedBanner(Gtk::Box& into, const urnet::SnClaimStatusResult& statu
   icon->set_valign(Gtk::Align::START);
   kit::MarkDecorative(*icon);
   banner->append(*icon);
-  auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   lines->set_hexpand(true);
   const int64_t amountRao = status.claim_amount_rao.value_or(0);
   const std::string coldkey = status.coldkey_ss58.value_or(std::string());
@@ -358,7 +358,7 @@ void AppendRelayRows(Gtk::Box& into, const std::vector<snledger::RelayRow>& rows
                      const std::function<void(const std::string& url)>& openLink,
                      bool pendingPill) {
   if (rows.empty()) return;
-  auto* list = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  auto* list = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   for (const snledger::RelayRow& row : rows) {
     auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     Glib::ustring name = LedgerPoolName(row.pool, row.noId);
@@ -503,7 +503,7 @@ void ClaimRelaySheet::Apply(const std::optional<urnet::SnClaimStatusResult>& sta
     auto* amount = Gtk::make_managed<Gtk::Label>();
     amount->add_css_class("ur-stat-value");
     amount->set_xalign(0);
-    amount->set_markup("<span size='" + std::to_string(36 * PANGO_SCALE) + "'>" +
+    amount->set_markup("<span size='" + std::to_string(24 * PANGO_SCALE) + "'>" +
                        Glib::Markup::escape_text(urnet::formatAlpha(status->claimable_rao)) +
                        "</span>");
     content_->append(*amount);

@@ -15,7 +15,7 @@
 namespace urnw {
 namespace {
 
-constexpr int kSheetWidth = 460;
+constexpr int kSheetWidth = 560;
 constexpr int kSheetHeight = 680;
 
 // A presentation text through the catalog; an empty key is a value shown as it

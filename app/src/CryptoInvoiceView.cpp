@@ -123,7 +123,7 @@ CryptoInvoiceView::CryptoInvoiceView() : Gtk::Box(Gtk::Orientation::VERTICAL, 12
   append(*confirmationNote_);
 
   // 5. the status steps, what is left to send, or the review copy
-  steps_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  steps_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   for (StepRow& row : stepRows_) {
     row.root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     row.dot = Gtk::make_managed<Gtk::Label>();
@@ -367,11 +367,11 @@ void CryptoInvoiceView::Render(const crypto_pay::InvoiceView& invoice) {
 
 // ---- the refund code -----------------------------------------------------------
 
-RefundCodeView::RefundCodeView() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
+RefundCodeView::RefundCodeView() : Gtk::Box(Gtk::Orientation::VERTICAL, 8) {
   set_margin_top(4);
   // set off from what is above it by a hairline, as ur.io's is
   auto* rule = Gtk::make_managed<Gtk::Separator>(Gtk::Orientation::HORIZONTAL);
-  rule->set_margin_bottom(6);
+  rule->set_margin_bottom(8);
   append(*rule);
   auto* title = MakeLine("heading");
   title->set_text(T_("crypto_refund_code_label", "Your refund code"));

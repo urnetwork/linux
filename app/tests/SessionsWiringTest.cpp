@@ -192,11 +192,11 @@ UR_TEST(SessionsWiring_TheSdkSnapshotIsCopiedInItsUnits) {
 }
 
 // The circle's fallback is the colour the app already gives an unknown
-// country (the provider locations sheet and globe, #0099FF).
+// country (the provider locations sheet and globe, #2A60FF).
 UR_TEST(SessionsWiring_TheUnknownCountryColourIsTheApps) {
-  UR_EXPECT_TRUE(std::string(urnw::sessions::kUnknownCountryColorHex) == "#0099FF");
+  UR_EXPECT_TRUE(std::string(urnw::sessions::kUnknownCountryColorHex) == "#2A60FF");
   UR_EXPECT_TRUE(Contains(ReadCode("ProviderLocationsSheet.cpp"),
-                          "constexpr Rgba kUnknownCountry{0x00 / 255.0, 0x99 / 255.0, 0xFF / 255.0, 1.0};"));
+                          "constexpr Rgba kUnknownCountry{0x2A / 255.0, 0x60 / 255.0, 0xFF / 255.0, 1.0};"));
 }
 
 // The line under each sign-out's control is the presentation's: "Signing

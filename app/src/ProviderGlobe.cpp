@@ -26,7 +26,7 @@ constexpr ThemedRgba kSphere{RgbHex(0x101010), RgbHex(0xE9EBEF)};
 constexpr ThemedRgba kLand{RgbHex(0xF8F8F8), RgbHex(0xA9AEB6)};
 constexpr ThemedRgba kGraticule{RgbHex(0xCCCCCC, 0.376), RgbHex(0x101010, 0.12)};
 // the web's fallback for a provider whose country is unknown
-constexpr Rgba kUnknownCountry{0x00 / 255.0, 0x99 / 255.0, 0xFF / 255.0, 1.0};  // #0099FF
+constexpr Rgba kUnknownCountry{0x2A / 255.0, 0x60 / 255.0, 0xFF / 255.0, 1.0};  // #2A60FF
 // An extender ring whose color does not parse still rings, muted, rather than
 // in a hue this app invented: the SDK's color is the color (EXTENDER.md K3).
 constexpr ThemedRgba kExtenderRingFallback = kUrTextMuted;

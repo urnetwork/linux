@@ -267,7 +267,7 @@ void UpgradeSheet::BuildUi() {
   // dress with the trial, selected by default, monthly plain below it. One
   // component, so Get Pro and onboarding cannot drift.
   plans_ = Gtk::make_managed<PlanPicker>();
-  plans_->set_margin_top(36);  // room for the halo
+  plans_->set_margin_top(32);  // room for the halo
   plans_->on_select = [this](bool) {
     // a coin reads "Pay with {method}" whatever the plan (monthly is greyed
     // for it anyway)
@@ -288,7 +288,7 @@ void UpgradeSheet::BuildUi() {
   // button; hidden while the server lists no coin, so the sheet then looks as
   // it always did
   methodRow_ = Gtk::make_managed<PaymentMethodRow>();
-  methodRow_->set_margin_top(20);
+  methodRow_->set_margin_top(24);
   methodRow_->on_select = [this](const std::string& method) {
     method_ = method;
     methodPicked_ = true;
@@ -313,7 +313,7 @@ void UpgradeSheet::BuildUi() {
   joinBtn_->set_child(*joinContent);
   joinBtn_->add_css_class("suggested-action");
   joinBtn_->add_css_class("pill");
-  joinBtn_->set_margin_top(20);
+  joinBtn_->set_margin_top(24);
   joinBtn_->signal_clicked().connect([this] {
     if (crypto_pay::IsCoin(method_)) {
       // a coin buys the yearly plan, or the welcome offer while it is active

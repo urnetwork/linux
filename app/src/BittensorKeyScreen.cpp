@@ -20,7 +20,7 @@
 namespace urnw {
 namespace {
 
-constexpr int kScreenWidth = 480;
+constexpr int kScreenWidth = 440;
 constexpr int kScreenMaxHeight = 640;
 constexpr int kWordColumns = 3;
 constexpr int kCopiedResetMs = 2000;
@@ -41,7 +41,7 @@ struct Notice {
 };
 Notice MakeNotice(const char* iconName, const char* tint) {
   Notice notice;
-  notice.root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+  notice.root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   notice.root->add_css_class("ur-key-notice");
   notice.root->add_css_class(std::string("ur-key-notice-") + tint);
   if (iconName == nullptr) {
@@ -499,7 +499,7 @@ void BittensorKeyScreen::ApplyMain(const urnet::BittensorLocalKeyScreen& screen)
   const std::vector<std::string>& words = host_.Words();
   if (screen.revealed) {
     for (size_t i = 0; i < words.size(); ++i) {
-      auto* cell = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+      auto* cell = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
       cell->add_css_class("ur-key-word-cell");
       auto* number = Gtk::make_managed<Gtk::Label>(std::to_string(i + 1) + ".");
       number->add_css_class("ur-key-word-number");

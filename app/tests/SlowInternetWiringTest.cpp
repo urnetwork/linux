@@ -210,7 +210,7 @@ UR_TEST(SlowInternetWiring_TheTrayThePillAndTheSwitch) {
   // ConnectPillStackWiringTest), in pane A's header first, then wherever the
   // fold puts the right end
   const std::string page = wiring::ReadCode("ConnectPage.cpp");
-  UR_EXPECT_TRUE(InOrder(page, {"topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);",
+  UR_EXPECT_TRUE(InOrder(page, {"topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);",
                                 "slowPill_ = Gtk::make_managed<SlowInternetPill>();",
                                 "topRight_->append(*slowPill_);",
                                 "paneA_.header->append(*topRight_);"}));

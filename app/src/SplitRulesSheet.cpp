@@ -24,8 +24,8 @@ Gtk::FlowBox* MakeChipFlow() {
   flow->set_orientation(Gtk::Orientation::HORIZONTAL);
   flow->set_selection_mode(Gtk::SelectionMode::NONE);
   flow->set_max_children_per_line(100);
-  flow->set_row_spacing(6);
-  flow->set_column_spacing(6);
+  flow->set_row_spacing(8);
+  flow->set_column_spacing(8);
   flow->set_hexpand(true);
   flow->set_can_focus(false);
   flow->set_can_target(false);
@@ -47,8 +47,8 @@ struct EditorRow {
 EditorRow MakeEditorRow() {
   EditorRow out;
   out.row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-  out.row->set_margin_top(2);
-  out.row->set_margin_bottom(2);
+  out.row->set_margin_top(4);
+  out.row->set_margin_bottom(4);
   out.button = Gtk::make_managed<Gtk::Button>();
   out.button->add_css_class("ur-card-tappable");
   out.button->set_hexpand(true);
@@ -151,7 +151,7 @@ SplitRulesSheet::SplitRulesSheet(Gtk::Window& parent, SdkHost& host) : host_(hos
   set_title(T_("split_rules", "Split rules"));
   set_transient_for(parent);
   set_modal(true);
-  set_default_size(480, 540);
+  set_default_size(440, 540);
   set_hide_on_close(true);
   CloseOnDismiss(*this);
 
@@ -188,7 +188,7 @@ SplitRulesSheet::SplitRulesSheet(Gtk::Window& parent, SdkHost& host) : host_(hos
   content->append(*banner);
 
   // a typed host, its mode and Add; the controller checks it as it is typed
-  auto* entryRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* entryRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   hostEntry_.set_hexpand(true);
   hostEntry_.set_placeholder_text(
       T_("split_rule_host_placeholder", "example.com, *.example.com, 10.0.0.0/8"));
@@ -410,7 +410,7 @@ void SplitRulesSheet::RebuildActivity() {
     auto row = MakeEditorRow();
     std::vector<std::string> nameParts;
 
-    auto* textColumn = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* textColumn = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     textColumn->set_hexpand(true);
     // host/ip chips: matched (green) first, then the remaining hosts, each as itself
     // (muted), then a single "X IPs" pill for the remaining ips (muted)
@@ -636,7 +636,7 @@ void SplitRulesSheet::OpenEditor(const std::vector<std::string>& candidates,
                              : T_("new_split_rule", "New split rule"));
   editor_->set_transient_for(*this);
   editor_->set_modal(true);
-  editor_->set_default_size(400, 380);
+  editor_->set_default_size(440, 380);
   editor_->set_hide_on_close(true);
   CloseOnDismiss(*editor_);
 

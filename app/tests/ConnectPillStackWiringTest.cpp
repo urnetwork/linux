@@ -12,7 +12,7 @@
 // next window type and applies it through the connect options' own mode
 // segment, whose handler is the profile's one writer, then shows the sdk's
 // toast for the sdk's time, announced. The stack draws the design's square
-// pills on one right edge, 6 px apart, the mode pill one button named by the
+// pills on one right edge, 8 px apart, the mode pill one button named by the
 // sdk's label. The build compiles it and its words are in the catalogs.
 //
 // SPDX-License-Identifier: MPL-2.0
@@ -138,21 +138,21 @@ UR_TEST(ConnectPillStackWiring_TheToastShowsTheSdksWordsForTheSdksTime) {
   UR_EXPECT_TRUE(InOrder(page, {"heroOverlay->set_child(*hero_);",
                                 "pillToast_ = Gtk::make_managed<ConnectPillToast>();",
                                 "pillToast_->set_valign(Gtk::Align::END);",
-                                "pillToast_->set_margin_start(20);",
-                                "pillToast_->set_margin_end(20);",
+                                "pillToast_->set_margin_start(16);",
+                                "pillToast_->set_margin_end(16);",
                                 "heroOverlay->add_overlay(*pillToast_);",
                                 "paneAContent_->append(*heroOverlay);",
                                 "locationRow_ = Gtk::make_managed<Gtk::Button>();"}));
 }
 
-// The design's pills: square, on one right edge, 6 px apart; the mode pill a
+// The design's pills: square, on one right edge, 8 px apart; the mode pill a
 // button 44 tall named by the sdk's label, the readouts statuses named by
 // theirs, the notices the notice pill; drawn again in place for the same
 // shape; the sdk's ids checked against its header.
 UR_TEST(ConnectPillStackWiring_TheStackDrawsTheDesignsPills) {
   const std::string stack = wiring::ReadCode("ConnectPillStack.cpp");
   const std::string raw = wiring::ReadRaw("ConnectPillStack.cpp");
-  UR_EXPECT_TRUE(wiring::Contains(stack, "constexpr int kGapPx = 6;"));
+  UR_EXPECT_TRUE(wiring::Contains(stack, "constexpr int kGapPx = 8;"));
   UR_EXPECT_TRUE(InOrder(stack, {"ConnectPillStack::ConnectPillStack(std::function<void()> modePressed)",
                                  ": Gtk::Box(Gtk::Orientation::VERTICAL, kGapPx)",
                                  "EnsureStackCss();", "set_halign(Gtk::Align::END);",
@@ -161,9 +161,9 @@ UR_TEST(ConnectPillStackWiring_TheStackDrawsTheDesignsPills) {
                                "background-color: $card; background-image: none; border: 1px "
                                "solid $hairline;",
                                "border-radius: 0;", "min-height: 42px;", "padding: 0 12px;",
-                               ".ur-pill-mode-words { color: $text; font-size: 14px; font-weight: "
-                               "600; }",
-                               ".ur-pill-tag {", "color: $textMuted; font-size: 12px;",
+                               ".ur-pill-mode-words { color: $text; font-size: 10.5pt; "
+                               "line-height: 15pt; font-weight: bold; }",
+                               ".ur-pill-tag {", "color: $textMuted; font-size: 9pt; line-height: 12pt;",
                                "border-left: 1px solid $hairline; padding-left: 8px;",
                                ".ur-pill-status {",
                                "background-color: $card; border: 1px solid $hairline; "
@@ -171,8 +171,8 @@ UR_TEST(ConnectPillStackWiring_TheStackDrawsTheDesignsPills) {
                                "min-height: 30px; padding: 0 12px; color: $textMuted;",
                                ".ur-pill-toast {",
                                "background-color: $pillToastFill; color: $pillToastText; "
-                               "border-radius: 14px;",
-                               "padding: 12px 14px; font-size: 13px;"}));
+                               "border-radius: 12px;",
+                               "padding: 12px 16px; font-size: 10.5pt; line-height: 15pt;"}));
   // the mode pill: one element named by the sdk's label, its insides hidden
   UR_EXPECT_TRUE(InOrder(stack, {"class ModePill : public Gtk::Button {",
                                  "add_css_class(\"ur-pill-mode\");", "set_halign(Gtk::Align::END);",

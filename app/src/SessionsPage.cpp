@@ -367,7 +367,7 @@ void SessionsPage::BuildPane() {
   // §4: Sign out all other sessions, at the bottom of the list
   {
     auto* host = kit::MakePaneRow(0);
-    auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
     column->set_hexpand(true);
     column->set_margin_top(kProsePadY);
     column->set_margin_bottom(kProsePadY);
@@ -378,7 +378,7 @@ void SessionsPage::BuildPane() {
     othersButton_->signal_clicked().connect(
         [this] { PressSignOut(sessions::Target{true, std::string()}); });
     column->append(*othersButton_);
-    othersStatus_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+    othersStatus_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     othersSpinner_ = Gtk::make_managed<Gtk::Spinner>();
     othersStatus_->append(*othersSpinner_);
     othersStatusText_ = MakeLine("ur-row-note");
@@ -759,7 +759,7 @@ SessionsPage::RowWidgets SessionsPage::BuildRow(const std::string& sessionId) {
   row.dot->set_margin_top(kRowPadY);
   inner->append(*row.dot);
 
-  auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   lines->set_hexpand(true);
   lines->set_valign(Gtk::Align::CENTER);
   lines->set_margin_top(kRowPadY);
@@ -792,7 +792,7 @@ SessionsPage::RowWidgets SessionsPage::BuildRow(const std::string& sessionId) {
     third->append(*copy);
     lines->append(*third);
   }
-  row.status = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  row.status = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   row.spinner = Gtk::make_managed<Gtk::Spinner>();
   row.status->append(*row.spinner);
   row.statusText = MakeLine("ur-row-note");

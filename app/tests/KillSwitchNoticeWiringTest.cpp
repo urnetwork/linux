@@ -139,7 +139,7 @@ UR_TEST(KillSwitchNoticeWiring_TheSdksRuleOverTheStoredSwitchAndTheShownStatus) 
 // spaces nothing.
 UR_TEST(KillSwitchNoticeWiring_UnderThePillInOneColumn) {
   const std::string page = wiring::ReadCode("ConnectPage.cpp");
-  UR_EXPECT_TRUE(InOrder(page, {"topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);",
+  UR_EXPECT_TRUE(InOrder(page, {"topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);",
                                 "slowPill_ = Gtk::make_managed<SlowInternetPill>();",
                                 "topRight_->append(*slowPill_);",
                                 "pillStack_ = Gtk::make_managed<ConnectPillStack>(",
@@ -182,11 +182,11 @@ UR_TEST(KillSwitchNoticeWiring_ThePillsSquareFrameAndAReadout) {
   // as before, the raised fill and the light amber in light
   const std::string frame =
       "background-color: $pillFill; border: 1px solid alpha($amber, .35); border-radius: 0;";
-  const std::string words = "{ color: $amber; font-size: 14px; font-weight: 600; }";
+  const std::string words = "{ color: $amber; font-size: 10.5pt; line-height: 15pt; font-weight: bold; }";
   UR_EXPECT_TRUE(wiring::Contains(pill, frame));
   UR_EXPECT_TRUE(wiring::Contains(pill, ".ur-slow-pill-label " + words));
   UR_EXPECT_TRUE(InOrder(notice, {".ur-kill-switch-notice {", frame,
-                                  "min-height: 22px; padding: 3px 9px;",
+                                  "min-height: 22px; padding: 4px 8px;",
                                   ".ur-kill-switch-notice-label " + words}));
   UR_EXPECT_EQ(1u, wiring::CountOf(notice, "border-radius"));
   UR_EXPECT_TRUE(InOrder(notice, {"\"accessible-role\", GTK_ACCESSIBLE_ROLE_STATUS",

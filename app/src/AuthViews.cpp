@@ -634,7 +634,7 @@ void VerifyPage::BuildUi() {
   finishBtn_->signal_clicked().connect([this] { FinishSigningIn(); });
   card->append(*finishBtn_);
 
-  auto* resendRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* resendRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   resendRow->set_halign(Gtk::Align::CENTER);
   auto* dontSee = Gtk::make_managed<Gtk::Label>(T_("dont_see_it", "Don't see it?"));
   dontSee->add_css_class("dim-label");

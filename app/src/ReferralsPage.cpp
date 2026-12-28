@@ -18,7 +18,7 @@ namespace urnw {
 namespace {
 
 constexpr int kApiTimeoutMs = 20000;       // CONTRACT rule 3: a plain api call
-constexpr int kSheetWidth = 400;           // the referral-network sheet (MinWidth 400)
+constexpr int kSheetWidth = 440;           // the referral-network sheet (MinWidth 400)
 constexpr int kRowTall = 44;               // two-line rows
 constexpr int kCardPad = 12;               // the shared referral pieces sit on the pane's inset
 constexpr int kReferralValueChars = 24;    // referral-network value (MaxWidth 240)

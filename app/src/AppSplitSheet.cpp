@@ -13,7 +13,7 @@
 namespace urnw {
 namespace {
 
-constexpr int kSheetWidth = 480;
+constexpr int kSheetWidth = 560;
 constexpr int kSheetHeight = 600;
 constexpr int kRowTall = 44;  // the settings row species (SettingsPage kRowTall)
 constexpr int kInset = 24;    // the sheets' content margin

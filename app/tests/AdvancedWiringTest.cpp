@@ -486,7 +486,7 @@ UR_TEST(AdvancedWiring_TheSpeedCheckIsALiveList) {
 // row is a group named by the place and its figures or state.
 UR_TEST(AdvancedWiring_TheSpeedRowIsOneComponent) {
   const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
-  UR_EXPECT_TRUE(wiring::Contains(sheet, ".ur-speed-metrics { font-size: 13px; font-feature-settings: \"tnum\"; }"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, ".ur-speed-metrics { font-size: 10.5pt; line-height: 15pt; font-feature-settings: \"tnum\"; }"));
   UR_EXPECT_TRUE(wiring::Contains(sheet, ".ur-speed-progress { color: $blue; min-width: 20px; min-height: 20px; }"));
   UR_EXPECT_TRUE(wiring::Contains(sheet, "constexpr int kSpeedIndicatorPx = 20;"));
   const std::string make = wiring::FunctionBody(

@@ -140,7 +140,7 @@ std::string PaymentMethodEventProduct(const std::string& method) {
 }
 
 PaymentMethodRow::PaymentMethodRow()
-    : Gtk::Box(Gtk::Orientation::VERTICAL, 6), selected_(crypto_pay::kMethodCard) {
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 8), selected_(crypto_pay::kMethodCard) {
   EnsureDrawerCss();
   // a group to assistive tech, named "Pay with"; each tab is named by its method
   toggles_ = kit::MakeChoiceFlow(T_("pay_method_label", "Pay with"));
@@ -283,7 +283,7 @@ void PaymentMethodRow::Rebuild() {
     coins_->append(*title);
     Gtk::CheckButton* coinGroup = nullptr;
     for (const crypto_pay::PaymentCoinView& coin : tab.coins) {
-      auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+      auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
       auto* mark = Gtk::make_managed<CoinMark>(coin.iconKey, kCoinMarkPx);
       mark->set_visible(mark->Drawn());
       line->append(*mark);

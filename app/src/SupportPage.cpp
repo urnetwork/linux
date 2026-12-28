@@ -98,7 +98,7 @@ void SupportPage::ApplyBreakpoint(int widthDip) {
   }
   if (wide) {
     // beside the form: 20 dip gutter, both top-aligned {20, 0, 0, 24}
-    sideStack_.set_margin_start(20);
+    sideStack_.set_margin_start(16);
     sideStack_.set_margin_top(0);
     sideStack_.set_margin_end(0);
     sideStack_.set_margin_bottom(24);

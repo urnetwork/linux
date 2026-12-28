@@ -29,21 +29,21 @@ namespace {
 // ThemePalette.hpp kUrProgressArc). The line under New address keeps the room
 // of its two lines, so the rows below stay where they are as it changes.
 constexpr const char* kSheetCss = R"CSS(
-.ur-advanced-stepper { border: 1px solid alpha($line, .35); border-radius: 18px; }
+.ur-advanced-stepper { border: 1px solid alpha($line, .35); border-radius: 12px; }
 button.ur-advanced-step {
   background: none; background-image: none; border: none; box-shadow: none;
-  min-width: 40px; min-height: 34px; padding: 0; font-size: 18px; color: $text;
+  min-width: 40px; min-height: 34px; padding: 0; font-size: 15pt; line-height: 21pt; color: $text;
 }
 button.ur-advanced-step:hover { background-color: alpha($line, .06); }
 button.ur-advanced-step:disabled { opacity: 0.38; }
-.ur-advanced-step-value { min-width: 28px; font-size: 15px; color: $text; }
+.ur-advanced-step-value { min-width: 28px; font-size: 10.5pt; line-height: 15pt; color: $text; }
 .ur-advanced-pro {
-  font-size: 11px; font-weight: 600; padding: 2px 7px; border-radius: 8px;
+  font-size: 8.25pt; line-height: 12pt; font-weight: bold; padding: 4px 8px; border-radius: 8px;
   background-color: #FFC400; color: #241A05;
 }
 button.ur-advanced-link {
   background: none; background-image: none; border: none; box-shadow: none;
-  padding: 0; min-height: 0; font-weight: 600; color: $pink;
+  padding: 0; min-height: 0; font-weight: bold; color: $pink;
 }
 button.ur-advanced-link:disabled { opacity: 0.38; }
 button.ur-advanced-open {
@@ -53,7 +53,7 @@ button.ur-advanced-open {
 .ur-advanced-new-address-note { min-height: 32px; }
 .ur-caption.ur-advanced-warning { color: $amber; }
 .ur-advanced-footer { border-top: 1px solid alpha($line, .10); }
-.ur-speed-metrics { font-size: 13px; font-feature-settings: "tnum"; }
+.ur-speed-metrics { font-size: 10.5pt; line-height: 15pt; font-feature-settings: "tnum"; }
 .ur-speed-progress { color: $blue; min-width: 20px; min-height: 20px; }
 )CSS";
 
@@ -91,7 +91,7 @@ AdvancedSheet::AdvancedSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
   set_title(T_("advanced", "Advanced"));
   set_transient_for(parent);
   set_modal(true);
-  set_default_size(480, 680);
+  set_default_size(440, 680);
   set_hide_on_close(true);
   CloseOnDismiss(*this);
   BuildUi();
@@ -193,7 +193,7 @@ AdvancedSheet::Stepper AdvancedSheet::MakeStepperRow(Gtk::Box& card, const Glib:
 Gtk::Switch* AdvancedSheet::MakeSwitchRow(Gtk::Box& card, const Glib::ustring& title,
                                           const Glib::ustring& note) {
   auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
-  auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 3);
+  auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
   text->set_hexpand(true);
   auto* label = Gtk::make_managed<Gtk::Label>(title);
   label->set_xalign(0);
@@ -281,7 +281,7 @@ void AdvancedSheet::BuildUi() {
                                  "An exit no other device in your network uses."));
     uniqueIp_->property_active().signal_changed().connect(
         [this] { OnExitTypeToggled(*uniqueIp_, /*residential=*/false); });
-    newAddress_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    newAddress_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
     newAddressButton_ =
         Gtk::make_managed<Gtk::Button>(T_("advanced_new_address", "New address"));
     newAddressButton_->add_css_class("ur-pane-secondary");
@@ -342,7 +342,7 @@ void AdvancedSheet::BuildUi() {
     card->append(*speedEmpty_);
     // the rows, each the place over its figures with one indicator at the
     // right edge (MakeSpeedRow); no column header, the figures carry units
-    speedRows_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 10);
+    speedRows_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
     card->append(*speedRows_);
     // the slow and the legacy providers (owner, 2026-12-09: "Call it remove
     // slow and legacy providers"), as the sdk decides
@@ -373,7 +373,7 @@ void AdvancedSheet::BuildUi() {
     scroll->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
     scroll->set_max_content_height(320);
     scroll->set_propagate_natural_height(true);
-    carrierList_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    carrierList_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     scroll->set_child(*carrierList_);
     carrierPopover_->set_child(*scroll);
     // why the row is greyed, under it, as the sdk says (ApplyRowReasons)
@@ -688,7 +688,7 @@ AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(const std::string& key,
   row.root = Gtk::manage(Glib::wrap(GTK_BOX(g_object_new(
       GTK_TYPE_BOX, "orientation", GTK_ORIENTATION_HORIZONTAL, "spacing", 12, "accessible-role",
       GTK_ACCESSIBLE_ROLE_GROUP, nullptr))));
-  auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   lines->set_hexpand(true);
   lines->set_valign(Gtk::Align::CENTER);
   // line 1: the place, primary text on one line
@@ -862,7 +862,7 @@ void AdvancedSheet::ShowCarriers() {
                              const std::string& id, const std::string& carrierName) {
     auto* button = Gtk::make_managed<Gtk::Button>();
     button->add_css_class("flat");
-    auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     auto* title = Gtk::make_managed<Gtk::Label>(name);
     title->set_xalign(0);
     text->append(*title);

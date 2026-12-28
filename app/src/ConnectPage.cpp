@@ -87,27 +87,27 @@ button.ur-pane-row.ur-pane-row-36 { min-height: 35px; }
 button.ur-pane-row.ur-pane-row-34 { min-height: 33px; }
 /* the 12px supporting voice ON TOP of a key/value type role (§4.1 inspector
    verdict, §4.6 dns state cells) — a size beside a role, one provider */
-.ur-key.ur-text-12, .ur-value.ur-text-12 { font-size: 12px; }
+.ur-key.ur-text-12, .ur-value.ur-text-12 { font-size: 9pt; line-height: 12pt; }
 /* a text action in a 28px group header (the activity filter's Clear) */
 button.ur-pane-action.ur-text-action {
-  padding: 0 6px; font-family: "PP Neue Montreal"; font-size: 11px; color: $text;
+  padding: 0 8px; font-family: "PP Neue Montreal"; font-size: 8.25pt; line-height: 12pt; color: $text;
 }
 /* the inspector's quick actions: the outlined pane button made compact, and
    filled action blue (the switches' on color) while their rule is in force */
 button.ur-pane-secondary.ur-quick-action {
-  min-height: 32px; margin: 0; padding: 0 10px; font-size: 12px;
+  min-height: 32px; margin: 0; padding: 0 12px; font-size: 9pt; line-height: 12pt;
 }
 button.ur-pane-secondary.ur-quick-action.ur-quick-on {
   background-color: $blue; border-color: $blue; color: $onFill;
 }
 /* the inspector's Reason value when a rule decided it: a link to the rules */
-button.ur-reason-link { min-height: 32px; padding: 0 2px; font-weight: normal; }
+button.ur-reason-link { min-height: 32px; padding: 0 4px; font-weight: normal; }
 /* the Advanced row (design1207 Drawer.dc.html): the title over its chips,
    each a small pill in the info blue on the chip fill */
 button.ur-pane-row.ur-advanced-row { min-height: 43px; padding-top: 8px; padding-bottom: 8px; }
 .ur-advanced-chip {
-  font-family: "PP Neue Montreal"; font-size: 12px;
-  padding: 3px 8px; border-radius: 10px; background-color: $chipFill; color: $info;
+  font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt;
+  padding: 4px 8px; border-radius: 12px; background-color: $chipFill; color: $info;
 }
 flowbox.ur-advanced-chips, flowbox.ur-advanced-chips > flowboxchild { padding: 0; min-height: 0; }
 /* the Optimize row (OptimizeRow.hpp): muted text with no chrome, its mark
@@ -116,7 +116,7 @@ flowbox.ur-advanced-chips, flowbox.ur-advanced-chips > flowboxchild { padding: 0
 stack.ur-optimize { margin: 0 -8px; }
 button.ur-optimize-line, button.ur-optimize-line:hover, button.ur-optimize-line:active {
   background: none; border: none; box-shadow: none; min-height: 32px; padding: 0 8px;
-  border-radius: 6px; font-family: "PP Neue Montreal"; font-size: 12px; font-weight: normal;
+  border-radius: 8px; font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; font-weight: normal;
   color: $textMuted;
 }
 button.ur-optimize-line.ur-optimize-tap:hover { background-color: $liftHover; color: $text; }
@@ -476,7 +476,7 @@ ConnectPage::ConnectPage(SdkHost& host)
   // with neither spaces nothing for it. 4 px above and below, so the 44 px
   // mode pill does not touch the header's edges; a 30 px pill alone still
   // fits the 40 px header.
-  topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   topRight_->set_valign(Gtk::Align::CENTER);
   topRight_->set_margin_top(4);
   topRight_->set_margin_bottom(4);
@@ -573,14 +573,14 @@ void ConnectPage::BuildPaneA() {
 
   // 2.1 status row: a 10px dot pinned to the first line + the 20sp status
   // line, with three collapsible supporting lines under it.
-  auto* statusRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+  auto* statusRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   statusRow->set_margin_start(12);
   statusRow->set_margin_end(12);
-  statusRow->set_margin_top(14);
-  statusRow->set_margin_bottom(14);
+  statusRow->set_margin_top(16);
+  statusRow->set_margin_bottom(16);
   statusDot_ = Gtk::make_managed<Gtk::Label>();
   statusDot_->set_valign(Gtk::Align::START);
-  statusDot_->set_margin_top(7);
+  statusDot_->set_margin_top(8);
   kit::MarkDecorative(*statusDot_);
   // the easter egg: five taps on the dot while connected, each within two
   // seconds of the previous, play the Pro celebration; silent otherwise
@@ -779,8 +779,8 @@ void ConnectPage::BuildPaneA() {
     pillToast_ = Gtk::make_managed<ConnectPillToast>();
     pillToast_->set_halign(Gtk::Align::FILL);
     pillToast_->set_valign(Gtk::Align::END);
-    pillToast_->set_margin_start(20);
-    pillToast_->set_margin_end(20);
+    pillToast_->set_margin_start(16);
+    pillToast_->set_margin_end(16);
     pillToast_->set_margin_bottom(8);
     heroOverlay->add_overlay(*pillToast_);
     paneAContent_->append(*heroOverlay);
@@ -793,7 +793,7 @@ void ConnectPage::BuildPaneA() {
   locationRow_->set_size_request(-1, 48);
   {
     auto* grid = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-    auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 1);
+    auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     column->set_valign(Gtk::Align::CENTER);
     column->set_hexpand(true);
     auto* caption = Gtk::make_managed<Gtk::Label>(
@@ -1275,7 +1275,7 @@ void ConnectPage::BuildPaneA() {
     extenderDot_->set_valign(Gtk::Align::CENTER);
     kit::MarkDecorative(*extenderDot_);
     line->append(*extenderDot_);
-    auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 1);
+    auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     text->set_hexpand(true);
     text->set_valign(Gtk::Align::CENTER);
     auto* title = Gtk::make_managed<Gtk::Label>(T_("extender", "Extender"));
@@ -1335,7 +1335,7 @@ void ConnectPage::BuildPaneA() {
     inset->set_valign(Gtk::Align::CENTER);
     kit::MarkDecorative(*inset);
     line->append(*inset);
-    auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 1);
+    auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     text->set_hexpand(true);
     text->set_valign(Gtk::Align::CENTER);
     auto* title =
@@ -1387,7 +1387,7 @@ void ConnectPage::BuildPaneA() {
     inset->set_valign(Gtk::Align::CENTER);
     kit::MarkDecorative(*inset);
     line->append(*inset);
-    auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 1);
+    auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     text->set_hexpand(true);
     text->set_valign(Gtk::Align::CENTER);
     auto* title =
@@ -1586,7 +1586,7 @@ void ConnectPage::BuildPaneA() {
     advancedRow_->add_css_class("ur-advanced-row");
     auto* grid = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     grid->set_hexpand(true);
-    auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
     column->set_hexpand(true);
     column->set_valign(Gtk::Align::CENTER);
     auto* title = Gtk::make_managed<Gtk::Label>(T_("advanced", "Advanced"));
@@ -1597,8 +1597,8 @@ void ConnectPage::BuildPaneA() {
     advancedChips_->add_css_class("ur-advanced-chips");
     advancedChips_->set_selection_mode(Gtk::SelectionMode::NONE);
     advancedChips_->set_homogeneous(false);
-    advancedChips_->set_column_spacing(6);
-    advancedChips_->set_row_spacing(6);
+    advancedChips_->set_column_spacing(8);
+    advancedChips_->set_row_spacing(8);
     advancedChips_->set_max_children_per_line(8);
     advancedChips_->set_can_target(false);  // the row is the target
     advancedChips_->set_visible(false);
@@ -1756,8 +1756,8 @@ void ConnectPage::BuildPaneB() {
   auto* transportRow = kit::MakePaneRow(-1);
   transportBar_ = Gtk::make_managed<TransportBar>();
   transportBar_->set_hexpand(true);
-  transportBar_->set_margin_top(10);
-  transportBar_->set_margin_bottom(10);
+  transportBar_->set_margin_top(12);
+  transportBar_->set_margin_bottom(12);
   transportBar_->SetSurfaceColor(kUrBackground);  // the pane fill, not the card
   transportBar_->on_activate = [this] { OpenTransportSheet(); };
   if (auto* inner = RowInner(transportRow)) inner->append(*transportBar_);
@@ -1984,11 +1984,11 @@ void ConnectPage::BuildInspectorGroup() {
   inspectorGroup_->append(*header.root);
 
   // the headline: what it is, then the verdict with its dot
-  auto* headline = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 3);
+  auto* headline = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
   headline->set_margin_start(12);
   headline->set_margin_end(12);
-  headline->set_margin_top(10);
-  headline->set_margin_bottom(10);
+  headline->set_margin_top(12);
+  headline->set_margin_bottom(12);
   inspectorTitle_ = Gtk::make_managed<Gtk::Label>();
   inspectorTitle_->add_css_class("ur-row-title");
   inspectorTitle_->set_xalign(0);
@@ -2003,7 +2003,7 @@ void ConnectPage::BuildInspectorGroup() {
     inspectorTitle_->set_attributes(attrs);
   }
   headline->append(*inspectorTitle_);
-  auto* verdictRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 7);
+  auto* verdictRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   inspectorDot_ = Gtk::make_managed<Gtk::Label>();
   inspectorDot_->set_valign(Gtk::Align::CENTER);
   kit::MarkDecorative(*inspectorDot_);
@@ -2030,10 +2030,10 @@ void ConnectPage::BuildInspectorGroup() {
     actions->set_homogeneous(false);
     actions->set_max_children_per_line(3);
     actions->set_column_spacing(8);
-    actions->set_row_spacing(6);
+    actions->set_row_spacing(8);
     actions->set_margin_start(12);
     actions->set_margin_end(12);
-    actions->set_margin_bottom(10);
+    actions->set_margin_bottom(12);
     auto add = [actions](Gtk::Button*& slot, const Glib::ustring& text) {
       slot = Gtk::make_managed<Gtk::Button>(text);
       slot->add_css_class("ur-pane-secondary");
@@ -2239,7 +2239,7 @@ void ConnectPage::BuildDnsGroup() {
   // 34px pane row
   dnsPillRow_ = kit::MakePaneRow(kKeyValueRowHeight);
   if (auto* inner = RowInner(dnsPillRow_)) {
-    auto* pill = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+    auto* pill = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     pill->add_css_class("ur-dns-pill");
     pill->set_halign(Gtk::Align::START);
     pill->set_valign(Gtk::Align::CENTER);

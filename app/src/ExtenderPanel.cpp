@@ -71,7 +71,7 @@ Gtk::DrawingArea* MakeRing(const std::string& colorHex) {
 
 }  // namespace
 
-ExtenderPanel::ExtenderPanel() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
+ExtenderPanel::ExtenderPanel() : Gtk::Box(Gtk::Orientation::VERTICAL, 8) {
   EnsureDrawerCss();
   BuildUi();
 }
@@ -97,7 +97,7 @@ void ExtenderPanel::BuildUi() {
   line->append(*count_);
 
   // the gossip group sits hard right
-  auto* gossip = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* gossip = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   gossip->set_hexpand(true);
   gossip->set_halign(Gtk::Align::END);
   dot_ = Gtk::make_managed<Gtk::Label>("●");
@@ -120,7 +120,7 @@ void ExtenderPanel::BuildUi() {
   // options' switch rows are. Unlike the rows above, the switch is pressable.
   auto* always = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
   always->set_margin_top(4);
-  auto* alwaysText = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 1);
+  auto* alwaysText = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   alwaysText->set_hexpand(true);
   alwaysText->set_valign(Gtk::Align::CENTER);
   auto* alwaysTitle =

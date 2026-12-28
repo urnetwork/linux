@@ -222,7 +222,7 @@ Gtk::Widget* MakePageHeader(const Glib::ustring& title, const Glib::ustring& des
 
 MetricCard MakeMetricCard(const Glib::ustring& label, const Glib::ustring& value) {
   MetricCard card;
-  auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   box->add_css_class("ur-card");
   card.label = MakeStyledLabel(label, "ur-stat-label");
   box->append(*card.label);
@@ -244,7 +244,7 @@ SettingsCard MakeSettingsCard(const char* iconName, const Glib::ustring& title,
   icon->set_valign(Gtk::Align::CENTER);
   MarkDecorative(*icon);
   row->append(*icon);
-  auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   text->set_valign(Gtk::Align::CENTER);
   text->set_hexpand(true);
   card.title = Gtk::make_managed<Gtk::Label>(title);
@@ -270,7 +270,7 @@ SettingsCard MakeSettingsCard(const char* iconName, const Glib::ustring& title,
 CopyField MakeCopyField(const Glib::ustring& label, const Glib::ustring& value,
                         bool masked) {
   CopyField field;
-  auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   auto* caption = MakeStyledLabel(label, "ur-caption");
   column->append(*caption);
 
@@ -327,7 +327,7 @@ PlanUsageCard MakePlanUsageCard(const Glib::ustring& planLabel,
 StatusField MakeStatusField(const Glib::ustring& label, bool withDot,
                             const Glib::ustring& accessibleName) {
   StatusField field;
-  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   row->set_valign(Gtk::Align::CENTER);
   if (withDot) {
     field.dot = MakeDot(8);
@@ -363,8 +363,8 @@ Gtk::Widget* MakeStatusSeparator() {
   rule->add_css_class("ur-vrule");
   rule->set_size_request(1, 14);
   rule->set_valign(Gtk::Align::CENTER);
-  rule->set_margin_start(14);
-  rule->set_margin_end(14);
+  rule->set_margin_start(16);
+  rule->set_margin_end(16);
   return rule;
 }
 
@@ -430,7 +430,7 @@ struct ListRowParts {
 };
 ListRowParts BuildListRowParts() {
   ListRowParts out;
-  out.grid = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+  out.grid = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   out.marker = Gtk::make_managed<Gtk::Box>();
   out.marker->add_css_class("ur-nav-accent");
   out.marker->set_size_request(2, -1);
@@ -554,7 +554,7 @@ void PrependLeadingIcon(Gtk::Box& row, Gtk::Widget* leading, int gapAfter) {
 
 Gtk::Box* MakeTwoLineText(Gtk::Label*& title, Gtk::Label*& note,
                           const Glib::ustring& titleText, const Glib::ustring& noteText) {
-  auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 1);
+  auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   text->set_valign(Gtk::Align::CENTER);
   text->set_hexpand(true);
   title = MakeStyledLabel(titleText, "ur-row-title");
@@ -656,7 +656,7 @@ PaneTableStack MakePaneTableStack(PaneTableRow& row, size_t index) {
   int minWidth = -1;
   int minHeight = -1;
   cell->get_size_request(minWidth, minHeight);
-  out.root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  out.root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   out.root->set_valign(Gtk::Align::CENTER);
   out.root->set_hexpand(true);
   // the same star weight the cell had, so the columns stay aligned

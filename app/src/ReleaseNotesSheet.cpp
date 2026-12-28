@@ -30,7 +30,7 @@
 namespace urnw {
 namespace {
 
-constexpr int kSheetWidth = 480;
+constexpr int kSheetWidth = 560;
 constexpr int kSheetMaxHeight = 560;  // a longer note scrolls
 constexpr int kInset = 24;            // the sheets' content margin (LicensesSheet)
 

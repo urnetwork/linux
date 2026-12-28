@@ -13,7 +13,7 @@
 namespace urnw {
 namespace {
 
-constexpr int kSheetWidth = 380;
+constexpr int kSheetWidth = 440;
 
 // The server's own words for a refusal, else the sheet's line; a call's own
 // error text goes to the log, never the screen (owner decision 5).

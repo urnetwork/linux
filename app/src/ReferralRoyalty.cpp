@@ -25,7 +25,7 @@ void SetCurrentReferralTerms(const ReferralTerms& terms) { g_referralTerms = ter
 
 namespace {
 
-constexpr int kSheetWidth = 400;   // matches the account referral sheets
+constexpr int kSheetWidth = 440;   // matches the account referral sheets
 constexpr int kFrogLargePx = 128;  // the crowning / refer sheets
 constexpr int kFrogSmallPx = 96;   // the royal-welcome panel inside a sheet
 

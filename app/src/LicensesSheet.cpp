@@ -24,7 +24,7 @@ namespace {
 // A sheet over the Settings page: wide enough for an 80-column license text in
 // the 12px monospace face without wrapping most lines, tall enough for a
 // screenful of rows.
-constexpr int kSheetWidth = 640;
+constexpr int kSheetWidth = 560;
 constexpr int kSheetHeight = 720;
 constexpr int kRowTall = 44;  // the settings row species (SettingsPage kRowTall)
 constexpr int kInset = 24;    // the sheets' content margin
@@ -260,7 +260,7 @@ void LicensesSheet::AppendSection(const Glib::ustring& header,
       // THE NOTICE IS SHOWN IN FULL, never trimmed: it is text the entry's
       // license requires be published (GeoLite2's MaxMind attribution).
       auto* notice = MakeWrappedLabel(entry.notice, "ur-row-note");
-      notice->set_margin_top(2);
+      notice->set_margin_top(4);
       notice->set_margin_bottom(8);
       if (auto* text = dynamic_cast<Gtk::Box*>(row.title->get_parent())) {
         text->append(*notice);

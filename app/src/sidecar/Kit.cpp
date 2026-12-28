@@ -28,7 +28,7 @@ namespace shipped = urnw::kit;
 // its height. Radii: 12 a card and a button, 8 what sits on a card, and full.
 // tests/SidecarKitTest.cpp holds every sidecar stylesheet to these.
 constexpr const char* kKitCss = R"CSS(
-.ur-sc-title { font-family: "PP Neue Montreal"; font-size: 11.25pt; line-height: 15pt; font-weight: 600; color: $text; }
+.ur-sc-title { font-family: "PP Neue Montreal"; font-size: 11.25pt; line-height: 15pt; font-weight: bold; color: $text; }
 .ur-sc-heading { font-family: "ABC Gravity Extended"; font-size: 15pt; line-height: 21pt; font-weight: 400; color: $text; }
 .ur-sc-figure { font-family: "ABC Gravity Extra Condensed"; font-size: 24pt; line-height: 24pt; color: $text; }
 .ur-sc-body { font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $text; }
@@ -163,14 +163,13 @@ entry.ur-sc-search {
   min-height: 30px; padding: 0 11px; font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt;
   color: $text;
 }
+.ur-sc-segments { border: 1px solid $controlLine; border-radius: 8px; padding: 3px; }
 .ur-sc-segments > button {
   background-image: none; background-color: transparent; color: $textMuted; box-shadow: none;
-  border: 1px solid $controlLine; border-radius: 0; min-height: 30px; padding: 0 11px;
+  border: none; border-radius: 4px; min-height: 32px; padding: 0 12px;
   font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 400;
 }
-.ur-sc-segments > button:first-child, .ur-sc-segments > button:last-child:dir(rtl) { border-radius: 8px 0 0 8px; }
-.ur-sc-segments > button:last-child, .ur-sc-segments > button:first-child:dir(rtl) { border-radius: 0 8px 8px 0; }
-.ur-sc-segments > button:checked { background-color: $liftSelect; color: $text; }
+.ur-sc-segments > button:checked { background-color: $chosen; color: $text; }
 button.ur-sc-filter {
   background-image: none; background-color: transparent; color: $textMuted; box-shadow: none;
   border: 1px solid $controlLine; border-radius: 8px; min-height: 30px; padding: 0 11px;
@@ -233,19 +232,6 @@ entry.ur-input.ur-sc-input, entry.ur-input.ur-sc-input:focus { font-size: 10.5pt
 
 /* what the toolkit draws, its corners and shadow its own: the fill, the type and the buttons */
 popover.ur-sc-menu > contents, popover.ur-sc-menu > arrow { background-color: $card; }
-window.messagedialog.ur-sc-ask { background-color: $raised; }
-window.messagedialog.ur-sc-ask label.title-2, window.messagedialog.ur-sc-ask label.heading {
-  font-family: "ABC Gravity Extended"; font-size: 15pt; line-height: 21pt; font-weight: 400;
-}
-window.messagedialog.ur-sc-ask label.body {
-  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt;
-}
-window.messagedialog.ur-sc-ask .response-area button, window.messagedialog.ur-sc-ask .response-area button label {
-  font-family: "PP NeueBit"; font-size: 18pt; line-height: 18pt; font-weight: bold;
-}
-window.messagedialog.ur-sc-ask button.suggested-action { background-color: $blue; color: $onFill; }
-window.messagedialog.ur-sc-ask button.destructive-action { background-color: $danger; color: $onFill; }
-
 .ur-sc-list { background: none; }
 .ur-sc-list > row { padding: 0; background: none; border-radius: 0; }
 .ur-sc-list > row:focus-visible { outline-offset: -2px; }

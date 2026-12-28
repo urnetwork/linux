@@ -19,7 +19,7 @@ namespace urnw {
 
 namespace {
 
-constexpr int kSheetWidth = 480;
+constexpr int kSheetWidth = 560;
 constexpr int kSheetHeight = 560;
 constexpr int kInset = 24;    // the sheets' content margin
 constexpr int kRowTall = 44;  // the settings row species (SettingsPage kRowTall)
@@ -567,7 +567,7 @@ HotspotProxySheet::DeviceRowView HotspotProxySheet::BuildDeviceRow(const std::st
   view.marker->set_opacity(0);
   kit::MarkDecorative(*view.marker);
   line->append(*view.marker);
-  auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   text->set_hexpand(true);
   view.title = Gtk::make_managed<Gtk::Label>();
   view.title->add_css_class("ur-row-title");
@@ -615,7 +615,7 @@ void HotspotProxySheet::RenderBlocked(const std::vector<hotspot_proxy::BlockedRo
   RemoveAllChildren(*blockedRows_);
   for (const hotspot_proxy::BlockedRow& row : rows) {
     auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
-    auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     text->set_hexpand(true);
     auto* title = Gtk::make_managed<Gtk::Label>(row.title);
     title->add_css_class("ur-row-title");

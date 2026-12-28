@@ -35,7 +35,7 @@
 # FOR FLATHUB, three changes are required and are deliberately NOT made here:
 #   1. `sources: [{type: dir, path: ../..}]` must become a git/archive source
 #      with a commit or sha256 — Flathub forbids local directory sources.
-#   2. The four commercial brand faces under app/assets/fonts are NOT MPL-2.0.
+#   2. The five commercial brand faces under app/assets/fonts are NOT MPL-2.0.
 #      Flathub requires the licenses of every bundled binary asset to permit
 #      redistribution; that audit (§7.17) must land before submission.
 #   3. `-Dapp_version=<release version>` must be added to the app module's

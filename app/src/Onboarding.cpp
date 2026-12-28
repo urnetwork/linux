@@ -86,7 +86,7 @@ Gtk::Box* MakeBullet(const Glib::ustring& text) {
   auto* dot = Gtk::make_managed<Gtk::Label>();
   dot->set_markup("<span foreground='" + HexForMarkup(kUrGreen) + "'>●</span>");
   dot->set_valign(Gtk::Align::START);
-  dot->set_margin_top(6);
+  dot->set_margin_top(8);
   row->append(*dot);
   auto* label = MakeLabel(text, "ur-onb-neuebit-small");
   label->add_css_class("ur-onb-body");
@@ -681,7 +681,7 @@ void OnboardingWindow::BuildTopBar(Gtk::Box& column) {
   });
   bar->set_start_widget(*back_);
 
-  auto* center = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+  auto* center = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   center->set_valign(Gtk::Align::CENTER);
   headerSlot_ = Gtk::make_managed<Gtk::Box>();
   headerSlot_->set_size_request(static_cast<int>(kHeaderConnectorSize),
@@ -726,7 +726,7 @@ void OnboardingWindow::BuildWelcome() {
   top->append(*route_);
 
   auto* title = MakeLabel(T_("welcome_to_urnetwork", "Welcome to URnetwork"), "ur-onb-title");
-  title->set_margin_top(20);
+  title->set_margin_top(16);
   top->append(*title);
   auto* tagline = MakeLabel(T_("intro_verifiable_encryption",
                                "Encryption for everyday use."),
@@ -736,7 +736,7 @@ void OnboardingWindow::BuildWelcome() {
 
   // the plan cards (the shared picker: annual in the gold dress, monthly plain)
   plans_ = Gtk::make_managed<PlanPicker>();
-  plans_->set_margin_top(52);  // room for the halo, and air after the tagline
+  plans_->set_margin_top(32);  // room for the halo, and air after the tagline
   plans_->on_select = [this](bool yearly) {
     if (yearly && offerEnabled_ && balance_.OfferActive()) {
       host_.events().OfferCardTapped(PlanName(true));
@@ -748,13 +748,13 @@ void OnboardingWindow::BuildWelcome() {
   // the welcome offer under the picker while the network's offer is active:
   // the static deadline, the trial timeline and the terms (OfferCard)
   welcomeOffer_ = Gtk::make_managed<OfferCard>();
-  welcomeOffer_->set_margin_top(20);
+  welcomeOffer_->set_margin_top(16);
   welcomeOffer_->set_visible(false);
   top->append(*welcomeOffer_);
 
   // Card and the SDK's coin tabs above the button (hidden with no coin listed)
   welcomeMethods_ = Gtk::make_managed<PaymentMethodRow>();
-  welcomeMethods_->set_margin_top(20);
+  welcomeMethods_->set_margin_top(16);
   welcomeMethods_->on_select = [this](const std::string& method) {
     methodPicked_ = true;
     host_.CryptoInvoice().SetPaymentMethod(method);  // remembered on this device
@@ -766,7 +766,7 @@ void OnboardingWindow::BuildWelcome() {
   auto* start = startButton_;
   start->add_css_class("ur-btn-primary");
   start->add_css_class("pill");
-  start->set_margin_top(20);
+  start->set_margin_top(16);
   start->signal_clicked().connect([this] { StartCheckout(yearly_, "intro_step"); });
   top->append(*start);
   welcomeFinePrint_ = MakeLabel(
@@ -970,7 +970,7 @@ void OnboardingWindow::BuildProvide() {
   auto* cardInner = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
   cardInner->set_margin(16);
   auto* heading = MakeLabel(T_("provide_mode", "Provide mode"), "ur-onb-body");
-  heading->set_margin_bottom(6);
+  heading->set_margin_bottom(8);
   cardInner->append(*heading);
   struct Mode {
     const char* value;
@@ -993,8 +993,8 @@ void OnboardingWindow::BuildProvide() {
     auto* check = Gtk::make_managed<Gtk::CheckButton>();
     if (group) check->set_group(*group);
     else group = check;
-    auto* labels = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
-    labels->set_margin_start(6);
+    auto* labels = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
+    labels->set_margin_start(8);
     auto* modeTitle = MakeLabel(mode.title, "ur-onb-provide-title", false);
     labels->append(*modeTitle);
     if (!mode.description.empty()) {
@@ -1102,7 +1102,7 @@ void OnboardingWindow::BuildOffer() {
   // the offer card: the price lines in the gold dress, then the supporting lines
   auto* card = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
   card->add_css_class("ur-onb-offer-card");
-  card->set_margin_top(28);
+  card->set_margin_top(32);
   offerPrice_ = MakeLabel("", "ur-onb-neuebit");
   card->append(*offerPrice_);
   offerThen_ = MakeLabel("", "ur-onb-body");

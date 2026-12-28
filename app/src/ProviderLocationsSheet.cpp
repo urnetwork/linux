@@ -25,7 +25,7 @@ constexpr int kDotBox = static_cast<int>(kDotDiameter + 2 * (kDotRingGap + kDotR
 // detail column so the dot reads as centered in its column
 constexpr int kRowPadding = 16;
 // the web globe's fallback for a provider whose country is unknown
-constexpr Rgba kUnknownCountry{0x00 / 255.0, 0x99 / 255.0, 0xFF / 255.0, 1.0};
+constexpr Rgba kUnknownCountry{0x2A / 255.0, 0x60 / 255.0, 0xFF / 255.0, 1.0};
 // The ring that leads an extender line (EXTENDER.md K9): hollow, in the dot
 // rings' stroke, 10 px as on the apple rows. A color that does not parse rings
 // muted rather than in a hue this app invented.
@@ -175,7 +175,7 @@ ProviderLocationsSheet::ProviderLocationsSheet(Gtk::Window& parent, SdkHost& hos
   set_title(T_("provider_locations_title", "Provider Locations"));
   set_transient_for(parent);
   set_modal(true);
-  set_default_size(460, 720);
+  set_default_size(440, 720);
   set_hide_on_close(true);
   CloseOnDismiss(*this);
 
@@ -471,7 +471,7 @@ Gtk::Widget* ProviderLocationsSheet::BuildRow(size_t index, RowWidgets& out) {
   rowBox->append(*dot);
 
   // four stacked labels, all left aligned flush to the dot column
-  auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   column->set_hexpand(true);
 
   // the client id and, when the provider has a verified e2e session, its
@@ -479,7 +479,7 @@ Gtk::Widget* ProviderLocationsSheet::BuildRow(size_t index, RowWidgets& out) {
   // keeps a long id truncating instead of shoving the badge out; the badge is
   // created only on a join hit, so absence is the "not e2e" state (no
   // placeholder square). 6px gap mirrors android's badge spacer.
-  auto* idRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* idRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   out.clientId = Gtk::make_managed<Gtk::Label>(row.clientId);
   out.clientId->add_css_class("ur-mono-11");
   out.clientId->set_xalign(0);
@@ -535,8 +535,8 @@ Gtk::Widget* ProviderLocationsSheet::BuildRow(size_t index, RowWidgets& out) {
   // Usually none, one through an extender, briefly two across a transport
   // migration.
   for (const ProviderExtender& onRoute : row.extenders) {
-    auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
-    line->set_margin_top(2);
+    auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    line->set_margin_top(4);
     line->append(*MakeExtenderLineRing(onRoute.colorHex));
     auto* address = Gtk::make_managed<Gtk::Label>(onRoute.ip);
     address->add_css_class("ur-mono-11");
@@ -554,7 +554,7 @@ Gtk::Widget* ProviderLocationsSheet::BuildRow(size_t index, RowWidgets& out) {
 
   // The SDK decides whether this provider can be pinned or is already pinned.
   // UpdateStayOnExit fills and shows the corresponding row.
-  out.stayOffer = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  out.stayOffer = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   out.stayOffer->set_margin_top(4);
   out.stayNote = Gtk::make_managed<Gtk::Label>();
   out.stayNote->set_xalign(0);

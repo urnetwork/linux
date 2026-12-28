@@ -1147,7 +1147,7 @@ Gtk::Button* MakeUrTileButton(BrandIcon::Kind kind, const Glib::ustring& caption
   button->add_css_class("ur-btn-secondary");
   button->add_css_class("ur-tile");
   button->set_hexpand(true);
-  auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   content->set_halign(Gtk::Align::CENTER);
   content->set_valign(Gtk::Align::CENTER);
   content->append(*Gtk::make_managed<BrandIcon>(kind, 22));
@@ -2543,7 +2543,7 @@ void MainWindow::BuildPasswordStep() {
   scaffold.card->append(*MakeTeamPart(TeamSignInPart::Place::Under));
 
   // password reset flow (Api::authPasswordReset behind the reset page)
-  auto* forgotRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* forgotRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   auto* forgotLabel =
       Gtk::make_managed<Gtk::Label>(T_("forgot_password", "Forgot your password?"));
   forgotLabel->add_css_class("ur-caption");
