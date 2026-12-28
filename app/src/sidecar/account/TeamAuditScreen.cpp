@@ -420,7 +420,10 @@ class TeamWebhooksScreen : public ControllerScreen<Controller, Snapshot> {
         *MakeParagraph(T_("team_secret_once", "Copy it now. It’s shown only once.")));
     auto* card = Gtk::make_managed<Group>();
     auto* row = Gtk::make_managed<Row>();
-    ShowCopyRow(*row, T_("private_extender_secret", "Secret"), secret, {}, true);
+    // the webhook's key is here this once: only Done closes the sheet until it was copied
+    change_.sheet().SetGivesOnce();
+    ShowCopyRow(*row, T_("private_extender_secret", "Secret"), secret, {}, true,
+                [this] { change_.sheet().Taken(); });
     card->Add(*row);
     change_.column().append(*card);
   }

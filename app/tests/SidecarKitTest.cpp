@@ -618,3 +618,44 @@ UR_TEST(TheKitHoldsTheGuidesValues) {
   UR_EXPECT_EQ(kGapBlock, 16);
   UR_EXPECT_EQ(kGapSection, 24);
 }
+
+// A sheet that gives a secret once waits for its copy before Escape or a click outside
+// closes it; the five that do are named here.
+UR_TEST(SidecarSheetsHoldWhatTheyGiveOnce) {
+  urnw::sidecar::GivenOnce once;
+  UR_EXPECT_TRUE(once.mayDismiss());
+  once.gives = true;
+  UR_EXPECT_FALSE(once.mayDismiss());
+  once.taken = true;
+  UR_EXPECT_TRUE(once.mayDismiss());
+
+  namespace wiring = urnw::testing::wiring;
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::ReadCode("sidecar/KitControls.cpp"),
+      "CloseOnDismiss(*this, {[this] { close(); }, [this] { return once_.mayDismiss(); }});"));
+  // the Team's key, the webhook's key, the sync token, the share code, the file link:
+  // each sheet says it gives once, and lets go only where the clipboard took it
+  for (const auto& [file, sheet] : std::vector<std::pair<const char*, const char*>>{
+           {"sidecar/account/TeamAccessScreen.cpp", "form_.sheet()"},
+           {"sidecar/account/TeamAuditScreen.cpp", "change_.sheet()"},
+           {"sidecar/account/TeamSignInScreen.cpp", "sync_.sheet()"},
+           {"sidecar/account/NetworkSharesScreen.cpp", "invite_.sheet()"},
+           {"sidecar/account/FileLinks.cpp", "make_->sheet()"}}) {
+    const std::string code = wiring::ReadCode(file);
+    const std::string gives =
+        std::string(file).find("FileLinks") != std::string::npos ? "sheet_" : sheet;
+    UR_EXPECT_EQ(size_t{1}, wiring::CountOf(code, gives + ".SetGivesOnce();"));
+    UR_EXPECT_EQ(size_t{1}, wiring::CountOf(code, std::string(sheet) + ".Taken();"));
+  }
+  // and a page that says a thing is shown once is one of them
+  for (const auto& entry : std::filesystem::recursive_directory_iterator(
+           std::string(UR_SRC_DIR) + "/sidecar")) {
+    if (entry.path().extension() != ".cpp") continue;
+    const std::string file = "sidecar/" + std::filesystem::relative(
+                                              entry.path(), std::string(UR_SRC_DIR) + "/sidecar")
+                                              .string();
+    const std::string code = wiring::ReadCode(file);
+    if (wiring::Contains(code, "\"team_secret_once\""))
+      UR_EXPECT_TRUE_MSG(file, wiring::Contains(code, ".SetGivesOnce();"));
+  }
+}

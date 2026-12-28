@@ -496,7 +496,9 @@ Sheet::Sheet(Gtk::Widget& over, const Glib::ustring& title) {
       set_default_size(HasFormOrList(column_) ? kFormSheetWidth : kSheetWidth, -1);
     }
   });
-  CloseOnDismiss(*this);
+  // Escape and a click outside do what the close button does, so a sheet that is held or
+  // whose act is on its way stays. One that gives something once waits for its copy.
+  CloseOnDismiss(*this, {[this] { close(); }, [this] { return once_.mayDismiss(); }});
   // the heading says the title; the bar over it has the button that closes
   auto* bar = Gtk::make_managed<Gtk::HeaderBar>();
   bar->set_title_widget(*Gtk::make_managed<Gtk::Box>());

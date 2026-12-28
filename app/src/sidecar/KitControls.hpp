@@ -15,6 +15,7 @@
 
 #include "sidecar/AfterPaint.hpp"
 #include "sidecar/Kit.hpp"
+#include "sidecar/KitRules.hpp"
 #include "sidecar/SeenToEnd.hpp"
 
 namespace urnw::sidecar {
@@ -176,6 +177,11 @@ class Sheet : public Gtk::Window {
   // For the press on it.
   bool isRead() const { return text_.empty() || read_.isSeen(); }
   std::function<void()> onRead;  // its end was reached
+  // What it shows now is given this once: until Taken(), neither Escape nor a click
+  // outside closes it (KitRules.hpp GivenOnce). Its buttons always do.
+  void SetGivesOnce() { once_.gives = true; }
+  // It was copied.
+  void Taken() { once_.taken = true; }
   // For a sheet that goes on with something else.
   void SetHeading(const Glib::ustring& title);
 
@@ -198,6 +204,7 @@ class Sheet : public Gtk::Window {
   bool can_ = false;
   std::string text_;
   SeenToEnd read_;
+  GivenOnce once_;
   AfterPaint measuring_;
   std::vector<sigc::connection> placed_;  // it was laid out, scrolled, or came
 };

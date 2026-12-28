@@ -562,7 +562,12 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
     words.append(*MakeTargets(ValuesOf(invite.targets)));
     invite_.SetAct(T_("copy", "Copy"), false);
     invite_.ShowAct(true, false,
-                    [this, code = invite.code] { CopyText(invite_.sheet(), code, true); });
+                    [this, code = invite.code] {
+                      if (CopyText(invite_.sheet(), code, true)) invite_.sheet().Taken();
+                    });
+    // the share code is nowhere after this sheet: only its buttons close it until it was
+    // copied
+    invite_.sheet().SetGivesOnce();
   }
 
   // ---- a code from another network ----
