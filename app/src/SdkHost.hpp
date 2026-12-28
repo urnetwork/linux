@@ -176,6 +176,10 @@ struct AuthResult {
   // (urnet::verifyRefusalKindForError), which the verify page words in this app's
   // line, never the server's English (owner 2026-12-08). "" otherwise.
   std::string verifyRefusalKind = {};
+  // The code ended the password from the sign-up: it was entered on another
+  // network, and the sdk no longer had the password to send with it (its
+  // AuthVerifyResult.PasswordRetired). The window says so once signed in.
+  bool passwordRetired = false;
   // A call that failed (SignInCallErrored): the sdk's kind of its error
   // (api_error, urnet::apiErrorKindFor), read on the sdk's thread, and the
   // server's wait; `failed` for a failure the app made itself ("no result"),
@@ -1050,8 +1054,12 @@ class SdkHost {
   std::optional<PendingInstantSignUp> WaitingInstantSignUp();
 
   // Verify-code entry (Api::authVerify) and resend (Api::authVerifySend).
+  // The sdk sends the password from the sign-up with the code, so that it stays
+  // the person's on another network too, and holds it in memory for the code
+  // step alone: leaving the step ends it (Api::dropSignUpPassword).
   void VerifyCode(const std::string& userAuth, const std::string& code,
                   std::function<void(AuthResult)> done);
+  void DropSignUpPassword();
   void ResendVerifyCode(const std::string& userAuth,
                         std::function<void(VerifySendNotice notice)> done);
   // The reset link send's outcome, decided like a verification code send.

@@ -130,3 +130,32 @@ UR_TEST(SignUpWiring_ASlowSignUpSaysItIsStillWorking) {
   UR_EXPECT_TRUE(Before(FunctionBody(window, "void MainWindow::OnInstantSubmit() {"),
                         "ArmInstantSlowNotice();", "host_.CreateInstantAccount("));
 }
+
+// The password from the sign-up goes with its code, once, by the sdk (its
+// api_sign_up_password.go, whose tests hold the sending), and is gone when the
+// step is: the page holds no copy, and ends the sdk's when it is left. A
+// password that the code ended is said once the person is signed in.
+UR_TEST(SignUpWiring_ThePasswordEndsWithItsCodeStep) {
+  const std::string views = ReadCode("AuthViews.cpp");
+  const std::string page = FunctionBody(views, "VerifyPage::VerifyPage(SdkHost& host)");
+  // back, the window's close and the sign-in all unmap the page
+  UR_EXPECT_TRUE(Contains(page, "signal_unmap().connect([this] { host_.DropSignUpPassword(); });"));
+  const std::string host = ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(Contains(FunctionBody(host, "void SdkHost::DropSignUpPassword() {"),
+                          "api_->dropSignUpPassword();"));
+  const std::string verify = FunctionBody(host, "void SdkHost::VerifyCode(");
+  UR_EXPECT_FALSE(Contains(verify, "args.password"));
+  UR_EXPECT_TRUE(Contains(verify, "r.passwordRetired = passwordRetired;"));
+
+  // said after the sign-in, whichever try of the client step made it
+  const std::string submit = FunctionBody(views, "void VerifyPage::Submit() {");
+  UR_EXPECT_TRUE(Before(submit, "passwordRetired_ = r.passwordRetired;", "r.clientStepPending"));
+  UR_EXPECT_FALSE(Contains(FunctionBody(views, "void VerifyPage::FinishSigningIn() {"),
+                           "passwordRetired_"));
+  const std::string window = ReadCode("MainWindow.cpp");
+  const std::string pages = FunctionBody(window, "void MainWindow::BuildAuthPages() {");
+  UR_EXPECT_TRUE(Before(pages, "verifyPage_->PasswordRetired()", "\"sign_up_password_retired\""));
+  // the next account's window says nothing of it
+  UR_EXPECT_TRUE(Contains(FunctionBody(window, "void MainWindow::ApplyAuthState(bool loggedIn) {"),
+                          "shell_->snackbar().Hide();"));
+}

@@ -2891,11 +2891,19 @@ void SdkHost::VerifyCode(const std::string& userAuth, const std::string& code,
     }
     if (result->error && !result->error->message.empty()) { done(withKind(SignInRefused(result->error->message), std::nullopt, result->error->code.value_or(""), result->error->message)); return; }
     if (result->network && !result->network->by_jwt.empty()) {
-      RegisterOwnSignIn(result->network->by_jwt, done, authEpoch);
+      const bool passwordRetired = result->password_retired.value_or(false);
+      RegisterOwnSignIn(result->network->by_jwt, [done, passwordRetired](AuthResult r) {
+        r.passwordRetired = passwordRetired;
+        done(r);
+      }, authEpoch);
       return;
     }
     done(withKind(SignInCallFailed("verify returned no network"), std::string("verify returned no network"), "", ""));
   });
+}
+
+void SdkHost::DropSignUpPassword() {
+  if (api_) api_->dropSignUpPassword();
 }
 
 void SdkHost::ResendVerifyCode(const std::string& userAuth,

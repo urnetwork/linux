@@ -84,7 +84,7 @@ struct AuthLoginWithPasswordResult { std::optional<Error> error; std::optional<O
 struct AuthCodeLoginArgs { std::string auth_code; };
 struct AuthCodeLoginResult { std::optional<Error> error; std::string by_jwt; };
 struct AuthVerifyArgs { std::string user_auth, verify_code; };
-struct AuthVerifyResult { std::optional<Error> error; std::optional<Network> network; };
+struct AuthVerifyResult { std::optional<Error> error; std::optional<Network> network; std::optional<bool> password_retired = std::nullopt; };
 struct NetworkCreateArgs {
   std::string user_name, user_auth, password, network_name, referral_code, auth_jwt_type, auth_jwt;
   bool terms = false, verify_use_numeric = false, result_errors = false;
@@ -291,6 +291,7 @@ struct AuthResult {
   bool sessionLimit = false;
   bool apiFailed = false;
   std::string verifyRefusalKind = {};
+  bool passwordRetired = false;
   std::string apiErrorKind = {};
   std::string signInFailureKind = {};
   int64_t retryAfterMillis = 0;
@@ -978,12 +979,14 @@ int main() {
       if (kind < 2) {
         h.api_->create.back()(urnet::NetworkCreateResult{std::nullopt,urnet::OptionalNetwork{std::string("A")},std::nullopt,std::nullopt},std::nullopt);
       } else {
-        h.api_->verify.back()(urnet::AuthVerifyResult{std::nullopt,urnet::Network{"A"}},std::nullopt);
+        h.api_->verify.back()(urnet::AuthVerifyResult{std::nullopt,urnet::Network{"A"},true},std::nullopt);
       }
       Drain();
       h.registrations.back()(std::nullopt, std::string("E:retry_shortly:1000")); Drain();
       Check(answer && !answer->ok && answer->clientStepPending && answer->apiErrorKind == api_error::kRetryShortly,
             what + ": the client step's failure is the client step's, with its kind");
+      Check(answer && answer->passwordRetired == (kind == 2),
+            what + ": the page hears that the code ended the password, before the client step's own tries");
       Check(h.HasPendingClientStep(), what + ": the sign-in is kept for its client step");
       answer.reset();
       h.RetryClientStep(done); Drain();
