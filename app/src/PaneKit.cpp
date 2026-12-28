@@ -64,16 +64,44 @@ Gtk::Widget* MakeSkeletonDot(int size) {
   return dot;
 }
 
+namespace {
+
+// The shimmer runs only while the bar is on screen, from map to unmap (another
+// page shown, the window hidden). GTK runs the animation of a widget on a page
+// that isn't shown too, and the window's frame clock with it, for as long as
+// the bar waits. A separate class, so a reduce-motion setting leaves a still
+// bar rather than a stopped animation.
+void UpdateShimmer(Gtk::Widget& widget) {
+  if (widget.has_css_class("ur-skeleton") && widget.get_mapped() && motion::ShouldAnimate()) {
+    widget.add_css_class("ur-skeleton-shimmer");
+  } else {
+    widget.remove_css_class("ur-skeleton-shimmer");
+  }
+}
+
+constexpr const char* kFollowsMappingKey = "ur-skeleton-follows-mapping";
+
+// Updates the shimmer at each map and unmap. Connected once for each widget: a
+// value's skeleton is set again at every reading.
+void FollowMapping(Gtk::Widget& widget) {
+  GObject* object = G_OBJECT(widget.gobj());
+  if (g_object_get_data(object, kFollowsMappingKey)) return;
+  g_object_set_data(object, kFollowsMappingKey, GINT_TO_POINTER(1));
+  const auto update = sigc::track_obj([&widget] { UpdateShimmer(widget); }, widget);
+  widget.signal_map().connect(update);
+  widget.signal_unmap().connect(update);
+}
+
+}  // namespace
+
 void SetSkeleton(Gtk::Widget& widget, bool on) {
   if (on) {
     widget.add_css_class("ur-skeleton");
-    // the shimmer is a separate class so a reduce-motion setting leaves a
-    // still bar rather than a stopped animation
-    if (motion::ShouldAnimate()) widget.add_css_class("ur-skeleton-shimmer");
+    FollowMapping(widget);
   } else {
     widget.remove_css_class("ur-skeleton");
-    widget.remove_css_class("ur-skeleton-shimmer");
   }
+  UpdateShimmer(widget);
 }
 
 void SetBusy(Gtk::Widget& widget, bool busy) {
