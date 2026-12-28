@@ -66,7 +66,7 @@ void EnsureOnboardingCss() {
 .ur-onb-progress-count { font-size: 9pt; line-height: 12pt; }
 .ur-onb-code-pill { border: 1px dashed alpha($refGold, 0.55); border-radius: 999px; background-color: alpha($shade, 0.35); padding: 8px 8px 8px 16px; }
 .ur-onb-code { color: $refGoldLight; font-weight: bold; font-size: 10.5pt; line-height: 15pt; letter-spacing: 1px; }
-button.ur-onb-gold-btn { background: linear-gradient(#FFE38A, #F5B93C); color: #241A05; border-radius: 999px; font-weight: bold; padding: 8px 16px; }
+button.ur-onb-gold-btn { background: linear-gradient(#FFE38A, #F5B93C); color: #241A05; border-radius: 12px; min-height: 36px; padding: 0 16px; font-family: "PP NeueBit"; font-size: 18pt; line-height: 18pt; font-weight: bold; }
 button.ur-onb-gold-btn:hover { background: linear-gradient(#FFEBA0, #F7C24F); }
 button.ur-onb-link { color: $textMuted; background: none; border: none; box-shadow: none; }
 button.ur-onb-link:hover { color: $text; background: none; }
