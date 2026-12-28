@@ -101,8 +101,13 @@ list.ur-sc-group .ur-sc-codeblock, .ur-sc-attention .ur-sc-codeblock, .ur-sc-bub
 button.ur-sc-button {
   border-radius: 12px; box-shadow: none; background-image: none;
   min-height: 36px; padding: 0 16px;
-  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 600;
+  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 400;
   transition: background-color 150ms ease;
+}
+/* a primary's and a secondary's words are the shipped button's, 24 on 24 px */
+button.ur-sc-button.primary, button.ur-sc-button.primary label,
+button.ur-sc-button.secondary, button.ur-sc-button.secondary label {
+  font-family: "PP NeueBit"; font-size: 18pt; line-height: 18pt; font-weight: bold;
 }
 button.ur-sc-button.primary { background-color: $blue; color: $onFill; border: none; }
 button.ur-sc-button.primary:hover { background-color: $blueHover; }
@@ -114,7 +119,7 @@ button.ur-sc-button.secondary {
   background-color: transparent; color: $text; border: 1px solid $controlLine;
   min-height: 34px; padding: 0 15px;
 }
-button.ur-sc-button.text { background-color: transparent; color: $blueText; border: none; padding: 0 8px; font-weight: 400; }
+button.ur-sc-button.text { background-color: transparent; color: $blueText; border: none; padding: 0 8px; }
 button.ur-sc-button.secondary.danger, button.ur-sc-button.text.danger { color: $danger; }
 button.ur-sc-button.secondary:hover, button.ur-sc-button.text:hover { background-color: $hoverVeil; }
 button.ur-sc-button.secondary:active, button.ur-sc-button.text:active { background-color: $pressVeil; }
@@ -235,8 +240,8 @@ window.messagedialog.ur-sc-ask label.title-2, window.messagedialog.ur-sc-ask lab
 window.messagedialog.ur-sc-ask label.body {
   font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt;
 }
-window.messagedialog.ur-sc-ask .response-area button {
-  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 600;
+window.messagedialog.ur-sc-ask .response-area button, window.messagedialog.ur-sc-ask .response-area button label {
+  font-family: "PP NeueBit"; font-size: 18pt; line-height: 18pt; font-weight: bold;
 }
 window.messagedialog.ur-sc-ask button.suggested-action { background-color: $blue; color: $onFill; }
 window.messagedialog.ur-sc-ask button.destructive-action { background-color: $danger; color: $onFill; }

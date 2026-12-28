@@ -260,10 +260,10 @@ struct Style {
   const char* size;  // in points, 0.75 to the pixel
   const char* line;
 };
-// title, heading, figure, body, detail, caption, code
+// title, heading, figure, body, detail, caption, code, button
 constexpr Style kType[] = {{"11.25pt", "15pt"}, {"15pt", "21pt"}, {"24pt", "24pt"},
                            {"10.5pt", "15pt"},  {"9pt", "12pt"},  {"8.25pt", "12pt"},
-                           {"9.75pt", "15pt"}};
+                           {"9.75pt", "15pt"}, {"18pt", "18pt"}};
 
 // An exception: in a file, the rules whose selector holds `selector` (or, of widgets, the
 // lines that hold it), for one property ("" for all of them).
@@ -382,7 +382,7 @@ std::string Stray(const std::string& property, const std::string& value, bool bo
   }
   if (property == "font-family" &&
       !oneOf({"\"PP Neue Montreal\"", "monospace", "\"ABC Gravity Extended\"",
-              "\"ABC Gravity Extra Condensed\""})) {
+              "\"ABC Gravity Extra Condensed\"", "\"PP NeueBit\""})) {
     return "a face that is not the kit's";
   }
   return {};
@@ -513,6 +513,15 @@ UR_TEST(TheSidecarsStylesheetsTakeTheKitsMeasures) {
         if (stray.empty() || Excepted(file, rule.selector, property)) continue;
         UR_FAIL(where + property + ": " + value + " is " + stray);
       }
+      // the button's face is for a primary's and a secondary's words only
+      if (said.count("font-family") == 1 && said.at("font-family") == "\"PP NeueBit\"") {
+        for (const std::string& one : Split(rule.selector, ',')) {
+          UR_EXPECT_TRUE_MSG(where + "PP NeueBit off a primary or secondary button",
+                             one.find(".primary") != std::string::npos ||
+                                 one.find(".secondary") != std::string::npos ||
+                                 one.find(".response-area button") != std::string::npos);
+        }
+      }
       if (said.count("font-size") == 0 || Excepted(file, rule.selector, "font-size")) continue;
       const std::string size = said.at("font-size");
       const std::string line = said.count("line-height") == 1 ? said.at("line-height") : "";
@@ -577,7 +586,8 @@ UR_TEST(TheKitHoldsTheGuidesValues) {
            // the three button weights
            Value{"button.ur-sc-button", "min-height", "36px"},
            Value{"button.ur-sc-button", "border-radius", "12px"},
-           Value{"button.ur-sc-button", "font-weight", "600"},
+           Value{"button.ur-sc-button", "font-size", "10.5pt"},
+           Value{"button.ur-sc-button", "font-weight", "400"},
            Value{"button.ur-sc-button.primary", "background-color", "$blue"},
            Value{"button.ur-sc-button.primary", "color", "$onFill"},
            Value{"button.ur-sc-button.primary.danger", "background-color", "$danger"},
@@ -586,7 +596,6 @@ UR_TEST(TheKitHoldsTheGuidesValues) {
            Value{"button.ur-sc-button.secondary", "min-height", "34px"},
            Value{"button.ur-sc-button.text", "color", "$blueText"},
            Value{"button.ur-sc-button.text", "border", "none"},
-           Value{"button.ur-sc-button.text", "font-weight", "400"},
            Value{"button.ur-sc-button:disabled", "opacity", "0.38"},
            // surfaces
            Value{".ur-sc-bar", "background-color", "$rail"},
@@ -597,6 +606,12 @@ UR_TEST(TheKitHoldsTheGuidesValues) {
     UR_EXPECT_TRUE_MSG(std::string(v.selector) + " " + v.property + " is not " + v.value,
                        kit[v.selector][v.property] == v.value);
   }
+  auto& words = kit["button.ur-sc-button.primary, button.ur-sc-button.primary label,\n"
+                    "button.ur-sc-button.secondary, button.ur-sc-button.secondary label"];
+  UR_EXPECT_TRUE(words["font-family"] == "\"PP NeueBit\"");
+  UR_EXPECT_TRUE(words["font-size"] == "18pt");
+  UR_EXPECT_TRUE(words["line-height"] == "18pt");
+  UR_EXPECT_TRUE(words["font-weight"] == "bold");
   UR_EXPECT_EQ(kGapTight, 8);
   UR_EXPECT_EQ(kGapBlock, 16);
   UR_EXPECT_EQ(kGapSection, 24);
