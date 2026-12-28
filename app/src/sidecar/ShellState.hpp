@@ -97,6 +97,8 @@ struct ShellState {
   std::string helpReason;
   KeyLock lock;
   bool inApp = false;  // the daemon is this app's own, not the person's ur
+  // this computer is out of the network and still keeps its storage: a row leads to its page
+  bool signedOutStorage = false;
   std::vector<Badge> badges;
   std::vector<std::string> working;  // the ids of the sections whose icon moves
   std::vector<std::string> needing;  // of those with a dot: an agent waits for the person
@@ -119,6 +121,7 @@ struct ShellState {
            action == other.action && busy == other.busy && actionError == other.actionError &&
            actionLimit == other.actionLimit &&
            helpReason == other.helpReason && lock == other.lock && inApp == other.inApp &&
+           signedOutStorage == other.signedOutStorage &&
            badges == other.badges && working == other.working && needing == other.needing &&
            settingsRows == other.settingsRows && bar == other.bar &&
            updateRequired == other.updateRequired && deviceLimit == other.deviceLimit &&

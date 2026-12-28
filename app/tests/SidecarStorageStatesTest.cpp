@@ -84,3 +84,20 @@ UR_TEST(SidecarStorageStates_APlansEndIsSaidOnBothPages) {
   UR_EXPECT_TRUE(wiring::Contains(card, "ValuesOf(end->lines)"));
   UR_EXPECT_TRUE(wiring::Contains(card, "ValuesOf(end->buttons)"));
 }
+
+// A computer that is out of the network and still keeps its storage (PORTING-F-home 3e):
+// one row beside the words, and the Storage page on the daemon's controller, reading and
+// exporting and nothing else.
+UR_TEST(SidecarStorageStates_AStorageKeptOutOfTheNetworkIsReached) {
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/Host.cpp"),
+                                  "reading.state.signedOutStorage = daemon.signed_out_storage;"));
+  const std::string words = wiring::FunctionBody(wiring::ReadCode("sidecar/Screen.cpp"),
+                                                 "void Screen::ShowHostState() {");
+  UR_EXPECT_TRUE(wiring::Before(words, "if (state.signedOutStorage) {",
+                                "context_.open({storage::kSignedOutStorage});"));
+  const std::string page = wiring::ReadCode("sidecar/storage/StorageScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Before(page, "daemon.openSignedOutStorageViewController(now)",
+                                "return sidecar.openStorageViewController(api);"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "snapshot->read->state == urnet::SidecarReadNotAllowed"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "areas.AddScreen(kSignedOutStorage,"));
+}

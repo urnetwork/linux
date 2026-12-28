@@ -31,6 +31,8 @@ inline constexpr const char* kTakeout = "ST21";
 // This computer's own files, and an export's, into the storage in use, and the devices that
 // keep all of it too.
 inline constexpr const char* kStorageJoin = "storage_join";
+// ST3 of a computer that is out of the network and still keeps its storage
+inline constexpr const char* kSignedOutStorage = "storage_signed_out";
 inline constexpr const char* kStorageBringBack = "storage_bring_back";
 inline constexpr const char* kStorageCopies = "storage_copies";
 

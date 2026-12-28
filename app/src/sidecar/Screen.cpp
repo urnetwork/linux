@@ -14,6 +14,7 @@
 #include "sidecar/StateWords.hpp"
 #include "sidecar/Unlock.hpp"
 #include "sidecar/account/Account.hpp"
+#include "sidecar/storage/Storage.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar {
@@ -576,7 +577,14 @@ void Screen::ShowHostState() {
                         action);
       return;
     }
-    page_.ShowMessage(sentence, action);
+    // out of the network and still keeping its storage, which may be the only copy: the way
+    // to it, beside whatever else helps
+    std::optional<Action> kept;
+    if (state.signedOutStorage) {
+      kept = Action{T_("account_storage", "Storage"),
+                       [this] { context_.open({storage::kSignedOutStorage}); }};
+    }
+    page_.ShowMessage(sentence, action ? action : kept, action ? kept : std::nullopt);
   }
 }
 

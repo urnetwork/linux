@@ -196,8 +196,12 @@ std::string JoinLine(const Snapshot& storage) {
 
 class StorageScreen : public ControllerScreen<Controller, Snapshot> {
  public:
-  explicit StorageScreen(const ScreenContext& context)
-      : ControllerScreen(context, T_("account_storage", "Storage")), read_(content_) {
+  // `signedOut`: this computer is out of the network and still keeps its storage. The
+  // page is then `ur daemon`'s own, which reads and exports and nothing else.
+  explicit StorageScreen(const ScreenContext& context, bool signedOut = false)
+      : ControllerScreen(context, T_("account_storage", "Storage")),
+        signedOut_(signedOut),
+        read_(content_) {
     ShowsNetwork();
     column().AddCard(notice_);
     column().AddCard(enclaveCard_);
@@ -272,6 +276,13 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
         inner().AddNote(T_("storage_export_open_app",
                            "It runs while the app is open, and goes on when you open it again."));
 
+    if (signedOut_) {
+      OpenByDaemon([api = context.host.api()](const urnet::SidecarDaemon& daemon) {
+        const urnet::Api now = api();
+        return now ? daemon.openSignedOutStorageViewController(now) : Controller();
+      });
+      return;
+    }
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openStorageViewController(api);
     });
@@ -330,6 +341,12 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
 
  protected:
   void Draw(const Snapshot* snapshot) override {
+    // the storage is gone, the person signed out, or this computer is back in the network
+    if (signedOut_ && snapshot && snapshot->read &&
+        snapshot->read->state == urnet::SidecarReadNotAllowed) {
+      if (const auto leave = context().back) leave();
+      return;
+    }
     const ReadWords words{T_("storage_unread", "Your storage couldn’t be read."),
                           T_("storage_unread", "Your storage couldn’t be read.")};
     shown_ = snapshot ? std::optional<Snapshot>(*snapshot) : std::nullopt;
@@ -351,7 +368,8 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
       DrawPart(*snapshot);
       DrawMore(*snapshot);
     }
-    repositories_->Show(snapshot && snapshot->repositories ? &*snapshot->repositories : nullptr);
+    repositories_->Show(!signedOut_ && snapshot && snapshot->repositories ? &*snapshot->repositories
+                                                                          : nullptr);
     if (opensNew_ && snapshot && snapshot->repositories && snapshot->repositories->can_make) {
       opensNew_ = false;
       repositories_->OpenNew();
@@ -436,8 +454,10 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
                   row.SetTitle(WhereTitle(*storage.where));
                   row.SetNote(WhereNote(storage));
                   const std::string& where = storage.where->id;
-                  if (where != urnet::SidecarStorageWhereCloudVm &&
-                      where != urnet::SidecarStorageWhereCloudEnclave) {
+                  // no page of it opens from a computer that is out of the network
+                  if (storage.apart_id == urnet::SidecarStorageApartSignedOut ||
+                      (where != urnet::SidecarStorageWhereCloudVm &&
+                       where != urnet::SidecarStorageWhereCloudEnclave)) {
                     row.SetValue({});
                     row.OnPress({});
                     return;
@@ -487,6 +507,12 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
   void DrawMore(const Snapshot& storage) {
+    // this computer is out of the network and keeps its storage: every other page refuses
+    if (storage.apart_id == urnet::SidecarStorageApartSignedOut) {
+      DrawMoreRows(storage, storage.can_export ? std::vector<std::string>{"export"}
+                                               : std::vector<std::string>{});
+      return;
+    }
     // what makes room is there on every device
     std::vector<std::string> keys = {"versions"};
     // what is only on this device stands first
@@ -502,6 +528,10 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     if (storage.can_bring_back) keys.push_back("back");
     // on every plan, and after one has ended
     keys.push_back("takeout");
+    DrawMoreRows(storage, keys);
+  }
+
+  void DrawMoreRows(const Snapshot& storage, const std::vector<std::string>& keys) {
     more_.Show(keys, [this, &storage, &keys](Row& row, size_t index) {
       if (keys[index] == "unsent") {
         row.ShowWhole();
@@ -829,6 +859,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
         });
   }
 
+  const bool signedOut_;  // out of the network, keeping its storage
   std::optional<Snapshot> shown_;
   Page page_ = Page::Home;
   bool opensNew_ = route().argument == kNewRepository;
@@ -1132,6 +1163,9 @@ void AddPreviews(Areas& areas) {
 
 void AddStorageHome(Areas& areas) {
   areas.AddScreen("ST3", MakesScreen<StorageScreen>());
+  areas.AddScreen(kSignedOutStorage, [](const ScreenContext& context) -> Screen* {
+    return Gtk::make_managed<StorageScreen>(context, true);
+  });
 #ifdef UR_DEVELOPER_SHELL
   AddPreviews(areas);
 #endif

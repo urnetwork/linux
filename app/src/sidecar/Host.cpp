@@ -69,6 +69,7 @@ class Host::Reader {
         reading.state.lock = {daemon.key_store, daemon.key_store_wait, daemon.pass_needed,
                               daemon.retry_after_seconds};
         reading.state.inApp = daemon.in_app;
+        reading.state.signedOutStorage = daemon.signed_out_storage;
       }
       TakeSession(said->session_id);
       if (sidecar_) reading.attached = {sidecar_, api_};
