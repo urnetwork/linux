@@ -3471,6 +3471,17 @@ void MainWindow::BuildHome() {
                            if (shell_) shell_->Navigate("account");
                            accountPage_->EditName();
                          });
+                       },
+                       [this] {
+                         // not within the press, whose sheet goes with it
+                         PostToMain([this] {
+                           if (!sections_) return;
+                           const bool out = sidecar_->state().signedOutStorage;
+                           sections_->Follow(
+                               sidecar::Section::Account,
+                               {sidecar::Route{"account"},
+                                sidecar::Route{out ? sidecar::storage::kSignedOutStorage : "ST3"}});
+                         });
                        }});
   // in the sections their list of Account has the same
   nameBanner_ = Gtk::make_managed<sidecar::account::NameBanner>(

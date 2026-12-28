@@ -217,6 +217,9 @@ class Host {
     std::function<void(const std::string& name)> nameChanged;
     // The form that changes the name, on the page Account.
     std::function<void()> editName;
+    // The Storage page: of a computer that is out of the network, the one that reads and
+    // exports what it still keeps.
+    std::function<void()> showStorage;
   };
   void SetWindow(Window window) { window_ = std::move(window); }
   const Window& window() const { return window_; }

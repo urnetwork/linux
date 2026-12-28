@@ -101,3 +101,25 @@ UR_TEST(SidecarStorageStates_AStorageKeptOutOfTheNetworkIsReached) {
   UR_EXPECT_TRUE(wiring::Contains(page, "snapshot->read->state == urnet::SidecarReadNotAllowed"));
   UR_EXPECT_TRUE(wiring::Contains(page, "areas.AddScreen(kSignedOutStorage,"));
 }
+
+// Signing out of a computer that was removed and still keeps its storage (PORTING-F-home
+// 3e): the app says it has the words, never calls that storage this device's alone, names
+// the others and offers Export before the yes.
+UR_TEST(SidecarStorageStates_ARemovedComputersSignOutSaysWhatGoes) {
+  const std::string ask = wiring::ReadCode("sidecar/account/SignOutAsk.cpp");
+  UR_EXPECT_TRUE(wiring::Before(ask, "c.setShowsRemoved(true);", "c.ask();"));
+  UR_EXPECT_TRUE(wiring::Before(ask, "if (!now.removed) {", "\"sign_out_storage_own\""));
+  for (const char* words : {"\"sign_out_storage_removed_servers\"", "\"sign_out_storage_removed\"",
+                            "\"sign_out_storage_removed_others\"", "\"storage_export\""}) {
+    UR_EXPECT_TRUE_MSG(words, wiring::Before(ask, "if (!now.removed) {", words));
+  }
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("MainWindow.cpp"),
+                                  "out ? sidecar::storage::kSignedOutStorage : \"ST3\""));
+}
+
+// What no check shows of a mentor's machines stands under the mentor, whole
+// (PORTING-F-access, MentorNote).
+UR_TEST(SidecarStorageStates_TheMentorsNoteStandsUnderTheMentor) {
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/bot/compute/AmplifiersScreen.cpp"),
+                                  "Shown(snapshot.mentor_note)"));
+}

@@ -133,7 +133,9 @@ void AmplifiersScreen::DrawMentor(const urnet::SidecarMentorSnapshot& snapshot) 
               "Pair a more powerful model with this one. It steps in when the agent gets stuck "
               "and checks the work before it’s delivered: a great way to get more from a "
               "smaller model at a small cost."),
-           follows ? T_("programs_follows_default", "Follows your default") : ""}));
+           follows ? T_("programs_follows_default", "Follows your default") : "",
+           // what no check shows of that model's machines, whole, in the sdk's words
+           Shown(snapshot.mentor_note)}));
       row.SetGo(none ? std::string(T_("none", "None")) : Shown(mentor));
       row.SetBusy(acting);
       row.OnPress([this] { PickMentor(); });
