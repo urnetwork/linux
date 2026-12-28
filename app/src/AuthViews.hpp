@@ -140,6 +140,10 @@ class VerifyPage : public Gtk::Box {
   // voice.
   void ShowSendNotice(const VerifySendNotice& notice);
 
+  // whether the code ended the password from the sign-up, for on_success
+  // (AuthResult::passwordRetired)
+  bool PasswordRetired() const { return passwordRetired_; }
+
   std::function<void()> on_success;
   std::function<void()> on_back;
 
@@ -162,6 +166,8 @@ class VerifyPage : public Gtk::Box {
   // the code verified and only this device's client is missing
   // (AuthResult::clientStepPending)
   bool clientStep_ = false;
+  // kept across the client step's own tries, whose answers don't know it
+  bool passwordRetired_ = false;
   // the still-working notice of a verify or client step that runs long
   sigc::connection slowTimer_;
   sigc::connection resendCooldown_;

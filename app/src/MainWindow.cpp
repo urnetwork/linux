@@ -3586,6 +3586,15 @@ void MainWindow::BuildAuthPages() {
     // a verified sign-up is a new network, unless its Team signed in for it
     if (!accountSignInOpen_ && !host_.SignedInToTeam()) prefs::Set(kOnboardingPendingKey, true);
     StartTunnelUi("sign-up verified");  // auth handler flips the view
+    // until the person closes it: their next password sign-in would fail
+    // without a word otherwise
+    if (verifyPage_->PasswordRetired() && shell_) {
+      shell_->snackbar().Show(
+          T_("sign_up_password_retired",
+             "The password from the sign-up no longer works, because the code was entered on "
+             "another network. Set a new one for your next sign-in."),
+          kit::Snackbar::Severity::Warning);
+    }
   };
   verifyPage_->on_back = [this] { stack_.set_visible_child("login"); };
   stack_.add(*wrapInScroller(*verifyPage_), "verify");
@@ -4455,6 +4464,9 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     // The leaving account's reminders, pending and posted, and its sheets go
     // first, so the readings below record nothing for it (ReengageHost).
     reengage_.SignedOut();
+    // ...and what the shell still said to it, such as that the password from
+    // its sign-up ended
+    if (shell_) shell_->snackbar().Hide();
     // ...and its low-data and Pro ending notifications and alerts, and an
     // offer issue in flight
     ResetDataPlanAlerts();

@@ -568,6 +568,8 @@ VerifyPage::VerifyPage(SdkHost& host) : Gtk::Box(Gtk::Orientation::VERTICAL, 12)
   set_margin(24);
   set_valign(Gtk::Align::CENTER);
   BuildUi();
+  // the step is left: back, the window's close, or the sign-in it made
+  signal_unmap().connect([this] { host_.DropSignUpPassword(); });
 }
 
 VerifyPage::~VerifyPage() {
@@ -709,6 +711,7 @@ void VerifyPage::Configure(const std::string& userAuth) {
   submitting_ = false;
   sending_ = false;
   clientStep_ = false;
+  passwordRetired_ = false;
   finishBtn_->set_visible(false);
   resendCooldown_.disconnect();
   rateLimitTick_.disconnect();
@@ -761,6 +764,7 @@ void VerifyPage::Submit() {
     PostToMain([this, epoch, issued, r] {
       if (*epoch != issued) return;
       SetSubmitting(false);
+      passwordRetired_ = r.passwordRetired;
       if (!r.ok && r.clientStepPending) {
         // the code verified, so it is spent, and the account exists: retyping
         // it would read as a wrong code (linux audit LIN-3)
