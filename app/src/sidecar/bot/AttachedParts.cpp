@@ -90,9 +90,9 @@ std::string AttachedSendSheet::Title(const Send& send) {
   // more than are listed: the search finds the others
   if (send.has_more) {
     return Format(T_("bot_sessions_group_count", "{0} ({1})"),
-                  T_("attached_title", "Attached sessions"), CountText(send.session_count));
+                  T_("attached_title", "Connected harnesses"), CountText(send.session_count));
   }
-  return T_("attached_title", "Attached sessions");
+  return T_("attached_title", "Connected harnesses");
 }
 
 AttachedSendSheet::AttachedSendSheet(Gtk::Widget& over, const Send& send, AttachedAct act)
@@ -284,7 +284,7 @@ AttachedTask::AttachedTask(Gtk::Widget& over, const ScreenContext& context, std:
     // the model and its effort are the session's own
     act_([offer = offer_, task = typed_](const Controller& c) { c.send(offer, "", "", "", task); });
   });
-  task_ = std::make_unique<LiveSheet>(over_, T_("attached_title", "Attached sessions"), [this] {
+  task_ = std::make_unique<LiveSheet>(over_, T_("attached_title", "Connected harnesses"), [this] {
     // one that is on its way goes on
     act_([](const Controller& c) { c.cancelSend(); });
     Finish();
