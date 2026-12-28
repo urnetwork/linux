@@ -584,11 +584,10 @@ constexpr LineWords kWords[] = {
      "Some folders of {0} stay on {1}. No device that’s left can open or move them.",
      nullptr, "SN"},
     {"storage_stays_lost_unnamed",
-     "Some folders of other members stay with URnetwork. No device that’s left can open or "
-     "move them.",
+     "No person’s device can open or move some folders any more. They stay with URnetwork.",
      nullptr, ""},
     {"storage_stays_lost_unnamed_device",
-     "Some folders of other members stay on {}. No device that’s left can open or move them.",
+     "No person’s device can open or move some folders any more. They stay on {}.",
      nullptr, "N"},
     {"storage_stays_people",
      "What only its owner can move stays with URnetwork: passwords, mail, sessions and folders "

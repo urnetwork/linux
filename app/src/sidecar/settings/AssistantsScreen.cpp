@@ -63,7 +63,8 @@ std::string Refused(const std::string& id) {
 
 std::string AskedText() {
   return T_("assistants_cloud_asked",
-            "Waiting for your approval. You find the request under Approvals.");
+            "Waiting for approval. You find the request under Approvals. In a Team, an admin may "
+            "have to approve it too.");
 }
 
 std::string StateText(const Here& here) {
