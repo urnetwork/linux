@@ -61,6 +61,35 @@ PickSheet::PickSheet(Gtk::Widget& over, const Glib::ustring& title,
   column().append(*card);
 }
 
+RepositorySheet::RepositorySheet(Gtk::Widget& over, Acts acts)
+    : LiveSheet(over, T_("programs_repository", "Repository"), [] {}), acts_(std::move(acts)) {
+  read_.OnRetry([this] { acts_.retry(); });
+  column().append(read_);
+}
+
+void RepositorySheet::Show(const urnet::SidecarTemplateForm& form) {
+  const ReadWords words{
+      T_("templates_repository_pick_none",
+         "You have no repository that you can write to. You can make one in Storage."),
+      T_("storage_repositories_failed", "Your repositories couldn’t be read.")};
+  read_.Show(form.repositories_read ? ReadViewOf(*form.repositories_read, words)
+                                    : UnavailableView(words));
+  const auto& repositories = ValuesOf(form.repositories);
+  std::vector<std::string> keys;
+  for (const auto& each : repositories) keys.push_back(each.key);
+  rows_.Show(keys, [&](Row& row, size_t index) {
+    row.ShowWhole();
+    // the sdk's name of it, which tells it from every other
+    row.SetTitle(Shown(repositories[index].name));
+    row.SetChoice(!form.repository_name.empty() &&
+                  form.repository_name == repositories[index].name);
+    row.OnPress([this, key = repositories[index].key] {
+      Finish();
+      acts_.picked(key);
+    });
+  });
+}
+
 DaySheet::DaySheet(Gtk::Widget& over, const std::string& day,
                    std::function<void(const std::string&)> picked)
     : LiveSheet(over, T_("programs_date", "Date"), [] {}) {

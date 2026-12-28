@@ -186,6 +186,7 @@ void TemplatesScreen::MakeForm() {
         Act([path](const Controller& c) { c.setRepository(path); });
       });
   form_.AddBlock(*repository_);
+  form_.AddCard(ownRepository_);
   repositoryWhy_.append(repositoryProblem_);
   repositoryWhy_.append(repositoryWay_);
   repositoryWhy_.set_visible(false);
@@ -308,6 +309,20 @@ void TemplatesScreen::DrawRepositoryWhy() {
   repositoryWay_.set_visible(!way.empty());
 }
 
+// The core knows one of the person's own by its id alone, so it is picked and never typed.
+void TemplatesScreen::PickRepository() {
+  if (!shown_ || !shown_->form) return;
+  repositories_ = std::make_unique<RepositorySheet>(
+      *this, RepositorySheet::Acts{[this](const std::string& key) {
+                                     // what was typed is of the other way
+                                     repository_->Clear();
+                                     Act([key](const Controller& c) { c.setRepository(key); });
+                                   },
+                                   [this] { Act([](const Controller& c) { c.refresh(); }); }});
+  repositories_->Show(*shown_->form);
+  repositories_->present();
+}
+
 void TemplatesScreen::DrawForm() {
   const auto& form = *shown_->form;
   const bool installing = form.change == urnet::SidecarTemplateInstall;
@@ -341,6 +356,16 @@ void TemplatesScreen::DrawForm() {
   teachLine_->set_visible(teaches);
   repository_->set_visible(installing);
   if (installing) repository_->Set(form.repository);
+  ownRepository_.Show(installing ? std::vector<std::string>{"own"} : std::vector<std::string>{},
+                      [&](Row& row, size_t) {
+                        row.ShowWhole();
+                        row.SetTitle(form.repository_name.empty()
+                                         ? T_("templates_repository_pick", "Pick one of yours")
+                                         : Shown(form.repository_name));
+                        row.SetGo();
+                        row.OnPress([this] { PickRepository(); });
+                      });
+  if (repositories_ && repositories_->get_visible()) repositories_->Show(form);
   library_->set_visible(teaches);
   if (teaches) library_->Set(form.library);
   // an installed program keeps both
@@ -353,7 +378,9 @@ void TemplatesScreen::DrawForm() {
     row.SetNoteLines(-1);
     row.SetTitle(library ? T_("templates_teach_library", "Library, command or internal tool")
                          : T_("programs_repository", "Repository"));
-    row.SetNote(Shown(library ? form.library : form.repository));
+    row.SetNote(Shown(library                         ? form.library
+                      : form.repository_name.empty() ? form.repository
+                                                     : form.repository_name));
   });
   DrawRepositoryWhy();
 
@@ -414,7 +441,8 @@ void TemplatesScreen::MakeWhat(const urnet::SidecarTemplatePlan& plan) {
     }
   }
   auto* what = plan_.AddGroup();
-  AddRow(*what, Shown(plan.repository), Shown(plan.base));
+  AddRow(*what, Shown(plan.repository_name.empty() ? plan.repository : plan.repository_name),
+         Shown(plan.base));
   if (!plan.previous.empty()) {
     AddRow(*what, T_("update", "Update"), {},
            Shown(plan.previous) + " \u2192 " +
