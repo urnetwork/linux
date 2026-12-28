@@ -56,7 +56,16 @@ std::string ErrorText(const std::string& error) {
               "in.");
   if (error == urnet::SidecarStorageRestoreErrorIndexer)
     return T_("storage_restore_indexer_app",
-              "This export is from a store indexer. It can’t be restored onto this device.");
+              "This export is of storage on an enclave. It can’t be restored onto this device.");
+  if (error == urnet::SidecarStorageRestoreErrorElsewhere)
+    return T_("storage_restore_elsewhere_app",
+              "Another device has your storage online, with everything newer than this export. "
+              "Open the app there and let this one in. If you don’t have that device any more, "
+              "remove it from your devices at ur.io, then try again.");
+  if (error == urnet::SidecarStorageRestoreErrorSignedIn)
+    return T_("storage_restore_signed_in_app",
+              "Your lost devices may still be signed in, so nothing was removed yet. Check that "
+              "you’re online. Remove those devices from your devices at ur.io, then try again.");
   if (error == urnet::SidecarStorageRestoreErrorKnown)
     return T_("storage_restore_known_app",
               "This device is already in this export, so it can’t be restored here.");

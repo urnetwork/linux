@@ -43,6 +43,7 @@ class TemplatesScreen final : public BotScreen<urnet::SidecarTemplatesViewContro
   void DrawList();
   void DrawForm();
   void DrawRepositoryWhy();
+  void PickRepository();
   void DrawPlan();
   void MakeWhat(const urnet::SidecarTemplatePlan& plan);
   void MakeTeach(const urnet::SidecarTemplatePlan& plan);
@@ -73,6 +74,9 @@ class TemplatesScreen final : public BotScreen<urnet::SidecarTemplatesViewContro
   Choice* teaches_ = nullptr;
   Gtk::Label* teachLine_ = nullptr;
   FormField* repository_ = nullptr;
+  // one of the person's own in its place
+  KeyedGroup ownRepository_;
+  std::unique_ptr<RepositorySheet> repositories_;
   // why the repository gets no plan, and the way out of it
   Gtk::Box repositoryWhy_{Gtk::Orientation::VERTICAL, 8};
   FailedLine repositoryProblem_;

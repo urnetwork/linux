@@ -10,7 +10,6 @@
 namespace {
 
 namespace wiring = urnw::testing::wiring;
-using namespace urnw::sidecar::storage;
 
 std::string Page() { return wiring::ReadCode("sidecar/storage/StorageConflictsScreen.cpp"); }
 

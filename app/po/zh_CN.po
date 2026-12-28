@@ -5198,10 +5198,10 @@ msgctxt "attached_switch_queue"
 msgid "Queue instead"
 msgstr "改为排队"
 
-#. A task sent from Bot to an attached session on a device. Title.
+#. A task sent from Bot to a connected harness on a device. Title.
 msgctxt "attached_title"
-msgid "Attached sessions"
-msgstr "已连接的会话"
+msgid "Connected harnesses"
+msgstr "已连接的 harness"
 
 #. A task sent from Bot to an attached session on a device. Turn.
 msgctxt "attached_turn"
@@ -34801,6 +34801,16 @@ msgctxt "site_bot_page_words_plans"
 msgid "Your own plans"
 msgstr "你自己的套餐"
 
+#. ur.io/bot, Where your words go, Your own plans. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.
+msgctxt "site_bot_page_words_plans_what"
+msgid "Runs on your own ChatGPT or Grok plan. You connect it yourself, after a disclosure that names the setting to keep your work out of training. TEE only stops it."
+msgstr "使用你自己的 ChatGPT 或 Grok 套餐运行。你在看过披露说明后自行连接，说明中会指出让你的工作不被用于训练的设置。“仅限 TEE”会阻止它。"
+
+#. ur.io/bot, Where your words go, Your own plans. Companies that may read the work. Keep company and product names and the ur install command unchanged.
+msgctxt "site_bot_page_words_plans_who"
+msgid "The plan's company: OpenAI or xAI"
+msgstr "套餐所属的公司：OpenAI 或 xAI"
+
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a web search.
 msgctxt "site_bot_page_words_search"
 msgid "Web search"
@@ -39136,16 +39146,6 @@ msgstr "此浏览器已有存储，或 ur.io 已在另一个标签页中打开�
 msgctxt "storage_restore_in_use_app"
 msgid "This device already holds storage, or another program has it open. Nothing was changed."
 msgstr "此设备已有存储，或已被另一个程序打开。未作任何更改。"
-
-#. ur.io/app, on the free plan, "Restore from an export": the export is of storage that a store indexer held
-msgctxt "storage_restore_indexer"
-msgid "This export is from a store indexer. It can’t be restored into a browser."
-msgstr "此导出来自存储索引器，无法恢复到浏览器中。"
-
-#. The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage
-msgctxt "storage_restore_indexer_app"
-msgid "This export is from a store indexer. It can’t be restored onto this device."
-msgstr "此导出来自存储索引器，无法恢复到此设备上。"
 
 #. ur.io/app, on the free plan, "Restore from an export": this browser itself is among the devices of the export
 msgctxt "storage_restore_known"

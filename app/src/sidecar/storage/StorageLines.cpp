@@ -33,6 +33,9 @@ constexpr LineWords kWords[] = {
     {"done",
      "Done",
      nullptr, ""},
+    {"enclave_reopen_unlock",
+     "Unlock",
+     nullptr, ""},
     {"not_now",
      "Not now",
      nullptr, ""},
@@ -62,11 +65,41 @@ constexpr LineWords kWords[] = {
     {"storage_device_choose",
      "Choose the device that will hold your storage.",
      nullptr, ""},
+    {"storage_device_offer_admin",
+     "{} will also be able to manage what your other devices made, and your Team’s mail settings "
+     "if nobody else can anymore. That stays so after the move.",
+     nullptr, "N"},
     {"storage_device_offer_enclave",
      "{} then holds it, encrypted so that only your devices can read it. Before you delete that "
      "cloud computer or stop paying for it, move the storage away, or everything that’s only "
      "there is lost.",
      nullptr, "N"},
+    {"storage_device_offer_enclave_add_device",
+     "Add a second device",
+     nullptr, ""},
+    {"storage_device_offer_enclave_ends",
+     "{0} can hold your storage only until {1}. Move your storage out by then, or it’s lost for "
+     "good.",
+     nullptr, "NY"},
+    {"storage_device_offer_enclave_ends_title",
+     "Your storage has to leave again by {}",
+     nullptr, "Y"},
+    {"storage_device_offer_enclave_keep_on",
+     "Keep URnetwork open on the device that has your storage now, until it has moved.",
+     nullptr, ""},
+    {"storage_device_offer_enclave_locks",
+     "Your cloud provider can restart {} at any time. Your storage then stays locked until you "
+     "unlock it.",
+     nullptr, "N"},
+    {"storage_device_offer_enclave_restart",
+     "{} restarts once first, to show that your storage opens there again. That takes a few "
+     "minutes, and then you unlock it on one of your devices.",
+     nullptr, "N"},
+    {"storage_device_offer_enclave_two_devices",
+     "After a restart, only one of your own devices can unlock it. If you lose your only device, "
+     "everything on it is lost, and a recovery code doesn’t help. Add a second device or export "
+     "a copy first.",
+     nullptr, ""},
     {"storage_device_offer_one_copy",
      "From then on {} alone holds it. If it breaks or gets lost, everything that’s only there is "
      "lost too.",
@@ -77,6 +110,10 @@ constexpr LineWords kWords[] = {
     {"storage_device_offer_reach_phone",
      "Your other devices can open it only while URnetwork is open on {}.",
      nullptr, "N"},
+    {"storage_device_offer_servers",
+     "From here they go on to URnetwork by themselves, if you have a plan with storage. Without "
+     "one they stay on this device.",
+     nullptr, ""},
     {"storage_device_offer_size",
      "Your settings, mail, sessions and files move to {0} ({1}).",
      nullptr, "NB"},
@@ -133,6 +170,10 @@ constexpr LineWords kWords[] = {
     {"storage_home_done_there",
      "Your storage is on {} now.",
      nullptr, "N"},
+    {"storage_home_offer_admin",
+     "This device will also be able to manage what your other devices made, and your Team’s mail "
+     "settings if nobody else can anymore. That stays so after the move.",
+     nullptr, ""},
     {"storage_home_offer_one_copy",
      "From then on this device alone holds it. If it breaks or gets lost, everything that’s only "
      "there is lost too.",
@@ -156,6 +197,9 @@ constexpr LineWords kWords[] = {
      nullptr, "D"},
     {"storage_home_row",
      "Move to this device",
+     nullptr, ""},
+    {"storage_copy_title",
+     "Full copies",
      nullptr, ""},
     {"storage_home_second_copy",
      "Keep a second copy: export it to a drive, or turn on full copies on another of your "
@@ -243,6 +287,17 @@ constexpr LineWords kWords[] = {
      nullptr, "N"},
     {"storage_move_done_by_phone",
      "{} does the moving. Keep URnetwork open there.",
+     nullptr, "N"},
+    {"storage_move_enclave_back",
+     "The move was taken back. Your storage is where it was.",
+     nullptr, ""},
+    {"storage_move_enclave_gone",
+     "{} was deleted before your storage was there. Your storage is where it was, and nothing is "
+     "lost.",
+     nullptr, "N"},
+    {"storage_move_enclave_unconfirmed",
+     "{} didn’t open your storage again after its restart. Your storage is where it was, and "
+     "nothing is lost.",
      nullptr, "N"},
     {"storage_move_freeing",
      "Freeing {0} on {1}",
@@ -378,6 +433,9 @@ constexpr LineWords kWords[] = {
     {"storage_move_paused",
      "Paused",
      nullptr, ""},
+    {"storage_move_place_lost",
+     "If {} is lost, the device that had your storage before can go on with it.",
+     nullptr, "N"},
     {"storage_move_readers",
      "By your network’s rules, these can read this device’s folders once they’re there: {}",
      nullptr, "S"},
@@ -419,6 +477,9 @@ constexpr LineWords kWords[] = {
      "This device is changing over, which takes about a minute. You can read everything. What "
      "you write now is saved here and sent afterwards.",
      nullptr, ""},
+    {"storage_move_then_servers",
+     "Once everything is on this device, it goes on to URnetwork by itself.",
+     nullptr, ""},
     {"storage_move_time_left",
      "About {} left",
      nullptr, "D"},
@@ -455,6 +516,10 @@ constexpr LineWords kWords[] = {
     {"storage_move_wait_credit",
      "Your credit doesn’t cover the storage yet. Add {}, and the move goes on.",
      nullptr, "U"},
+    {"storage_move_wait_enclave",
+     "{} restarts once, to show that your storage opens there again. After a few minutes, unlock "
+     "it.",
+     nullptr, "N"},
     {"storage_move_wait_first",
      "What’s on this device follows once your first device’s storage has moved.",
      nullptr, ""},
@@ -519,11 +584,10 @@ constexpr LineWords kWords[] = {
      "Some folders of {0} stay on {1}. No device that’s left can open or move them.",
      nullptr, "SN"},
     {"storage_stays_lost_unnamed",
-     "Some folders of other members stay with URnetwork. No device that’s left can open or "
-     "move them.",
+     "No person’s device can open or move some folders any more. They stay with URnetwork.",
      nullptr, ""},
     {"storage_stays_lost_unnamed_device",
-     "Some folders of other members stay on {}. No device that’s left can open or move them.",
+     "No person’s device can open or move some folders any more. They stay on {}.",
      nullptr, "N"},
     {"storage_stays_people",
      "What only its owner can move stays with URnetwork: passwords, mail, sessions and folders "
@@ -713,6 +777,8 @@ std::optional<Route> RouteOfAction(const std::string& actionId) {
   if (actionId == urnet::SidecarStorageActionOpenHome) return Route{"ST7", kMoveHome};
   if (actionId == urnet::SidecarStorageActionOpenTakeout) return Route{kTakeout};
   if (actionId == urnet::SidecarStorageActionOpenExport) return Route{"ST3", kExport};
+  if (actionId == urnet::SidecarStorageActionOpenDevices) return Route{"other_devices"};
+  if (actionId == urnet::SidecarStorageActionOpenCopies) return Route{kStorageCopies};
   return std::nullopt;
 }
 
@@ -733,6 +799,7 @@ bool IsKnownAction(const std::string& actionId) {
         urnet::SidecarStorageActionRefresh, urnet::SidecarStorageActionMobileData,
         urnet::SidecarStorageActionPauseSession, urnet::SidecarStorageActionRemoveDevice,
         urnet::SidecarStorageActionKeepDevice, urnet::SidecarStorageActionGoOnWithout,
+        urnet::SidecarStorageActionUnlockEnclave,
         urnet::SidecarStorageActionOpenPayment, urnet::SidecarStorageActionOpenSupport,
         urnet::SidecarStorageActionLeave}) {
     if (actionId == known) return true;

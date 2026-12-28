@@ -13,6 +13,7 @@
 #include <gtkmm.h>
 
 #include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
 #include "sidecar/bot/DiffLines.hpp"
 #include "sidecar/Screen.hpp"
 #include "sidecar/bot/BotParts.hpp"
@@ -48,6 +49,22 @@ class PickSheet : public LiveSheet {
  public:
   PickSheet(Gtk::Widget& over, const Glib::ustring& title, const std::vector<Option>& options,
             const std::string& chosen, std::function<void(const std::string& id)> picked);
+};
+
+// One of the person's own repositories, by its name, while its list is still read too.
+class RepositorySheet : public LiveSheet {
+ public:
+  struct Acts {
+    std::function<void(const std::string& key)> picked;
+    std::function<void()> retry;
+  };
+  RepositorySheet(Gtk::Widget& over, Acts acts);
+  void Show(const urnet::SidecarTemplateForm& form);
+
+ private:
+  const Acts acts_;
+  KeyedGroup rows_;
+  ReadBox read_{rows_, 3};
 };
 
 // A day of the calendar, "2026-12-31", in no zone.

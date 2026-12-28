@@ -76,6 +76,8 @@ class ShellFrame {
   class UpdateLine;
   class LimitLine;
   class MigrationLine;
+  class WarningLine;
+  class EnclaveLine;
 
   // One section's part of the content.
   struct Place {
@@ -105,6 +107,7 @@ class ShellFrame {
   void Back();
   void Show();
   void ShowState();
+  void ShowOfPage();
 
   Host& host_;
   Notices notices_{host_};
@@ -122,6 +125,8 @@ class ShellFrame {
   std::unique_ptr<UpdateLine> update_;
   std::unique_ptr<LimitLine> limit_;
   std::unique_ptr<MigrationLine> migration_;
+  std::unique_ptr<WarningLine> warning_;
+  std::unique_ptr<EnclaveLine> enclave_;
   UnlockAsk unlock_{host_};
   Gtk::Stack sections_;
   std::array<Place, kSections.size()> places_;
@@ -131,6 +136,8 @@ class ShellFrame {
   Gtk::Label appName_;
   Gtk::Stack appStack_;
   Route appPage_;        // the one in sight
+  std::string inSight_;  // the screen in sight, whichever it is
+  bool firstOfBurner_ = false;
   sigc::connection stateConnection_;
   sigc::connection textConnection_;
   sigc::connection dropping_;
