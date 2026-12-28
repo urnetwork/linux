@@ -192,6 +192,20 @@ UR_TEST(ARepositoryWithoutAPlanSaysWhyUnderItself) {
                        "context().open(to)"));
 }
 
+// The core knows one of the person's own repositories by its id alone: it is picked by its
+// name, and the id is on no page.
+UR_TEST(ATemplateTakesOneOfThePersonsOwnRepositoriesByItsName) {
+  const std::string page = wiring::ReadCode("sidecar/bot/programs/TemplatesScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(page, "c.setRepository(key);"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      page, "plan.repository_name.empty() ? plan.repository : plan.repository_name"));
+  const std::string sheet =
+      wiring::FunctionBody(wiring::ReadCode("sidecar/bot/programs/FormParts.cpp"),
+                           "void RepositorySheet::Show(");
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "row.SetTitle(Shown(repositories[index].name));"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "\"templates_repository_pick_none\""));
+}
+
 // The button leads to who may write to that one repository, and to the list where the
 // repository isn't known or isn't there.
 UR_TEST(StorageOpensAtTheRepositoryThatAPageNames) {
