@@ -5187,10 +5187,10 @@ msgctxt "attached_switch_queue"
 msgid "Queue instead"
 msgstr "Colocar na fila"
 
-#. A task sent from Bot to an attached session on a device. Title.
+#. A task sent from Bot to a connected harness on a device. Title.
 msgctxt "attached_title"
-msgid "Attached sessions"
-msgstr "Sessões conectadas"
+msgid "Connected harnesses"
+msgstr "Harnesses conectados"
 
 #. A task sent from Bot to an attached session on a device. Turn.
 msgctxt "attached_turn"
@@ -35719,11 +35719,6 @@ msgstr "Removendo o que foi restaurado"
 msgctxt "storage_restore_in_use_app"
 msgid "This device already holds storage, or another program has it open. Nothing was changed."
 msgstr "Este dispositivo já guarda um armazenamento, ou outro programa está com ele aberto. Nada foi alterado."
-
-#. The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage
-msgctxt "storage_restore_indexer_app"
-msgid "This export is from a store indexer. It can’t be restored onto this device."
-msgstr "Esta exportação é de um indexador de armazenamento. Ela não pode ser restaurada neste dispositivo."
 
 #. The page "Restore from an export", for a person whose only device is this one: refused, because this very device is one of those the export lists
 msgctxt "storage_restore_known_app"

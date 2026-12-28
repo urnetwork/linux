@@ -5206,10 +5206,10 @@ msgctxt "attached_switch_queue"
 msgid "Queue instead"
 msgstr "Поставить в очередь"
 
-#. A task sent from Bot to an attached session on a device. Title.
+#. A task sent from Bot to a connected harness on a device. Title.
 msgctxt "attached_title"
-msgid "Attached sessions"
-msgstr "Подключённые сеансы"
+msgid "Connected harnesses"
+msgstr "Подключённые оболочки"
 
 #. A task sent from Bot to an attached session on a device. Turn.
 msgctxt "attached_turn"
@@ -35017,6 +35017,16 @@ msgctxt "site_bot_page_words_plans"
 msgid "Your own plans"
 msgstr "Ваши собственные тарифы"
 
+#. ur.io/bot, Where your words go, Your own plans. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.
+msgctxt "site_bot_page_words_plans_what"
+msgid "Runs on your own ChatGPT or Grok plan. You connect it yourself, after a disclosure that names the setting to keep your work out of training. TEE only stops it."
+msgstr "Работает по вашему собственному тарифу ChatGPT или Grok. Вы подключаете его сами, после уведомления, где названа настройка, которая исключает вашу работу из обучения. «Только TEE» это блокирует."
+
+#. ur.io/bot, Where your words go, Your own plans. Companies that may read the work. Keep company and product names and the ur install command unchanged.
+msgctxt "site_bot_page_words_plans_who"
+msgid "The plan's company: OpenAI or xAI"
+msgstr "Компания тарифа: OpenAI или xAI"
+
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a web search.
 msgctxt "site_bot_page_words_search"
 msgid "Web search"
@@ -39364,16 +39374,6 @@ msgstr "В этом браузере уже есть хранилище, или 
 msgctxt "storage_restore_in_use_app"
 msgid "This device already holds storage, or another program has it open. Nothing was changed."
 msgstr "На этом устройстве уже есть хранилище, или его открыла другая программа. Ничего не изменено."
-
-#. ur.io/app, on the free plan, "Restore from an export": the export is of storage that a store indexer held
-msgctxt "storage_restore_indexer"
-msgid "This export is from a store indexer. It can’t be restored into a browser."
-msgstr "Этот экспорт сделан с индексатора хранилища. Его нельзя восстановить в браузере."
-
-#. The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage
-msgctxt "storage_restore_indexer_app"
-msgid "This export is from a store indexer. It can’t be restored onto this device."
-msgstr "Этот экспорт сделан с индексатора хранилища. Его нельзя восстановить на этом устройстве."
 
 #. ur.io/app, on the free plan, "Restore from an export": this browser itself is among the devices of the export
 msgctxt "storage_restore_known"
