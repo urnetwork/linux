@@ -2919,6 +2919,11 @@ msgctxt "approval_field_raised"
 msgid "Requested"
 msgstr "Solicitado"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. An agent sends URnetwork’s support a private review of URnetwork. Before a number from 1 to 5, 5 the best.
+msgctxt "approval_field_rating"
+msgid "Rating (1–5)"
+msgstr "Puntuación (1–5)"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the device, address or name that others would be able to reach.
 msgctxt "approval_field_reaches"
 msgid "Can reach"
@@ -3074,6 +3079,11 @@ msgctxt "approval_field_setting"
 msgid "Setting"
 msgstr "Ajuste"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. import = skills for agents, taken from a repository on the internet into an enclave. Before a number: the most minutes that its setup may take.
+msgctxt "approval_field_setup_minutes"
+msgid "Setup time limit in minutes"
+msgstr "Límite de tiempo de la instalación en minutos"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before sites an import reaches only while it is being set up.
 msgctxt "approval_field_setup_sites"
 msgid "Sites it needs for setup"
@@ -3098,6 +3108,11 @@ msgstr "Tamaño de la máquina"
 msgctxt "approval_field_socket_name"
 msgid "Answers as"
 msgstr "Responde como"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. A teammate asks to use a session of the person’s, and this is before an amount of money: the most that the teammate’s tasks may cost.
+msgctxt "approval_field_spend_limit"
+msgid "Spending limit"
+msgstr "Límite de gasto"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to give a program on a port of the person’s computer a public web address. “Yes” follows. The line is there only where people outside the network may open the address.
 msgctxt "approval_field_strangers"
@@ -3268,6 +3283,11 @@ msgstr "Por qué pregunta"
 msgctxt "approval_field_widens"
 msgid "New in this approval"
 msgstr "Novedades de esta aprobación"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. URnetwork’s support said that a problem is fixed, and an agent answers whether the fix works. Before Yes or No.
+msgctxt "approval_field_worked"
+msgid "The fix works"
+msgstr "La solución funciona"
 
 #. The same button as approval_file_open once the person has seen that file whole: it shows the file again.
 msgctxt "approval_file_again"
@@ -3779,6 +3799,21 @@ msgctxt "approval_note_does_delete_ref"
 msgid "This push deletes a branch or a tag on the git host."
 msgstr "Este push elimina una rama o una etiqueta en el servidor de Git."
 
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The devices that the network’s own rules allow can reach a port of a computer, or a range of addresses behind it. The computer, the port and the addresses each stand on a line.
+msgctxt "approval_note_does_expose"
+msgid "The devices your network’s policy allows can reach what is named here, through the device named here."
+msgstr "Los dispositivos que permite la política de tu red pueden llegar a lo que se indica aquí, a través del dispositivo que se indica aquí."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The devices that the network’s own rules allow can reach the whole internet through one computer, which stands on a line.
+msgctxt "approval_note_does_expose_internet"
+msgid "The devices your network’s policy allows can reach the internet through the device named here."
+msgstr "Los dispositivos que permite la política de tu red pueden salir a internet a través del dispositivo que se indica aquí."
+
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A warning beside the sentence before it: an older computer asked and didn’t say on which machine the port is, which can be itself or any other it can connect to.
+msgctxt "approval_note_does_expose_unnamed"
+msgid "The request doesn’t say which machine this port is on. It can be any machine that the device named here reaches."
+msgstr "La solicitud no dice en qué equipo está este puerto. Puede ser cualquiera al que llegue el dispositivo que se indica aquí."
+
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.
 msgctxt "approval_note_does_finish_work"
 msgid "Approving merges and pushes this work as the plan here says."
@@ -4214,6 +4249,11 @@ msgctxt "approval_note_support_files"
 msgid "The files in this message can’t be shown here."
 msgstr "Los archivos de este mensaje no se pueden mostrar aquí."
 
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message with an image to URnetwork’s support. A picture’s file can hold text that nobody sees in the picture, such as a comment or where it was taken. It goes along, and this page doesn’t show it.
+msgctxt "approval_note_support_image"
+msgid "An image in this message can hold more than you see, such as a comment. That is sent too, and isn’t shown here."
+msgstr "Una imagen de este mensaje puede contener más de lo que se ve, como un comentario. Eso también se envía y no se muestra aquí."
+
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. The disclosure is the notice on the Support page, which names the companies that handle support for URnetwork.
 msgctxt "approval_note_support_readers"
 msgid "URnetwork’s support, and the companies its disclosure names, will read this message."
@@ -4419,6 +4459,11 @@ msgctxt "approval_word_feature"
 msgid "Idea"
 msgstr "Idea"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: the answer whether support’s fix of a problem works.
+msgctxt "approval_word_fix_check"
+msgid "Check of a fix"
+msgstr "Comprobación de una solución"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
 msgctxt "approval_word_friday"
 msgid "Friday"
@@ -4509,6 +4554,11 @@ msgctxt "approval_word_may_connect"
 msgid "Connect to it"
 msgstr "Conectarse"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows, in a teammate’s request for a session of the person’s: the teammate gives the session tasks and stops them. A session is one conversation of an AI agent on a device, no sign-in.
+msgctxt "approval_word_may_prompt_agent"
+msgid "Give the session tasks and stop them"
+msgstr "Dar tareas a la sesión y detenerlas"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: the device puts its site or app at a web address.
 msgctxt "approval_word_may_publish"
 msgid "Publish at this address"
@@ -4523,6 +4573,11 @@ msgstr "Llevar tráfico a estas direcciones"
 msgctxt "approval_word_may_run_agents"
 msgid "Start and answer agents there"
 msgstr "Iniciar agentes allí y responderles"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows, in a teammate’s request for a session of the person’s: the teammate sees whether the session works or waits, and nothing more. A session is one conversation of an AI agent on a device, no sign-in.
+msgctxt "approval_word_may_see_agent"
+msgid "See whether the session works or waits"
+msgstr "Ver si la sesión está trabajando o esperando"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes.
 msgctxt "approval_word_merge_push"
@@ -4743,6 +4798,11 @@ msgstr "Nueva allí"
 msgctxt "approval_word_ref_replaces"
 msgid "Commits there are replaced"
 msgstr "Se reemplazan commits que hay allí"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: an agent’s private review of URnetwork, with a rating.
+msgctxt "approval_word_review"
+msgid "Review"
+msgstr "Reseña"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for.
 msgctxt "approval_word_runs_agents"
@@ -37073,6 +37133,11 @@ msgctxt "team_ask_waits"
 msgid "Waiting for somebody to let this device in"
 msgstr "Esperando a que alguien deje entrar a este dispositivo"
 
+#. Team, the audit log. What an event was, as the title of its row: the access of a person or a device was ended for now, and can be given back.
+msgctxt "team_audit_access_suspended"
+msgid "Access suspended"
+msgstr "Acceso suspendido"
+
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_api_key_created"
 msgid "API key created"
@@ -37138,6 +37203,11 @@ msgctxt "team_audit_charges_on"
 msgid "Paying for data on other sites turned on"
 msgstr "Se activó el pago de datos en otros sitios"
 
+#. Team, the audit log. What an event was, as the title of its row: somebody opened the page where the team’s plan is paid. Whether they paid is not said.
+msgctxt "team_audit_checkout_opened"
+msgid "Payment page for the plan opened"
+msgstr "Página de pago del plan abierta"
+
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_device_access_ended"
 msgid "Device’s access ended"
@@ -37183,6 +37253,11 @@ msgctxt "team_audit_group_changed"
 msgid "Directory group changed"
 msgstr "Grupo del directorio cambiado"
 
+#. Team, the audit log. What an event was, as the title of its row: the cloud computer that keeps the team’s search index was started again.
+msgctxt "team_audit_indexer_restarted"
+msgid "Indexer restarted"
+msgstr "Indexador reiniciado"
+
 #. Team, the audit log. What an event was, as the title of its row: an open invite was taken back, so its link lets nobody in any more.
 msgctxt "team_audit_invite_revoked"
 msgid "Invite taken back"
@@ -37222,6 +37297,36 @@ msgstr "Los registros de correo necesitan un arreglo"
 msgctxt "team_audit_mail_records_fixed"
 msgid "Mail records fixed"
 msgstr "Registros de correo arreglados"
+
+#. Team, the audit log. What an event was, as the title of its row: a person at URnetwork decides who gets a name, and a member said something for the network: its answer, or that it needs more days for it.
+msgctxt "team_audit_name_case_answered"
+msgid "Replied in a case about a name"
+msgstr "Respuesta en un caso sobre un nombre"
+
+#. Team, the audit log. What an event was, as the title of its row: a person at URnetwork decided who gets a name, and a member appealed for the network, so another person looks at it again.
+msgctxt "team_audit_name_case_appealed"
+msgid "Appealed a decision about a name"
+msgstr "Apelación de una decisión sobre un nombre"
+
+#. Team, the audit log. What an event was, as the title of its row: another network claimed the name of this one, and a member of this one objected.
+msgctxt "team_audit_name_claim_objected"
+msgid "Objected to a claim on the network’s name"
+msgstr "Objeción a una reclamación del nombre de la red"
+
+#. Team, the audit log. What an event was, as the title of its row: the network took back its own claim on a name.
+msgctxt "team_audit_name_claim_withdrawn"
+msgid "Claim on a name taken back"
+msgstr "Reclamación de un nombre retirada"
+
+#. Team, the audit log. What an event was, as the title of its row: a member claimed a name for the network. A claim is a wish for a name that may be somebody else’s: whether the network gets it shows later.
+msgctxt "team_audit_name_claimed"
+msgid "Network name claimed"
+msgstr "Nombre de red reclamado"
+
+#. Team, the audit log. What an event was, as the title of its row: the network’s name is another one now, because a claim on a name went through or a person at URnetwork decided it. The network got the name it claimed, or lost its own to somebody else and has another in its place.
+msgctxt "team_audit_name_moved"
+msgid "Network name changed by a claim or decision"
+msgstr "Nombre de la red cambiado por una reclamación o una decisión"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_network_alias_changed"
@@ -37268,6 +37373,11 @@ msgctxt "team_audit_person_asked"
 msgid "Person requested"
 msgstr "Persona solicitada"
 
+#. Team, the audit log. What an event was, as the title of its row: a person had to sign in through the identity provider before a deadline to keep their access. The deadline is gone, so it ends their access no more.
+msgctxt "team_audit_person_deadline_cleared"
+msgid "Person’s sign-in deadline removed"
+msgstr "Plazo de inicio de sesión de una persona eliminado"
+
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_person_invited"
 msgid "Person invited"
@@ -37307,6 +37417,11 @@ msgstr "Solicitud de persona retirada"
 msgctxt "team_audit_preapproval_added"
 msgid "Pre-approval added"
 msgstr "Aprobación previa añadida"
+
+#. Team, the audit log. What an event was, as the title of its row: a key or a program that could let devices in by itself can’t any more.
+msgctxt "team_audit_preapproval_removed"
+msgid "Pre-approval removed"
+msgstr "Aprobación previa eliminada"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_project_not_restored"
@@ -37377,6 +37492,16 @@ msgstr "Resultado"
 msgctxt "team_audit_roles_changed"
 msgid "Roles changed"
 msgstr "Roles cambiados"
+
+#. Team, the audit log. What an event was, as the title of its row: the team’s plan has more seats. A seat is a place for one more person in the team.
+msgctxt "team_audit_seats_added"
+msgid "Seats added"
+msgstr "Plazas agregadas"
+
+#. Team, the audit log. What an event was, as the title of its row: the team’s plan has fewer seats from its next period on. A seat is a place for one person in the team.
+msgctxt "team_audit_seats_removed"
+msgid "Seats removed"
+msgstr "Plazas quitadas"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_sign_in_not_required"
