@@ -88,8 +88,8 @@ UR_TEST(SidecarApprovalWords_ARequestThatNobodyWaitsForSaysSo) {
 UR_TEST(SidecarApprovalWords_WhichBrowsersASignInSignsOut) {
   const std::string words = wiring::FunctionBody(
       wiring::ReadCode(kTable),
-      "std::string SignsOutWords(const std::string& id, const std::string& device, const "
-      "std::string& day, int64_t count, int64_t days)");
+      // the definition wraps after its second argument
+      "std::string SignsOutWords(const std::string& id,");
   for (const char* id : {"signs_out_browser", "signs_out_browsers", "signs_out_their_browser",
                          "signs_out_their_browsers"})
     UR_EXPECT_TRUE(wiring::Contains(words, "id == \"" + std::string(id) + "\""));

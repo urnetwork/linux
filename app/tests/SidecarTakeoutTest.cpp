@@ -56,10 +56,15 @@ UR_TEST(SidecarTakeout_TheFoldersErrorEndsWithTheNextAct) {
 
 // Where the app says that a plan isn't paid, the way to one's own things stands beside it.
 UR_TEST(SidecarTakeout_AnUnpaidPlanLeadsToIt) {
+  // a plan's end and a move draw the sdk's buttons, and its takeout button opens the page
   const std::string move = wiring::ReadCode("sidecar/storage/StorageMoveScreen.cpp");
-  UR_EXPECT_TRUE(wiring::Contains(move, "open(Route{kTakeout})"));
-  UR_EXPECT_TRUE(wiring::Before(move, "takeOut_->set_visible(move &&",
-                                "SidecarStorageMoveWaitsForPayment);"));
+  UR_EXPECT_TRUE(wiring::Contains(move, "RouteOfAction(id)"));
+  UR_EXPECT_TRUE(wiring::Before(wiring::ReadCode("sidecar/storage/StorageLines.cpp"),
+                                "SidecarStorageActionOpenTakeout", "Route{kTakeout}"));
+  // and Storage has its row on every plan, under no condition
+  const std::string storage = wiring::ReadCode("sidecar/storage/StorageScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(storage, "\n    keys.push_back(\"takeout\");"));
+  UR_EXPECT_TRUE(wiring::Contains(storage, "context().open(Route{kTakeout})"));
 }
 
 UR_TEST(SidecarTakeout_LoginsAreOffEachTimeThePageOpens) {

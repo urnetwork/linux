@@ -494,11 +494,22 @@ UR_TEST(OnlyTheKitCopiesAndSaysSo) {
     std::ifstream in(entry.path(), std::ios::binary);
     const std::string source{std::istreambuf_iterator<char>(in), {}};
     ++read;
+    // Find a login takes what it put off the clipboard again, which the kit's copy doesn't do:
+    // it puts its own, marked as a secret is, and says so in its own window
+    if (name == "QuickLogin.cpp") {
+      UR_EXPECT_TRUE(source.find("x-kde-passwordManagerHint") != std::string::npos);
+      UR_EXPECT_TRUE(source.find("signal_shutdown().connect([this] { Clear(); }") !=
+                     std::string::npos);
+      continue;
+    }
+    // a key form and the editors of a document and a grid read it, for a paste
+    const bool pastes =
+        name == "KeyForm.cpp" || name == "GridPart.cpp" || name == "PagePart.cpp";
     const std::vector<const char*> owns =
-        name == "KeyForm.cpp"
-            ? std::vector<const char*>{"clipboard->set_text", "set_content", "\"copied\", \"Copied!\""}
-            : std::vector<const char*>{"get_clipboard", "gdk_clipboard",
-                                       "\"copied\", \"Copied!\""};
+        pastes ? std::vector<const char*>{"clipboard->set_text", "set_content",
+                                          "\"copied\", \"Copied!\""}
+               : std::vector<const char*>{"get_clipboard", "gdk_clipboard",
+                                          "\"copied\", \"Copied!\""};
     for (const char* own : owns) {
       if (source.find(own) != std::string::npos) UR_FAIL(name + " has " + own + " of its own");
     }

@@ -83,9 +83,14 @@ UR_TEST(SidecarTeamOwnRole_TheGroupThatItFollowsIsNamed) {
 }
 
 UR_TEST(SidecarTeamOwnRole_ItsPagesWaitForTheAccountsSignIn) {
-  // as the pages that they open from do
-  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/account/Account.hpp"),
-                                  "kTeamRoles, kTeamRoleEdit, kTeamRoleRights, kTeamGroup, kTeamRules,"));
+  // the sdk says which pages ask (SidecarPageAsksAccountSignIn), by these ids
+  const std::string account = wiring::ReadCode("sidecar/account/Account.hpp");
+  for (const char* id : {"kTeamRoles = \"TM5\"", "kTeamRoleEdit = \"team_role_edit\"",
+                         "kTeamRoleRights = \"team_role_rights\"", "kTeamGroup = \"team_group\"",
+                         "kTeamRules = \"TM7\""})
+    UR_EXPECT_TRUE(wiring::Contains(account, id));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/Screen.cpp"),
+                                  "urnet::sidecarPageAsksAccountSignIn(route().screen)"));
 }
 
 UR_TEST(SidecarTeamOwnRole_TheDraftIsReviewedOnEveryPageThatChangesIt) {

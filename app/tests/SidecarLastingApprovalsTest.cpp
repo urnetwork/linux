@@ -22,7 +22,7 @@ UR_TEST(SidecarLastingApprovals_OnlyTheQuestionTakesBack) {
 
 UR_TEST(SidecarLastingApprovals_AnUnknownOutcomeIsNotDone) {
   const std::string page = wiring::ReadCode(kPage);
-  const size_t words = page.find("std::string OutcomeWords(");
+  const size_t words = page.find("std::string LastingOutcome(");
   UR_EXPECT_TRUE(words != std::string::npos);
   // what is left at the end is that it still stands
   const size_t end = page.find("\n}\n", words);
@@ -55,7 +55,7 @@ UR_TEST(SidecarLastingApprovals_EachNewerKindSaysWhatIsLost) {
 // It stands until one more yes, which waits under Approvals.
 UR_TEST(SidecarLastingApprovals_OneThatStillAsksIsNotSaidToHaveEnded) {
   const std::string words =
-      wiring::FunctionBody(wiring::ReadCode(kPage), "std::string OutcomeWords(");
+      wiring::FunctionBody(wiring::ReadCode(kPage), "std::string LastingOutcome(");
   UR_EXPECT_TRUE(
       wiring::Before(words, "SidecarStandingOutcomeAsks", "\"approvals_lasting_asks\""));
 }

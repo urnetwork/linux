@@ -4,6 +4,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include <string>
 
+#include <cctype>
+
 #include "TestHarness.hpp"
 #include "WiringSource.hpp"
 
@@ -70,7 +72,11 @@ UR_TEST(SidecarStorageStates_APlansEndIsSaidOnBothPages) {
   for (const char* file :
        {"sidecar/bot/compute/ComputeScreen.cpp", "sidecar/storage/StorageScreen.cpp"}) {
     const std::string page = wiring::ReadCode(file);
-    UR_EXPECT_FALSE(wiring::Contains(page, "ur storage"));
+    // the command `ur storage ...`, not the end of "your storage"
+    for (size_t at = page.find("ur storage"); at != std::string::npos;
+         at = page.find("ur storage", at + 1)) {
+      UR_EXPECT_TRUE(at > 0 && std::isalpha(static_cast<unsigned char>(page[at - 1])) != 0);
+    }
     UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "planEnd_.Show("));
   }
   const std::string card = wiring::FunctionBody(
