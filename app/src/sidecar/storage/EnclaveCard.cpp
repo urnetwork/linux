@@ -8,6 +8,7 @@
 #include "sidecar/bot/BotLink.hpp"
 #include "sidecar/bot/compute/CloudWords.hpp"
 #include "sidecar/storage/EnclaveRules.hpp"
+#include "sidecar/storage/StorageWords.hpp"
 
 namespace urnw::sidecar::storage {
 namespace {
@@ -26,6 +27,8 @@ std::string TextOf(const EnclaveSentence& sentence, const Snapshot& enclave) {
 
 std::string ErrorText(const Snapshot& enclave) {
   if (enclave.error_id.empty()) return {};
+  if (enclave.error_id == urnet::SidecarStorageEnclaveErrorOtherHolder)
+    return enclave.other_holder ? std::string() : OtherHolderKeptText();
   const Words words = EnclaveErrorWords(enclave.error_id);
   return words.key ? std::string(T_(words.key, words.english))
                    : bot::CloudErrorWords(enclave.error_id, enclave.cloud_id);
@@ -62,6 +65,13 @@ void EnclaveCard::AddButton(const Action& action, bool busy) {
 }
 
 void EnclaveCard::Show(const Snapshot* snapshot, const std::optional<Route>& move) {
+  otherHolder_.Show(
+      *this,
+      snapshot ? snapshot->other_holder : std::optional<urnet::SidecarStorageOtherHolder>(),
+      [this] { acts_.act([](const Controller& c) { c.cancelHolderLost(); }); },
+      [this](const std::string& key) {
+        acts_.act([key](const Controller& c) { c.confirmHolderLost(key); });
+      });
   const std::string text = snapshot ? EnclaveText(*snapshot) : std::string();
   set_visible(!text.empty());
   if (text.empty()) {

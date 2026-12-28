@@ -728,7 +728,8 @@ Row::Row(const Glib::ustring& title) {
 void Row::Read() {
   Glib::ustring reading = title_.get_text();
   for (const Glib::ustring& part :
-       {pill_ ? pill_->get_text() : Glib::ustring(), note_.get_text(), endReading_}) {
+       {pill_ ? pill_->get_text() : Glib::ustring(), note_.get_text(), cautionWords_,
+        endReading_}) {
     if (!part.empty()) reading += ". " + part;
   }
   shipped::SetAccessibleLabel(*this, reading);
@@ -761,6 +762,15 @@ void Row::SetExact(const Glib::ustring& text) {
 void Row::SetNote(const Glib::ustring& note) {
   line_.remove_css_class("off");
   shipped::SetTextOrCollapse(note_, note);
+  Read();
+}
+
+void Row::SetCaution(const Glib::ustring& words) {
+  if (words == cautionWords_) return;
+  cautionWords_ = words;
+  if (caution_) words_.remove(*caution_);
+  caution_ = words.empty() ? nullptr : MakeStatus(Dot::Caution, words);
+  if (caution_) words_.append(*caution_);
   Read();
 }
 

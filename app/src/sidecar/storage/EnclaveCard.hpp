@@ -9,6 +9,7 @@
 #include <optional>
 #include <string>
 
+#include "sidecar/storage/OtherHolderAsk.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "urnetwork_sdk.hpp"
@@ -39,6 +40,7 @@ class EnclaveCard : public Group {
   void AddButton(const Action& action, bool busy = false);
 
   const Acts acts_;
+  OtherHolderAsk otherHolder_;
   Gtk::Box content_{Gtk::Orientation::VERTICAL, 8};
   Gtk::Box lines_{Gtk::Orientation::VERTICAL, 8};
   WrapBox buttons_;

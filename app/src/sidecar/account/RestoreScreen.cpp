@@ -24,6 +24,8 @@
 #include "sidecar/StayAwake.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/storage/OtherHolderAsk.hpp"
+#include "sidecar/storage/StorageWords.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::account {
@@ -57,6 +59,7 @@ std::string ErrorText(const std::string& error) {
   if (error == urnet::SidecarStorageRestoreErrorIndexer)
     return T_("storage_restore_indexer_app",
               "This export is of storage on an enclave. It can’t be restored onto this device.");
+  if (error == urnet::SidecarStorageRestoreErrorOtherHolder) return storage::OtherHolderKeptText();
   if (error == urnet::SidecarStorageRestoreErrorElsewhere)
     return T_("storage_restore_elsewhere_app",
               "Another device has your storage online, with everything newer than this export. "
@@ -195,6 +198,13 @@ class RestoreScreen : public ControllerScreen<Controller, Snapshot> {
     drawn_ = true;
     awake_.Set(*this, now_ && now_->can_cancel, WorkText());
     LeaveOnceIn();
+    otherHolder_.Show(
+        *this,
+        now_ ? now_->other_holder : std::optional<urnet::SidecarStorageOtherHolder>(),
+        [this] { Act([](const Controller& c) { c.cancelHolderLost(); }); },
+        [this](const std::string& key) {
+          Act([key](const Controller& c) { c.confirmHolderLost(key); });
+        });
   }
 
  private:
@@ -398,7 +408,8 @@ class RestoreScreen : public ControllerScreen<Controller, Snapshot> {
     std::string error;
     // an export that can't be restored says so in its own place
     const bool refused = TakesExport() && now_->export_ && !asks_;
-    if (rests_ && !refused) {
+    // while the question is open, it says it
+    if (rests_ && !refused && !now_->other_holder) {
       if (asks_ && wordsWrong_)
         error = T_("storage_restore_words_wrong",
                    "These aren’t 12 valid words. Check them and try again.");
@@ -551,6 +562,7 @@ class RestoreScreen : public ControllerScreen<Controller, Snapshot> {
   bool wordsWrong_ = false;  // what was typed is no recovery code
   bool clearing_ = false;
   StayAwake awake_;
+  storage::OtherHolderAsk otherHolder_;
   bool unread_ = false;  // the folder that was chosen last has no path
   InSight inSight_{*this, [this](bool in) {
                      if (in) LeaveOnceIn();

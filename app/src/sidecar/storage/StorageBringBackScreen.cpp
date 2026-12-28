@@ -105,6 +105,9 @@ class BringBackScreen : public ControllerScreen<Controller, Snapshot> {
     words_.append(*entry_);
     column().AddBlock(words_);
 
+    leftOut_.add_css_class("ur-sc-row");
+    leftOut_.append(*MakeStatus(Dot::Caution, LeftOutText()));
+    column().AddBlock(leftOut_);
     column().AddCard(all_);
     column().AddCard(parts_);
     unknown_ = column().AddNote({});
@@ -153,6 +156,7 @@ class BringBackScreen : public ControllerScreen<Controller, Snapshot> {
     DrawWork();
     words_.set_visible(At(urnet::SidecarStorageBringBackWords));
     entry_->set_sensitive(now_.act_id.empty());
+    leftOut_.set_visible(0 < now_.left_out_count);
     DrawParts();
     DrawError();
     giveUp_->set_visible(now_.can_give_up);
@@ -403,6 +407,7 @@ class BringBackScreen : public ControllerScreen<Controller, Snapshot> {
   Group work_;
   Progress progress_;
   Gtk::Box words_{Gtk::Orientation::VERTICAL, 4};
+  Gtk::Box leftOut_{Gtk::Orientation::VERTICAL, 0};
   Gtk::PasswordEntry* entry_ = nullptr;
   KeyedGroup all_;
   KeyedGroup parts_;

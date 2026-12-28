@@ -229,7 +229,9 @@ struct Question {
   bool danger = false;
   Glib::ustring stay = {};  // what leaves it as it is, "" for Cancel
 };
-void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> confirmed);
+// Returns the dialog; `stayed` hears the other answer, which Escape takes too.
+GtkWidget* Confirm(Gtk::Widget& over, const Question& question, std::function<void()> confirmed,
+                   std::function<void()> stayed = {});
 
 // To the clipboard, and says so once it is there; false where the clipboard refused
 // it. A secret is marked, so clipboard histories that know the mark leave it out.

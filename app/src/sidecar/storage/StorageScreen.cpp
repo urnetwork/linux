@@ -263,6 +263,9 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     exportProgress_.set_margin_top(8);
     exportProgress_.set_margin_bottom(4);
     exportCard_.AddBlock(exportProgress_);
+    exportLeftOut_.add_css_class("ur-sc-row");
+    exportLeftOut_.append(*MakeStatus(Dot::Caution, LeftOutText()));
+    exportCard_.AddBlock(exportLeftOut_);
     inner().AddCard(exportCard_);
     inner().AddCard(exportStopped_);
     exportOpen_ =
@@ -444,6 +447,10 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
                   row.OnPress([this] { context().open(Route{"CL10"}); });
                 });
     std::vector<std::string> about = storage.where ? About(storage) : std::vector<std::string>{};
+    // said also where nothing else of the storage is left to say
+    if (const std::string apart = ApartText(storage.apart_id, storage.apart_names, storage.apart_more_count);
+        !apart.empty())
+      about.insert(about.begin(), apart);
     if (about != aboutShown_) {
       aboutShown_ = about;
       while (auto* child = about_.get_first_child()) about_.remove(*child);
@@ -769,6 +776,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     const bool running = state == urnet::SidecarStorageExportRunning;
     const bool failed = state == urnet::SidecarStorageExportFailed;
     const bool done = state == urnet::SidecarStorageExportDone;
+    exportLeftOut_.set_visible(done && 0 < shown_->export_->left_out_count);
     if (running || done) {
       const std::string size = SizeInSentence(shown_->export_->byte_count);
       exportCard_.set_visible(true);
@@ -876,6 +884,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* exportWaits_ = nullptr;
   Group exportCard_;
   Progress exportProgress_;
+  Gtk::Box exportLeftOut_{Gtk::Orientation::VERTICAL, 0};
   MessageCard exportStopped_;
   Gtk::Label* exportOpen_ = nullptr;
 };
@@ -1056,6 +1065,14 @@ void AddPreviews(Areas& areas) {
   apart.can_bring_back = apart.can_keep_copies = true;
   apart.conflict_count = 3;
   add("storage-apart", MakesSample<StorageScreen>(apart));
+  Snapshot signedOut = island;
+  signedOut.apart_id = urnet::SidecarStorageApartSignedOut;
+  add("storage-apart-signed-out", MakesSample<StorageScreen>(signedOut));
+  Snapshot someLeft = island;
+  someLeft.apart_id = urnet::SidecarStorageApartSomeLeft;
+  someLeft.apart_names = std::vector<std::string>{"notes", "projects/a-website"};
+  someLeft.apart_more_count = 2;
+  add("storage-apart-some-left", MakesSample<StorageScreen>(someLeft));
   apart.not_open_id = urnet::SidecarStorageNotOpenHeld;
   add("storage-not-open", MakesSample<StorageScreen>(apart));
 

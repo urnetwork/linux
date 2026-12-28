@@ -685,7 +685,12 @@ void LiveSheet::SetHeld(bool held) {
   set_deletable(!held);
 }
 
-void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> confirmed) {
+GtkWidget* Confirm(Gtk::Widget& over, const Question& question, std::function<void()> confirmed,
+                   std::function<void()> stayed) {
+  struct Answers {
+    std::function<void()> confirmed;
+    std::function<void()> stayed;
+  };
   auto* window = dynamic_cast<Gtk::Window*>(over.get_root());
   // the app's AdwMessageDialog idiom, its deprecation warnings silenced here only
   G_GNUC_BEGIN_IGNORE_DEPRECATIONS
@@ -705,16 +710,18 @@ void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> 
   g_signal_connect_data(
       dialog, "response",
       G_CALLBACK(+[](GtkWidget*, const char* response, gpointer data) {
-        const auto& run = *static_cast<std::function<void()>*>(data);
-        if (g_strcmp0(response, "act") == 0 && run) run();
+        const auto& answers = *static_cast<Answers*>(data);
+        const auto& run = g_strcmp0(response, "act") == 0 ? answers.confirmed : answers.stayed;
+        if (run) run();
       }),
-      new std::function<void()>(std::move(confirmed)),
-      +[](gpointer data, GClosure*) { delete static_cast<std::function<void()>*>(data); },
+      new Answers{std::move(confirmed), std::move(stayed)},
+      +[](gpointer data, GClosure*) { delete static_cast<Answers*>(data); },
       GConnectFlags{});
   // its page may go while it asks: what it would do goes with it
   g_signal_connect_object(over.gobj(), "destroy", G_CALLBACK(gtk_window_destroy), dialog,
                           G_CONNECT_SWAPPED);
   gtk_window_present(GTK_WINDOW(dialog));
+  return dialog;
 }
 
 bool CopyText(Gtk::Widget& from, const Glib::ustring& text, bool secret) {

@@ -33,7 +33,11 @@ UR_TEST(SidecarStorageStates_EachReasonThatItIsNotOpenHasItsWords) {
 // sentence that it can't.
 UR_TEST(SidecarStorageStates_AStoreOfItsOwnHasItsRow) {
   const std::string page = Page();
-  UR_EXPECT_FALSE(wiring::Contains(page, "apart_id"));
+  const std::string words = wiring::ReadCode("sidecar/storage/StorageBrought.hpp");
+  for (const char* cant : {"storage_apart_keeps_own", "storage_apart_outside"}) {
+    UR_EXPECT_FALSE(wiring::Contains(page, cant));
+    UR_EXPECT_FALSE(wiring::Contains(words, cant));
+  }
   UR_EXPECT_TRUE(wiring::Contains(
       page, "if (!storage.join_state_id.empty()) keys.insert(keys.begin(), \"join\");"));
   UR_EXPECT_TRUE(wiring::Contains(page, "context().open(Route{kStorageJoin});"));
