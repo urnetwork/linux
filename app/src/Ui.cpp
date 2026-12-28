@@ -101,7 +101,7 @@ button.ur-copy-text:hover { background-color: alpha($line, .04); }
 /* the "N new" chip of the contract details and the DNS sheet's recent lookups:
    accent capsule with dark text */
 button.ur-newchip { background-color: $accentFill; color: $onFill; border-radius: 999px;
-  padding: 6px 12px; min-height: 0; }
+  padding: 6px 12px; min-height: 20px; }
 button.ur-newchip:hover { background-color: $accentFillHover; }
 button.ur-newchip:active { background-color: $accentFillActive; }
 /* a dialog's primary action: the action blue with dark ink (#101010 on the

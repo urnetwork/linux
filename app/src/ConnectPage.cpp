@@ -95,13 +95,13 @@ button.ur-pane-action.ur-text-action {
 /* the inspector's quick actions: the outlined pane button made compact, and
    filled action blue (the switches' on color) while their rule is in force */
 button.ur-pane-secondary.ur-quick-action {
-  min-height: 26px; margin: 0; padding: 0 10px; font-size: 12px;
+  min-height: 32px; margin: 0; padding: 0 10px; font-size: 12px;
 }
 button.ur-pane-secondary.ur-quick-action.ur-quick-on {
   background-color: $blue; border-color: $blue; color: $onFill;
 }
 /* the inspector's Reason value when a rule decided it: a link to the rules */
-button.ur-reason-link { min-height: 0; padding: 0 2px; font-weight: normal; }
+button.ur-reason-link { min-height: 32px; padding: 0 2px; font-weight: normal; }
 /* the Advanced row (design1207 Drawer.dc.html): the title over its chips,
    each a small pill in the info blue on the chip fill */
 button.ur-pane-row.ur-advanced-row { min-height: 43px; padding-top: 8px; padding-bottom: 8px; }
@@ -115,7 +115,7 @@ flowbox.ur-advanced-chips, flowbox.ur-advanced-chips > flowboxchild { padding: 0
    while a tap acts */
 stack.ur-optimize { margin: 0 -8px; }
 button.ur-optimize-line, button.ur-optimize-line:hover, button.ur-optimize-line:active {
-  background: none; border: none; box-shadow: none; min-height: 28px; padding: 0 8px;
+  background: none; border: none; box-shadow: none; min-height: 32px; padding: 0 8px;
   border-radius: 6px; font-family: "PP Neue Montreal"; font-size: 12px; font-weight: normal;
   color: $textMuted;
 }

@@ -173,7 +173,7 @@ textview.ur-input-multi > text { background: none; color: $textInput; }
 /* the quiet text affordance (Change Network API): a real button rendering
    as muted 12px text — focusable, unlike a bare label */
 button.ur-quiet-link {
-  background: none; border: none; box-shadow: none; padding: 0; min-height: 0;
+  background: none; border: none; box-shadow: none; padding: 0; min-height: 32px;
   font-family: "PP Neue Montreal"; font-size: 12px; color: $textMuted;
 }
 button.ur-quiet-link:hover { color: $text; }
@@ -363,11 +363,11 @@ button.ur-pane-row:hover { background-color: $hover; }
 button.ur-pane-row:active { background-color: $press; }
 button.ur-pane-row:disabled { opacity: 0.38; }
 button.ur-pane-row.selected { background-color: $hover; }
-/* the icon-only command riding in a pane/group header: 28x24, no chrome
+/* the icon-only command riding in a pane/group header: 32 to press, no chrome
    until hovered; every instance must carry an accessible name */
 button.ur-pane-action {
   background: none; border: none; box-shadow: none; border-radius: 4px;
-  min-height: 24px; min-width: 28px; padding: 0;
+  min-height: 32px; min-width: 32px; padding: 0;
 }
 button.ur-pane-action:hover { background-color: $liftHover; }
 /* THE PANE'S PRIMARY ACTION (windows UrPaneActionPrimaryStyle): blue fill,
