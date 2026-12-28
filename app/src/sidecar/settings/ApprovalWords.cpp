@@ -325,6 +325,7 @@ std::string ApprovalFieldLabel(const std::string& label, bool calendar) {
   if (label == "program") return T_("approval_field_program", "Program");
   if (label == "program_changed") return T_("approval_field_program_changed", "Program changed");
   if (label == "protocols") return T_("approval_field_protocols", "Protocols");
+  if (label == "rating") return T_("approval_field_rating", "Rating (1–5)");
   if (label == "reaches") return T_("approval_field_reaches", "Can reach");
   if (label == "read_by") return T_("approval_field_read_by", "Read by");
   if (label == "ref_change") return T_("approval_field_ref_change", "What happens there");
@@ -343,9 +344,12 @@ std::string ApprovalFieldLabel(const std::string& label, bool calendar) {
   if (label == "runs_on") return T_("approval_field_runs_on", "Runs on");
   if (label == "secrets_removed") return T_("approval_field_secrets_removed", "Secrets removed");
   if (label == "setting") return T_("approval_field_setting", "Setting");
+  if (label == "setup_minutes")
+    return T_("approval_field_setup_minutes", "Setup time limit in minutes");
   if (label == "setup_sites") return T_("approval_field_setup_sites", "Sites it needs for setup");
   if (label == "shares") return T_("approval_field_shares", "What is shared");
   if (label == "socket_name") return T_("approval_field_socket_name", "Answers as");
+  if (label == "spend_limit") return T_("approval_field_spend_limit", "Spending limit");
   if (label == "support_item") return T_("approval_field_support_item", "Continues");
   if (label == "support_kind") return T_("approval_field_support_kind", "About");
   if (label == "tag") return T_("approval_field_tag", "Tag");
@@ -360,6 +364,7 @@ std::string ApprovalFieldLabel(const std::string& label, bool calendar) {
   if (label == "was") return T_("approval_field_was", "Until now");
   if (label == "weight") return T_("approval_field_weight", "Share of connections (weight)");
   if (label == "widens") return T_("approval_field_widens", "New in this approval");
+  if (label == "worked") return T_("approval_field_worked", "The fix works");
   return {};
 }
 
@@ -589,6 +594,18 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
   if (id == "does_delete_ref")
     return T_("approval_note_does_delete_ref",
               "This push deletes a branch or a tag on the git host.");
+  if (id == "does_expose")
+    return T_("approval_note_does_expose",
+              "The devices your network’s policy allows can reach what is named here, through "
+              "the device named here.");
+  if (id == "does_expose_internet")
+    return T_("approval_note_does_expose_internet",
+              "The devices your network’s policy allows can reach the internet through the "
+              "device named here.");
+  if (id == "does_expose_unnamed")
+    return T_("approval_note_does_expose_unnamed",
+              "The request doesn’t say which machine this port is on. It can be any machine that "
+              "the device named here reaches.");
   if (id == "does_finish_work")
     return T_("approval_note_does_finish_work",
               "Approving merges and pushes this work as the plan here says.");
@@ -887,6 +904,10 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
         "Nobody watches these runs. Your plan’s terms apply, and following them is up to you.");
   if (id == "support_files")
     return T_("approval_note_support_files", "The files in this message can’t be shown here.");
+  if (id == "support_image")
+    return T_("approval_note_support_image",
+              "An image in this message can hold more than you see, such as a comment. That is "
+              "sent too, and isn’t shown here.");
   if (id == "support_readers")
     return T_(
         "approval_note_support_readers",
@@ -946,6 +967,7 @@ std::string ApprovalValueWords(const std::string& id) {
   if (id == "every_day") return T_("approval_word_every_day", "Every day");
   if (id == "everyone") return T_("approval_word_everyone", "Public");
   if (id == "feature") return T_("approval_word_feature", "Idea");
+  if (id == "fix_check") return T_("approval_word_fix_check", "Check of a fix");
   if (id == "friday") return T_("approval_word_friday", "Friday");
   if (id == "from_assistant")
     return T_("approval_word_from_assistant", "An assistant outside URnetwork asks");
@@ -983,10 +1005,14 @@ std::string ApprovalValueWords(const std::string& id) {
   if (id == "major") return T_("approval_word_major", "Major issue");
   if (id == "may_answer") return T_("approval_word_may_answer", "Answer connections to this name");
   if (id == "may_connect") return T_("approval_word_may_connect", "Connect to it");
+  if (id == "may_prompt_agent")
+    return T_("approval_word_may_prompt_agent", "Give the session tasks and stop them");
   if (id == "may_publish") return T_("approval_word_may_publish", "Publish at this address");
   if (id == "may_route") return T_("approval_word_may_route", "Carry traffic to these addresses");
   if (id == "may_run_agents")
     return T_("approval_word_may_run_agents", "Start and answer agents there");
+  if (id == "may_see_agent")
+    return T_("approval_word_may_see_agent", "See whether the session works or waits");
   if (id == "merge_push") return T_("approval_word_merge_push", "Merge and push");
   if (id == "monday") return T_("approval_word_monday", "Monday");
   if (id == "network_members")
@@ -1046,6 +1072,7 @@ std::string ApprovalValueWords(const std::string& id) {
   if (id == "ref_moves") return T_("approval_word_ref_moves", "Moved to another commit");
   if (id == "ref_new") return T_("approval_word_ref_new", "New there");
   if (id == "ref_replaces") return T_("approval_word_ref_replaces", "Commits there are replaced");
+  if (id == "review") return T_("approval_word_review", "Review");
   if (id == "runs_agents") return T_("approval_word_runs_agents", "Running agents");
   if (id == "runs_search")
     return T_("approval_word_runs_search",
