@@ -5862,7 +5862,7 @@ msgstr ""
 
 #. A task sent from Bot to an attached session on a device. Title.
 msgctxt "attached_title"
-msgid "Attached sessions"
+msgid "Connected harnesses"
 msgstr ""
 
 #. A task sent from Bot to an attached session on a device. Turn.

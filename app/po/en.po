@@ -5862,8 +5862,8 @@ msgstr "Queue instead"
 
 #. A task sent from Bot to an attached session on a device. Title.
 msgctxt "attached_title"
-msgid "Attached sessions"
-msgstr "Attached sessions"
+msgid "Connected harnesses"
+msgstr "Connected harnesses"
 
 #. A task sent from Bot to an attached session on a device. Turn.
 msgctxt "attached_turn"

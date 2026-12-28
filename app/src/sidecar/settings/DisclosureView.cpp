@@ -16,7 +16,7 @@ std::string DisclosureSubject(const std::string& id) {
   if (family == "listeners") return T_("bridge_live_updates", "Live updates");
   if (family == "approvals") return T_("settings_auto_approval_title", "Automatic approvals");
   if (family == "support") return T_("support_urnetwork", "URnetwork support");
-  if (family == "harness") return T_("attached_title", "Connected sessions");
+  if (family == "harness") return T_("attached_title", "Connected harnesses");
   if (family == "plan") return T_("account_plans", "Plans");
   return "";
 }
