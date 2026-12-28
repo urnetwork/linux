@@ -35,7 +35,7 @@ constexpr const char* kPillCss = R"CSS(
 .ur-slow-pill-number {
   color: $text; font-size: 13px; font-weight: 600; font-feature-settings: "tnum";
 }
-.ur-slow-pill-arrow { color: alpha($text, .55); font-size: 10px; font-weight: 700; }
+.ur-slow-pill-arrow { color: alpha($text, .55); font-size: 11px; font-weight: 700; }
 .ur-slow-pill-worse .ur-slow-pill-number { color: $amber; }
 .ur-slow-pill-worse .ur-slow-pill-arrow { color: alpha($amber, .75); }
 .ur-slow-pill-recovered { color: $text; font-size: 13px; font-weight: 600; }

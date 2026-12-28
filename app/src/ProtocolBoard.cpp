@@ -42,7 +42,7 @@ constexpr int64_t kUnlaidVisibleRows = 16;  // a screenful before the pane has a
 // line and for the latest day's dot at the right edge
 constexpr double kChartPadX = 4.0;
 constexpr double kChartPadY = 6.0;
-constexpr double kChartLabelPx = 10.0;
+constexpr double kChartLabelPx = 11.0;
 
 // The accent the board marks the line, the tint, the trend up and the latest
 // day with (the primary button's blue, the palette has no name for it): the

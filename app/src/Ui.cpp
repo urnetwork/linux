@@ -66,7 +66,7 @@ button.ur-copy-text:hover { background-color: alpha($line, .04); }
 .ur-dns-pill { font-size: 11px; font-weight: 500; color: $textBright; padding: 5px 10px;
   border-radius: 999px; background-color: alpha($coral, .15); }
 /* capsule state chips */
-.ur-chip { font-size: 10px; font-weight: 600; padding: 3px 7px; border-radius: 999px; }
+.ur-chip { font-size: 11px; font-weight: 600; padding: 3px 7px; border-radius: 999px; }
 .ur-chip-green { color: $green; background-color: alpha($green, .14); }
 .ur-chip-green-hi { color: #101010; background-color: #87fb67; }
 .ur-chip-gold { color: $gold; background-color: alpha($gold, .14); }
@@ -94,7 +94,7 @@ button.ur-copy-text:hover { background-color: alpha($line, .04); }
 .ur-ipfamily-label { font-family: "PP NeueBit"; font-size: 16px; font-weight: bold;
   transition: color 1000ms ease; }
 .ur-ipfamily-line { transition: color 1000ms ease; }
-.ur-caption-10 { font-size: 10px; }
+.ur-caption-10 { font-size: 11px; }
 /* contract-details direction tints (send green / receive pink): arrow + rate */
 .ur-fg-green { color: $green; }
 .ur-fg-pink { color: $pink; }

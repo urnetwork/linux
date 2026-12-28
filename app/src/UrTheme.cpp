@@ -335,7 +335,7 @@ button.ur-protocol-row { font-weight: normal; }
   font-family: "PP Neue Montreal"; font-size: 11px; font-weight: 600; color: $blueSoftText;
 }
 .ur-protocol-you { font-family: "PP Neue Montreal"; font-size: 12px; font-weight: 700; color: $blueText; }
-.ur-protocol-arrow { font-size: 9px; color: $textFaint; }
+.ur-protocol-arrow { font-size: 11px; color: $textFaint; }
 .ur-protocol-arrow.ur-protocol-trend-up, .ur-key.ur-protocol-trend-up { color: $blueText; }
 .ur-protocol-arrow.ur-protocol-trend-down, .ur-key.ur-protocol-trend-down { color: $amber; }
 .ur-protocol-borderline { font-family: "PP Neue Montreal"; font-size: 12px; color: $amber; }
