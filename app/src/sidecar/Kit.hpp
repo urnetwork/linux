@@ -246,10 +246,10 @@ class Row : public Gtk::ListBoxRow {
   void SetChecked(bool checked);
   void Read();
 
-  Gtk::Box line_{Gtk::Orientation::HORIZONTAL, 16};
+  Gtk::Box line_{Gtk::Orientation::HORIZONTAL, 12};
   Gtk::Box icon_{Gtk::Orientation::HORIZONTAL, 0};
   SplitBox split_;
-  Gtk::Box words_{Gtk::Orientation::VERTICAL, 2};
+  Gtk::Box words_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Label title_;
   CodeText* exact_ = nullptr;
   WrapBox* heading_ = nullptr;  // the title and its pill, once there was one

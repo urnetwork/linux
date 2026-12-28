@@ -267,7 +267,7 @@ class MessageScreen : public Screen {
   void MakeFrom() {
     auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
     line->append(circle_);
-    auto* words = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* words = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     words->set_hexpand(true);
     sender_ = MakeWritten("ur-sc-body");
     sender_->add_css_class("ur-bn-strong");

@@ -39,7 +39,7 @@ class SectionTabs : public Gtk::Box {
  private:
   struct Tab {
     Gtk::Button button;
-    Gtk::Box line{Gtk::Orientation::HORIZONTAL, 10};
+    Gtk::Box line{Gtk::Orientation::HORIZONTAL, 12};
     Gtk::Box accent;
     Gtk::Label title;
     Gtk::Label badge;

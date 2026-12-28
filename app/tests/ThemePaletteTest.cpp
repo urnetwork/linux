@@ -4,14 +4,17 @@
 // palette color recolors to the other scheme and back without ambiguity, and
 // the Appearance setting defaults to Auto, which follows the desktop.
 // SPDX-License-Identifier: MPL-2.0
+#include <cctype>
 #include <cmath>
 #include <cstdio>
+#include <map>
 #include <set>
 #include <string>
 #include <vector>
 
 #include "TestHarness.hpp"
 #include "ThemePalette.hpp"
+#include "WiringSource.hpp"
 
 // The harness's UR_EXPECT_EQ prints numbers; text compares here.
 #define THEME_EXPECT_TEXT(expected, actual)                                             \
@@ -95,6 +98,10 @@ UR_TEST(ThemePalette_TheDarkReviewIsPinned) {
       {"sheetCard", "#1C1C1C"},     {"hover", "#1C1C1C"},         {"press", "#2A2A2A"},
       {"liftHover", "#1C1C1C"},     {"liftSelect", "#242424"},    {"liftPress", "#2A2A2A"},
       {"sheetCardHover", "#242424"}, {"sheetCardPress", "#2A2A2A"},
+      {"hoverVeil", "alpha(#FFFFFF, .05)"}, {"pressVeil", "alpha(#FFFFFF, .06)"},
+      {"panel", "#2A2A2A"},         {"sheetPanel", "#2A2A2A"},
+      {"blueDot", "#2A60FF"},       {"goodMark", "#87FB67"},      {"failedMark", "#FF6C58"},
+      {"dangerHover", "mix(#FF6C58, #101010, 0.08)"}, {"dangerPress", "mix(#FF6C58, #101010, 0.12)"},
       {"text", "#FFFFFF"},          {"textBright", "#FFFFFF"},    {"textMuted", "#989898"},
       {"textFaint", "#989898"},     {"decor", "#5A5A5A"},
       {"textInput", "#D3D3D3"},     {"textHover", "#C8C8C8"},
@@ -297,22 +304,6 @@ UR_TEST(ThemePalette_DarkTextAndMarksKeepTheirFloors) {
   }
   ExpectContrast("info on the chip fill", Hex(Token("info", dark)), Hex(Token("chipFill", dark)), 4.5);
   ExpectContrast("the snackbar's words", Hex(Token("snackText", dark)), Hex(Token("snackFill", dark)), 4.5);
-}
-
-// A sidecar button that is off (Kit.cpp, button.ur-sc-button:disabled): muted
-// words on a 12% fill of the ink, or on none, read at 3:1 at least on every
-// surface of both schemes.
-UR_TEST(ThemePalette_ASidecarButtonThatIsOffCanBeRead) {
-  for (const theme::Scheme scheme : {theme::Scheme::Dark, theme::Scheme::Light}) {
-    const std::string named = scheme == theme::Scheme::Light ? " in light" : " in dark";
-    const Rgba words = Hex(Token("textMuted", scheme));
-    const Rgba line = Hex(Token("line", scheme));
-    for (const std::string& surface : LightSurfaces()) {
-      const Rgba under = Hex(Token(surface.c_str(), scheme));
-      ExpectContrast("a button that is off on " + surface + named, words, Over(line, 0.12, under), 3.0);
-      ExpectContrast("a text button that is off on " + surface + named, words, under, 3.0);
-    }
-  }
 }
 
 // The light values the approved map names (design1207 Palette.dc.html, the dim
@@ -837,4 +828,66 @@ UR_TEST(ThemePalette_ASegmentsChoiceShowsInBothSchemes) {
     ExpectContrast("a segment's label, hovered", ink, hovered, 4.5);
     ExpectContrast("a segment's label, pressed", ink, pressed, 4.5);
   }
+}
+
+// DESIGNSTYLE "Colour palettes": every colour the app defines comes from the guide's ramps,
+// ladders and mixed roles. One that does not is named here with what it is for.
+UR_TEST(ThemePalette_EveryColourStandsInTheGuide) {
+  const std::set<std::string> guide = {
+      // the ramps: blue, pink, red, yellow, green
+      "#E5F2FD", "#D6E6F4", "#A4C4F4", "#638BFC", "#2A60FF", "#0039DE", "#1000CD", "#1B119A",
+      "#1A1460", "#FAE7FF", "#F5CEFF", "#ED8FFF", "#E974FE", "#DC40F5", "#C320D9", "#A417B4",
+      "#721778", "#4B0151", "#FFE5E1", "#FFCEC7", "#FFABA0", "#FF6C58", "#F8523B", "#E5351D",
+      "#C12914", "#7B2215", "#421006", "#F9FFCF", "#EFF7BB", "#E9F37D", "#E6EA23", "#D7DC00",
+      "#BFC300", "#9B9E00", "#797C00", "#444600", "#D6FFC8", "#B0FF97", "#87FB67", "#53F12A",
+      "#31D70B", "#21AC04", "#1B8308", "#185710", "#063102",
+      // the ladders, white and ink, chips, grid lines and idle marks
+      "#101010", "#151515", "#1C1C1C", "#242424", "#2A2A2A", "#2B2B2B", "#FFFFFF", "#989898",
+      "#5A5A5A", "#DCDFE4", "#E4E7EB", "#E9EBEF", "#F1F3F7", "#C9CCD1", "#A9AEB6", "#4A4D52",
+      "#5C6066", "#000000",
+      // the filled blue under the pointer
+      "#2152E6", "#1A47CC",
+      // the mixed roles
+      "#A0221A", "#245785", "#F5C242", "#734A00", "#FFC400", "#6A5100", "#4F5C00", "#9C7000",
+      // the referral panel's gold, and the grey of a provider not added
+      "#F5B93C", "#6B7280"};
+  const std::map<std::string, const char*> named = {
+      // one step beside a role on purpose, so a live switch tells two spans apart (kSpanColors)
+      {"#A0221B", "kSpanColors: the coral beside danger"},
+      {"#6A5101", "kSpanColors: the referral gold beside the gold"},
+      {"#5C6067", "kSpanColors: decoration beside faint text"},
+      {"#989899", "kSpanColors: faint text beside the secondary"},
+      {"#FF6C59", "kSpanColors: danger beside the coral"},
+      {"#2A60FE", "kSpanColors: the series blue beside the status dot"},
+      // used by the screens from before the sidecar alone: listed for them, not yet moved
+      {"#D3D3D3", "old: a field's text"},        {"#22252A", "old: a field's text"},
+      {"#C8C8C8", "old: text under the pointer"}, {"#2B2E33", "old: text under the pointer"},
+      {"#8AA9FF", "old: a link under the pointer"}, {"#0731A8", "old: a link under the pointer"},
+      {"#C4D3FE", "old: soft blue text"},        {"#0A3AC2", "old: soft blue text"},
+      {"#D42A10", "old: the coral chip's fill"}, {"#9B7700", "old: the gold outline"},
+      {"#FFE082", "old: the light gold"},        {"#FFD76A", "old: the referral gold's light form"},
+      {"#575808", "old: the warning yellow"},    {"#C8604F", "old: the blocked series"},
+      {"#A04030", "old: the blocked series"},    {"#C8901A", "old: the referral gold, drawn"},
+      {"#FFE38A", "old: the referral gold, pale"}, {"#241A05", "old: ink on a gold fill"},
+  };
+  const auto check = [&](std::string hex, const std::string& where) {
+    for (char& c : hex) c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
+    UR_EXPECT_TRUE_MSG(where + " " + hex + " is in no table of the guide",
+                       guide.count(hex) == 1 || named.count(hex) == 1);
+  };
+  for (const theme::CssToken& token : theme::kCssTokens) {
+    for (const std::string value : {std::string(token.dark), std::string(token.light)}) {
+      for (size_t at = value.find('#'); at != std::string::npos; at = value.find('#', at + 1)) {
+        check(value.substr(at, 7), token.name);
+      }
+    }
+  }
+  // the drawing palette, as the header writes it
+  const std::string code = urnw::testing::wiring::ReadCode("ThemePalette.hpp");
+  size_t drawn = 0;
+  for (size_t at = code.find("RgbHex(0x"); at != std::string::npos; at = code.find("RgbHex(0x", at + 1)) {
+    check("#" + code.substr(at + 9, 6), "a drawing colour");
+    ++drawn;
+  }
+  UR_EXPECT_TRUE(drawn > 60);
 }

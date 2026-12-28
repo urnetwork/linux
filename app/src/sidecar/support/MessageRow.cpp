@@ -10,7 +10,7 @@ namespace urnw::sidecar::support {
 namespace {
 
 constexpr int kBubbleChars = 64;
-constexpr int kFarSide = 48;  // left free beside a message, so its side shows
+constexpr int kFarSide = 32;  // left free beside a message, so its side shows
 
 void Fill(Gtk::Box& slot, Gtk::Widget* part) {
   while (auto* child = slot.get_first_child()) slot.remove(*child);

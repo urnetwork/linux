@@ -136,7 +136,7 @@ AgentStrip::Card AgentStrip::MakeCard(const std::string& key) {
   auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   card.mark = Gtk::make_managed<Gtk::Box>();
   card.mark->set_valign(Gtk::Align::CENTER);
-  auto* words = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* words = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   card.name = Gtk::make_managed<Gtk::Label>();
   card.name->add_css_class("ur-sc-body");
   card.state = Gtk::make_managed<Gtk::Label>();

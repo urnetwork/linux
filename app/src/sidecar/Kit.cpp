@@ -20,20 +20,26 @@ namespace {
 
 namespace shipped = urnw::kit;
 
-// Points at 0.75 to the pixel: body 14 px, supporting 12, caption 11, code 13, a
-// page's name 15, a heading 20, a figure 28. Radii: 12 a card and a button, 8
-// what sits on a card, and full.
+// mmm's DESIGNSTYLE.md, "Type, spacing and shape", the pointer's set. Points at 0.75
+// to the pixel, size on line height: a page's name 15 on 20, a heading 20 on 28, a
+// figure 32 on 32, body 14 on 20, detail 12 on 16, caption 11 on 16, code 13 on 20.
+// Semibold for a button's words and a page's name, else regular. Space is 4, 8, 12,
+// 16, 24 or 32; where a control has a border, its width is taken off its padding and
+// its height. Radii: 12 a card and a button, 8 what sits on a card, and full.
+// tests/SidecarKitTest.cpp holds every sidecar stylesheet to these.
 constexpr const char* kKitCss = R"CSS(
-.ur-sc-title { font-family: "PP Neue Montreal"; font-size: 11.25pt; font-weight: 600; color: $text; }
-.ur-sc-heading { font-family: "PP Neue Montreal"; font-size: 15pt; font-weight: 600; color: $text; }
-.ur-sc-figure { font-family: "ABC Gravity Extra Condensed"; font-size: 21pt; color: $text; }
-.ur-sc-body { font-family: "PP Neue Montreal"; font-size: 10.5pt; color: $text; }
-.ur-sc-detail { font-family: "PP Neue Montreal"; font-size: 9pt; color: $textMuted; }
-.ur-sc-code { font-family: monospace; font-size: 9.75pt; color: $text; }
+.ur-sc-title { font-family: "PP Neue Montreal"; font-size: 11.25pt; line-height: 15pt; font-weight: 600; color: $text; }
+.ur-sc-heading { font-family: "ABC Gravity Extended"; font-size: 15pt; line-height: 21pt; font-weight: 400; color: $text; }
+.ur-sc-figure { font-family: "ABC Gravity Extra Condensed"; font-size: 24pt; line-height: 24pt; color: $text; }
+.ur-sc-body { font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $text; }
+.ur-sc-detail { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; color: $textMuted; }
+.ur-sc-caption { font-family: "PP Neue Montreal"; font-size: 8.25pt; line-height: 12pt; color: $textMuted; }
+.ur-sc-code { font-family: monospace; font-size: 9.75pt; line-height: 15pt; color: $text; }
 .ur-sc-body.ur-skeleton, .ur-sc-detail.ur-skeleton { color: transparent; }
+.ur-sc-body.quiet { color: $textMuted; }
 
 .ur-sc-bar {
-  background-color: $raised; border-bottom: 1px solid $hairline;
+  background-color: $rail; border-bottom: 1px solid $hairline;
   min-height: 40px; padding: 0 8px 0 16px;
 }
 .ur-sc-foot { border-top: 1px solid $hairline; padding: 12px 16px; }
@@ -67,7 +73,7 @@ list.ur-sc-group.segment.first.last, list.ur-sc-group.segment.first.last > row:o
 .ur-sc-sheet { background-color: $raised; }
 /* over words that go on under it */
 button.ur-sc-button.text.ur-sc-more, button.ur-sc-button.text.ur-sc-more:hover, button.ur-sc-button.text.ur-sc-more:active {
-  background-color: $card; border-radius: 0; font-size: 9pt; font-weight: 400;
+  background-color: $card; border-radius: 0; font-size: 9pt; line-height: 12pt; font-weight: 400;
 }
 .ur-sc-sheet button.ur-sc-button.text.ur-sc-more, .ur-sc-sheet button.ur-sc-button.text.ur-sc-more:hover, .ur-sc-sheet button.ur-sc-button.text.ur-sc-more:active {
   background-color: $raised;
@@ -81,44 +87,49 @@ button.ur-sc-button.text.ur-sc-more:hover { text-decoration: underline; }
 .ur-sc-sheet list.ur-sc-group > row.activatable:hover { background-color: $sheetCardHover; }
 .ur-sc-sheet list.ur-sc-group > row.activatable:active { background-color: $sheetCardPress; }
 
-.ur-sc-attention { background-color: $card; border: 1px solid $amber; border-radius: 12px; padding: 12px 16px; }
+.ur-sc-attention { background-color: $card; border: 1px solid $amber; border-radius: 12px; padding: 11px 15px; }
 .ur-sc-attention .ur-sc-body.title { color: $amber; }
 entry.ur-input.error, entry.ur-input.error:focus-within { border-bottom: 1px solid $danger; }
 /* the arrows of its lines that go on; the text has its own */
 .ur-sc-codetext { color: $textMuted; }
-.ur-sc-codeblock { background-color: alpha($line, .06); border-radius: 8px; padding: 8px 12px; }
+/* code on its own is a card; in a card it is a panel of that card */
+.ur-sc-codeblock { background-color: $card; border-radius: 8px; padding: 8px 12px; }
+list.ur-sc-group .ur-sc-codeblock, .ur-sc-attention .ur-sc-codeblock, .ur-sc-bubble .ur-sc-codeblock {
+  background-color: $panel;
+}
 
 button.ur-sc-button {
   border-radius: 12px; box-shadow: none; background-image: none;
   min-height: 36px; padding: 0 16px;
-  font-family: "PP Neue Montreal"; font-size: 10.5pt; font-weight: 600;
+  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 600;
   transition: background-color 150ms ease;
 }
 button.ur-sc-button.primary { background-color: $blue; color: $onFill; border: none; }
 button.ur-sc-button.primary:hover { background-color: $blueHover; }
 button.ur-sc-button.primary:active { background-color: $bluePress; }
-button.ur-sc-button.primary.danger { background-color: $dangerFill; color: #101010; }
-button.ur-sc-button.secondary { background-color: transparent; color: $text; border: 1px solid $controlLine; }
-button.ur-sc-button.text { background-color: transparent; color: $blueText; border: none; padding: 0 8px; }
-button.ur-sc-button.secondary.danger, button.ur-sc-button.text.danger { color: $danger; }
-button.ur-sc-button.secondary:hover, button.ur-sc-button.text:hover { background-color: alpha($line, .06); }
-button.ur-sc-button.secondary:active, button.ur-sc-button.text:active { background-color: alpha($line, .12); }
-/* off: a quiet fill under words that can still be read, in place of the theme's half
-   opacity (ThemePaletteTest holds the contrast) */
-button.ur-sc-button:disabled, button.ur-sc-button.danger:disabled {
-  background-color: alpha($line, .12); color: $textMuted; border-color: transparent; filter: none;
+button.ur-sc-button.primary.danger { background-color: $danger; color: $onFill; }
+button.ur-sc-button.primary.danger:hover { background-color: $dangerHover; }
+button.ur-sc-button.primary.danger:active { background-color: $dangerPress; }
+button.ur-sc-button.secondary {
+  background-color: transparent; color: $text; border: 1px solid $controlLine;
+  min-height: 34px; padding: 0 15px;
 }
-button.ur-sc-button.text:disabled { background-color: transparent; }
+button.ur-sc-button.text { background-color: transparent; color: $blueText; border: none; padding: 0 8px; font-weight: 400; }
+button.ur-sc-button.secondary.danger, button.ur-sc-button.text.danger { color: $danger; }
+button.ur-sc-button.secondary:hover, button.ur-sc-button.text:hover { background-color: $hoverVeil; }
+button.ur-sc-button.secondary:active, button.ur-sc-button.text:active { background-color: $pressVeil; }
+/* off: the whole button at 38%, in place of the theme's half */
+button.ur-sc-button:disabled { opacity: 0.38; filter: none; }
 button.ur-sc-button:disabled label { filter: none; }
 button.ur-sc-iconbutton, .ur-sc-iconbutton > button {
   background: none; background-image: none; border: none; box-shadow: none;
-  border-radius: 999px; min-height: 32px; min-width: 32px; padding: 0; color: $text;
+  border-radius: 999px; min-height: 32px; min-width: 32px; padding: 0; color: $textMuted;
 }
-button.ur-sc-iconbutton:hover, .ur-sc-iconbutton > button:hover { background-color: alpha($line, .06); }
-button.ur-sc-iconbutton:active, .ur-sc-iconbutton > button:active { background-color: alpha($line, .12); }
+button.ur-sc-iconbutton:hover, .ur-sc-iconbutton > button:hover { background-color: $hoverVeil; }
+button.ur-sc-iconbutton:active, .ur-sc-iconbutton > button:active { background-color: $pressVeil; }
 
 .ur-sc-chip {
-  font-family: "PP Neue Montreal"; font-size: 8.25pt; border-radius: 8px; padding: 4px 8px;
+  font-family: "PP Neue Montreal"; font-size: 8.25pt; line-height: 12pt; border-radius: 8px; padding: 4px 8px;
   color: $textMuted; background-color: alpha($textMuted, .14);
 }
 .ur-sc-chip.info { color: $info; background-color: alpha($blue, .14); }
@@ -127,84 +138,108 @@ button.ur-sc-iconbutton:active, .ur-sc-iconbutton > button:active { background-c
 .ur-sc-chip.danger { color: $danger; background-color: alpha($danger, .14); }
 
 .ur-sc-pill {
-  font-family: "PP Neue Montreal"; font-size: 8.25pt; border-radius: 999px; padding: 1px 8px;
+  font-family: "PP Neue Montreal"; font-size: 8.25pt; line-height: 12pt; border-radius: 999px; padding: 3px 7px;
   color: $text; border: 1px solid $textMuted;
 }
 .ur-sc-pill.good { color: $green; border-color: $green; }
 .ur-sc-pill.quiet { color: $textMuted; border-color: $controlLine; }
 
 .ur-sc-dot { color: $textFaint; }
-.ur-sc-dot.working { color: $blueText; }
+.ur-sc-dot.working { color: $blueDot; }
 .ur-sc-dot.waiting { color: $text; }
-.ur-sc-dot.good { color: $green; }
+.ur-sc-dot.good { color: $goodMark; }
 .ur-sc-dot.caution { color: $amber; }
-.ur-sc-dot.failed { color: $coral; }
+.ur-sc-dot.failed { color: $failedMark; }
 @keyframes ur-sc-pulse { from { opacity: 1; } to { opacity: 0.45; } }
 .ur-sc-dot.pulse { animation: ur-sc-pulse 850ms ease-in-out infinite alternate; }
 
 entry.ur-sc-search {
   background-color: $card; border: 1px solid $controlLine; border-radius: 999px; box-shadow: none;
-  min-height: 36px; padding: 0 12px; font-family: "PP Neue Montreal"; font-size: 10.5pt; color: $text;
+  min-height: 30px; padding: 0 11px; font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt;
+  color: $text;
 }
 .ur-sc-segments > button {
   background-image: none; background-color: transparent; color: $textMuted; box-shadow: none;
-  border: 1px solid $controlLine; min-height: 32px; padding: 0 12px;
-  font-family: "PP Neue Montreal"; font-size: 10.5pt; font-weight: 400;
+  border: 1px solid $controlLine; border-radius: 0; min-height: 30px; padding: 0 11px;
+  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 400;
 }
+.ur-sc-segments > button:first-child, .ur-sc-segments > button:last-child:dir(rtl) { border-radius: 8px 0 0 8px; }
+.ur-sc-segments > button:last-child, .ur-sc-segments > button:first-child:dir(rtl) { border-radius: 0 8px 8px 0; }
 .ur-sc-segments > button:checked { background-color: $liftSelect; color: $text; }
 button.ur-sc-filter {
   background-image: none; background-color: transparent; color: $textMuted; box-shadow: none;
-  border: 1px solid $controlLine; border-radius: 8px; min-height: 30px; padding: 0 12px;
-  font-family: "PP Neue Montreal"; font-size: 9pt; font-weight: 400;
+  border: 1px solid $controlLine; border-radius: 8px; min-height: 30px; padding: 0 11px;
+  font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; font-weight: 400;
 }
-button.ur-sc-filter:hover { background-color: $liftHover; }
+button.ur-sc-filter:hover { background-color: $hoverVeil; }
 button.ur-sc-filter:checked { background-color: $liftSelect; color: $text; }
 
 /* ---- the shell ---- */
 .ur-sc-tabs.side { background-color: $rail; border-right: 1px solid $hairline; padding: 8px 0; }
 .ur-sc-tabs.side:dir(rtl) { border-right: none; border-left: 1px solid $hairline; }
-.ur-sc-tabs.foot { background-color: $raised; border-top: 1px solid $hairline; padding: 4px 0; }
+.ur-sc-tabs.foot { background-color: $rail; border-top: 1px solid $hairline; padding: 4px 0; }
 button.ur-sc-tab {
   background: none; background-image: none; border: none; box-shadow: none; border-radius: 8px;
-  margin: 1px 6px; padding: 6px 4px; min-height: 44px; color: $textMuted;
-  font-family: "PP Neue Montreal"; font-size: 8.25pt; font-weight: 400;
+  margin: 0 8px; padding: 4px; min-height: 40px; color: $textMuted;
+  font-family: "PP Neue Montreal"; font-size: 8.25pt; line-height: 12pt; font-weight: 400;
   transition: background-color 150ms ease;
 }
-.ur-sc-tabs.beside button.ur-sc-tab { margin: 1px 8px; padding: 0 12px 0 6px; font-size: 10.5pt; }
-button.ur-sc-tab:hover { background-color: $liftHover; color: $text; }
-button.ur-sc-tab:active { background-color: $liftPress; }
+.ur-sc-tabs.beside button.ur-sc-tab { padding: 4px 12px 4px 8px; font-size: 10.5pt; line-height: 15pt; }
+button.ur-sc-tab:hover { background-color: $hoverVeil; color: $text; }
+button.ur-sc-tab:active { background-color: $pressVeil; }
 button.ur-sc-tab.selected { background-color: $liftSelect; color: $text; }
 .ur-sc-badge {
-  background-color: $accent; color: #101010; border-radius: 999px;
-  font-family: "PP Neue Montreal"; font-size: 7.5pt; font-weight: 600;
-  min-width: 10px; padding: 1px 4px; margin: -6px 0 0 14px;
+  background-color: $accent; color: $onFill; border-radius: 999px;
+  font-family: "PP Neue Montreal"; font-size: 8.25pt; line-height: 12pt; font-weight: 400;
+  min-width: 8px; padding: 0 4px; margin: -8px 0 0 16px;
 }
-.ur-sc-badge:dir(rtl) { margin: -6px 14px 0 0; }
+.ur-sc-badge:dir(rtl) { margin: -8px 16px 0 0; }
 .ur-sc-tabs.beside .ur-sc-badge { margin: 0; }
 .ur-sc-tab-dot {
   background-color: $accent; border-radius: 999px; min-width: 8px; min-height: 8px;
-  margin: -2px 0 0 14px;
+  margin: -4px 0 0 16px;
 }
-.ur-sc-tab-dot:dir(rtl) { margin: -2px 14px 0 0; }
+.ur-sc-tab-dot:dir(rtl) { margin: -4px 16px 0 0; }
 .ur-sc-migration { background-color: $card; border-bottom: 1px solid $hairline; padding: 4px 8px 4px 16px; }
-.ur-sc-split > .sidebar-pane { background-color: $page; border-right: 1px solid $hairline; }
+.ur-sc-split > .sidebar-pane { background-color: $rail; border-right: 1px solid $hairline; }
 .ur-sc-split > .sidebar-pane:dir(rtl) { border-right: none; border-left: 1px solid $hairline; }
 .ur-sc-split.alone > .sidebar-pane { border: none; }
 
 /* ---- a conversation ---- */
 .ur-sc-bubble { background-color: $card; border-radius: 12px; padding: 8px 12px; }
-.ur-sc-bubble.mine { background-image: image(alpha($accent, .12)); }
-.ur-sc-bubble.agent { background-image: image(alpha($blue, .10)); }
-.ur-sc-field { background-color: $card; border-radius: 12px; }
+.ur-sc-bubble.mine { background-image: image(alpha($accent, .14)); }
+.ur-sc-bubble.agent { background-image: image(alpha($blue, .14)); }
+.ur-sc-field { background-color: $card; border-radius: 8px; }
 .ur-sc-field textview, .ur-sc-field textview > text { background: none; color: $text; }
 /* a field of one line is no higher than its line, whatever its scroll bar would like */
 .ur-sc-field scrollbar.vertical slider { min-height: 16px; }
 .ur-sc-tag { background-color: $card; border-radius: 8px; padding: 0 0 0 12px; }
 /* the shipped line to type in, grown with the person's text size */
-entry.ur-input.ur-sc-input, entry.ur-input.ur-sc-input:focus { font-size: 12pt; padding: 0 0 6pt 0; }
-.ur-input-label.ur-sc-input { font-size: 9pt; margin-bottom: 6pt; }
-.ur-sc-error { font-family: "PP Neue Montreal"; font-size: 9pt; color: $danger; }
-.ur-sc-warned { font-family: "PP Neue Montreal"; font-size: 9pt; color: $amber; }
+entry.ur-input.ur-sc-input, entry.ur-input.ur-sc-input:focus { font-size: 10.5pt; line-height: 15pt; padding: 0 0 6pt 0; }
+.ur-input-label.ur-sc-input { font-size: 9pt; line-height: 12pt; margin-bottom: 6pt; }
+.ur-sc-error { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; color: $danger; }
+.ur-sc-warned { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; color: $amber; }
+
+/* ---- on a sheet: its cards are one fill, whatever they hold */
+.ur-sc-sheet .ur-sc-attention, .ur-sc-sheet .ur-sc-field, .ur-sc-sheet .ur-sc-tag, .ur-sc-sheet .ur-sc-bubble,
+.ur-sc-sheet entry.ur-sc-search, .ur-sc-sheet .ur-sc-codeblock { background-color: $sheetCard; }
+.ur-sc-sheet list.ur-sc-group .ur-sc-codeblock, .ur-sc-sheet .ur-sc-attention .ur-sc-codeblock,
+.ur-sc-sheet .ur-sc-bubble .ur-sc-codeblock { background-color: $sheetPanel; }
+
+/* what the toolkit draws, its corners and shadow its own: the fill, the type and the buttons */
+popover.ur-sc-menu > contents, popover.ur-sc-menu > arrow { background-color: $card; }
+window.messagedialog.ur-sc-ask { background-color: $raised; }
+window.messagedialog.ur-sc-ask label.title-2, window.messagedialog.ur-sc-ask label.heading {
+  font-family: "ABC Gravity Extended"; font-size: 15pt; line-height: 21pt; font-weight: 400;
+}
+window.messagedialog.ur-sc-ask label.body {
+  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt;
+}
+window.messagedialog.ur-sc-ask .response-area button {
+  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 600;
+}
+window.messagedialog.ur-sc-ask button.suggested-action { background-color: $blue; color: $onFill; }
+window.messagedialog.ur-sc-ask button.destructive-action { background-color: $danger; color: $onFill; }
 
 .ur-sc-list { background: none; }
 .ur-sc-list > row { padding: 0; background: none; border-radius: 0; }
@@ -413,6 +448,7 @@ Gtk::MenuButton* MakeMenuButton(const std::vector<Action>& actions) {
   auto* button = Gtk::make_managed<Gtk::MenuButton>();
   button->insert_action_group("kit", group);
   button->set_menu_model(menu);
+  if (auto* popover = button->get_popover()) popover->add_css_class("ur-sc-menu");
   button->set_icon_name("view-more-symbolic");
   button->add_css_class("ur-sc-iconbutton");
   button->set_valign(Gtk::Align::CENTER);
@@ -773,7 +809,7 @@ void Row::ClearIcon() {
 void Row::SetIcon(const char* iconName) {
   auto* image = Gtk::make_managed<Gtk::Image>();
   image->set_from_icon_name(iconName);
-  image->set_pixel_size(20);
+  image->set_pixel_size(24);
   SetIcon(*image);
 }
 
@@ -1064,7 +1100,7 @@ Gtk::Widget* MakeAttention(const AttentionParts& parts) {
 Gtk::Widget* MakeSkeletonRows(int count, int lines) {
   auto* group = Gtk::make_managed<Group>();
   for (int i = 0; i < count; ++i) {
-    auto* words = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* words = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     words->set_valign(Gtk::Align::CENTER);
     // the two lines' own metrics, of lengths that read as rows. Nothing in them
     // is a value, and a screen reader is told only that it loads
@@ -1112,7 +1148,7 @@ ReadBox::ReadBox(Gtk::Widget& content, int skeletonRows)
   message_.set_margin_top(32);
   message_.set_margin_bottom(32);
   sentence_.add_css_class("ur-sc-body");
-  sentence_.add_css_class("dim-label");
+  sentence_.add_css_class("quiet");
   Wrap(sentence_);
   sentence_.set_justify(Gtk::Justification::CENTER);
   sentence_.set_max_width_chars(48);

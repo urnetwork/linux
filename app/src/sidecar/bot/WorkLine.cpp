@@ -145,8 +145,8 @@ WorkLine::WorkLine(std::function<void()> open) {
   words_.add_css_class("ur-sc-detail");
   words_.set_xalign(0);
   words_.set_wrap(true);
-  column_.set_margin_top(6);
-  column_.set_margin_bottom(6);
+  column_.set_margin_top(4);
+  column_.set_margin_bottom(4);
   column_.append(progress_);
   column_.append(words_);
   column_.append(activity_);

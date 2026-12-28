@@ -55,7 +55,7 @@ void Trace(const Cairo::RefPtr<Cairo::Context>& cr, double width, double height,
 // The dot is drawn, not written: a span's color would be taken for the pink of a text
 // when the scheme changes (theme::RemapMarkupColors).
 Gtk::Widget* MakeKey(const Glib::ustring& words, size_t part, Gtk::Label** label = nullptr) {
-  auto* key = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* key = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   key->set_margin_end(kGapTight);  // with the gap of the line, as the transfer bar's legend
   auto* dot = Gtk::make_managed<Gtk::DrawingArea>();
   dot->set_content_width(kDot);
@@ -69,7 +69,7 @@ Gtk::Widget* MakeKey(const Glib::ustring& words, size_t part, Gtk::Label** label
   kit::MarkDecorative(*dot);
   key->append(*dot);
   auto* text = Gtk::make_managed<Gtk::Label>(words);
-  text->add_css_class("ur-caption");
+  text->add_css_class("ur-sc-caption");
   // on one line where that fits, and never wider than the page
   text->set_wrap(true);
   text->set_wrap_mode(Pango::WrapMode::WORD_CHAR);
@@ -85,6 +85,7 @@ Gtk::Widget* MakeKey(const Glib::ustring& words, size_t part, Gtk::Label** label
 
 ComputeBarDrawing::ComputeBarDrawing() : Gtk::Box(Gtk::Orientation::VERTICAL, kLineGap) {
   EnsureBrandCss();
+  EnsureKitCss();
   add_css_class("ur-compute-parts");
   bar_.set_content_height(kBarHeight);
   bar_.set_hexpand(true);
@@ -192,21 +193,20 @@ ComputeBar::ComputeBar(ComputeBarSource& source) : source_(source) {
   column->append(drawing_);
   auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   name_.set_text(T_("account_compute_balance", "Compute balance"));
-  name_.add_css_class("ur-value");
-  name_.add_css_class("dim-label");
+  name_.add_css_class("ur-sc-detail");
   name_.set_xalign(0);
   name_.set_hexpand(true);
   name_.set_wrap(true);
   name_.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
   kit::MarkDecorative(name_);
   line->append(name_);
-  amount_.add_css_class("ur-value");
+  amount_.add_css_class("ur-sc-body");
   kit::MarkDecorative(amount_);
   line->append(amount_);
   auto* chevron = Gtk::make_managed<Gtk::Image>();
   chevron->set_from_icon_name("go-next-symbolic");
-  chevron->set_pixel_size(11);
-  chevron->add_css_class("ur-label-faint");
+  chevron->set_pixel_size(16);
+  chevron->add_css_class("ur-sc-chevron");
   chevron->set_valign(Gtk::Align::CENTER);
   kit::MarkDecorative(*chevron);
   line->append(*chevron);
@@ -245,8 +245,8 @@ void ComputeBar::Draw() {
       amount_.remove_css_class(css);
     }
   };
-  mark("ur-danger-text", money && view.availableNanoUsd < 0);
-  mark("dim-label", !money);
+  mark("danger", money && view.availableNanoUsd < 0);
+  mark("quiet", !money);
   kit::SetAccessibleLabel(*this, ComputeBarWords(view));
   const std::string since = money ? bot::DayOf(view.usedSinceDay) : std::string();
   set_tooltip_text(since.empty() ? std::string()

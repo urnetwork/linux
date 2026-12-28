@@ -20,8 +20,8 @@ using Link = urnet::SidecarMailLink;
 namespace {
 
 constexpr int kBlockGap = 12;
-constexpr int kItemGap = 6;  // an item keeps to the one above it
-constexpr int kQuoteGap = 10;
+constexpr int kItemGap = 4;  // an item keeps to the one above it
+constexpr int kQuoteGap = 12;
 constexpr int kListStep = 24;
 constexpr int kListStepMost = 4;
 constexpr int kUnknownHeight = 48;  // of a picture whose shape nobody says

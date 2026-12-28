@@ -115,7 +115,7 @@ LeftDataOffer::LeftDataOffer(Host& host)
     : host_(host), holder_(host.loops(), [this](const auto& snapshot) { Draw(snapshot.get()); }) {
   EnsureKitCss();
   button_ = Gtk::make_managed<Gtk::Button>(T_("left_data_erase", "Erase this device’s data"));
-  button_->add_css_class("ur-quiet-link");
+  for (const char* part : {"ur-sc-button", "text", "quiet"}) button_->add_css_class(part);
   button_->set_halign(Gtk::Align::START);
   button_->set_visible(false);
   button_->signal_clicked().connect([this] { holder_.Act([](const Controller& c) { c.ask(); }); });

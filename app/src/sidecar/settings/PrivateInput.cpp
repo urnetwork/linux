@@ -175,7 +175,7 @@ void PrivateInputSheet::AddRequest(const PrivateRequest& request) {
   const std::string task = Shown(request.task);
   if (!task.empty()) {
     // the agent wrote it: under its name, so it never reads as a sentence of ours
-    auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     auto* name = Gtk::make_managed<Gtk::Label>(T_("bot_agent_task", "Task"));
     name->add_css_class("ur-sc-detail");
     name->set_xalign(0);

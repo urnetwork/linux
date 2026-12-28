@@ -21,11 +21,22 @@ namespace shipped = urnw::kit;
 
 constexpr int kTrack = 6;
 constexpr int kSegmentGap = 2;
-constexpr int kSheetWidth = 480;
+// DESIGNSTYLE "Dialogs": 440 wide, or 560 with a form or a list
+constexpr int kSheetWidth = 440;
+constexpr int kFormSheetWidth = 560;
 constexpr int kSheetMaxHeight = 640;
 constexpr int kSheetEnd = 24;  // under its last line
 // the foot's own 16 and this make the 24 of what stands over it
 constexpr int kFootInset = 8;
+
+bool HasFormOrList(const Gtk::Widget& widget) {
+  GtkWidget* at = const_cast<GtkWidget*>(widget.gobj());
+  if (GTK_IS_LIST_BOX(at) || GTK_IS_EDITABLE(at) || GTK_IS_TEXT_VIEW(at)) return true;
+  for (const Gtk::Widget* child = widget.get_first_child(); child; child = child->get_next_sibling()) {
+    if (HasFormOrList(*child)) return true;
+  }
+  return false;
+}
 
 void SetSource(const Cairo::RefPtr<Cairo::Context>& cr, const Rgba& color) {
   cr->set_source_rgba(color.r, color.g, color.b, color.a);
@@ -479,6 +490,12 @@ Sheet::Sheet(Gtk::Widget& over, const Glib::ustring& title) {
   if (auto* window = dynamic_cast<Gtk::Window*>(over.get_root())) set_transient_for(*window);
   set_modal(true);
   set_default_size(kSheetWidth, -1);
+  // by what it holds as it opens; a width the person has since given it stays
+  signal_show().connect([this] {
+    if (get_width() == 0) {
+      set_default_size(HasFormOrList(column_) ? kFormSheetWidth : kSheetWidth, -1);
+    }
+  });
   CloseOnDismiss(*this);
   // the heading says the title; the bar over it has the button that closes
   auto* bar = Gtk::make_managed<Gtk::HeaderBar>();
@@ -682,6 +699,7 @@ void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> 
   adw_message_dialog_set_response_appearance(
       message, "act", question.danger ? ADW_RESPONSE_DESTRUCTIVE : ADW_RESPONSE_SUGGESTED);
   adw_message_dialog_set_default_response(message, "cancel");
+  gtk_widget_add_css_class(dialog, "ur-sc-ask");
   adw_message_dialog_set_close_response(message, "cancel");
   G_GNUC_END_IGNORE_DEPRECATIONS
   g_signal_connect_data(

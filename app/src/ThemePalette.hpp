@@ -187,7 +187,7 @@ inline constexpr ThemedRgba kUrBorderBase{RgbHex(0xFFFFFF, 0.12), RgbHex(0x10101
 // #F8523B is gone), one step over its #FF6C58 so a live switch's span recolor
 // tells danger from the coral (kSpanColors); #A0221A in light.
 inline constexpr ThemedRgba kUrDanger{RgbHex(0xFF6C59), RgbHex(0xA0221A)};
-inline constexpr ThemedRgba kUrAccent{RgbHex(0xEFF7BB), RgbHex(0x4F5A0B)};
+inline constexpr ThemedRgba kUrAccent{RgbHex(0xEFF7BB), RgbHex(0x4F5C00)};
 // The connect status dot while idle, the one color the map keeps in both
 // schemes (3.7:1 on the light page, an icon).
 inline constexpr ThemedRgba kUrStatusBlue = Fixed(RgbHex(0x2A60FF));
@@ -378,6 +378,20 @@ inline constexpr CssToken kCssTokens[] = {
     {"liftPress", "#2A2A2A", "#F1F3F7"},
     {"sheetCardHover", "#242424", "#E4E7EB"},
     {"sheetCardPress", "#2A2A2A", "#E9EBEF"},
+    // the sidecar's kit (DESIGNSTYLE "Brighter and darker"): hover and pressed as a layer of
+    // white, which lightens whatever it lies on by one step and two, in both schemes
+    {"hoverVeil", "alpha(#FFFFFF, .05)", "alpha(#FFFFFF, .25)"},
+    {"pressVeil", "alpha(#FFFFFF, .06)", "alpha(#FFFFFF, .45)"},
+    // a panel in a card (code, a command), on the page and on a sheet
+    {"panel", "#2A2A2A", "#DCDFE4"},
+    {"sheetPanel", "#2A2A2A", "#E9EBEF"},
+    // the sidecar's status dots: marks, never text
+    {"blueDot", "#2A60FF", "#2A60FF"},
+    {"goodMark", "#87FB67", "#1B8308"},
+    {"failedMark", "#FF6C58", "#E5351D"},
+    // the sidecar's dangerous primary under the pointer
+    {"dangerHover", "mix(#FF6C58, #101010, 0.08)", "mix(#A0221A, #101010, 0.08)"},
+    {"dangerPress", "mix(#FF6C58, #101010, 0.12)", "mix(#A0221A, #101010, 0.12)"},
     // text, and the ink of tints and skeletons (inside alpha())
     {"text", "#FFFFFF", "#101010"},
     {"textBright", "#FFFFFF", "#101010"},

@@ -44,7 +44,7 @@ namespace {
 
 constexpr int kFoldedLines = 3;
 constexpr int kToggle = 32;
-constexpr int kLine = 18;
+constexpr int kLine = 20;
 constexpr int64_t kShownMillis = 1000;  // a quicker call shows no time
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
@@ -673,7 +673,7 @@ class ToolPart : public FoldingPart {
   Gtk::Label stopping_;
   Gtk::Button* stopJob_ = nullptr;
   Gtk::Box mail_{Gtk::Orientation::VERTICAL, 0};
-  Gtk::Box notAdded_{Gtk::Orientation::VERTICAL, 2};
+  Gtk::Box notAdded_{Gtk::Orientation::VERTICAL, 4};
   std::string offer_;  // whose cards stand in it
   Gtk::Label inbox_;
   Gtk::Label letter_;

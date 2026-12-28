@@ -75,8 +75,8 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
 
     text_.set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
     text_.set_accepts_tab(false);
-    text_.set_top_margin(15);
-    text_.set_bottom_margin(15);
+    text_.set_top_margin(12);
+    text_.set_bottom_margin(12);
     text_.add_css_class("ur-sc-body");
     text_.set_left_margin(16);
     text_.set_right_margin(16);
