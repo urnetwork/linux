@@ -60,14 +60,14 @@ UR_TEST(BridgeRoutes_NoneLeaveTheRulesetAsItWas) {
   cfg.bridge_routes.clear();
   FilterConfig unread = cfg;
   unread.bridge_routes = {"not a prefix", ""};
-  UR_EXPECT_EQ(urnw::BuildNftRuleset(cfg), urnw::BuildNftRuleset(unread));
+  UR_EXPECT_TRUE(urnw::BuildNftRuleset(cfg) == urnw::BuildNftRuleset(unread));
 }
 
 UR_TEST(BridgeRoutes_AnArmedFloorLetsTheNetworkOneIsOnOut) {
   const std::vector<std::string> kept =
       urnw::WithoutOwnAddresses(kPrefixes, {"10.77.200.4", "fe80::1"});
   UR_EXPECT_EQ(size_t{3}, kept.size());
-  UR_EXPECT_EQ(std::string("10.77.3.4/32"), kept.front());
+  UR_EXPECT_TRUE(kept.front() == "10.77.3.4/32");
 }
 
 UR_TEST(BridgeRoutes_ResolversOffThisMachineOnly) {
@@ -77,7 +77,7 @@ UR_TEST(BridgeRoutes_ResolversOffThisMachineOnly) {
   sources.resolvedUplinks = "nameserver 192.0.2.1\nnameserver 192.0.2.53\nnameserver fe80::1%eth0\n";
   const auto told = urnw::native_dns::OutsideResolvers(sources, {"192.0.2.53"});
   UR_EXPECT_EQ(size_t{2}, told.size());
-  UR_EXPECT_EQ(std::string("fe80::1"), told.back());
+  UR_EXPECT_TRUE(told.back() == "fe80::1");
 }
 
 }  // namespace
