@@ -28,7 +28,7 @@ namespace {
 // raised #E9EBEF in light, its words the scheme's ink and amber.
 constexpr const char* kPillCss = R"CSS(
 .ur-slow-pill {
-  background-color: $pillFill; border: 1px solid alpha($amber, .35); border-radius: 0;
+  background-color: $pillFill; border: 1px solid alpha($amber, .35); border-radius: 12px;
   min-height: 28px; padding: 0 8px 0 4px;
 }
 .ur-slow-pill-label { color: $amber; font-size: 10.5pt; line-height: 15pt; font-weight: bold; }
@@ -40,7 +40,7 @@ constexpr const char* kPillCss = R"CSS(
 .ur-slow-pill-worse .ur-slow-pill-arrow { color: alpha($amber, .75); }
 .ur-slow-pill-recovered { color: $text; font-size: 10.5pt; line-height: 15pt; font-weight: bold; }
 .ur-slow-pill-check {
-  background-color: $green; color: $onFill; border-radius: 0;
+  background-color: $green; color: $onFill; border-radius: 999px;
   min-width: 16px; min-height: 16px; -gtk-icon-size: 12px;
 }
 .ur-slow-pill .ur-amber { color: $amber; }

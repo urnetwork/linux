@@ -24,7 +24,7 @@ namespace urnw {
 namespace {
 
 // How far a pick's lines sit in from its radio: under the label beside it.
-constexpr int kPickInset = 28;
+constexpr int kPickInset = 32;
 // How often the blocked-lookups count is read while it shows (I3): it
 // changes with no callback.
 constexpr unsigned kBlockedCountPollSeconds = 2;

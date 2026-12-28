@@ -53,7 +53,7 @@ constexpr double kIconStroke = 2.0;
 constexpr const char* kStackCss = R"CSS(
 button.ur-pill-mode {
   background-color: $card; background-image: none; border: 1px solid $hairline;
-  border-radius: 0; box-shadow: none; min-height: 42px; min-width: 0; padding: 0 12px;
+  border-radius: 12px; box-shadow: none; min-height: 34px; min-width: 0; padding: 0 12px;
   color: $text;
 }
 button.ur-pill-mode:hover { background-color: $liftHover; border-color: $hairline; }
@@ -65,7 +65,7 @@ button.ur-pill-mode:active { background-color: $liftPress; }
 }
 .ur-pill-muted { color: $textMuted; }
 .ur-pill-status {
-  background-color: $card; border: 1px solid $hairline; border-radius: 0;
+  background-color: $card; border: 1px solid $hairline; border-radius: 8px;
   min-height: 30px; padding: 0 12px; color: $textMuted;
 }
 .ur-pill-status-words { color: $textMuted; font-size: 9pt; line-height: 12pt; font-weight: 400; }

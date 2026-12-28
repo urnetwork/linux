@@ -145,7 +145,7 @@ UR_TEST(ConnectPillStackWiring_TheToastShowsTheSdksWordsForTheSdksTime) {
                                 "locationRow_ = Gtk::make_managed<Gtk::Button>();"}));
 }
 
-// The design's pills: square, on one right edge, 8 px apart; the mode pill a
+// The design's pills: round as free shapes are, on one right edge, 8 px apart; the mode pill a
 // button 44 tall named by the sdk's label, the readouts statuses named by
 // theirs, the notices the notice pill; drawn again in place for the same
 // shape; the sdk's ids checked against its header.
@@ -160,14 +160,14 @@ UR_TEST(ConnectPillStackWiring_TheStackDrawsTheDesignsPills) {
   UR_EXPECT_TRUE(InOrder(raw, {"button.ur-pill-mode {",
                                "background-color: $card; background-image: none; border: 1px "
                                "solid $hairline;",
-                               "border-radius: 0;", "min-height: 42px;", "padding: 0 12px;",
+                               "border-radius: 12px;", "min-height: 34px;", "padding: 0 12px;",
                                ".ur-pill-mode-words { color: $text; font-size: 10.5pt; "
                                "line-height: 15pt; font-weight: bold; }",
                                ".ur-pill-tag {", "color: $textMuted; font-size: 9pt; line-height: 12pt;",
                                "border-left: 1px solid $hairline; padding-left: 8px;",
                                ".ur-pill-status {",
                                "background-color: $card; border: 1px solid $hairline; "
-                               "border-radius: 0;",
+                               "border-radius: 8px;",
                                "min-height: 30px; padding: 0 12px; color: $textMuted;",
                                ".ur-pill-toast {",
                                "background-color: $pillToastFill; color: $pillToastText; "

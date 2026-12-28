@@ -91,7 +91,7 @@ UR_TEST(SplitRulesSheet_LocalChipsAreAmber) {
   const std::string css =
       urnw::theme::RenderCss(ReadSheetSource("Ui.cpp"), urnw::theme::Scheme::Dark);
   UR_EXPECT_TRUE(css.find(".ur-chip-amber { color: #F5C242;") != std::string::npos);
-  UR_EXPECT_TRUE(css.find(".ur-chip-amber-hi { color: #101010; background-color: #F5C242; }") !=
+  UR_EXPECT_TRUE(css.find(".ur-chip-amber-hi { color: $onFill; background-color: $amber; }") !=
                  std::string::npos);
 }
 

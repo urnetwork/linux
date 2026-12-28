@@ -18,7 +18,7 @@ namespace {
 // pill's: black in dark as it was, the raised #E9EBEF in light.
 constexpr const char* kNoticeCss = R"CSS(
 .ur-kill-switch-notice {
-  background-color: $pillFill; border: 1px solid alpha($amber, .35); border-radius: 0;
+  background-color: $pillFill; border: 1px solid alpha($amber, .35); border-radius: 12px;
   min-height: 22px; padding: 4px 8px;
 }
 .ur-kill-switch-notice-label { color: $amber; font-size: 10.5pt; line-height: 15pt; font-weight: bold; }

@@ -173,7 +173,7 @@ UR_TEST(KillSwitchNoticeWiring_UnderThePillInOneColumn) {
   UR_EXPECT_TRUE(wiring::Contains(notice, "set_halign(Gtk::Align::END);"));
 }
 
-// The pill's frame, square, with the pill label's words; a readout with one
+// The pill's frame, a notice's corners, with the pill label's words; a readout with one
 // accessible name and nothing to press; and its words in the catalogs.
 UR_TEST(KillSwitchNoticeWiring_ThePillsSquareFrameAndAReadout) {
   const std::string notice = wiring::ReadCode("KillSwitchNotice.cpp");
@@ -181,7 +181,7 @@ UR_TEST(KillSwitchNoticeWiring_ThePillsSquareFrameAndAReadout) {
   // the notice pill's roles (the light-theme review): black and amber in dark
   // as before, the raised fill and the light amber in light
   const std::string frame =
-      "background-color: $pillFill; border: 1px solid alpha($amber, .35); border-radius: 0;";
+      "background-color: $pillFill; border: 1px solid alpha($amber, .35); border-radius: 12px;";
   const std::string words = "{ color: $amber; font-size: 10.5pt; line-height: 15pt; font-weight: bold; }";
   UR_EXPECT_TRUE(wiring::Contains(pill, frame));
   UR_EXPECT_TRUE(wiring::Contains(pill, ".ur-slow-pill-label " + words));

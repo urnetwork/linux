@@ -26,7 +26,7 @@ constexpr double kMinDiameter = 16;  // smallest visible ring
 constexpr double kStreamRingGap = 4;
 constexpr double kBlockSpacing = 4;  // gap between stacked blocks (apple VStack spacing 4)
 constexpr double kPitch = kCircleSlot + kBlockSpacing;
-constexpr int kStatsGap = 10;  // circle<->stats gap inside a block
+constexpr int kStatsGap = 12;  // circle<->stats gap inside a block
 
 // animation durations (microseconds)
 constexpr gint64 kEaseUs = 500000;    // inner disc / diameter / brightness ease

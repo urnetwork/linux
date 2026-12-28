@@ -85,13 +85,13 @@ button.ur-copy-text:hover { background-color: alpha($line, .04); }
 /* capsule state chips */
 .ur-chip { font-size: 8.25pt; line-height: 12pt; font-weight: bold; padding: 4px 8px; border-radius: 999px; }
 .ur-chip-green { color: $green; background-color: alpha($green, .14); }
-.ur-chip-green-hi { color: #101010; background-color: #87fb67; }
+.ur-chip-green-hi { color: $onFill; background-color: $green; }
 .ur-chip-gold { color: $gold; background-color: alpha($gold, .14); }
-.ur-chip-gold-hi { color: #101010; background-image: linear-gradient(#FFE082, #FFC400); }
+.ur-chip-gold-hi { color: $onFill; background-color: $gold; }
 .ur-chip-coral { color: $coral; background-color: alpha($coral, .14); }
 .ur-chip-coral-hi { color: $onFill; background-color: $danger; }
 .ur-chip-amber { color: $amber; background-color: alpha($amber, .14); }
-.ur-chip-amber-hi { color: #101010; background-color: #F5C242; }
+.ur-chip-amber-hi { color: $onFill; background-color: $amber; }
 .ur-chip-muted { color: $textMuted; background-color: alpha($textMuted, .16); }
 .ur-chip-muted-hi { color: $onFill; background-color: $textMuted; }
 /* status dots + values */

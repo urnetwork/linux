@@ -39,7 +39,7 @@ button.ur-advanced-step:disabled { opacity: 0.38; }
 .ur-advanced-step-value { min-width: 28px; font-size: 10.5pt; line-height: 15pt; color: $text; }
 .ur-advanced-pro {
   font-size: 8.25pt; line-height: 12pt; font-weight: bold; padding: 4px 8px; border-radius: 8px;
-  background-color: #FFC400; color: #241A05;
+  background-color: $gold; color: $onFill;
 }
 button.ur-advanced-link {
   background: none; background-image: none; border: none; box-shadow: none;
@@ -48,7 +48,7 @@ button.ur-advanced-link {
 button.ur-advanced-link:disabled { opacity: 0.38; }
 button.ur-advanced-open {
   background: none; background-image: none; border: none; box-shadow: none;
-  padding: 0; min-height: 40px; font-weight: normal;
+  padding: 0; min-height: 34px; font-weight: normal;
 }
 .ur-advanced-new-address-note { min-height: 32px; }
 .ur-caption.ur-advanced-warning { color: $amber; }

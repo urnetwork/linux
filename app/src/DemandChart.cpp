@@ -25,7 +25,7 @@ constexpr int kPlotGap = 6;
 constexpr int kPlotHeight = 66;
 // the axis ends under the baseline
 constexpr double kAxisSize = 11;
-constexpr int kAxisGap = 3;
+constexpr int kAxisGap = 4;
 constexpr int kAxisBand = 12;
 // the line in place of the bars, and the empty line over them
 constexpr double kMessageSize = 11;
