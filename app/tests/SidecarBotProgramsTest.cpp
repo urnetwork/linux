@@ -256,3 +256,13 @@ UR_TEST(SidecarPrograms_WhatARemovedDeviceTurnedOffSaysSo) {
   UR_EXPECT_TRUE(wiring::Contains(words, "\"programs_not_checked\""));
   UR_EXPECT_TRUE(wiring::Contains(words, "\"programs_removed_device\""));
 }
+
+// The task files that can't be read are named with every plan that teaches.
+UR_TEST(SidecarTemplates_TaskFilesThatCantBeReadAreNamed) {
+  const std::string teach = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/bot/programs/TemplatesScreen.cpp"), "void TemplatesScreen::MakeTeach(");
+  UR_EXPECT_TRUE(wiring::Before(teach, "\"templates_teach_tasks\"", "\"templates_teach_unread\""));
+  UR_EXPECT_TRUE(wiring::Before(teach, "\"templates_teach_unread\"", "if (teach.run_count == 0)"));
+  UR_EXPECT_TRUE(wiring::Contains(teach, "name = Shown(name);"));
+  UR_EXPECT_TRUE(wiring::Contains(teach, "\"templates_teach_unread_how\""));
+}
