@@ -95,6 +95,17 @@ UR_TEST(TheEnclavesLineStandsOnEachOfItsPages) {
                                   "enclave_->Show("));
 }
 
+// The enclave is read once a minute, so its last reading can be from before it started again, and
+// Unlock stood off for up to a minute after it came (DESIGN-UI ST13). The move's page has it read
+// when the button comes, and only then.
+UR_TEST(TheMoveReadsItsEnclaveWhenUnlockComes) {
+  const std::string shows = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/storage/StorageMoveScreen.cpp"), "void ShowEnclave() {");
+  UR_EXPECT_TRUE(wiring::Contains(
+      shows, "if (!std::exchange(unlocks_, unlocks) && unlocks && enclaveHolder_)\n"
+             "      enclaveHolder_->Act([](const EnclaveController& c) { c.refresh(); });"));
+}
+
 // The way out of a restarted enclave, to a second device and to the full copies.
 UR_TEST(TheMovesPageHasEachButtonOfTheSdk) {
   const std::string home = wiring::ReadSdk("sidecar_storage_home.go");

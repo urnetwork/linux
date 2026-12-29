@@ -354,6 +354,10 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     });
     offerEnclave_.Show(AsksForYes() ? now : nullptr, !unlocks);
     enclave_.Show(AsksForYes() ? nullptr : now, !unlocks);
+    // its last reading can be a minute old, from before it started again, and Unlock would stay
+    // off until the next one
+    if (!std::exchange(unlocks_, unlocks) && unlocks && enclaveHolder_)
+      enclaveHolder_->Act([](const EnclaveController& c) { c.refresh(); });
   }
 
   void ShowLines() {
@@ -662,6 +666,8 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   std::optional<Snapshot> shown_;
   std::optional<EnclaveSnapshot> enclaveNow_;
   ControllerHolder<EnclaveController, EnclaveSnapshot>* enclaveHolder_ = nullptr;
+  // whether the move offered Unlock when it was drawn last
+  bool unlocks_ = false;
   SaidPlace place_;
   int64_t choiceOf_ = 0;
   std::string choice_;
