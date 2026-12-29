@@ -35,19 +35,24 @@ UR_TEST(NetworkMenuWiring_TheTrayOpensServesAndCopies) {
   const std::string tray = wiring::ReadCode("Tray.cpp");
   const std::string menu = wiring::FunctionBody(tray, "static void MenuMethod(");
   UR_EXPECT_TRUE(InOrder(menu, {"if (g_strcmp0(method, \"GetLayout\") == 0) {",
-                                "AppendNetworkItems(root, *self);", "FindItem(root, parentId)",
+                                "self->ServeNetworkMenu(self->network_menu ? self->network_menu()",
+                                "BuildMenu(*self);", "FindItem(root, parentId)",
                                 "SerializeItem(*item, recursionDepth)"}));
-  UR_EXPECT_TRUE(InOrder(menu, {"NetworkRowOf(self->servedNetworkMenu(), id)",
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(tray, "MenuItem BuildMenu("),
+                                  "AppendNetworkItems(root, tray.servedNetworkMenu());"));
+  const std::string event = wiring::FunctionBody(tray, "static void HandleMenuEvent(");
+  UR_EXPECT_TRUE(InOrder(event, {"NetworkRowOf(self->servedNetworkMenu(), id)",
                                 "self->on_copy(row->copyText);", "self->on_show();"}));
-  UR_EXPECT_TRUE(InOrder(menu, {"g_strcmp0(eventId, \"opened\") == 0 && self->on_menu_opened",
+  UR_EXPECT_TRUE(InOrder(event, {"g_strcmp0(eventId, \"opened\") == 0 && self->on_menu_opened",
                                 "self->on_menu_opened();", "g_strcmp0(eventId, \"closed\") == 0",
                                 "self->on_menu_closed();"}));
   UR_EXPECT_TRUE(InOrder(menu, {"if (g_strcmp0(method, \"AboutToShow\") == 0) {",
-                                "if (id == 0 && self->on_menu_opened) self->on_menu_opened();"}));
+                                "HandleAboutToShow(self, id);"}));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(tray, "static void HandleAboutToShow("),
+                                  "if (id == 0 && self->on_menu_opened) self->on_menu_opened();"));
   const std::string append = wiring::FunctionBody(tray, "void AppendNetworkItems(");
-  UR_EXPECT_TRUE(InOrder(append, {"tray.network_menu()", "kIdTopFirst", "kIdDevicesFirst",
-                                  "if (network.showsListeners) {", "kIdListenersFirst",
-                                  "tray.ServeNetworkMenu(std::move(network));"}));
+  UR_EXPECT_TRUE(InOrder(append, {"kIdTopFirst", "kIdDevicesFirst",
+                                  "if (network.showsListeners) {", "kIdListenersFirst"}));
 }
 
 UR_TEST(NetworkMenuWiring_TheHostTakesItsOwnLock) {

@@ -153,13 +153,14 @@ UR_TEST(FailsafeNoticeWiring_TheTrayOffersWhatThePollDecides) {
                                 "host_.SetKillSwitch(false);"}));
 
   const std::string tray = ReadNoticeSource("Tray.cpp");
-  const std::string menu = NoticeBody(tray, "static void MenuMethod(");
-  UR_EXPECT_TRUE(InOrder(menu, {"if (self->offersForceTunnelOff()) {",
+  const std::string menu = NoticeBody(tray, "MenuItem BuildMenu(");
+  UR_EXPECT_TRUE(InOrder(menu, {"if (tray.offersForceTunnelOff()) {",
                                 "failsafe_notice::TrayRecovery::ForceTunnelOffCopy()",
-                                "T_(copy.key, copy.english)", "if (self->offersLiftKillSwitch()) {",
+                                "T_(copy.key, copy.english)", "if (tray.offersLiftKillSwitch()) {",
                                 "failsafe_notice::TrayRecovery::LiftKillSwitchCopy()",
                                 "T_(copy.key, copy.english)"}));
-  UR_EXPECT_TRUE(InOrder(menu, {"id == kIdForceTunnelOff && self->offersForceTunnelOff()",
+  const std::string event = NoticeBody(tray, "static void HandleMenuEvent(");
+  UR_EXPECT_TRUE(InOrder(event, {"id == kIdForceTunnelOff && self->offersForceTunnelOff()",
                                 "self->on_force_tunnel_off();",
                                 "id == kIdLiftKillSwitch && self->offersLiftKillSwitch()",
                                 "self->on_lift_kill_switch();"}));
