@@ -399,7 +399,7 @@ Pane MakePane(const Glib::ustring& title, const Glib::ustring& meta) {
 
 PaneGroupHeader MakePaneGroupHeader(const Glib::ustring& title, const Glib::ustring& meta) {
   PaneGroupHeader out;
-  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
   row->add_css_class("ur-group-header");
   out.title = MakeStyledLabel(title, "ur-group-title");
   out.title->set_hexpand(true);
@@ -410,9 +410,11 @@ PaneGroupHeader MakePaneGroupHeader(const Glib::ustring& title, const Glib::ustr
   row->append(*out.title);
   out.meta = MakeStyledLabel({}, "ur-pane-meta", 1.f);
   SetTextOrCollapse(*out.meta, meta);
+  out.meta->set_margin_start(8);
   row->append(*out.meta);
   out.trailing = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
   out.trailing->set_valign(Gtk::Align::CENTER);
+  out.trailing->add_css_class("ur-group-trailing");
   row->append(*out.trailing);
   out.root = row;
   return out;

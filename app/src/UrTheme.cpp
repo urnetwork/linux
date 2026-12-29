@@ -234,6 +234,8 @@ scrolledwindow.ur-fade-bottom > undershoot.bottom {
   border-bottom: 1px solid $hairline;
   min-height: 32px; padding: 0 16px;
 }
+.ur-group-trailing > *:dir(ltr):first-child { margin-left: 8px; }
+.ur-group-trailing > *:dir(rtl):first-child { margin-right: 8px; }
 .ur-group-title {
   font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; color: $textMuted;
 }
@@ -364,7 +366,7 @@ button.ur-pane-row {
   background: none; background-image: none; border: none; box-shadow: none;
   border-bottom: 1px solid $hairline; border-radius: 0;
   padding: 0 16px; min-height: 48px;
-  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $text;
+  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 400; color: $text;
   transition: background-color 150ms ease;
 }
 button.ur-pane-row:hover { background-color: $hover; }

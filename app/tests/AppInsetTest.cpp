@@ -8,10 +8,12 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <optional>
 #include <string>
 
 #include <adwaita.h>
 #include <gtkmm.h>
+#include <gtkmm/init.h>
 
 #include "HomeShell.hpp"
 #include "MainWindow.hpp"
@@ -31,9 +33,7 @@ void Expect(bool ok, const std::string& what) {
 void Settle(int milliseconds) {
   const gint64 end = g_get_monotonic_time() + milliseconds * 1000;
   while (g_get_monotonic_time() < end) {
-    while (g_main_context_iteration(nullptr, FALSE)) {
-    }
-    g_usleep(10000);
+    if (!g_main_context_iteration(nullptr, FALSE)) g_usleep(5000);
   }
 }
 
@@ -55,16 +55,27 @@ std::string Words(Gtk::Widget& widget) {
   return {};
 }
 
+// `widget`'s box in `from`'s own coordinates, as it was allocated.
+struct Box {
+  double x = 0;
+  double width = 0;
+};
+std::optional<Box> Bounds(Gtk::Widget& widget, Gtk::Widget& from) {
+  graphene_rect_t at;
+  if (!gtk_widget_compute_bounds(GTK_WIDGET(widget.gobj()), GTK_WIDGET(from.gobj()), &at)) return {};
+  return Box{at.origin.x, at.size.width};
+}
+
 // The inset of `content` from each side of `line`, where they are not the one inset.
 void Measure(Gtk::Widget& line, Gtk::Widget& content, const char* kind, Seen& seen) {
-  const auto at = content.compute_bounds(line);
+  const auto at = Bounds(content, line);
   if (!at) return;
   // bounds are inside the widget's own padding and border, which are the same on both sides
-  const auto own = line.compute_bounds(line);
+  const auto own = Bounds(line, line);
   if (!own) return;
-  const int left = static_cast<int>(std::lround(at->get_x() - own->get_x()));
+  const int left = static_cast<int>(std::lround(at->x - own->x));
   const int right = static_cast<int>(
-      std::lround(own->get_x() + own->get_width() - at->get_x() - at->get_width()));
+      std::lround(own->x + own->width - at->x - at->width));
   ++seen.lines;
   if (left != kInset || right != kInset) {
     seen.off += "\n      " + std::string(kind) + " \"" + Words(line) + "\": " +
@@ -74,22 +85,26 @@ void Measure(Gtk::Widget& line, Gtk::Widget& content, const char* kind, Seen& se
 
 // The first and last shown child of a header, as one box.
 void MeasureHeader(Gtk::Widget& header, Seen& seen) {
-  const auto own = header.compute_bounds(header);
+  const auto own = Bounds(header, header);
   if (!own) return;
   double left = 1e9;
   double right = -1e9;
+  bool stretches = false;  // nothing does in a header of tabs, which ends where they end
   for (Gtk::Widget* child = header.get_first_child(); child; child = child->get_next_sibling()) {
     if (!child->get_mapped() || child->get_width() == 0) continue;
-    if (const auto at = child->compute_bounds(header)) {
-      left = std::min<double>(left, at->get_x());
-      right = std::max<double>(right, at->get_x() + at->get_width());
+    stretches = stretches || (child->compute_expand(Gtk::Orientation::HORIZONTAL) &&
+                              (child->get_halign() == Gtk::Align::FILL ||
+                               child->get_halign() == Gtk::Align::END));
+    if (const auto at = Bounds(*child, header)) {
+      left = std::min<double>(left, at->x);
+      right = std::max<double>(right, at->x + at->width);
     }
   }
   if (right < left) return;
-  const int before = static_cast<int>(std::lround(left - own->get_x()));
-  const int after = static_cast<int>(std::lround(own->get_x() + own->get_width() - right));
+  const int before = static_cast<int>(std::lround(left - own->x));
+  const int after = static_cast<int>(std::lround(own->x + own->width - right));
   ++seen.lines;
-  if (before != kInset || after != kInset) {
+  if (before != kInset || (stretches && after != kInset)) {
     seen.off += "\n      header \"" + Words(header) + "\": " + std::to_string(before) + " and " +
                 std::to_string(after);
   }
@@ -145,6 +160,7 @@ T* Find(Gtk::Widget& from) {
 
 extern "C" int __wrap_main(int, char**) {
   gtk_disable_setlocale();
+  std::setvbuf(stdout, nullptr, _IOLBF, 0);
   // the signed-in shell with no session, as the pictures of it are taken
   g_setenv("URNETWORK_PREVIEW_UI", "connect", TRUE);
   if (!gtk_init_check()) {
