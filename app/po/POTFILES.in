@@ -288,6 +288,7 @@ src/sidecar/support/SupportWords.cpp
 src/sidecar/account/AccountParts.cpp
 src/sidecar/account/AgentAccessWords.cpp
 src/sidecar/account/ApplicationsScreen.cpp
+src/sidecar/account/BridgeAccess.cpp
 src/sidecar/account/BridgeNetwork.cpp
 src/sidecar/account/BridgeScreen.cpp
 src/sidecar/account/BridgeSignInScreen.cpp

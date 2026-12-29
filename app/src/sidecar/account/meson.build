@@ -3,6 +3,7 @@ sidecar_sources += files(
   'AccountParts.cpp',
   'AgentAccessWords.cpp',
   'ApplicationsScreen.cpp',
+  'BridgeAccess.cpp',
   'BridgeNetwork.cpp',
   'BridgeScreen.cpp',
   'BridgeSignInScreen.cpp',
@@ -62,6 +63,7 @@ sidecar_sources += files(
 # tests/, one line each: GTK-free, in the unit binary
 sidecar_test_sources += files(
   '../../../tests/SidecarAgentAccessTest.cpp',
+  '../../../tests/SidecarBridgeAccessTest.cpp',
   '../../../tests/SidecarDeletedNetworkTest.cpp',
   '../../../tests/SidecarLeftDataTest.cpp',
   '../../../tests/SidecarEnclaveDeleteTest.cpp',
