@@ -254,6 +254,7 @@ class NetworkPage : public Gtk::Box {
   }
 
   std::function<void()> on_open_blocked_locations;
+  std::function<void()> on_open_manage_devices;
 
  private:
   void RenderBlockedLocationsDoor() {
@@ -294,8 +295,15 @@ class MainWindow : public Gtk::Window {
   struct Sidecar {
     void SetSignIn(std::optional<uint64_t>) {}
   };
+  // ...and the compute bar's feed, which follows it
+  struct ComputeFeed {
+    void Follow() {}
+  };
 
+  void TellSidecarSignIn(std::optional<uint64_t> signIn);
   void ApplyAuthState(bool loggedIn) { shown.push_back(loggedIn); }
+  // the Network page's other sheet, wired beside this one's door
+  void ShowManageDevicesSheet(bool, const Glib::ustring&) {}
 
   void WireBlockedLocations() {
 // From MainWindow.cpp:
@@ -312,7 +320,11 @@ class MainWindow : public Gtk::Window {
   Shell* shell_ = &shellState_;
 
   std::unique_ptr<Sidecar> sidecar_ = std::make_unique<Sidecar>();
+  std::unique_ptr<ComputeFeed> computeFeed_ = std::make_unique<ComputeFeed>();
 };
+
+// From MainWindow.cpp:
+// @WINDOW_TELL@
 
 // ---- the cases' hands -------------------------------------------------------
 
