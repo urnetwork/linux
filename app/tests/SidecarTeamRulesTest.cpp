@@ -66,3 +66,18 @@ UR_TEST(SidecarTeamRules_RulesTakenOverAreShown) {
         "team_rules_effects_more"})
     UR_EXPECT_TRUE(wiring::Contains(page, std::string("\"") + key + "\""));
 }
+
+// What a shortened log decided stands after the audit log, only where there is something of it.
+UR_TEST(SidecarTeamAudit_WhatAShortenedLogDecidedStandsAfterTheLog) {
+  const std::string page = wiring::ReadCode("sidecar/account/TeamAuditScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(page, "list().SetTail(decided_);"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "set_visible(shown && !decided.empty());"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "decided_.Show(snapshot && snapshot->show_decided,"));
+  for (const char* key :
+       {"team_audit_decided_title", "team_audit_decided_line", "team_audit_decided_add_device",
+        "team_audit_decided_confirm_device", "team_audit_decided_remove_device",
+        "team_audit_decided_remove_person", "team_audit_decided_other", "team_audit_decided_took",
+        "team_audit_decided_not", "team_audit_decided_signed", "team_audit_decided_recovery",
+        "team_audit_decided_list"})
+    UR_EXPECT_TRUE(wiring::Contains(page, std::string("\"") + key + "\""));
+}

@@ -202,11 +202,82 @@ std::string TimeUnder(const std::string& day, int64_t atMillis) {
   return at ? InOwnDigits(at.format(clock ? "%R" : "%a %R")) : std::string();
 }
 
+using Decided = urnet::SidecarTeamAuditDecidedRow;
+
+// One signed change that the shortened log's own list decided.
+std::string DecidedTitle(const Decided& row) {
+  const std::string device = InSentence(Party(row.device_name, row.device_id));
+  if (row.kind_id == urnet::SidecarTeamDecidedAddDevice)
+    return Format(T_("team_audit_decided_add_device", "Add {}"), device);
+  if (row.kind_id == urnet::SidecarTeamDecidedConfirmDevice)
+    return Format(T_("team_audit_decided_confirm_device", "Confirm {}"), device);
+  if (row.kind_id == urnet::SidecarTeamDecidedRemoveDevice)
+    return Format(T_("team_audit_decided_remove_device", "Remove {}"), device);
+  if (row.kind_id == urnet::SidecarTeamDecidedRemovePerson)
+    return Format(T_("team_audit_decided_remove_person", "Remove {}"),
+                  InSentence(Party(row.person_name, row.person_id)));
+  return T_("team_audit_decided_other", "Another change");
+}
+
+// The person, else the device, else the start of an id.
+std::string Signer(const std::string& person, const std::string& device,
+                   const std::string& personId, const std::string& deviceId) {
+  if (!person.empty()) return Outside(person);
+  if (!device.empty()) return Outside(device);
+  return ShortId(personId.empty() ? deviceId : personId);
+}
+
+std::string DecidedNote(const Decided& row) {
+  std::string note = row.took ? T_("team_audit_decided_took", "Took effect")
+                              : T_("team_audit_decided_not", "Didn’t take effect");
+  note += "\n";
+  note += row.signer_person_id.empty() && row.signer_device_id.empty()
+              ? std::string(T_("team_audit_decided_recovery", "Signed with a recovery key"))
+              : Format(T_("team_audit_decided_signed", "Signed by {}"),
+                       InSentence(Signer(row.signer_person_name, row.signer_device_name,
+                                         row.signer_person_id, row.signer_device_id)));
+  note += "\n";
+  note += Format(T_("team_audit_decided_list", "The list: {0}, {1}"),
+                 InSentence(Signer(row.list_person_name, row.list_device_name, row.list_person_id,
+                                   row.list_device_id)),
+                 DayAndTime(row.list_millis));
+  return note;
+}
+
+// What this device took from a log that had been shortened, for an Owner, after the log.
+class DecidedPart : public Column {
+ public:
+  DecidedPart() {
+    set_visible(false);
+    AddTitle(T_("team_audit_decided_title", "Decided by the shortened log"));
+    AddNote(T_("team_audit_decided_line",
+               "This device joined a log that had been shortened. For these signed changes it "
+               "can’t check whether they took effect, so the log’s own list decides. None of them "
+               "gives anybody a role."));
+    AddCard(rows_);
+  }
+  void Show(bool shown, const std::vector<Decided>& decided) {
+    set_visible(shown && !decided.empty());
+    std::vector<std::string> keys;
+    for (const Decided& row : decided) keys.push_back(row.key);
+    rows_.Show(keys, [&decided](Row& row, size_t i) {
+      row.SetTitle(DecidedTitle(decided[i]));
+      row.ShowWhole();
+      row.SetNoteLines(-1);
+      row.SetNote(DecidedNote(decided[i]));
+    });
+  }
+
+ private:
+  KeyedGroup rows_;
+};
+
 class TeamAuditScreen : public ListScreen<Controller, Snapshot, Event> {
  public:
   explicit TeamAuditScreen(const ScreenContext& context)
       : ListScreen(context, T_("team_audit_log", "Audit log")) {
     head().AddBlock(read());
+    list().SetTail(decided_);
     list().onAtNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); };
     list().MakeCards([this](Row& row, const Event& event) { DrawEvent(row, event); },
                      [this](const Event& event) { return DayTitle(DayOf(event.key)); });
@@ -228,6 +299,8 @@ class TeamAuditScreen : public ListScreen<Controller, Snapshot, Event> {
       list().NameGroups();
       list().RedrawRows();  // each time says what its day doesn't
     }
+    decided_.Show(snapshot && snapshot->show_decided,
+                  snapshot ? ValuesOf(snapshot->decided) : std::vector<Decided>{});
     const bool webhooks = snapshot && snapshot->show_webhooks;
     if (webhooks == hasMenu_) return;
     hasMenu_ = webhooks;
@@ -310,6 +383,7 @@ class TeamAuditScreen : public ListScreen<Controller, Snapshot, Event> {
   std::map<std::string, std::string> days_;
   bool hasMenu_ = false;
   std::unique_ptr<LiveSheet> event_;
+  DecidedPart decided_;
 };
 
 // Where the log is sent, for an Owner.
