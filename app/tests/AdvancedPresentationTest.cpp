@@ -77,6 +77,8 @@ UR_TEST(AdvancedPresentation_EachKindHasItsChip) {
                  advanced::ChipKind::UniqueIp);
   UR_EXPECT_TRUE(advanced::ChipFor(Item(advanced::kKindFixedIpBackup))->kind ==
                  advanced::ChipKind::FixedIpBackup);
+  UR_EXPECT_TRUE(advanced::ChipFor(Item(advanced::kKindNearbyLocationsOff))->kind ==
+                 advanced::ChipKind::NearbyLocationsOff);
   UR_EXPECT_TRUE(advanced::ChipFor(Item(advanced::kKindPostQuantumOff))->kind ==
                  advanced::ChipKind::PostQuantumOff);
   advanced::SummaryItem carrier = Item(advanced::kKindCarrier);
@@ -97,17 +99,22 @@ UR_TEST(AdvancedPresentation_EachKindHasItsChip) {
   UR_EXPECT_TRUE(std::string(advanced::kKindCarrier) == "carrier");
   UR_EXPECT_TRUE(std::string(advanced::kKindExcludedLocations) == "excluded_locations");
   UR_EXPECT_TRUE(std::string(advanced::kKindFixedIpBackup) == "fixed_ip_backup");
+  UR_EXPECT_TRUE(std::string(advanced::kKindNearbyLocationsOff) == "nearby_locations_off");
   UR_EXPECT_TRUE(std::string(advanced::kKindPostQuantumOff) == "post_quantum_off");
 }
 
 // The exit filter's status: residential needs Pro (with Get Pro), none are
-// available here, the carrier is unsupported, or nothing to say.
+// available here, the chosen place has no provider, the carrier is
+// unsupported, or nothing to say.
 UR_TEST(AdvancedPresentation_TheStatusLineFollowsTheExitFilter) {
   UR_EXPECT_TRUE(advanced::StatusLineFor("") == advanced::StatusLine::None);
   UR_EXPECT_TRUE(advanced::StatusLineFor("upgrade_required") ==
                  advanced::StatusLine::ResidentialRequiresPro);
   UR_EXPECT_TRUE(advanced::StatusLineFor("no_residential_supply") ==
                  advanced::StatusLine::NoResidentialSupply);
+  UR_EXPECT_TRUE(advanced::StatusLineFor("no_location_supply") ==
+                 advanced::StatusLine::NoLocationSupply);
+  UR_EXPECT_FALSE(advanced::OffersGetPro(advanced::StatusLine::NoLocationSupply));
   UR_EXPECT_TRUE(advanced::StatusLineFor("carrier_unsupported") ==
                  advanced::StatusLine::CarrierUnsupported);
   // Unique IP's two (sdk e51de52c): no unique exit here, and an exit change

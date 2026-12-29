@@ -27,6 +27,7 @@ inline constexpr const char* kKindUniqueIp = "unique_ip";
 inline constexpr const char* kKindCarrier = "carrier";
 inline constexpr const char* kKindExcludedLocations = "excluded_locations";
 inline constexpr const char* kKindFixedIpBackup = "fixed_ip_backup";
+inline constexpr const char* kKindNearbyLocationsOff = "nearby_locations_off";
 inline constexpr const char* kKindPostQuantumOff = "post_quantum_off";
 
 // One item of the sdk's summary (urnet::AdvancedSummaryItem), with what a chip
@@ -51,6 +52,7 @@ enum class ChipKind {
   Carrier,
   ExcludedLocations,
   FixedIpBackup,
+  NearbyLocationsOff,
   PostQuantumOff,
 };
 
@@ -98,6 +100,10 @@ inline std::optional<Chip> ChipFor(const SummaryItem& item) {
     chip.kind = ChipKind::FixedIpBackup;
     return chip;
   }
+  if (item.kind == kKindNearbyLocationsOff) {
+    chip.kind = ChipKind::NearbyLocationsOff;
+    return chip;
+  }
   if (item.kind == kKindPostQuantumOff) {
     chip.kind = ChipKind::PostQuantumOff;
     return chip;
@@ -109,11 +115,14 @@ inline std::optional<Chip> ChipFor(const SummaryItem& item) {
 // line under Exit type: residential exits need Pro (with the Get Pro flow),
 // none are available here now, the carrier cannot be honored, no unique exit
 // is available here now, or the network refuses a new unique exit for now
-// (sdk e51de52c). The device reports one status, a unique IP's first.
+// (sdk e51de52c). With nearby locations off, that the chosen place has no
+// provider now stands under that switch and on the Advanced row instead. The
+// device reports one status, a unique IP's first.
 enum class StatusLine {
   None,
   ResidentialRequiresPro,
   NoResidentialSupply,
+  NoLocationSupply,
   CarrierUnsupported,
   NoUniqueSupply,
   UniqueRateLimited,
@@ -122,6 +131,7 @@ enum class StatusLine {
 inline StatusLine StatusLineFor(std::string_view status) {
   if (status == "upgrade_required") return StatusLine::ResidentialRequiresPro;
   if (status == "no_residential_supply") return StatusLine::NoResidentialSupply;
+  if (status == "no_location_supply") return StatusLine::NoLocationSupply;
   if (status == "carrier_unsupported") return StatusLine::CarrierUnsupported;
   if (status == "no_unique_supply") return StatusLine::NoUniqueSupply;
   if (status == "unique_rate_limited") return StatusLine::UniqueRateLimited;

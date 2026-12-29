@@ -424,6 +424,12 @@ void AdvancedSheet::BuildUi() {
       host_.AdvancedPanelAction(
           [on](const urnet::AdvancedSettingsViewController& vc) { vc.setUseNearbyLocations(on); });
     });
+    // off, and the chosen place has no provider (ApplyStatus)
+    nearbyStatus_ = MakeFooterLine(
+        T_("advanced_no_location_supply", "No provider is available here right now."));
+    nearbyStatus_->add_css_class("ur-advanced-warning");
+    nearbyStatus_->set_visible(false);
+    card->append(*nearbyStatus_);
   }
 
   // Post-quantum encryption: its switch alone, with no heading, wherever the
@@ -615,6 +621,9 @@ void AdvancedSheet::ApplyStatus() {
       text = T_("advanced_no_residential_supply",
                 "No residential exits are available here right now.");
       break;
+    case advanced::StatusLine::NoLocationSupply:
+      // not about the exit type: under the nearby locations switch
+      break;
     case advanced::StatusLine::CarrierUnsupported:
       text = T_("advanced_carrier_note", "Needs carrier data on each provider first.");
       break;
@@ -628,6 +637,7 @@ void AdvancedSheet::ApplyStatus() {
   statusText_->set_text(text);
   statusGetPro_->set_visible(advanced::OffersGetPro(line));
   statusLine_->set_visible(!text.empty());
+  if (nearbyStatus_) nearbyStatus_->set_visible(line == advanced::StatusLine::NoLocationSupply);
 }
 
 void AdvancedSheet::ApplySpeedCheck() {

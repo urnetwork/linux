@@ -871,6 +871,7 @@ class ConnectPage : public Gtk::Box {
   // the Advanced row under them: the button, and the chips it shows
   Gtk::Button* advancedRow_ = nullptr;
   Gtk::FlowBox* advancedChips_ = nullptr;
+  Gtk::Label* advancedStatus_ = nullptr;
   // the chips drawn, as their json: a snapshot with the same chips draws nothing
   bool advancedChipsDrawn_ = false;
   std::string advancedChipsSig_;

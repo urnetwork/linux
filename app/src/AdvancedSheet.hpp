@@ -165,6 +165,7 @@ class AdvancedSheet : public Gtk::Window {
   Gtk::Label* carrierReason_ = nullptr;
   Gtk::Label* backupNote_ = nullptr;
   Gtk::Switch* nearbyLocations_ = nullptr;
+  Gtk::Label* nearbyStatus_ = nullptr;
   Gtk::Box* postQuantumCard_ = nullptr;
   Gtk::Switch* postQuantum_ = nullptr;
 };

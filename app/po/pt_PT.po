@@ -687,6 +687,11 @@ msgid_plural "{} regions excluded"
 msgstr[0] "{} região excluída"
 msgstr[1] "{} regiões excluídas"
 
+#. Advanced provider settings: the chip on the connect drawer's Advanced row while the use_nearby_locations switch is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the switch. Keep it short.
+msgctxt "advanced_chip_nearby_locations_off"
+msgid "Nearby locations off"
+msgstr "Locais próximos desativados"
+
 #. Advanced provider settings: the chip on the connect drawer's Advanced row while the Post Quantum Encryption switch (post_quantum_encryption) is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the connect_pill_post_quantum pill. Keep it short.
 msgctxt "advanced_chip_post_quantum_off"
 msgid "Post-quantum off"
@@ -796,6 +801,11 @@ msgstr "Pode obter um novo endereço uma vez por minuto e até 60 vezes por dia.
 msgctxt "advanced_new_address_unconfirmed"
 msgid "We couldn't confirm that the address changed."
 msgstr "Não conseguimos confirmar que o endereço mudou."
+
+#. Connect drawer's Advanced row, Advanced provider settings and ur.io's connect options: a status shown while the use_nearby_locations switch is off and the place the user chose has no provider available, so the connection has no exit. It waits for one there, and does not fall back to another place.
+msgctxt "advanced_no_location_supply"
+msgid "No provider is available here right now."
+msgstr "De momento, não há nenhum fornecedor disponível aqui."
 
 #. Connect screen and Advanced provider settings: a status shown when Residential exits only is on and the network has no residential exit for the chosen location, so the connection has no exit. It never falls back to other exits.
 msgctxt "advanced_no_residential_supply"
