@@ -3,7 +3,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "TestHarness.hpp"
 #include "WiringSource.hpp"
-#include "sidecar/account/InboxLoss.hpp"
+#include "sidecar/account/InboxLossWords.hpp"
 
 #include <set>
 #include <string>

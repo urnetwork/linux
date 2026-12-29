@@ -1425,6 +1425,15 @@ sidecar_notice_target_tests = executable('sidecar-notice-target-tests',
   install : false)
 test('sidecar-notice-target', sidecar_notice_target_tests, protocol : 'exitcode')
 
+# The file that the app hands to another program; glib keeps it out of the unit binary.
+sidecar_handed_file_tests = executable('sidecar-handed-file-tests',
+  sources : ['tests/main.cpp', 'tests/SidecarHandedFileTest.cpp', 'src/sidecar/HandedFile.cpp'],
+  include_directories : include_directories('src', 'tests'),
+  dependencies : [gio],
+  cpp_args : exhaustive_switch_args,
+  install : false)
+test('sidecar-handed-file', sidecar_handed_file_tests, protocol : 'exitcode')
+
 # The device clock message's duration in full words (src/DurationWords.cpp)
 # against ICU itself, in the languages the catalogs carry. It needs ICU, which
 # the unit binary above leaves out, so it is a binary of its own, built
@@ -1455,6 +1464,21 @@ service_words_tests = executable('service-words-tests',
   build_rpath : sdk_root,
   install : false)
 test('service-words', service_words_tests, protocol : 'exitcode')
+
+# The words of what may be lost for good with a person or a device, the same way.
+sidecar_inbox_loss_tests = executable('sidecar-inbox-loss-tests',
+  sources : [
+    'tests/main.cpp',
+    'tests/SidecarInboxLossTest.cpp',
+    'src/sidecar/account/InboxLossWords.cpp',
+  ],
+  include_directories : [include_directories('src', 'tests'), sdk_inc],
+  dependencies : [sdk_lib, gio],
+  cpp_args : ['-DUR_SRC_DIR="' + meson.project_source_root() / 'src' + '"'] + i18n_args +
+             sdk_warn_args + exhaustive_switch_args,
+  build_rpath : sdk_root,
+  install : false)
+test('sidecar-inbox-loss', sidecar_inbox_loss_tests, protocol : 'exitcode')
 
 # Execute the real auth/logout methods with controllable SDK, storage and GTK
 # boundaries; mutation controls prove the tests reject the original races.
