@@ -32,6 +32,9 @@ std::string DueWords(const urnet::SidecarRunCard& card) {
   if (card.due_from == urnet::SidecarRunDueDefault)
     from = T_("bot_deadline_default", "Default deadline");
   if (card.due_from == urnet::SidecarRunDueProgram) from = T_("bot_agent_program", "Program");
+  if (card.due_from == urnet::SidecarRunDueParent)
+    from = T_("bot_deadline_parent", "The agent that started it");
+  if (card.due_from == urnet::SidecarRunDueSpec) from = T_("bot_deadline_spec", "Set at the start");
   return JoinFacts({Format(T_("bot_deadline_due", "Due {}"), ClockText(card.due_millis)), from});
 }
 
