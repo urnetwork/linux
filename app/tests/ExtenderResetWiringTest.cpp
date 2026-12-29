@@ -142,8 +142,8 @@ UR_TEST(ExtenderResetWiring_TheClientValidatesAndWaitsForTheDialog) {
 UR_TEST(ExtenderResetWiring_TheSectionOffersResetBesideShareAndImport) {
   const std::string section = ReadExtenderResetSource("ExtenderSection.cpp");
   const std::string actions = ExtenderResetBody(section, "void ExtenderSection::BuildActions(");
-  UR_EXPECT_TRUE(Precedes(actions, "actions->append(*share_);", "actions->append(*import_);"));
-  UR_EXPECT_TRUE(Precedes(actions, "actions->append(*import_);", "actions->append(*reset_);"));
+  UR_EXPECT_TRUE(Precedes(actions, "AppendChoice(*actions, *share_);", "AppendChoice(*actions, *import_);"));
+  UR_EXPECT_TRUE(Precedes(actions, "AppendChoice(*actions, *import_);", "AppendChoice(*actions, *reset_);"));
   UR_EXPECT_TRUE(
       Contains(actions, "Gtk::make_managed<Gtk::Button>(T_(\"reset_extenders\", \"Reset extenders\"))"));
   UR_EXPECT_TRUE(Precedes(actions, "reset_->signal_clicked()", "if (on_reset) on_reset();"));
