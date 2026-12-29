@@ -9806,6 +9806,11 @@ msgctxt "bridge_access_granted"
 msgid "You have access until {}."
 msgstr ""
 
+#. ur.io, Bridge, the page of a blocked port, where the apps let a person ask for access. Access is for the device that asks, and a browser opens no port, so ur.io says where to ask
+msgctxt "bridge_access_in_app"
+msgid "To ask for access, open the URnetwork app on the device that will use this port."
+msgstr ""
+
 #. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under the list of who decides, which shows the first of them only.
 msgctxt "bridge_access_more"
 msgid "{} more"
