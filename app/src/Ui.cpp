@@ -41,8 +41,11 @@ button.text-button:not(.flat):not(.link) {
 button.text-button:not(.flat):not(.link):hover { background-color: $hoverVeil; }
 button.text-button:not(.flat):not(.link):active { background-color: $pressVeil; }
 button.text-button:disabled { opacity: 0.38; }
-/* minimal: words in blue, no fill */
-button.text-button.flat { color: $blueText; font-weight: 400; }
+/* minimal: words in blue, no fill, in the app's own text font */
+button.text-button.flat {
+  color: $blueText;
+  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 400;
+}
 )";
 
 constexpr const char* kDrawerCss = R"(
