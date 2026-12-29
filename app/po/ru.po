@@ -7841,6 +7841,14 @@ msgstr[0] "В этом браузере не выполнялся поиск в 
 msgstr[1] "В этом браузере не выполнялся поиск в {} репозиториях"
 msgstr[2] "В этом браузере не выполнялся поиск в {} репозиториях"
 
+#. The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A phone or tablet keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).
+msgctxt "bot_file_repos_away_device"
+msgid "{} repo not searched on this device"
+msgid_plural "{} repos not searched on this device"
+msgstr[0] "На этом устройстве не выполнялся поиск в {} репозитории"
+msgstr[1] "На этом устройстве не выполнялся поиск в {} репозиториях"
+msgstr[2] "На этом устройстве не выполнялся поиск в {} репозиториях"
+
 #. Bot file editor (T43–T46). Resolve here
 msgctxt "bot_file_resolve"
 msgid "Resolve here"
@@ -7861,7 +7869,7 @@ msgctxt "bot_file_save_offline"
 msgid "Not saved: that device can’t be reached. Your changes are kept here."
 msgstr "Не сохранено: это устройство недоступно. Ваши изменения остаются здесь."
 
-#. The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. The button on the line that says how many of the person's repositories were not searched in this browser (bot_file_repos_away), since it keeps the names of only some of them: fetches the names of the rest and searches again.
+#. The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. The button on the line that says how many of the person's repositories were not searched on this device (bot_file_repos_away_device on a phone, bot_file_repos_away in a browser), since it keeps the names of only some of them: fetches the names of the rest and searches again.
 msgctxt "bot_file_search_more"
 msgid "Search more"
 msgstr "Искать дальше"
