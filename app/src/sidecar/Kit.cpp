@@ -35,6 +35,8 @@ constexpr const char* kKitCss = R"CSS(
 .ur-sc-detail { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; color: $textMuted; }
 .ur-sc-caption { font-family: "PP Neue Montreal"; font-size: 8.25pt; line-height: 12pt; color: $textMuted; }
 .ur-sc-code { font-family: monospace; font-size: 9.75pt; line-height: 15pt; color: $text; }
+/* an exact text gives its lines their height itself (CodeText.cpp): never twice */
+.ur-sc-codetext .ur-sc-code { line-height: normal; }
 .ur-sc-body.ur-skeleton, .ur-sc-detail.ur-skeleton { color: transparent; }
 .ur-sc-body.quiet { color: $textMuted; }
 

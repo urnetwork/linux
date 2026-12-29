@@ -293,6 +293,8 @@ void GrowingField::measure_vfunc(Gtk::Orientation orientation, int forSize, int&
   int line = 0;
   pango_layout_get_pixel_size(first, nullptr, &line);
   g_object_unref(first);
+  // the text is laid out on the body's line of 20 (Kit.cpp), which this layout knows nothing of
+  line = std::max(line, static_cast<int>(std::lround(20 * TextScale())));
   line = std::min(line + text->get_top_margin() + text->get_bottom_margin(), most_);
   natural = std::max(natural, line);
   minimum = std::max(minimum, gives_ ? line : natural);
