@@ -8,9 +8,13 @@
 
 #include <cctype>
 #include <cstddef>
+#include <cstdlib>
 #include <fstream>
+#include <iterator>
+#include <regex>
 #include <sstream>
 #include <string>
+#include <vector>
 
 #ifndef UR_SRC_DIR
 #define UR_SRC_DIR ""
@@ -110,6 +114,25 @@ inline bool Before(const std::string& text, const std::string& first, const std:
   const size_t a = text.find(first);
   const size_t b = text.find(second);
   return a != std::string::npos && b != std::string::npos && a < b;
+}
+
+// A source of the sdk without its comments, from URNETWORK_SDK_SOURCE or the checkout beside this
+// repository; "" without one.
+inline std::string ReadSdk(const std::string& name) {
+  const char* dir = std::getenv("URNETWORK_SDK_SOURCE");
+  std::ifstream in((dir ? std::string(dir) : std::string(UR_SRC_DIR) + "/../../../sdk") + "/" + name,
+                   std::ios::binary);
+  return BlankComments({std::istreambuf_iterator<char>(in), {}});
+}
+
+// The first group of every match, but the empty ones.
+inline std::vector<std::string> NamesIn(const std::string& source, const std::string& pattern) {
+  const std::regex names(pattern);
+  std::vector<std::string> found;
+  for (std::sregex_iterator at(source.begin(), source.end(), names), end; at != end; ++at) {
+    if ((*at)[1].length() != 0) found.push_back((*at)[1].str());
+  }
+  return found;
 }
 
 }  // namespace urnw::testing::wiring

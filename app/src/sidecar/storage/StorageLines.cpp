@@ -33,6 +33,9 @@ constexpr LineWords kWords[] = {
     {"done",
      "Done",
      nullptr, ""},
+    {"enclave_reopen_unlock",
+     "Unlock",
+     nullptr, ""},
     {"not_now",
      "Not now",
      nullptr, ""},
@@ -362,8 +365,8 @@ constexpr LineWords kWords[] = {
      "everything meanwhile.",
      nullptr, "D"},
     {"storage_move_offer_follows",
-     "What’s on {} follows once you open URnetwork there and agree. Until then, everything on it "
-     "goes on working as before. What was deleted on {} in the last 7 days can’t be restored "
+     "What’s on {0} follows once you open URnetwork there and agree. Until then, everything on it "
+     "goes on working as before. What was deleted on {0} in the last 7 days can’t be restored "
      "after that.",
      nullptr, "N"},
     {"storage_move_offer_here",
@@ -579,14 +582,13 @@ constexpr LineWords kWords[] = {
      "Some folders of {} stay with URnetwork. No device that’s left can open or move them.",
      nullptr, "S"},
     {"storage_stays_lost_device",
-     "Some folders of {0} stay on {1}. No device that’s left can open or move them.",
-     nullptr, "SN"},
+     "Some folders of {1} stay on {0}. No device that’s left can open or move them.",
+     nullptr, "NS"},
     {"storage_stays_lost_unnamed",
-     "Some folders of other members stay with URnetwork. No device that’s left can open or "
-     "move them.",
+     "No person’s device can open or move some folders any more. They stay with URnetwork.",
      nullptr, ""},
     {"storage_stays_lost_unnamed_device",
-     "Some folders of other members stay on {}. No device that’s left can open or move them.",
+     "No person’s device can open or move some folders any more. They stay on {}.",
      nullptr, "N"},
     {"storage_stays_people",
      "What only its owner can move stays with URnetwork: passwords, mail, sessions and folders "
@@ -776,6 +778,8 @@ std::optional<Route> RouteOfAction(const std::string& actionId) {
   if (actionId == urnet::SidecarStorageActionOpenHome) return Route{"ST7", kMoveHome};
   if (actionId == urnet::SidecarStorageActionOpenTakeout) return Route{kTakeout};
   if (actionId == urnet::SidecarStorageActionOpenExport) return Route{"ST3", kExport};
+  if (actionId == urnet::SidecarStorageActionOpenDevices) return Route{"other_devices"};
+  if (actionId == urnet::SidecarStorageActionOpenCopies) return Route{kStorageCopies};
   return std::nullopt;
 }
 
@@ -797,7 +801,7 @@ bool IsKnownAction(const std::string& actionId) {
         urnet::SidecarStorageActionPauseSession, urnet::SidecarStorageActionRemoveDevice,
         urnet::SidecarStorageActionKeepDevice, urnet::SidecarStorageActionGoOnWithout,
         urnet::SidecarStorageActionOpenPayment, urnet::SidecarStorageActionOpenSupport,
-        urnet::SidecarStorageActionLeave}) {
+        urnet::SidecarStorageActionUnlockEnclave, urnet::SidecarStorageActionLeave}) {
     if (actionId == known) return true;
   }
   return false;

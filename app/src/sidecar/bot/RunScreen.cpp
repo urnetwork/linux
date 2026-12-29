@@ -241,6 +241,14 @@ void RunScreen::MakeParts() {
   work_ = Gtk::make_managed<WorkLine>([this] { context().open(PlanRoute(agent_, run_)); });
   due_ = std::make_unique<DeadlineCard>(due);
   over_.append(head_->under());
+  enclave_ = Gtk::make_managed<storage::EnclaveCard>(storage::EnclaveCard::Acts{
+      [this](std::function<void(const storage::EnclaveController&)> act) {
+        if (enclaveHolder_) enclaveHolder_->Act(std::move(act));
+      },
+      [this] { return CanAskPassword(); },
+      [this](const std::string& machine) { context().open(CloudMachinesRoute(machine)); },
+      [this] { context().follow(Section::Account, {Route{"ST3"}, Route{"ST7"}}); }});
+  over_.append(*enclave_);
   over_.append(unfinished_);
   // while no model, or none elsewhere, answers until the person confirmed their settings
   over_.append(*Gtk::make_managed<settings::ToConfirmRow>(context(), true));
@@ -460,6 +468,11 @@ void RunScreen::HoldAll() {
         unfinishedCount_ = snapshot ? snapshot->unfinished_count : 0;
         DrawUnfinished();
       });
+  enclaveHolder_ = &Hold<storage::EnclaveController, urnet::SidecarStorageEnclaveSnapshot>(
+      storage::OpenEnclave, [this](const urnet::SidecarStorageEnclaveSnapshot* now) {
+        enclaveNow_ = now ? std::optional(*now) : std::nullopt;
+        DrawEnclave();
+      });
 
   files_.SetHolder(&Hold<FileNames, FileNames::Snapshot>(
       [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -492,6 +505,7 @@ void RunScreen::HoldAll() {
     deliveries_.reset();
     leftOpen_.reset();
     unfinishedCount_ = 0;
+    enclaveNow_.reset();
     runKnown_ = false;
     draftVersion_ = 0;
     detailsOpen_ = false;
@@ -705,6 +719,7 @@ void RunScreen::DrawAll() {
   DrawMenu();
   DrawHead();
   DrawUnfinished();
+  DrawEnclave();
   DrawTranscriptHead();
   DrawFoot();
   DrawDeadline();
@@ -758,6 +773,10 @@ void RunScreen::DrawUnfinished() {
                      row.SetGo();
                      row.OnPress([this] { context().open(CloudMachinesRoute()); });
                    });
+}
+
+void RunScreen::DrawEnclave() {
+  enclave_->Show(partsShown_ && enclaveNow_ && !low_ ? &*enclaveNow_ : nullptr);
 }
 
 void RunScreen::DrawMenu() {
@@ -1182,7 +1201,10 @@ void RunScreen::SetForm() {
   const bool isShort = height / scale < kShortHeight;
   const bool words = std::exchange(wide_, wide) != wide;
   head_->SetForm(wide, low && across >= kOneLineHead);
-  if (std::exchange(low_, low) != low) DrawUnfinished();
+  if (std::exchange(low_, low) != low) {
+    DrawUnfinished();
+    DrawEnclave();
+  }
   work_->SetLow(low);
   if (std::exchange(short_, isShort) != isShort) {
     due_->SetFolded(isShort);
@@ -1239,6 +1261,7 @@ void RunScreen::ShowSample(const Sample& sample) {
   deliveries_ = sample.deliveries;
   leftOpen_ = sample.leftOpen;
   unfinishedCount_ = sample.unfinished ? sample.unfinished->unfinished_count : 0;
+  enclaveNow_ = sample.enclave;
   feedSample_ = sample.feed;
   if (bot_ && bot_->session) {
     agent_ = bot_->session->agent_id;

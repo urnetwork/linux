@@ -102,6 +102,8 @@ struct ShellState {
   std::vector<std::string> needing;  // of those with a dot: an agent waits for the person
   std::vector<ShellRow> settingsRows;
   MigrationBar bar;
+  // what is lost with this device alone, as the sdk's SidecarShellWarning*; "" for nothing
+  std::string warning;
   // the network uses something that this version doesn't know (owner decision 1264)
   bool updateRequired = false;
   // the network has as many devices connected as its plan allows, so this one isn't: the
@@ -119,6 +121,7 @@ struct ShellState {
            helpReason == other.helpReason && lock == other.lock && inApp == other.inApp &&
            badges == other.badges && working == other.working && needing == other.needing &&
            settingsRows == other.settingsRows && bar == other.bar &&
+           warning == other.warning &&
            updateRequired == other.updateRequired && deviceLimit == other.deviceLimit &&
            opensStorageJoin == other.opensStorageJoin && developer == other.developer;
   }
@@ -139,6 +142,7 @@ void TakeShell(ShellState& state, const Snapshot& shell) {
       if (tab.needs_you) state.needing.push_back(tab.id);
     }
   }
+  state.warning = shell.warning_id;
   state.updateRequired = shell.update_required;
   state.opensStorageJoin = shell.opens_storage_join;
   state.settingsRows.clear();

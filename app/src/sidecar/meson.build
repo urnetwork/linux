@@ -15,6 +15,7 @@ sidecar_sources = files(
   'ListBesidePage.cpp',
   'MoreBelow.cpp',
   'Notices.cpp',
+  'OnlyDevice.cpp',
   'Page.cpp',
   'Screen.cpp',
   'ScreenWindow.cpp',

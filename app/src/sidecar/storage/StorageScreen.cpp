@@ -7,6 +7,7 @@
 #include "I18n.hpp"
 #include "Ui.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/OnlyDevice.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/storage/GoCompiler.hpp"
 #include "sidecar/account/Account.hpp"
@@ -15,6 +16,7 @@
 #include "sidecar/storage/RepositoryAccess.hpp"
 #include "sidecar/storage/RepositoryFolders.hpp"
 #include "sidecar/storage/Storage.hpp"
+#include "sidecar/storage/StorageEnclave.hpp"
 #include "sidecar/storage/StorageBrought.hpp"
 #include "sidecar/storage/StorageLines.hpp"
 #include "sidecar/storage/StorageWords.hpp"
@@ -200,6 +202,9 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     ShowsNetwork();
     column().AddCard(notice_);
     column().AddCard(planEnd_);
+    // over the read, which fails while the enclave is locked
+    column().AddCard(enclave_);
+    column().AddCard(*Gtk::make_managed<OnlyDeviceCard>(this->context(), true));
     column().AddCard(moving_);
     column().AddCard(notOpen_);
     column().AddBlock(read_);
@@ -278,6 +283,11 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
           return sidecar.openGoCompilerViewController(api);
         },
         [this](const CompilerSnapshot* compiler) { ShowCompiler(compiler); });
+    enclaveHolder_ = &Hold<EnclaveController, EnclaveSnapshot>(
+        OpenEnclave, [this](const EnclaveSnapshot* now) {
+          enclave_.Show(now);
+          AsksPassword(now && now->can_unlock);
+        });
     // its state alone, for its row: the page itself counts what there is
     Hold<TakeoutController, TakeoutSnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -305,6 +315,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     ShowSample(sample);
     repositories_->ShowNewSample(*sample.repositories, name);
   }
+  void ShowEnclaveSample(const EnclaveSnapshot& now) { enclave_.Show(&now); }
   void ShowLeftSample() {
     const LeftSnapshot left = SampleLeftStorage();
     left_->Show(&left);
@@ -812,6 +823,14 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
   std::string takeoutLine_ = TakeoutLine(nullptr);
 
   MessageCard notice_;
+  EnclaveCard enclave_{EnclaveCard::Acts{
+      [this](std::function<void(const EnclaveController&)> act) {
+        if (enclaveHolder_) enclaveHolder_->Act(std::move(act));
+      },
+      [this] { return CanAskPassword(); },
+      [this](const std::string& machine) { context().open({"CL10", machine}); },
+      [this] { context().open({"ST7"}); }}};
+  ControllerHolder<EnclaveController, EnclaveSnapshot>* enclaveHolder_ = nullptr;
   MessageCard moving_;
   MessageCard notOpen_;
   Column content_;
@@ -951,6 +970,20 @@ void AddPreviews(Areas& areas) {
     });
   };
   left("storage-left", island);
+  // a restarted enclave of the person's own cloud: nothing opens before their yes
+  add("storage-enclave-locked", [](const ScreenContext& context) -> Screen* {
+    auto* screen = Gtk::make_managed<StorageScreen>(context);
+    Snapshot unread;
+    unread.read = SampleRead<urnet::SidecarReadState>("failed", "none", true);
+    screen->ShowSample(unread);
+    EnclaveSnapshot locked;
+    locked.state_id = urnet::SidecarStorageEnclaveLocked;
+    locked.cloud_id = urnet::SidecarStorageCloudGoogle;
+    locked.machine_key = "sample";
+    locked.can_unlock = true;
+    screen->ShowEnclaveSample(locked);
+    return screen;
+  });
 
   const auto compiler = [&add, island](const std::string& name, const std::string& error) {
     add(name, [island, error](const ScreenContext& context) -> Screen* {

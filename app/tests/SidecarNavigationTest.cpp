@@ -5,11 +5,7 @@
 #include "TestHarness.hpp"
 #include "WiringSource.hpp"
 
-#include <cstdlib>
-#include <fstream>
-#include <iterator>
 #include <optional>
-#include <regex>
 #include <string>
 #include <vector>
 
@@ -28,24 +24,8 @@ namespace {
 
 namespace wiring = urnw::testing::wiring;
 
-// A source of the sdk without its comments, from URNETWORK_SDK_SOURCE or the checkout beside this
-// repository; "" without one.
-std::string ReadSdk(const std::string& name) {
-  const char* dir = std::getenv("URNETWORK_SDK_SOURCE");
-  std::ifstream in((dir ? std::string(dir) : std::string(UR_SRC_DIR) + "/../../../sdk") + "/" + name,
-                   std::ios::binary);
-  return wiring::BlankComments({std::istreambuf_iterator<char>(in), {}});
-}
-
-// The first group of every match, but the empty ones.
-std::vector<std::string> NamesIn(const std::string& source, const std::string& pattern) {
-  const std::regex names(pattern);
-  std::vector<std::string> found;
-  for (std::sregex_iterator at(source.begin(), source.end(), names), end; at != end; ++at) {
-    if ((*at)[1].length() != 0) found.push_back((*at)[1].str());
-  }
-  return found;
-}
+using wiring::NamesIn;
+using wiring::ReadSdk;
 
 Navigator TwoPanes() {
   Navigator nav;
@@ -98,6 +78,7 @@ struct SdkShell {
   std::optional<SdkBar> bar;
   bool update_required = false;
   bool opens_storage_join = false;
+  std::string warning_id;
 };
 
 }  // namespace
@@ -560,6 +541,13 @@ UR_TEST(TheShellTakesTheSdksSnapshot) {
   TakeShell(state, shell);
   UR_EXPECT_TRUE(state.opensStorageJoin && state != before);
   shell.opens_storage_join = false;
+  TakeShell(state, shell);
+  UR_EXPECT_TRUE(state == before);
+  // what is lost with this device alone, until something else keeps it
+  shell.warning_id = "only_enclave";
+  TakeShell(state, shell);
+  UR_EXPECT_TRUE(state.warning == "only_enclave" && state != before);
+  shell.warning_id.clear();
   TakeShell(state, shell);
   UR_EXPECT_TRUE(state == before);
   // the dot comes beside the work, and is a change of its own
