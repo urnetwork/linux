@@ -193,11 +193,11 @@ void EachStateSaysWhatIsKnown() {
   auto* amount = Find<Gtk::Label>(*shown.bar, [](Gtk::Label& label) {
     return label.get_text().find("1.20") != Glib::ustring::npos;
   });
-  Expect(amount && amount->get_text() != "$1.20" && amount->has_css_class("ur-danger-text"),
+  Expect(amount && amount->get_text() != "$1.20" && amount->has_css_class("danger"),
          "a balance below zero says so");
   shown.Show("content");
   amount = Find<Gtk::Label>(*shown.bar, [](Gtk::Label& l) { return l.get_text() == "$12.40"; });
-  Expect(amount && !amount->has_css_class("ur-danger-text"), "and no longer once it isn't");
+  Expect(amount && !amount->has_css_class("danger"), "and no longer once it isn't");
 }
 
 void TheIncludedStorageComesFirst() {
