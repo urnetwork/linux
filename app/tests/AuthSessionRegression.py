@@ -17,7 +17,8 @@ for name in ('CaptureAuthEpoch', 'NoteApiError', 'StartLogin', 'LoginWithPasswor
              'LoginWithSeedphrase', 'VerifyCode', 'CreateNetwork', 'CreateNetworkWithPendingSso',
              'FinishCreateNetworkWithWallet', 'CreateInstantAccount',
              'ConfirmInstantAccount', 'HandleNetworkCreateResult', 'AuthLoginWithSso',
-             'AuthLoginWithWallet', 'RegisterNetworkClient', 'FinishNetworkClientRegistration',
+             'AuthLoginWithWallet', 'TeamRequired', 'RegisterOwnSignIn', 'RegisterNetworkClient',
+             'FinishNetworkClientRegistration',
              'NoteAbandonedClient', 'RemoveAbandonedClientLocked', 'ServerSignOutLocked',
              'HasRefusedSignIn', 'RetryRefusedSignIn', 'HasPendingClientStep', 'RetryClientStep',
              'HasPendingSignUp', 'RetryPendingSignUp', 'SaveSignIn', 'CanFinishSigningIn',
@@ -30,6 +31,7 @@ for name in ('CaptureAuthEpoch', 'NoteApiError', 'StartLogin', 'LoginWithPasswor
         'HasPendingSignUp': 'bool', 'CanFinishSigningIn': 'bool',
         'SignUpSettings': 'signup::Settings', 'PendingSignUpDecision': 'signup::Decision',
         'WaitingInstantSignUp': 'std::optional<SdkHost::PendingInstantSignUp>',
+        'TeamRequired': 'AuthResult',
     }.get(name, 'void')
     start = source.index(result_type + ' SdkHost::' + name + '(')
     end = source.index('\n}\n', start) + 3

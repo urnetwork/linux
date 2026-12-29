@@ -35,7 +35,10 @@ UR_TEST(SidecarTeamGroupRoles_OneWhoCantGetARoleHasNoSwitch) {
   const std::string waiting =
       wiring::FunctionBody(wiring::ReadCode(kPage), "void DrawWaiting(");
   UR_EXPECT_TRUE(wiring::Before(waiting, "if (!person.reason_id.empty())", "row.SetSwitch("));
-  UR_EXPECT_TRUE(wiring::Contains(waiting, "PersonReason(person.reason_id)"));
+  // the lines that the page shares with the question before the yes end with the reason
+  UR_EXPECT_TRUE(wiring::Contains(waiting, "row.SetNote(GroupPersonLines(person));"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/account/TeamGroupParts.cpp"),
+                                  "GroupPersonReason(person.reason_id)"));
 }
 
 UR_TEST(SidecarTeamGroupRoles_NamesOfOthersAreShownAsSuch) {

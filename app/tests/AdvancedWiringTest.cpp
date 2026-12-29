@@ -209,7 +209,7 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
   UR_EXPECT_TRUE(InOrder(window, {"(event == DrawerEvent::AdvancedPanel || event == DrawerEvent::DeviceLifecycle)) {",
                                   "advancedSheet_->Refresh();"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(window, "void MainWindow::OpenAdvanced() {"),
-                         {"locationsSheet_->OpenToPickBackup(", "advancedSheet_->FixedIpBackup()",
+                         {"Locations().OpenToPickBackup(", "advancedSheet_->FixedIpBackup()",
                           "advancedSheet_->SetFixedIpBackup(location);"}));
   UR_EXPECT_EQ(2u, wiring::CountOf(window, "advancedSheet_->Refresh();"));
 }
@@ -370,7 +370,7 @@ UR_TEST(AdvancedWiring_TheExitTypeIsPro) {
                           "OpenUpgrade(URNET_PAYWALL_ENTRY_POINT_FEATURE_GATE,",
                           "uniqueExit ? URNET_PAYWALL_FEATURE_UNIQUE_EXIT : \"\");",
                           "settingsPage_->ShowExcludedExitLocationsSheet(advancedSheet_.get());",
-                          "locationsSheet_->OpenToPickBackup(", "advancedSheet_->SetFixedIpBackup(location);",
+                          "Locations().OpenToPickBackup(", "advancedSheet_->SetFixedIpBackup(location);",
                           "advancedSheet_->Open();"}));
 }
 

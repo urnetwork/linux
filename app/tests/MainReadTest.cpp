@@ -184,13 +184,19 @@ UR_TEST(MainReadWiring_NoMainLoopReadOfTheStoredSignIn) {
   // the listeners are told once their read published
   UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(host, "TunnelStartResult SdkHost::BindRemoteDeviceLocked("),
                                 "ReadStoredSignInOffMain([this] {", "if (onJwtRefreshed_) onJwtRefreshed_();"));
-  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(host, "void SdkHost::AdoptSpaceApiLocked() {"),
-                                "ReadStoredSignInOffMain([this, report] {",
-                                "if (onAccountSignInRequired_) onAccountSignInRequired_(report);"));
-  // and the notice's dismissal, a write under the same lock, is queued
-  const std::string dismiss = wiring::FunctionBody(host, "void SdkHost::DismissAccountSignInNotice() {");
-  UR_EXPECT_TRUE(wiring::Before(dismiss, "RunCommand(ConnectCommandQueue::Kind::Device,",
-                                "api_->dismissAccountSignInNotice();"));
+  // that the server ended the sign-in, and what the person closed of it, is the sidecar
+  // host's to follow: the sdk's host takes each step on its own, so the loop waits for none
+  UR_EXPECT_FALSE(wiring::Contains(host, "AccountSignInRequired"));
+  UR_EXPECT_FALSE(wiring::Contains(host, "AccountSignInNotice("));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(wiring::ReadCode("sidecar/Host.cpp"),
+                                                       "void Host::DismissAccountNotice() {"),
+                                  "desktop()->dismissAccountNotice();"));
+  const std::string sdk = wiring::ReadSdk("sidecar_desktop_host_sign_out.go");
+  if (!sdk.empty()) {
+    UR_EXPECT_TRUE(wiring::Before(
+        wiring::FunctionBody(sdk, "func (self *SidecarDesktopHost) DismissAccountNotice()"),
+        "self.do(func() {", "self.api.DismissAccountSignInNotice()"));
+  }
 }
 
 // The setters the main loop calls take mutex_ only inside the work they queue
@@ -220,12 +226,12 @@ UR_TEST(MainReadWiring_NoSetterTakesTheLockOnTheMainLoop) {
       "void SdkHost::SetFavoriteLocation(", "void SdkHost::SetExcludedExitLocation(",
       "void SdkHost::SetContractsAtTop(", "void SdkHost::SetDnsLookupsAtTop(",
       "void SdkHost::FilterLocations(", "void SdkHost::SetProviderStatusPolling(",
-      "void SdkHost::SetProviderExtenderPolling(", "void SdkHost::DismissAccountSignInNotice(",
+      "void SdkHost::SetProviderExtenderPolling(",
       "void SdkHost::ReconcileProviderAfterSpaceChange(", "bool SdkHost::ApplyNetworkServer(",
       "void SdkHost::SetVlessSettings(", "void SdkHost::SetControlDohUrls(",
       "std::string SdkHost::SetIngressCountryCode(", "void SdkHost::SetExtenderSettings(",
       "void SdkHost::ImportExtenderShare(", "void SdkHost::SetPrivateExtender(",
-      "void SdkHost::ReportKeptAccountSignInNotice(", "bool SdkHost::ResetExtenders(",
+      "bool SdkHost::ResetExtenders(",
       "std::optional<urnet::ExtenderShareResult> SdkHost::BuildExtenderShare(",
       "std::optional<urnet::ExtenderShareDecodeResult> SdkHost::DecodeExtenderShare(",
       // the Appearance setting's write (owner 2026-12-07)

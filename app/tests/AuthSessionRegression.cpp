@@ -24,12 +24,16 @@
 #include "ClientLimitNotice.hpp"
 #include "LogText.hpp"
 #include "SessionLimitNotice.hpp"
+#include "TeamSignIn.hpp"
 
 namespace region = urnw::region;
 namespace client_limit = urnw::client_limit;
 namespace logtext = urnw::logtext;
 namespace session_limit = urnw::session_limit;
 namespace account_sign_in = urnw::account_sign_in;
+namespace team_sign_in = urnw::team_sign_in;
+// its words need the catalog (TeamSignInHost.cpp)
+namespace urnw::team_sign_in { std::string RequiredText() { return "Your Team signs in on its own."; } }
 
 using Task = std::function<void()>;
 std::deque<Task> mainTasks, workerTasks, storageTasks, readerTasks;
@@ -107,6 +111,7 @@ struct PendingSignUp {
   bool has_balance_code = false; std::optional<std::string> user_auth, network_name;
 };
 // the stored jwt's claims; the fake jwt is the network id itself
+struct TeamRepairViewController { bool opens = false; explicit operator bool() const { return opens; } };
 struct ByJwt { std::optional<std::string> NetworkId; std::string NetworkName; bool GuestMode=false; };
 template<class T> using Callback = std::function<void(std::optional<T>, std::optional<std::string>)>;
 using AuthNetworkClientCallback = Callback<AuthNetworkClientResult>;
@@ -219,6 +224,9 @@ struct Api {
     return seedphrase ? waitingSeedphraseSignUp : std::nullopt;
   }
   void setByJwt(const std::string& value) { jwt = value; writes.push_back(value); }
+  uint64_t handle() const { return 7; }
+  bool ownsTeam = false;  // an Owner may repair the Team's sign-in
+  urnet::TeamRepairViewController openTeamRepairViewController() { return {ownsTeam}; }
   void authLogin(urnet::AuthLoginArgs, urnet::Callback<urnet::AuthLoginResult> cb) { login.push_back(cb); }
   void authLoginWithPassword(urnet::AuthLoginWithPasswordArgs, urnet::Callback<urnet::AuthLoginWithPasswordResult> cb) { password.push_back(cb); }
   void authCodeLogin(urnet::AuthCodeLoginArgs, urnet::Callback<urnet::AuthCodeLoginResult> cb) { code.push_back(cb); }
@@ -295,6 +303,15 @@ struct AuthResult {
   std::string signInFailureKind = {};
   int64_t retryAfterMillis = 0;
   bool clientStepPending = false;
+  bool teamRequired = false;
+};
+// The Team that a sign-in links itself to first; "" where none waits (TeamSignIn.hpp).
+struct TeamLink {
+  std::string teamByJwt;
+  std::vector<std::string> asked;
+  void LinkFirst(uint64_t, const std::string& byJwt, std::function<void(const std::string&)> next) {
+    asked.push_back(byJwt); next(teamByJwt);
+  }
 };
 struct InstantAccount { bool ok=false; std::string seedphrase, error, refusalText; bool sessionLimit=false; std::string apiErrorKind; int64_t retryAfterMillis=0; };
 enum class LoginRoute { Error, Login, Password, IncorrectAuth, Create };
@@ -412,6 +429,11 @@ struct SdkHost {
   void HandleNetworkCreateResult(std::optional<urnet::NetworkCreateResult>,std::optional<std::string>,std::function<void(AuthResult)>,uint64_t);
   void AuthLoginWithSso(const std::string&,const std::string&);
   void AuthLoginWithWallet(const std::string&,const std::string&,const std::string&,const std::string&);
+  AuthResult TeamRequired();
+  std::function<void(urnet::TeamRepairViewController)> onTeamRepair_;
+  std::unique_ptr<TeamLink> teamSignIn_ = std::make_unique<TeamLink>();
+  bool signedInToTeam_ = false;
+  void RegisterOwnSignIn(const std::string&,std::function<void(AuthResult)>,uint64_t);
   void RegisterNetworkClient(const std::string&,std::function<void(AuthResult)>,uint64_t);
   void KeepAccountSignIn(const std::string&,std::function<void(AuthResult)>,uint64_t);
   void FinishNetworkClientRegistration(const std::string&,const std::optional<std::string>&,std::function<void(AuthResult)>,uint64_t);
@@ -458,6 +480,7 @@ struct MainWindow {
   Settings* settingsPage_ = nullptr;
   std::unique_ptr<Sidecar> sidecar_ = std::make_unique<Sidecar>();
   void ApplyAuthState(bool in) { shown.push_back(in); }
+  void TellSidecarSignIn(std::optional<uint64_t> signIn) { sidecar_->SetSignIn(signIn); }
   void InstallAuthHandler();
 };
 
@@ -517,6 +540,37 @@ int main() {
       Check(retries==1 && answers==1 && !h.HasRefusedSignIn(),"successful retry clears refusal without answering original callback twice");
       h.Logout(); Drain();
       Check(h.api_->signedOutTokens==std::vector<std::string>{"A"},"server signs out before the leaving credential is cleared");
+    }
+    // A sign-in on the app's own pages links itself to the Team that waits for it, and then
+    // signs in to the Team; without one it is the account's own.
+    for (const std::string& team : {std::string(), std::string("Team")}) {
+      Fresh(); SdkHost h; int answers=0; h.teamSignIn_->teamByJwt=team;
+      h.LoginWithPassword("user","password",[&](AuthResult r) { Check(r.ok,"the sign-in answers"); ++answers; });
+      h.api_->password.back()(urnet::AuthLoginWithPasswordResult{std::nullopt,urnet::OptionalNetwork{"A"},std::nullopt},std::nullopt); Drain();
+      Check(h.teamSignIn_->asked==std::vector<std::string>{"A"},"the Team is asked with the account's token");
+      Check(h.registrationTokens==std::vector<std::string>{team.empty()?"A":"Team"},"the device registers with the Team's token where there is one");
+      Check(h.signedInToTeam_==!team.empty(),"and the app knows whose sign-in it is");
+      h.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,"client","id"},std::nullopt); Drain();
+      Check(answers==1,"once");
+    }
+    // One that ended meanwhile links and registers nothing.
+    {
+      Fresh(); SdkHost h; int superseded=0;
+      h.LoginWithPassword("user","password",[&](AuthResult r) { if(!r.ok) ++superseded; });
+      h.api_->password.back()(urnet::AuthLoginWithPasswordResult{std::nullopt,urnet::OptionalNetwork{"A"},std::nullopt},std::nullopt);
+      h.signInEpoch_.fetch_add(1); Drain();
+      Check(superseded==1 && h.teamSignIn_->asked.empty() && h.registrations.empty(),"a sign-in that ended links no Team");
+    }
+    // A Team that takes its provider's sign-in alone says so, and only an Owner is led to
+    // repair it.
+    for (const bool owner : {false, true}) {
+      Fresh(); SdkHost h; int answers=0, repairs=0; h.api_->ownsTeam=owner;
+      h.onTeamRepair_=[&](urnet::TeamRepairViewController) { ++repairs; };
+      h.LoginWithPassword("user","password",[&](AuthResult r) {
+        Check(!r.ok && r.teamRequired && r.refusalText==team_sign_in::RequiredText(),"the refusal names the Team's sign-in"); ++answers;
+      });
+      h.api_->password.back()(urnet::AuthLoginWithPasswordResult{urnet::Error{"no",std::string(team_sign_in::kRequired)},std::nullopt,std::nullopt},std::nullopt); Drain();
+      Check(answers==1 && repairs==(owner?1:0) && h.registrations.empty(),"one answer, and the repair for an Owner alone");
     }
     // The account's cap of active sessions refuses a sign-in as the route's
     // result (sdk api_session_limit.go): every sign-in route hands its screen the
