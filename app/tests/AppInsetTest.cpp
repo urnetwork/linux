@@ -98,11 +98,12 @@ int PinkPixels(Gtk::Widget& widget) {
   g_object_unref(texture);
   int pink = 0;
   for (size_t at = 0; at + 3 < pixels.size(); at += 4) {
-    const int b = pixels[at], g = pixels[at + 1], r = pixels[at + 2], a = pixels[at + 3];
-    const auto near = [&](int red, int green, int blue) {
-      return std::abs(r - red) < 24 && std::abs(g - green) < 24 && std::abs(b - blue) < 24;
-    };
-    if (a > 240 && (near(0xED, 0x8F, 0xFF) || near(0xA4, 0x17, 0xB4))) ++pink;
+    const int a = pixels[at + 3];
+    if (a < 120) continue;  // the faint edge of a stroke
+    const int b = pixels[at] * 255 / a, g = pixels[at + 1] * 255 / a, r = pixels[at + 2] * 255 / a;
+    // the pink's hue at either strength: red and blue both well over green, and
+    // red close enough to blue that it is no blue or violet
+    if (r - g > 45 && b - g > 60 && r * 10 > b * 7) ++pink;
   }
   return pink;
 }
@@ -215,16 +216,6 @@ int LeastWidth(Gtk::Widget& widget) {
   return minimum;
 }
 
-void Why(Gtk::Widget& w, int depth, int above) {
-  if (!w.get_visible()) return;
-  const int least = LeastWidth(w);
-  if (least < above) return;
-  std::printf("WHY %*s%s %d \"%s\" [%s]\n", depth, "", G_OBJECT_TYPE_NAME(w.gobj()), least,
-              Words(w).substr(0, 40).c_str(),
-              w.get_css_classes().empty() ? "" : w.get_css_classes()[0].c_str());
-  for (Gtk::Widget* c = w.get_first_child(); c; c = c->get_next_sibling()) Why(*c, depth + 1, above);
-}
-
 template <typename T>
 T* Find(Gtk::Widget& from) {
   if (auto* found = dynamic_cast<T*>(&from)) return found;
@@ -289,7 +280,6 @@ extern "C" int __wrap_main(int, char**) {
       shell->Navigate(page);
       Settle(1000);
       const int least = LeastWidth(*shell);
-      if (least > 408) Why(*shell, 0, 100);
       Expect(least <= kNarrowPage + kCompactRail,
              std::string(page) + ": at its narrowest it asks for " + std::to_string(least) +
                  " with the rail");
