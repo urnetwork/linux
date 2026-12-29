@@ -29,6 +29,18 @@ bool LibraryDeletesFromMenu(const Snapshot& now) {
   return now.can_delete && LibraryActOf(now) != LibraryAct::Delete;
 }
 
+// Whether it is on its way now: also one that waited, once the person asked for it.
+template <typename Snapshot>
+bool LibraryIsDownloading(const Snapshot& now) {
+  return now.library_state_id == "coming" || (now.library_state_id == "waiting" && now.updating);
+}
+
+// Whether its last download failed, and no other is under way.
+template <typename Snapshot>
+bool LibraryDownloadFailed(const Snapshot& now) {
+  return now.library_state_id == "coming" && !now.problem_text.empty() && !now.updating;
+}
+
 // A device that keeps no library has no card for it.
 template <typename Snapshot>
 bool HasLibraryCard(const Snapshot& now) {

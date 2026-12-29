@@ -25,6 +25,8 @@ struct Library {
   std::string library_state_id;
   bool can_delete = false;
   bool can_update = false;
+  std::string problem_text = {};
+  bool updating = false;
 };
 struct Read {
   std::string state;
@@ -43,7 +45,11 @@ ReadView Content() {
   return view;
 }
 Library At(const std::string& stateId, bool canDelete = false, bool canUpdate = false) {
-  return {stateId, canDelete, canUpdate};
+  Library library;
+  library.library_state_id = stateId;
+  library.can_delete = canDelete;
+  library.can_update = canUpdate;
+  return library;
 }
 std::optional<Read> Of(const std::string& state, bool refreshing = false) {
   return Read{state, refreshing};
@@ -68,6 +74,30 @@ UR_TEST(SidecarSkillLibrary_ADownloadCanBeEndedBesideDownloadNow) {
   // here its own button does it, and there is nothing to end where it isn't
   UR_EXPECT_FALSE(settings::LibraryDeletesFromMenu(At("here", true)));
   UR_EXPECT_FALSE(settings::LibraryDeletesFromMenu(At("deleted")));
+}
+
+// One that failed isn't said to be downloading, and one that is tried again is.
+UR_TEST(SidecarSkillLibrary_ADownloadThatFailedSaysSo) {
+  Library library = At("coming", true, true);
+  UR_EXPECT_FALSE(settings::LibraryDownloadFailed(library));
+  library.problem_text = "the answer ended early";
+  UR_EXPECT_TRUE(settings::LibraryDownloadFailed(library));
+  library.updating = true;
+  UR_EXPECT_FALSE(settings::LibraryDownloadFailed(library));
+  library.updating = false;
+  library.library_state_id = "here";
+  UR_EXPECT_FALSE(settings::LibraryDownloadFailed(library));
+}
+
+UR_TEST(SidecarSkillLibrary_OneThatWaitedIsOnItsWayOnceItIsAskedFor) {
+  UR_EXPECT_TRUE(settings::LibraryIsDownloading(At("coming")));
+  Library library = At("waiting", true, true);
+  UR_EXPECT_FALSE(settings::LibraryIsDownloading(library));
+  library.updating = true;
+  UR_EXPECT_TRUE(settings::LibraryIsDownloading(library));
+  // it is here before the act is known to be over
+  library.library_state_id = "here";
+  UR_EXPECT_FALSE(settings::LibraryIsDownloading(library));
 }
 
 UR_TEST(SidecarSkillLibrary_ADeviceThatKeepsNoneHasNoCard) {

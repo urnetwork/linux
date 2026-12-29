@@ -568,7 +568,8 @@ void TheSkillLibrarySaysWhereItIs(Shell& shell) {
     Shown first(shell, "skills-first", 900);
     Row* row = RowThatSays(*first.page, kLibrary);
     Expect(row && row->is_sensitive() && !IsOn(row), "the library starts off, to be turned on");
-    Expect(Says(*first.page, "Guides that agents open") && Says(*first.page, "Not on this device"),
+    Expect(Says(*first.page, "New sessions can use guides from SkillHub") &&
+               Says(*first.page, "Not on this device"),
            "without a count, and it says that it isn't here");
     Expect(Works(*first.page, "Download") && !ButtonOf(*first.page, "Delete"),
            "it can be downloaded, and there is nothing to delete");
@@ -578,7 +579,8 @@ void TheSkillLibrarySaysWhereItIs(Shell& shell) {
   {
     Shown here(shell, "skills", 1100);
     Expect(IsOn(RowThatSays(*here.page, kLibrary)) &&
-               Says(*here.page, "guides that agents open") && Says(*here.page, "52.4\u00a0MB"),
+               Says(*here.page, " guides from SkillHub, which agents open") &&
+               Says(*here.page, "52.4\u00a0MB"),
            "one that is here says how many there are and its size");
     Expect(!HasFilledButton(*here.page), "and no button is filled there either");
     Press(*here.page, "Delete");
@@ -594,6 +596,25 @@ void TheSkillLibrarySaysWhereItIs(Shell& shell) {
     Shown waits(shell, "skills-waiting", 900);
     Expect(Says(*waits.page, "Waiting for Wi-Fi") && Works(*waits.page, "Download now"),
            "one that waits can be had now");
+  }
+  {
+    Shown failed(shell, "skills-held-up", 900);
+    Row* row = RowThatSays(*failed.page, "Couldn’t download");
+    Expect(row && Says(*row, "the answer ended early") && Works(*row, "Download now") &&
+               !Says(*failed.page, "Downloading"),
+           "one that failed says so, with why, and can be had now");
+  }
+  {
+    Shown again(shell, "skills-trying-again", 900);
+    Expect(Says(*again.page, "Downloading") && !Says(*again.page, "Couldn’t download") &&
+               !Says(*again.page, "the answer ended early") &&
+               !ButtonOf(*again.page, "Download now"),
+           "while it is tried again it is on its way, and why it failed before is gone");
+  }
+  {
+    Shown waited(shell, "skills-waited", 900);
+    Expect(Says(*waited.page, "Downloading") && !Says(*waited.page, "Waiting for Wi-Fi"),
+           "and so is one that waited, once it was asked for");
   }
   Shown none(shell, "skills-no-library", 900);
   Expect(!Says(*none.page, kLibrary) && Says(*none.page, "Your skills") &&

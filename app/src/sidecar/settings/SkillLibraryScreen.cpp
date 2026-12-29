@@ -37,24 +37,27 @@ ReadWords Unread(const std::string& failed) {
 std::string LibraryLine(int64_t count) {
   if (count <= 0) {
     return T_("skill_library_line_unknown",
-              "Guides that agents open when their work needs one, from SkillHub. This device "
-              "searches them, and nobody at URnetwork read them.");
+              "New sessions can use guides from SkillHub, which agents open when their work needs "
+              "one. This device searches them, and nobody at URnetwork read them.");
   }
   return Format(TN_("skill_library_line",
-                    "{} guide that agents open when their work needs it, from SkillHub. This "
-                    "device searches it, and nobody at URnetwork read it.",
-                    "{} guides that agents open when their work needs one, from SkillHub. This "
-                    "device searches them, and nobody at URnetwork read them.",
+                    "New sessions can use {} guide from SkillHub, which agents open when their "
+                    "work needs it. This device searches it, and nobody at URnetwork read it.",
+                    "New sessions can use {} guides from SkillHub, which agents open when their "
+                    "work needs one. This device searches them, and nobody at URnetwork read "
+                    "them.",
                     static_cast<unsigned long>(count)),
                 bot::CountText(count));
 }
 
 // Where the library is, "" for a state this version has no words for.
-std::string LibraryPlace(const std::string& stateId) {
+std::string LibraryPlace(const Snapshot& now) {
+  const std::string& stateId = now.library_state_id;
+  if (LibraryDownloadFailed(now))
+    return T_("skill_library_failed_download", "Couldn’t download");
   if (stateId == urnet::SidecarSkillLibraryHere)
     return T_("storage_on_this_device", "On this device");
-  if (stateId == urnet::SidecarSkillLibraryComing)
-    return T_("skill_library_coming", "Downloading");
+  if (LibraryIsDownloading(now)) return T_("skill_library_coming", "Downloading");
   if (stateId == urnet::SidecarSkillLibraryWaiting)
     return T_("skill_library_waiting", "Waiting for Wi-Fi");
   if (stateId == urnet::SidecarSkillLibraryDeleted)
@@ -148,7 +151,7 @@ class SkillLibraryScreen : public ControllerScreen<Controller, Snapshot> {
   }
 
   void DrawLibrary(const Snapshot& now) {
-    const std::string place = LibraryPlace(now.library_state_id);
+    const std::string place = LibraryPlace(now);
     std::vector<std::string> keys = {"switch"};
     if (!place.empty()) keys.push_back("place");
     library_.Show(keys, [&](Row& row, size_t index) {
@@ -180,8 +183,8 @@ class SkillLibraryScreen : public ControllerScreen<Controller, Snapshot> {
           urnet::SidecarSkillLibraryActUpdate}) {
       if (problem.empty()) problem = Problem(now, act);
     }
-    if (problem.empty() && !now.problem_text.empty() && !now.updating)
-      problem = Because(T_("go_app_error_failed", "That didn’t work."), now.problem_text);
+    // the title says that it failed
+    if (problem.empty() && LibraryDownloadFailed(now)) problem = Shown(now.problem_text);
     row.SetCaution(problem);
     const std::string erase = T_("delete", "Delete");
     switch (LibraryActOf(now)) {
@@ -278,7 +281,8 @@ class SkillLibraryScreen : public ControllerScreen<Controller, Snapshot> {
         row.SetNote(ReportWords(*now.report_waiting));
       } else {
         const Report& report = sent[index - before];
-        row.SetTitle(Format(T_("missing_commands_sent", "Sent {}"), DayText(report.sent_at_millis)));
+        row.SetTitle(
+            Format(T_("missing_commands_sent", "Sent {}"), DayText(report.sent_at_millis)));
         row.SetNote(ReportWords(report));
       }
     });
@@ -382,6 +386,12 @@ void AddPreviews(Areas& areas) {
   heldUp.can_update = true;
   heldUp.problem_text = "the answer ended early";
   add("skills-held-up", heldUp);
+  heldUp.updating = true;
+  heldUp.can_update = false;
+  add("skills-trying-again", heldUp);
+  waiting.updating = true;
+  waiting.can_update = false;
+  add("skills-waited", waiting);
   Snapshot browser = SampleFirst();
   browser.library_state_id = urnet::SidecarSkillLibraryNone;
   browser.can_set_library_on = browser.can_bring_back = false;
