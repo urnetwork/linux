@@ -87,7 +87,7 @@ UR_TEST(AccountRowIcons_EveryAccountPaneRowHasAnIcon) {
 UR_TEST(AccountRowIcons_EachRowWearsTheGlyphOfItsMeaning) {
   const std::string page = ReadCode("AccountPage.cpp");
   const std::pair<const char*, const char*> rows[] = {
-      {"T_(\"network_name_label\", \"Network name\")", "MdiGlyph::AccountCircle"},
+      {"T_(\"name_title\", \"Network name\")", "MdiGlyph::AccountCircle"},
       {"T_(\"update_password\", \"Update password\")", "MdiGlyph::LockReset"},
       {"T_(\"site_app_login_methods\", \"Login methods\")", "MdiGlyph::Login"},
       {"T_(\"auth_code\", \"Auth code\")", "MdiGlyph::Barcode"},
