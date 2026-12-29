@@ -343,11 +343,16 @@ std::string ApprovalFieldLabel(const std::string& label, bool calendar) {
   if (label == "runs_on") return T_("approval_field_runs_on", "Runs on");
   if (label == "secrets_removed") return T_("approval_field_secrets_removed", "Secrets removed");
   if (label == "setting") return T_("approval_field_setting", "Setting");
+  if (label == "setup_minutes")
+    return T_("approval_field_setup_minutes", "Setup may take (minutes)");
   if (label == "setup_sites") return T_("approval_field_setup_sites", "Sites it needs for setup");
   if (label == "shares") return T_("approval_field_shares", "What is shared");
   if (label == "socket_name") return T_("approval_field_socket_name", "Answers as");
+  if (label == "spend_limit") return T_("approval_field_spend_limit", "Spending limit");
   if (label == "support_item") return T_("approval_field_support_item", "Continues");
   if (label == "support_kind") return T_("approval_field_support_kind", "About");
+  if (label == "support_rating") return T_("approval_field_support_rating", "Stars");
+  if (label == "support_worked") return T_("approval_field_support_worked", "The fix works");
   if (label == "tag") return T_("approval_field_tag", "Tag");
   if (label == "target_branch") return T_("approval_field_target_branch", "Target branch");
   if (label == "template") return T_("approval_field_template", "Template");
@@ -589,6 +594,25 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
   if (id == "does_delete_ref")
     return T_("approval_note_does_delete_ref",
               "This push deletes a branch or a tag on the git host.");
+  if (id == "does_expose_addresses")
+    return T_("approval_note_does_expose_addresses",
+              "Devices that your network’s policy allows can reach the addresses named here "
+              "through this device after this.");
+  if (id == "does_expose_internet")
+    return T_("approval_note_does_expose_internet",
+              "Devices that your network’s policy allows can use the internet through this device "
+              "after this.");
+  if (id == "does_expose_port")
+    return T_("approval_note_does_expose_port",
+              "Devices that your network’s policy allows can reach the port named here through "
+              "this device after this.");
+  if (id == "does_receive_mail")
+    return T_("approval_note_does_receive_mail",
+              "This device receives your network’s mail after this.");
+  if (id == "support_image")
+    return T_("approval_note_support_image",
+              "A file in this message is an image. What it carries beside its picture, like a "
+              "comment, is sent too and isn’t shown here.");
   if (id == "does_finish_work")
     return T_("approval_note_does_finish_work",
               "Approving merges and pushes this work as the plan here says.");
@@ -990,10 +1014,14 @@ std::string ApprovalValueWords(const std::string& id) {
   if (id == "major") return T_("approval_word_major", "Major issue");
   if (id == "may_answer") return T_("approval_word_may_answer", "Answer connections to this name");
   if (id == "may_connect") return T_("approval_word_may_connect", "Connect to it");
+  if (id == "may_prompt_agent")
+    return T_("approval_word_may_prompt_agent", "Give one session tasks and stop them");
   if (id == "may_publish") return T_("approval_word_may_publish", "Publish at this address");
   if (id == "may_route") return T_("approval_word_may_route", "Carry traffic to these addresses");
   if (id == "may_run_agents")
     return T_("approval_word_may_run_agents", "Start and answer agents there");
+  if (id == "may_see_agent")
+    return T_("approval_word_may_see_agent", "See whether one session works or waits");
   if (id == "merge_push") return T_("approval_word_merge_push", "Merge and push");
   if (id == "monday") return T_("approval_word_monday", "Monday");
   if (id == "network_members")
