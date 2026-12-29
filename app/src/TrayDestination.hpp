@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
-#include <gtk/gtk.h>
+#include <gtkmm.h>
 #include <nlohmann/json.hpp>
 
 #include <atomic>
@@ -46,7 +46,8 @@ class Page : public std::enable_shared_from_this<Page> {
       : worker_(worker), host_(host), epoch_(epoch), link_(std::move(link)), words_(std::move(words)) {}
 
   void Show(GtkWindow* parent) {
-    window_ = GTK_WINDOW(gtk_window_new());
+    made_ = std::make_unique<Gtk::Window>();
+    window_ = made_->gobj();
     gtk_window_set_transient_for(window_, parent);
     gtk_window_set_destroy_with_parent(window_, true);
     gtk_window_set_modal(window_, true);
@@ -62,9 +63,9 @@ class Page : public std::enable_shared_from_this<Page> {
     gtk_widget_set_margin_end(box, 24);
     gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), box);
     gtk_window_set_child(window_, scroll);
-    g_signal_connect(window_, "destroy", G_CALLBACK(+[](GtkWidget*, gpointer data) {
-      static_cast<Page*>(data)->Retire();
-    }), this);
+    CloseOnDismiss(*made_);
+    made_->set_hide_on_close(true);
+    hidden_ = made_->signal_hide().connect([this] { Retire(); });
     Line(T_("loading", "Loading..."));
     gtk_window_present(window_);
     const auto weak = weak_from_this();
@@ -80,13 +81,7 @@ class Page : public std::enable_shared_from_this<Page> {
     });
   }
 
-  void Close() {
-    if (window_) {
-      g_signal_handlers_disconnect_by_data(window_, this);
-      gtk_window_destroy(window_);
-    }
-    Retire();
-  }
+  void Close() { Retire(); }
 
  private:
   OrderedWorker& worker_;
@@ -94,7 +89,9 @@ class Page : public std::enable_shared_from_this<Page> {
   const uint64_t epoch_;
   networkmenu::Link link_;
   networkmenu::Words words_;
-  GtkWindow* window_ = nullptr;
+  std::unique_ptr<Gtk::Window> made_;
+  sigc::connection hidden_;
+  GtkWindow* window_ = nullptr;  // made_'s, none once it closed
   GtkBox* content_ = nullptr;
   std::shared_ptr<Session> session_;
   urnet::SidecarStorage storage_;
@@ -113,6 +110,12 @@ class Page : public std::enable_shared_from_this<Page> {
 
   void Retire() {
     window_ = nullptr;
+    hidden_.disconnect();
+    if (made_) {
+      made_->set_visible(false);
+      // what it showed goes with it, once its own signal is over
+      PostToMain([made = std::shared_ptr<Gtk::Window>(std::move(made_))] {});
+    }
     InvalidateThreads();
     threadReview_ = nullptr;
     threadFilter_.clear();
