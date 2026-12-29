@@ -15,6 +15,7 @@
 #include "sidecar/account/LetIn.hpp"
 #include "sidecar/account/InboxLoss.hpp"
 #include "sidecar/settings/ApprovalWords.hpp"
+#include "sidecar/settings/HiddenTexts.hpp"
 #include "sidecar/settings/RemovedAccess.hpp"
 #include "sidecar/settings/RemovedDeletions.hpp"
 #include "sidecar/settings/Settings.hpp"
@@ -258,6 +259,7 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
     head().AddCard(waitingError_);
     head().AddCard(access_);
     head().AddCard(deletions_);
+    head().AddBlock(hidden_);
     // the others have a name of their own only beside these
     devicesTitle_ = head().AddTitle(T_("other_device_title", "Other devices"));
     head().AddBlock(read());
@@ -347,11 +349,26 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
           return sidecar.openWaitingDevicesViewController(api);
         },
         [this](const WaitingSnapshot* waiting) { ShowWaiting(waiting); });
+    hiddenTexts_ = &Hold<HiddenTextsController, HiddenTextsSnapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openHiddenTextsViewController(api, "");
+        },
+        [this](const HiddenTextsSnapshot* hidden) { ShowHidden(hidden); });
     Hold<RemovedDeletionsController, RemovedDeletionsSnapshot>(
         [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
           return sidecar.openRemovedDeletionsViewController(api);
         },
         [this](const RemovedDeletionsSnapshot* deletions) { ShowDeletions(deletions); });
+  }
+
+  // What removed devices erased of the conversations, on its own page too.
+  void ShowHidden(const HiddenTextsSnapshot* snapshot) {
+    hidden_.Show(
+        snapshot, true, [this] { context().open(Route{kHiddenTexts}); },
+        [this] {
+          if (hiddenTexts_)
+            hiddenTexts_->Act([](const HiddenTextsController& c) { c.refresh(); });
+        });
   }
 
   // What removed devices had deleted, which waits for the person's answer on its own page.
@@ -793,6 +810,8 @@ class OtherDevicesScreen : public ListScreen<Controller, Snapshot, Device> {
   KeyedGroup thisDevice_;  // what let this one in
   KeyedGroup access_;
   RemovedDeletionsRow deletions_;
+  HiddenTextsDoor hidden_;
+  ControllerHolder<HiddenTextsController, HiddenTextsSnapshot>* hiddenTexts_ = nullptr;
   Gtk::Label* waitingTitle_ = nullptr;
   KeyedGroup waiting_;
   MessageCard waitingError_;

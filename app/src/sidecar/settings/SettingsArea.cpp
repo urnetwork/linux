@@ -15,6 +15,7 @@ void AddSettings(Areas& areas) {
   settings::AddOtherDevices(areas);
   settings::AddToConfirm(areas);
   settings::AddRemovedDeletions(areas);
+  settings::AddHiddenTexts(areas);
   settings::AddCalendars(areas);
   settings::AddConnections(areas);
   settings::AddMemory(areas);

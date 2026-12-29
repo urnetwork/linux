@@ -169,6 +169,9 @@ void RunScreen::MakeParts() {
     if (!secrets_ || !secrets_->canRedact()) return {};
     return [this](const Glib::ustring& selected) { secrets_->Preview(selected); };
   };
+  links_->review = [this](const std::string& entries) {
+    review_.Open(*this, this->context().host, entries);
+  };
   links_->erase = [this](const std::string& run, const std::string& entries) {
     this->context().open(settings::RecordEraseMessageRoute(run, entries));
   };

@@ -7,6 +7,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "sidecar/bot/BotWords.hpp"
+#include "sidecar/settings/HiddenTexts.hpp"
 #include "sidecar/settings/RecordErase.hpp"
 
 namespace urnw::sidecar::bot {
@@ -83,6 +84,8 @@ SessionsScreen::SessionsScreen(const ScreenContext& context, BotLinkPtr link)
   head_.AddBlock(*devices_);
   head_.AddCard(denied_);
   head_.AddCard(line_);
+  hidden_ = Gtk::make_managed<settings::HiddenTextsDoor>();
+  head_.AddBlock(*hidden_);
   head_.AddBlock(read_);
   head_.SetUnder(12);
   read_.OnRetry([this] { Act([](const Controller& c) { c.retry(); }); });
@@ -140,6 +143,15 @@ SessionsScreen::SessionsScreen(const ScreenContext& context, BotLinkPtr link)
         },
         [](const urnet::SidecarBotRunSnapshot*) {});
   }
+  Hold<settings::HiddenTextsController, settings::HiddenTextsSnapshot>(
+      [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        return sidecar.openHiddenTextsViewController(api, "");
+      },
+      [this](const settings::HiddenTextsSnapshot* snapshot) {
+        // that it couldn't be read is said on Other devices alone
+        hidden_->Show(snapshot, false,
+                      [this] { context().open(Route{settings::kHiddenTexts}); });
+      });
   Open([](const urnet::Sidecar& sidecar,
           const urnet::Api& api) { return sidecar.openSessionsViewController(api); },
        [told = told_](const Controller& controller) {

@@ -693,7 +693,7 @@ std::string GoneWords(const Value& row) {
   const std::string& gone = row.gone;
   if (gone == urnet::SidecarThreadGoneHidden && !row.gone_device.empty()) {
     return Format(T_("thread_gone_hidden",
-                     "Erased by {}, not checked. The text is kept until you erase it for good."),
+                     "Erased by {}, not checked. The text is hidden, not deleted."),
                   Shown(row.gone_device));
   }
   if (gone == urnet::SidecarThreadGoneErased)
@@ -772,6 +772,7 @@ class SaidPart : public RowPart {
     Clear();
     if (!row.gone.empty()) {
       append(*MakeWords(GoneWords(row), "ur-sc-detail"));
+      OfferReview(row);
     } else if (row.status) {
       ShowStatus(*row.status);
     } else if (row.approval) {
@@ -793,6 +794,22 @@ class SaidPart : public RowPart {
   }
 
  private:
+  // What a removed device erased is hidden, not gone: its sheet has both answers.
+  void OfferReview(const Value& row) {
+    if (row.gone != urnet::SidecarThreadGoneHidden || !links_.review || row.entry_ids.empty() ||
+        row.continues)
+      return;
+    auto* review = MakeButton(
+        ButtonKind::Text,
+        {T_("thread_gone_hidden_review", "Review"),
+         [weak = links_.weak_from_this(), entries = row.entry_ids] {
+           const auto links = weak.lock();
+           if (links && links->review) links->review(entries);
+         }});
+    review->set_halign(Gtk::Align::START);
+    append(*review);
+  }
+
   void Faint(const std::string& text, const char* style) {
     auto* label = MakeOutside(text, style);
     label->add_css_class("ur-bot-faint");
