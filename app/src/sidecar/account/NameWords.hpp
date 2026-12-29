@@ -40,7 +40,5 @@ std::string NameCaseStage(const std::string& stageId);
 std::string NameCaseEntryText(const std::string& kindId);
 std::string NameDecisionText(const urnet::SidecarNameDecision& decision);
 std::string NameReportWords(const std::string& categoryId);
-// The name went to another network within the last 90 days, "" for one that didn't.
-std::string NameChangedHands(int64_t changedMillis);
 
 }  // namespace urnw::sidecar::account

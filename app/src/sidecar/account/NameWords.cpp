@@ -334,10 +334,4 @@ std::string NameReportWords(const std::string& categoryId) {
   return {};
 }
 
-std::string NameChangedHands(int64_t changedMillis) {
-  if (changedMillis <= 0) return {};
-  return Format(T_("name_changed_hands",
-                   "This name changed hands on {}."), InSentence(DayText(changedMillis)));
-}
-
 }  // namespace urnw::sidecar::account

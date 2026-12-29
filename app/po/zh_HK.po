@@ -193,11 +193,6 @@ msgctxt "add_to_favorites"
 msgid "Add to favorites"
 msgstr "加入收藏"
 
-#. A description of the user's ability to provide bandwidth.
-msgctxt "adjust_setting_always_fill_data_faster"
-msgid "Providing is off by default. Choose when your device provides below."
-msgstr "提供功能預設關閉。請在下方選擇裝置何時提供。"
-
 #. Connection inspector: label of the action id row.
 msgctxt "adv_action_id"
 msgid "Action id"
@@ -1514,20 +1509,6 @@ msgstr "無法驗證設定。變更前請重新載入。"
 msgctxt "agent_prefs_update"
 msgid "Update the app to change this."
 msgstr "請更新應用程式後再更改此項。"
-
-msgctxt "all_the_content_in_the_world_from_urnetwork"
-msgid "All the content in the world from URnetwork"
-msgstr "來自 URnetwork 的全球內容"
-
-#. Settings
-msgctxt "allow_local_connections"
-msgid "Allow local connections"
-msgstr "允許本地連接"
-
-#. Call to action
-msgctxt "allow_provider_cell_network_unlimited_plan"
-msgid "You can also allow the provider to use cell network data, which works great if you have an unlimited plan."
-msgstr "你亦可允許供應商使用流動網絡數據，如你有無限數據計劃則非常適合。"
 
 #. Call to action
 msgctxt "allow_providing_cell"
@@ -5927,11 +5908,6 @@ msgctxt "auth_code_outcome_unknown"
 msgid "We couldn't confirm the sign-in. The code may have been used: get a new code and try again."
 msgstr "無法確認登入。認證碼可能已被使用：請取得新的認證碼後重試。"
 
-#. Call to action
-msgctxt "authentication"
-msgid "Authentication"
-msgstr "認證"
-
 #. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
 msgctxt "authentication_code"
 msgid "Authentication code"
@@ -7102,16 +7078,6 @@ msgctxt "bonus_referral_code_label"
 msgid "Bonus referral code"
 msgstr "獎勵推薦碼"
 
-#. A description of how users can earn more data by referring friends.
-msgctxt "boost_bandwidth_details"
-msgid "You get free data every month, and can earn more by referring friends."
-msgstr "你每月都能獲得免費數據，推薦朋友還可賺取更多。"
-
-#. A title for the introductory usage bar.
-msgctxt "boost_your_bandwidth"
-msgid "Boost Your Bandwidth"
-msgstr "提升你的頻寬"
-
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over its IP address, email address and public TLS names (Coming soon for now).
 msgctxt "bot_agent_addresses"
 msgid "Addresses"
@@ -7899,11 +7865,6 @@ msgstr "Harness"
 msgctxt "bot_harnesses_working"
 msgid "Working"
 msgstr "工作中"
-
-#. Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. One line under Coming soon on what the screen will show.
-msgctxt "bot_programs_line"
-msgid "Every program your agents run, with where it came from, its schedule, its progress and its spend."
-msgstr "你的智能體執行的每個程式，以及它的來源、時間表、進度和花費。"
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. The pill's label and the screen's title.
 msgctxt "bot_programs_title"
@@ -13996,11 +13957,6 @@ msgctxt "buy_pro_new_year_note"
 msgid "Your new year starts when your current time ends."
 msgstr "新的一年 Pro 會在你目前的有效期結束後開始。"
 
-#. Used in Shared/Views/Introduction/IntroductionUsageBar.swift.
-msgctxt "by_default_you_get_10_gib_month_here_s_how_you"
-msgid "By default you get 10 GiB/month. Here's how you can earn extra bandwidth:"
-msgstr "預設每月獲得10 GiB。以下是賺取額外頻寬的方法："
-
 #. Used in Shared/Views/UpgradeSubscriptionSheet.swift.
 msgctxt "by_subscribing_you_agree_to_urnetwork_s_terms"
 msgid "By subscribing, you agree to URnetwork's [Terms and Services](https://ur.io/terms) and [Privacy Policy](https://ur.io/privacy)"
@@ -14296,11 +14252,6 @@ msgctxt "calendar_links_failed"
 msgid "Couldn’t load calendars"
 msgstr "無法載入日曆"
 
-#. Accessibility announcement while Android B18 Calendars reads links for the current member.
-msgctxt "calendar_links_loading"
-msgid "Loading calendars"
-msgstr "正在載入日曆"
-
 #. Capability of a linked calendar on Android B18 when the calendar can be read and cannot accept new events.
 msgctxt "calendar_links_read_only"
 msgid "Read only"
@@ -14455,11 +14406,6 @@ msgstr "更改網絡 API"
 msgctxt "change_network_api_title"
 msgid "Change Network API"
 msgstr "更改網絡 API"
-
-#. A description of the action to change the user's network name.
-msgctxt "change_network_name_hint"
-msgid "Tap the edit icon to change your network name"
-msgstr "輕按編輯圖示即可更改網絡名稱"
 
 #. Profile
 msgctxt "change_password"
@@ -15447,40 +15393,15 @@ msgctxt "collapsed"
 msgid "Collapsed"
 msgstr "已收合"
 
-#. The Bot tab (T1) before it is built: one line, under Coming soon, on what Bot will be. Bot is called private, never fully private (Q-OB-17). An agent is an AI agent; a secure enclave is a sealed machine in the cloud.
-msgctxt "coming_bot_line"
-msgid "A private AI that runs local models or models in secure enclaves, with every agent's work in view."
-msgstr "一個私密的 AI，執行本機模型或安全飛地中的模型，每個智能體的工作都一目了然。"
-
-#. Account > Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.
-msgctxt "coming_compute_balance_line"
-msgid "Your compute balance, and where it was spent in the last 30 days and all time."
-msgstr "你的算力餘額，以及過去 30 天和全部時間裡花在了哪裡。"
-
 #. A label on a screen whose part of the app is not built yet (the Bot tab, screens inside the Burner tab, and Account's Compute balance, Team, Bridge, Connected apps and Storage), above one line on what it will do. Also beside or beneath a row that is not built yet, such as This phone's logs on the Support tab's sheet for adding to a message, or Sync status on the Burner tab.
 msgctxt "coming_soon"
 msgid "Coming soon"
 msgstr "即將推出"
 
-#. Login initial
-msgctxt "commitment_issues"
-msgid "Commitment issues?"
-msgstr "猶豫不決？"
-
 #. Call to action
 msgctxt "community_edition"
 msgid "Community Edition"
 msgstr "社群版"
-
-#. Call to action
-msgctxt "community_edition_details"
-msgid "Get free access to the community edition."
-msgstr "免費獲得社群版存取權限。"
-
-#. A label displayed next to a companion contract.
-msgctxt "companion"
-msgid "Companion"
-msgstr "對端"
 
 #. The compute balance page (T7 in DESIGN-UI.md): in place of the list of single charges, which couldn't be read. A Retry button is beside it.
 msgctxt "compute_activity_unread"
@@ -15697,11 +15618,6 @@ msgstr "超出預留金額 {}"
 msgctxt "compute_chart_day"
 msgid "{0}: {1}"
 msgstr "{0}：{1}"
-
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch on the Add credit sheet: the purchase also turns on auto-renew.
-msgctxt "compute_checkout_threshold"
-msgid "Turn on auto-renew with this purchase"
-msgstr "購買時開啟自動增值"
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: what their devices can verify about the machine it would run.
 msgctxt "compute_cloud_checked"
@@ -17117,11 +17033,6 @@ msgctxt "connect"
 msgid "Connect"
 msgstr "連接"
 
-#. A description of how to connect a Solana wallet to add it as a sign-in method.
-msgctxt "connect_a_solana_wallet_phantom_or_solflare"
-msgid "Connect a Solana wallet (Phantom or Solflare) to add it as a sign-in method."
-msgstr "連接 Solana 錢包（Phantom 或 Solflare）以將其添加為登入方式。"
-
 #. Used in Main/Account/Settings/SettingsForm-iOS.swift.
 msgctxt "connect_a_wallet"
 msgid "Connect a wallet"
@@ -17554,11 +17465,6 @@ msgctxt "connections_use_here"
 msgid "Use on this device"
 msgstr "在此裝置上使用"
 
-#. Settings
-msgctxt "connectivity_label"
-msgid "Connectivity"
-msgstr "連接"
-
 #. An email alternative to the Discord support link on the Feedback and Settings screens. The email address and link must stay unchanged.
 msgctxt "contact_support_at_support_ur_io"
 msgid "Contact support at [support@ur.io](mailto:support@ur.io)"
@@ -17578,12 +17484,6 @@ msgstr "繼續使用免費方案"
 msgctxt "contract"
 msgid "Contract"
 msgstr "合約"
-
-#. A label that shows the number of contracts for a given client. The argument is the number of contracts.
-msgctxt "contract_count"
-msgid "{} contract"
-msgid_plural "{} contracts"
-msgstr[0] "{} 個合約"
 
 #. A faint scale-reference label under a stack of contract circles, giving the size of the largest contract in the stack. The argument is a formatted byte size (e.g. "128 MiB").
 msgctxt "contract_stack_max"
@@ -17719,11 +17619,6 @@ msgstr "無法恢復購買。請再試一次。"
 msgctxt "couldnt_open_wallet"
 msgid "Couldn't open wallet. Please install it and try again."
 msgstr "無法開啟錢包。請安裝後再試。"
-
-#. Snackbar shown when the wallet's public key could not be parsed. Used in Main/Account/Settings/SettingsView.swift.
-msgctxt "couldnt_parse_public_key"
-msgid "Couldn't parse public key, please try again later."
-msgstr "無法解析公鑰，請稍後再試。"
 
 #. Snackbar shown when saving account preferences fails and the toggle snaps back. Used in Shared/ViewModels/AccountPreferencesViewModel.swift.
 msgctxt "couldnt_update_preferences"
@@ -18195,11 +18090,6 @@ msgctxt "data"
 msgid "Data"
 msgstr "數據"
 
-#. Call to action
-msgctxt "data_bar_explanation"
-msgid "This bar in the app shows you how much free data you are earning from your provider. You can check in any time and adjust your settings to maximize your earnings."
-msgstr "應用程式中的這條狀態列顯示您從供應商賺取了多少免費數據。您可以隨時查看，並調整設定以最大化您的收益。"
-
 #. "About your data" sheet: explains the Available part of the usage bar, shown under the Available amount.
 msgctxt "data_info_available"
 msgid "Data you can still use."
@@ -18260,11 +18150,6 @@ msgctxt "data_usage"
 msgid "Data usage"
 msgstr "數據用量"
 
-#. Call to action
-msgctxt "date_payout"
-msgid "{} Payout"
-msgstr "{} 支付"
-
 #. Compact relative-time label with an abbreviated days unit ("3d ago"), shown by the windows and linux relative-time formatters (the Sessions screen's Last used) for events a day to 7 days old; older events show a date. The argument is the elapsed days. Not a plural: the abbreviated unit does not inflect, but the word order and the unit abbreviation localize.
 msgctxt "days_ago_abbrev"
 msgid "{}d ago"
@@ -18290,11 +18175,6 @@ msgstr "預設"
 msgctxt "delete"
 msgid "Delete"
 msgstr "刪除"
-
-#. Call to action
-msgctxt "delete_account"
-msgid "Delete Account"
-msgstr "刪除帳戶"
 
 #. Used in Main/Account/Settings/SettingsForm-iOS.swift.
 msgctxt "delete_account_2"
@@ -18608,11 +18488,6 @@ msgstr "交付前獨立審核"
 msgctxt "dev_app_version"
 msgid "App version"
 msgstr "應用程式版本"
-
-#. Developer tools screen (reliability surface): behaviour control label.
-msgctxt "dev_behaviour"
-msgid "Behaviour"
-msgstr "行為"
 
 #. Developer tools screen (reliability surface): blast radius control label.
 msgctxt "dev_blast_radius"
@@ -19179,11 +19054,6 @@ msgstr "捕獲的休眠"
 msgctxt "dev_suspends_caught_detail"
 msgid "Host suspends the detector caught, each one a batch of verdicts held instead of executed on a just-resumed machine"
 msgstr "偵測器捕獲的主機休眠次數，每次都代表在剛恢復的電腦上暫緩而非執行一批判定"
-
-#. Developer tools screen (reliability surface): timing control label.
-msgctxt "dev_timing"
-msgid "Timing"
-msgstr "時序"
 
 #. Developer page, and the line under Linux Settings > Check for updates: report line when the update check failed.
 msgctxt "dev_update_check_failed"
@@ -20182,11 +20052,6 @@ msgid "Don't send"
 msgstr "不發送"
 
 #. Call to action
-msgctxt "earn_more_bullet_stay_connected"
-msgid "Stay connected daily = Earn up to {} GiB/Day"
-msgstr "每天保持連接 = 每日賺取高達 {} GiB"
-
-#. Call to action
 msgctxt "earning_multipliers"
 msgid "Earning multipliers"
 msgstr "收益倍增器"
@@ -20310,11 +20175,6 @@ msgstr "編輯表情"
 msgctxt "edit_network_name"
 msgid "Edit network name"
 msgstr "編輯網絡名稱"
-
-#. Profile
-msgctxt "edit_profile"
-msgid "Edit Profile"
-msgstr "編輯個人資料"
 
 #. A label displayed above the split rule editor.
 msgctxt "edit_split_rule"
@@ -20711,20 +20571,10 @@ msgctxt "enter_balance_code"
 msgid "Enter balance code"
 msgstr "輸入餘額碼"
 
-#. A label for a text field where a user can enter a custom network name.
-msgctxt "enter_network_name"
-msgid "Enter network name"
-msgstr "請輸入網絡名稱"
-
 #. Call to action
 msgctxt "enter_network_referral_code"
 msgid "Enter network referral code"
 msgstr "輸入網絡推薦碼"
-
-#. Used in Authenticate/LoginInitial/GuestModeSheet.swift.
-msgctxt "enter_urnetwork"
-msgid "Enter URnetwork"
-msgstr "進入 URnetwork"
 
 #. Used in Main/Account/Wallets/ConnectWalletSheet/EnterWalletAddress/EnterWalletAddressView.swift.
 msgctxt "enter_wallet_address"
@@ -20766,21 +20616,6 @@ msgctxt "epoch_share_of_block"
 msgid "{} of block"
 msgstr "區塊的 {}"
 
-#. Error message displayed in a snackbar when there was an error changing the network name.
-msgctxt "error_changing_network_name"
-msgid "Error changing network name"
-msgstr "更改網絡名稱時發生錯誤"
-
-#. Snackbar shown when claiming the earnings multiplier fails. Used in Main/Account/Settings/SettingsView.swift.
-msgctxt "error_claiming_multiplier"
-msgid "Sorry, there was an error claiming multiplier."
-msgstr "抱歉，申領倍數時發生錯誤。"
-
-#. Snackbar shown when claiming the earnings multiplier fails, with the underlying error message. Used in Main/Account/Settings/SettingsView.swift.
-msgctxt "error_claiming_multiplier_with_reason"
-msgid "Sorry, there was an error claiming multiplier: {}"
-msgstr "抱歉，申領倍數時發生錯誤：{}"
-
 #. Add sign-in method sheet (android): the wallet app could not be reached or did not sign.
 msgctxt "error_connecting_to_wallet"
 msgid "Error connecting to wallet"
@@ -20810,11 +20645,6 @@ msgstr "載入你的帳戶方案時發生錯誤。"
 msgctxt "error_logging_in_please_try_again"
 msgid "Error logging in, please try again."
 msgstr "登入出錯，請重試。"
-
-#. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
-msgctxt "error_redeeming_transfer_balance_code"
-msgid "Error redeeming transfer balance code"
-msgstr "兌換轉帳餘額碼時出錯"
 
 #. Snackbar shown when sending feedback fails. Used in Main/Feedback/FeedbackView.swift.
 msgctxt "error_sending_feedback"
@@ -20900,11 +20730,6 @@ msgstr "已展開"
 msgctxt "expires"
 msgid "Expires"
 msgstr "到期"
-
-#. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
-msgctxt "expiry_time"
-msgid "Expiry time"
-msgstr "到期時間"
 
 #. Settings: on android and apple the row that shares the app's and the tunnel's recent logs through the share sheet; on windows and linux the note under Save logs, and the title of the dialog that saves them.
 msgctxt "export_logs"
@@ -22475,11 +22300,6 @@ msgctxt "fixed_ip_subtitle"
 msgid "Keeps one exit for the session; changes only if that provider goes offline."
 msgstr "在整個工作階段中保持同一個出口；只有該供應商離線時才會更換。"
 
-#. Login password
-msgctxt "forget_password"
-msgid "Forget your password?"
-msgstr "忘記密碼？"
-
 #. Forgot your password?
 msgctxt "forgot_password"
 msgid "Forgot your password?"
@@ -22489,11 +22309,6 @@ msgstr "忘記密碼？"
 msgctxt "free"
 msgid "Free"
 msgstr "免費"
-
-#. Call to action
-msgctxt "friends_save_too"
-msgid "Your friends save too -- everyone wins."
-msgstr "你的朋友也能節省——人人受益。"
 
 #. Label of the gas key row.
 msgctxt "gas_key"
@@ -22531,11 +22346,6 @@ msgstr "獲取 Pro"
 msgctxt "get_started"
 msgid "Get started"
 msgstr "開始使用"
-
-#. Call to action
-msgctxt "get_urnetwork_free_for_life_by_participating"
-msgid "Get URnetwork free for life by participating"
-msgstr "透過參與，終身免費使用 URnetwork"
 
 #. The plan row's line across from the plan, for Pro that came from a gift code, where a store subscription's Manage button would be: a gift year doesn't renew and has nothing to manage. The gift's twin of crypto_does_not_renew.
 msgctxt "gift_does_not_renew"
@@ -23368,11 +23178,6 @@ msgctxt "go_app_cannot_build_engine"
 msgid "This device’s software is too old for Go apps. Update it, or use another device."
 msgstr "此裝置的軟件過舊，無法使用 Go 應用程式。請更新軟件，或使用其他裝置。"
 
-#. Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be, only in the Android app from F-Droid or from a downloaded APK file, which comes without the compiler. Google Play is the name of the store. A file that another device built still runs here.
-msgctxt "go_app_cannot_build_play"
-msgid "This version of the app can’t build Go apps. The version from Google Play can, and so can URnetwork on a computer."
-msgstr "此版本的應用程式無法建置 Go 應用程式。Google Play 上的版本可以，電腦上的 URnetwork 也可以。"
-
 #. Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. This version of the app, or of the site, came without the compiler. A file that another device built still runs here.
 msgctxt "go_app_cannot_build_tools"
 msgid "This app came without the Go compiler. You can build this in URnetwork on another device of yours."
@@ -23940,11 +23745,6 @@ msgctxt "google"
 msgid "Google"
 msgstr "Google"
 
-#. Login initial
-msgctxt "google_auth_btn_text"
-msgid "Log in with Google"
-msgstr "使用 Google 登入"
-
 #. Snackbar message displayed when a Google sign-in method is successfully added.
 msgctxt "google_sign_in_method_added"
 msgid "Google sign-in method added"
@@ -24486,11 +24286,6 @@ msgctxt "insufficient_balance_will_reconnect"
 msgid "You'll be reconnected when data is available again."
 msgstr "數據再次可用時，將為你重新連線。"
 
-#. Circle Wallet Transfer Screen
-msgctxt "insufficient_funds"
-msgid "Insufficient funds"
-msgstr "資金不足"
-
 #. How to add the quick connect control on iOS (no add-control API).
 msgctxt "intro_control_manual_ios"
 msgid "Open Control Center, tap +, then Add a Control, and pick URnetwork."
@@ -24659,20 +24454,10 @@ msgctxt "join_me_on_urnetwork_get_the_app_and_enter_my"
 msgid "Join me on URnetwork! Get the app and enter my referral code when you sign up."
 msgstr "快來 URnetwork 與我一起！下載應用程式，註冊時輸入我的推薦碼。"
 
-#. Call to action
-msgctxt "join_solana_wallet"
-msgid "Join with Solana Wallet"
-msgstr "使用 Solana 錢包加入"
-
 #. Used in Main/Account/Settings/SettingsForm-iOS.swift.
 msgctxt "join_the_community_on_discord_https_discord_com"
 msgid "Join the community on [Discord](https://discord.com/invite/RUNZXMwPRK)"
 msgstr "在 [Discord](https://discord.com/invite/RUNZXMwPRK) 上加入社區"
-
-#. Upgrade subscription overlay
-msgctxt "join_the_movement"
-msgid "Join the movement"
-msgstr "加入運動"
 
 #. Join URnetwork title on the Create Network screen
 msgctxt "join_urnetwork"
@@ -25640,11 +25425,6 @@ msgctxt "local_lowercase"
 msgid "local"
 msgstr "本地"
 
-#. Call to action
-msgctxt "local_provider_safety_description"
-msgid "A local provider will run when you are connected to the network. There are over 30k providers today, and we have zero known security or ISP incidents. We value the ability for people to participate without issues, and have built the protocol to put safety first."
-msgstr "當您連接到網絡時，本地供應商將會運行。目前有超過 3 萬個供應商，我們沒有任何已知的安全或 ISP 事故。我們重視讓人們能夠無障礙地參與，並在建構協議時將安全放在首位。"
-
 #. Title of a card that shows the local traffic statistics.
 msgctxt "local_statistics"
 msgid "Local statistics"
@@ -25864,11 +25644,6 @@ msgstr "你的數據只剩 {0}%（{1}）。"
 msgctxt "low_data_warning_title"
 msgid "Running low on data"
 msgstr "數據即將用完"
-
-#. Call to action
-msgctxt "low_user_ip_ratio"
-msgid "Lowest user/IP ratio to access content"
-msgstr "最低用戶/IP比率以存取內容"
 
 #. Split tunnel settings: button opening the app split rules sheet.
 msgctxt "manage_apps"
@@ -26551,11 +26326,6 @@ msgctxt "models_harnesses"
 msgid "In your harnesses"
 msgstr "在你的 harness 中"
 
-#. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under the harnesses row with nothing to press yet.
-msgctxt "models_harnesses_coming"
-msgid "The models your harnesses use show here once this app can list them."
-msgstr "當此應用程式可以列出時，你的 harness 所用的模型會在這裡顯示。"
-
 #. Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.
 msgctxt "models_holder"
 msgid "anonymous holder"
@@ -26818,20 +26588,10 @@ msgctxt "more_options"
 msgid "More options"
 msgstr "更多選項"
 
-#. Android app string: multiple ips.
-msgctxt "multiple_ips"
-msgid "Multiple IPs"
-msgstr "多個 IP"
-
 #. Call to action
 msgctxt "multiplier"
 msgid "Multiplier"
 msgstr "乘數"
-
-#. A progress bar that shows how many friends you've invited. The first argument is the number of friends you've invited. The second argument is the maximum number of friends you can invite.
-msgctxt "n_20"
-msgid "{}/20"
-msgstr "{}/20"
 
 #. A label that shows the daily data usage from referrals. The argument is the number of referrals.
 msgctxt "n_gib_day"
@@ -27708,11 +27468,6 @@ msgctxt "name_owner_only"
 msgid "Only an Owner or Admin can change the name."
 msgstr "只有擁有人或管理員可以更改名稱。"
 
-#. Create Network Form
-msgctxt "name_placeholder"
-msgid "Your name"
-msgstr "您的姓名"
-
 #. Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.
 msgctxt "name_reason_brand"
 msgid "It is the name of a known brand."
@@ -28092,11 +27847,6 @@ msgstr "X 會要求讓我們讀取帖子，因為它要求這樣做。我們絕�
 msgctxt "name_x_title"
 msgid "Before you go to X"
 msgstr "前往 X 之前"
-
-#. Call to action
-msgctxt "need_more_data_faster"
-msgid "Need more data, faster?"
-msgstr "需要更多數據、更快速度？"
 
 #. Earnings page: lowercase caption under the net points total.
 msgctxt "net_points_earned"
@@ -28598,11 +28348,6 @@ msgctxt "network_api_enter_domain"
 msgid "Enter a network domain"
 msgstr "請輸入網絡網域"
 
-#. Error shown when switching the network API fails. The argument is the error message.
-msgctxt "network_api_failed"
-msgid "Failed: {}"
-msgstr "失敗：{}"
-
 #. Warning shown when a custom endpoint uses plain HTTP/WS instead of HTTPS/WSS.
 msgctxt "network_api_insecure_warning"
 msgid "Warning: one or more custom endpoints are not using HTTPS/WSS. Traffic may be unencrypted."
@@ -28622,11 +28367,6 @@ msgstr "已切換至 {}"
 msgctxt "network_api_use_default"
 msgid "Use default network"
 msgstr "使用預設網絡"
-
-#. Call to action
-msgctxt "network_create_bonus_message"
-msgid "Someone invited you to join 🥳 \nClaim your bonus by creating a network!"
-msgstr "有人邀請你加入 🥳 \n創建網絡即可領取你的獎勵！"
 
 #. Android Settings, signed network disclosure review. Acknowledge for this network
 msgctxt "network_disclosures_ack"
@@ -28703,11 +28443,6 @@ msgstr "在應用程式中檢查"
 msgctxt "network_name_changed_to_n"
 msgid "Network name changed to {}"
 msgstr "網絡名稱已更改為 {}"
-
-#. Call to action
-msgctxt "network_name_check_error"
-msgid "Not available. Must be at least 3 characters different than an existing network. Make it unique or longer."
-msgstr "不可用。必須與現有網絡至少有 3 個字元不同。請使其更獨特或更長。"
 
 #. Create Network Form: the network name availability check could not reach the server. Not a verdict on the name; the user may still create the network.
 msgctxt "network_name_check_failed"
@@ -28861,11 +28596,6 @@ msgctxt "no_claims_yet_linux"
 msgid "Nothing to claim yet. Alpha accrues from the next finalized epoch."
 msgstr "暫時沒有可領取的內容。Alpha 會由下一個已確認的週期開始累積。"
 
-#. Add sign-in method sheet (android): no installed wallet app can sign the challenge.
-msgctxt "no_compatible_wallet_app_found"
-msgid "No compatible wallet app found on this device."
-msgstr "此裝置上找不到相容的錢包應用程式。"
-
 #. A description of the benefits of creating an Instant Account.
 msgctxt "no_email_phone_or_password_needed_your"
 msgid "No email, phone, or password needed. Your account is secured by a seedphrase."
@@ -28925,11 +28655,6 @@ msgstr "我們找不到任何供應商。"
 msgctxt "no_redeemed_balance_codes_found"
 msgid "No redeemed balance codes found"
 msgstr "找不到已兌換的餘額碼"
-
-#. Toast on the plan picker when the solana: payment link has no wallet app to open it.
-msgctxt "no_solana_wallet_found"
-msgid "No wallet app found to handle the Solana payment."
-msgstr "找不到可處理 Solana 付款的錢包應用程式。"
 
 #. Call to action
 msgctxt "no_solana_wallets_found"
@@ -29441,11 +29166,6 @@ msgctxt "onboarding_step_of"
 msgid "Step {0} of {1}"
 msgstr "第 {0} 步，共 {1} 步"
 
-#. Call to action
-msgctxt "one_gib_per_day"
-msgid "1 GiB/Day"
-msgstr "1 GiB/天"
-
 #. A warning on top of the Storage screen, in every app: an enclave, a locked computer in the person’s own Google Cloud project or AWS account, has their storage, and this is the only device they have. After a restart only a device that is signed in already can unlock it. A recovery code is 12 words that let a new device in; it doesn’t help here. A tap opens the page of the person’s devices.
 msgctxt "only_device_enclave"
 msgid "Your storage is in an enclave that only this device can unlock. If you lose this device, everything in it can be lost, and a recovery code doesn’t help. Add a second device."
@@ -29475,11 +29195,6 @@ msgstr "如果遺失這部電腦，其中的郵件和工作階段就會遺失。
 msgctxt "open_nested_link"
 msgid "Connect to {0} and open link {1}"
 msgstr "連接到 {0} 並開啟連結 {1}"
-
-#. Call to action
-msgctxt "open_source_transparent"
-msgid "App and server source on GitHub"
-msgstr "應用程式和伺服器源代碼在 GitHub 上"
 
 #. macOS: the button that opens System Settings at the network extensions the user must allow. Use the name macOS gives System Settings in the language.
 msgctxt "open_system_settings"
@@ -30141,21 +29856,6 @@ msgctxt "paid_in_usdc_on_solana"
 msgid "Paid in USDC on Solana."
 msgstr "使用 Solana 上的 USDC 付款。"
 
-#. Call to action
-msgctxt "participate"
-msgid "Participate"
-msgstr "參與"
-
-#. Call to action
-msgctxt "participate_intro"
-msgid "Participate in the network and get free access to the community edition."
-msgstr "參與網絡，免費獲得社群版存取權限。"
-
-#. Call to action
-msgctxt "participate_intro_details"
-msgid "URnetwork is powered by a decentralized ingress and egress protocol,\nrun on community devices in a large selection of countries."
-msgstr "URnetwork 由去中心化的出入口協議驅動，\n運行在眾多國家的社區設備上。"
-
 #. Windows, Burner settings, under passkey_system_title.
 msgctxt "passkey_system_failed"
 msgid "Windows didn’t take Burner as a passkey manager. Install URnetwork again, then try once more."
@@ -30307,11 +30007,6 @@ msgid "Zcash"
 msgstr "Zcash"
 
 #. Call to action
-msgctxt "pay_with_solana_wallet"
-msgid "Pay with Solana Wallet"
-msgstr "使用 Solana 錢包付款"
-
-#. Call to action
 msgctxt "pay_with_stripe"
 msgid "Join with Stripe"
 msgstr "使用 Stripe 加入"
@@ -30395,11 +30090,6 @@ msgstr "未連接時無法發現對等節點"
 msgctxt "pending_data_key"
 msgid "Pending"
 msgstr "待處理"
-
-#. Payout list row label while a payout is still pending: the amount of traffic provided that the pending payout covers. Used in apple Shared/Views/PaymentsList.swift and android ui/wallet/PayoutRow.kt.
-msgctxt "pending_mb_provided"
-msgid "Pending: {} MB provided"
-msgstr "待處理：提供了 {} MB"
 
 #. Sign-up pages: the marketing opt-out switch shown at collection, on by default.
 msgctxt "periodic_product_updates"
@@ -31163,11 +30853,6 @@ msgctxt "please_try_again"
 msgid "Please try again."
 msgstr "請再試一次。"
 
-#. Profile
-msgctxt "please_wait"
-msgid "Please wait a few minutes and try again."
-msgstr "請稍候幾分鐘，然後再試一次。"
-
 msgctxt "plus_amount"
 msgid "+{}"
 msgstr "+{}"
@@ -31878,11 +31563,6 @@ msgstr "用於這次執行"
 msgctxt "private_used_at"
 msgid "Last used {}"
 msgstr "上次使用於 {}"
-
-#. Upgrade screen: the one-line Pro benefits prompt under the Get Pro title.
-msgctxt "pro_benefits_simple"
-msgid "The best version of URnetwork."
-msgstr "URnetwork 的最佳版本。"
 
 #. The benefits line on every Get Pro sheet: what UR Pro adds over the free plan, under the Get Pro title (android, apple, windows, linux and ur.io /app; owner 2026-12-21), and Android Settings' tooltip on Pro; replaces unlock_supporter_tooltip, whose claims were not true. The out-of-data notice keeps its own line (out_of_data_free_body). 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.
 msgctxt "pro_benefits_tooltip"
@@ -35369,11 +35049,6 @@ msgid "Redeem Code"
 msgstr "兌換碼"
 
 #. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
-msgctxt "redeem_time"
-msgid "Redeem Time"
-msgstr "兌換時間"
-
-#. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
 msgctxt "redeemed"
 msgid "Redeemed"
 msgstr "已兌換"
@@ -35468,21 +35143,6 @@ msgctxt "reengage_welcome_back_title"
 msgid "Welcome back"
 msgstr "歡迎回來"
 
-#. Used in Shared/Views/Introduction/IntroductionUsageBar.swift.
-msgctxt "refer_a_friend"
-msgid "Refer a friend"
-msgstr "推薦朋友"
-
-#. Used in Shared/Views/Introduction/IntroductionUsageBar.swift.
-msgctxt "refer_a_friend_30_gib_month"
-msgid "Refer a friend = +30 GiB/Month"
-msgstr "推薦朋友 = +30 GiB/月"
-
-#. A bullet point in the introduction view that describes how much extra bandwidth you can earn by referring a friend.
-msgctxt "refer_a_friend_3_gib_day"
-msgid "Refer a friend = +3 GiB/Day"
-msgstr "推薦朋友 = +3 GiB/日"
-
 #. Account: the title of the Referrals page and of the Account row or menu item that opens it, where a user shares their referral code. A plain invitation: never mention earning, money or rewards (the reward is stated in refer_friends_detail).
 msgctxt "refer_and_earn"
 msgid "Invite friends"
@@ -35502,11 +35162,6 @@ msgstr "邀請朋友：朋友使用應用程式滿 2 天後，你們每人每天
 msgctxt "refer_friends_header"
 msgid "Refer friends"
 msgstr "推薦朋友"
-
-#. Call to action
-msgctxt "refer_friends_increase_free_data"
-msgid "Refer some friends and watch your free data go up."
-msgstr "推薦一些朋友，看看你的免費數據如何增加。"
 
 #. Referral perk bullet on the introduction referral screen. The referral grant is per day (pro.yml referral.period: 24h).
 msgctxt "refer_friends_perks"
@@ -35605,11 +35260,6 @@ msgctxt "referral_points"
 msgid "Referral points"
 msgstr "推薦積分"
 
-#. A label displaying the number of referrals a user has made. The argument is the number of referrals.
-msgctxt "referral_progress_of_five"
-msgid "{}/5"
-msgstr "{}/5"
-
 #. Celebration headline shown the moment a referral code is accepted (signup bonus sheet and the settings referral sheet). Royal king-frog theme, matches the ur.io referral panel.
 msgctxt "referral_royal_welcome"
 msgid "A royal welcome!"
@@ -35680,11 +35330,6 @@ msgctxt "reliability"
 msgid "Reliability"
 msgstr "可靠性"
 
-#. Call to action
-msgctxt "reliability_bonus"
-msgid "+{} GiB/Day"
-msgstr "+{} GiB/天"
-
 #. Network reliability chart: the legend entry beside a subtle shaded band, and the text a hover or tap on the band shows. The band marks a gap in the chart's lines: a stretch when the provider count of the whole network fell fast, so those minutes were set aside for every provider and count against no one. It is not an outage of the reader's own devices. Keep it short: it sits in the legend beside "Reliability Weight" and "Clients".
 msgctxt "reliability_network_event_not_counted"
 msgid "Network-wide event, not counted"
@@ -35695,20 +35340,10 @@ msgctxt "reliability_settings"
 msgid "Contribute bandwidth"
 msgstr "貢獻頻寬"
 
-#. A description of the benefits of providing.
-msgctxt "reliability_settings_details"
-msgid "Providing is optional. When you turn it on, the app can share your connection with the network while it runs in the background on Wi-Fi."
-msgstr "提供功能是可選的。開啟後，應用程式在使用 Wi-Fi 並於背景運行時，可與網絡分享你的連接。"
-
 #. Call to action
 msgctxt "reliability_weight"
 msgid "Reliability Weight"
 msgstr "可靠性權重"
-
-#. Call to action
-msgctxt "reliability_with_value"
-msgid "Reliability: {}"
-msgstr "可靠性：{}"
 
 #. Label for a chart showing the remote traffic.
 msgctxt "remote"
@@ -36844,11 +36479,6 @@ msgctxt "route_internet"
 msgid "Internet"
 msgstr "互聯網"
 
-#. Call to action
-msgctxt "route_local"
-msgid "Allow local traffic when disconnected"
-msgstr "斷開連接時允許本地流量"
-
 #. Left stop label of the onboarding route line the anonymized member travels along (you -> URnetwork -> internet).
 msgctxt "route_you"
 msgid "You"
@@ -36937,11 +36567,6 @@ msgstr "儲存"
 #. Call to action
 msgctxt "save_logs"
 msgid "Save logs"
-msgstr "儲存日誌"
-
-#. Used in Shared/Views/ExportLogsButton/ExportLogsButton.swift.
-msgctxt "save_logs_2"
-msgid "Save Logs"
 msgstr "儲存日誌"
 
 #. Split rules: note under the host input when the entry will be stored in a normalised form. {value} is that form, for example 10.0.0.0/8 for a typed 10.0.0.5/8.
@@ -37660,20 +37285,10 @@ msgctxt "settings_add_quick_tile"
 msgid "Add quick connect tile"
 msgstr "加入快速連接圖塊"
 
-#. Description under the add-tile settings row.
-msgctxt "settings_add_quick_tile_description"
-msgid "Connect and disconnect from the Quick Settings panel and the lock screen."
-msgstr "從快速設定面板和鎖定畫面連接或中斷連接。"
-
 #. Settings row that opens the widget picker to pin the app's widgets.
 msgctxt "settings_add_widgets"
 msgid "Add Home Screen widgets"
 msgstr "加入主畫面小工具"
-
-#. Description under the add-widgets settings row.
-msgctxt "settings_add_widgets_description"
-msgid "Quick connect, transfer balance, providers on the globe and your top contracts."
-msgstr "快速連接、流量餘額、地球上的供應商以及你的主要合約。"
 
 #. Pending approvals: the name of a request in the list, and the title of its page: a new device waits to join the network.
 msgctxt "settings_approval_admission"
@@ -37729,11 +37344,6 @@ msgstr "每次詢問"
 msgctxt "settings_auto_approval_check_result"
 msgid "Check the current preference to see whether the change was saved."
 msgstr "請檢查目前的偏好設定，確認變更是否已儲存。"
-
-#. Explains that the Android preference is currently read-only.
-msgctxt "settings_auto_approval_read_only"
-msgid "This preference is read-only."
-msgstr "此偏好設定為唯讀。"
 
 #. Opens the personal disclosure list where the person can review the approvals disclosure.
 msgctxt "settings_auto_approval_review"
@@ -38081,11 +37691,6 @@ msgctxt "share_logs"
 msgid "Share logs"
 msgstr "分享日誌"
 
-#. Used in Shared/Views/ExportLogsButton/ExportLogsButton.swift.
-msgctxt "share_logs_2"
-msgid "Share Logs"
-msgstr "分享日誌"
-
 #. Confirmation after the share text of an extender code was copied to the clipboard.
 msgctxt "share_text_copied"
 msgid "Share text copied"
@@ -38115,11 +37720,6 @@ msgstr "中斷 URnetwork 連接"
 msgctxt "show"
 msgid "Show"
 msgstr "顯示"
-
-#. Call to action
-msgctxt "show_icon_when_connected"
-msgid "Show UR icon when connected"
-msgstr "連接時顯示 UR 圖示"
 
 #. Accessibility label for the kill switch exception information button.
 msgctxt "show_kill_switch_exception"
@@ -38485,11 +38085,6 @@ msgstr "登入"
 msgctxt "sign_in_2"
 msgid "Sign In"
 msgstr "登入"
-
-#. Call to action
-msgctxt "sign_in_dgen1"
-msgid "Sign in with dGEN1"
-msgstr "使用 dGEN1 登入"
 
 #. Generic error shown when signing in with email and password fails.
 msgctxt "sign_in_failed"
@@ -40159,11 +39754,6 @@ msgctxt "solana"
 msgid "Solana"
 msgstr "Solana"
 
-#. Note under the Solana payment button on the plan picker: Solana is a one-time yearly payment, the free trial is Stripe only.
-msgctxt "solana_one_time_payment"
-msgid "Paying with USDC on Solana is a one-time yearly payment, with no free trial."
-msgstr "使用 Solana 上的 USDC 付款為一次性年付，不設免費試用。"
-
 #. Shown once when the check for a Solana Pay payment (started when the app returns from the wallet) has run 20 seconds without the payment landing. The check keeps going for up to two minutes; the app cannot know whether the wallet actually sent anything, so do not say the payment was received.
 msgctxt "solana_payment_still_checking"
 msgid "Still checking for your Solana payment. Confirmation on the network can take a minute or two."
@@ -40370,11 +39960,6 @@ msgctxt "sso_sign_in_timed_out"
 msgid "Sign-in timed out. Please try again."
 msgstr "登入逾時。請再試一次。"
 
-#. Guest mode overlay
-msgctxt "start_earning_join"
-msgid "To start earning, join the network"
-msgstr "要開始賺取收益，請加入網絡"
-
 #. Primary button of the plan picker (onboarding and upgrade): starts the paid plan's free trial. Replaces 'Join the movement'.
 msgctxt "start_free_trial"
 msgid "Start free trial"
@@ -40439,16 +40024,6 @@ msgstr "體驗應有的互聯網。"
 msgctxt "step_into_the_internet"
 msgid "Step into the internet\nas it should be."
 msgstr "踏入互聯網\n本應有的模樣。"
-
-#. Call to action
-msgctxt "step_one"
-msgid "Step 1"
-msgstr "步驟 1"
-
-#. Call to action
-msgctxt "step_two"
-msgid "Step 2"
-msgstr "步驟 2"
 
 #. Progress line beside a spinner, shown once a keyed call (a sign-up, its client step, an email change, a wallet disconnect, a recovery phrase, an API key, a proxy or a gift) has run about 10 s. The call keeps running until the sdk's 60 s deadline, and leaving the screen does not cancel it (owner decision 8).
 msgctxt "still_working"
@@ -43127,11 +42702,6 @@ msgctxt "subscription_purchased_under_different_account"
 msgid "Your subscription was purchased under a different account. Log in to that account to use it."
 msgstr "你的訂閱是透過另一個帳戶購買的。請登入該帳戶以使用訂閱。"
 
-#. Snackbar shown when the earnings multiplier is claimed successfully. Used in Main/Account/Settings/SettingsView.swift.
-msgctxt "successfully_claimed_multiplier"
-msgid "Successfully claimed multiplier!"
-msgstr "已成功申領倍數！"
-
 #. A heading for a list of suggested remote DNS servers.
 msgctxt "suggested_remote_dns_servers"
 msgid "Suggested remote DNS servers"
@@ -43618,11 +43188,6 @@ msgctxt "support_urnetwork"
 msgid "URnetwork support"
 msgstr "URnetwork 支援"
 
-#. Upgrade subscription overlay
-msgctxt "support_us"
-msgid "Support us in building a new kind of network that gives instead of takes."
-msgstr "支持我們建立一個不是索取而是給予的新型網絡。"
-
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The hint in the empty field the person writes their message in.
 msgctxt "support_write"
 msgid "Write to support"
@@ -43744,11 +43309,6 @@ msgstr "************"
 msgctxt "symbol_space"
 msgid " "
 msgstr " "
-
-#. Toggle that makes the device report the location of the longest-connected provider (Android mock location) instead of the real location.
-msgctxt "sync_device_location_with_oldest_provider"
-msgid "Sync device location with oldest provider"
-msgstr "將裝置位置與連接時間最長的供應商同步"
 
 #. Toggle that makes the device (or browser, on the extension) report a connected provider's location instead of the real location. The provider used is the most stable (longest-connected) one.
 msgctxt "sync_device_location_with_provider"
@@ -44965,20 +44525,10 @@ msgctxt "team_create_continuity"
 msgid "Upgrade a personal network in place. Its devices, addresses and mail stay with it, and you become the first Owner."
 msgstr "就地升級現有的個人網絡。裝置、地址和郵件會保留，你將成為首位擁有人。"
 
-#. Account Team (A4): credit for the unused Pro subscription time when upgrading a personal network.
-msgctxt "team_create_credit"
-msgid "Unused days on Pro are credited when a personal network upgrades."
-msgstr "升級個人網絡時，未使用的 Pro 日數會折算成抵扣額。"
-
 #. Account Team (A4): the personal-to-Team upgrade adds the listed features and per-seat limits.
 msgctxt "team_create_features"
 msgid "Add people and devices, give each role its own address range, and use your own sign-in and domain. Each seat increases the team’s limits by about one Pro plan."
 msgstr "加入成員和裝置，為每個角色分配獨立的位址範圍，並使用自己的登入系統和網域。每個名額為團隊增加的限額約相當於一個 Pro 計劃。"
-
-#. Account Team (A4): three-seat Google Play subscription and where to buy additional seats.
-msgctxt "team_create_seats"
-msgid "The Google Play subscription includes three seats. Additional seats are sold on ur.io."
-msgstr "Google Play 訂閱包括三個名額。可在 ur.io 購買額外名額。"
 
 #. Account Team (A4): the per-device storage move from Community to Team.
 msgctxt "team_create_storage"
@@ -46403,11 +45953,6 @@ msgctxt "team_remove_agents"
 msgid "Agents that stay with the team"
 msgstr "留在團隊中的智能體"
 
-#. Android, the dialog that removes a person from the team: how many agents the person set up for the team go on working without them. %1$s is a number.
-msgctxt "team_remove_agents_count"
-msgid "Agents of theirs that stay: %1$s"
-msgstr "此人保留下來的代理：%1$s"
-
 #. The same dialog, a checkbox under the words that name a shared inbox whose mail becomes unreadable once the person is removed.
 msgctxt "team_remove_anyway"
 msgid "I read this. Remove them anyway."
@@ -46417,11 +45962,6 @@ msgstr "我已閱讀。仍然移除。"
 msgctxt "team_remove_devices"
 msgid "Devices that lose access"
 msgstr "將失去存取權的裝置"
-
-#. Android, the dialog that removes a person from the team: how many devices of the person stop working in the network. %1$s is a number.
-msgctxt "team_remove_devices_count"
-msgid "Devices that lose access: %1$s"
-msgstr "失去存取權限的裝置：%1$s"
 
 #. Team. Under the question whether to remove a person: what they lose and keep.
 msgctxt "team_remove_effect"
@@ -48886,11 +48426,6 @@ msgctxt "terms_checkbox"
 msgid "I agree to URnetwork's {terms_start}Terms and Services{terms_end} and {privacy_start}Privacy Policy{privacy_end}"
 msgstr "我同意 URnetwork 的{terms_start}條款和服務{terms_end}以及{privacy_start}私隱政策{privacy_end}"
 
-#. Get Pro screen: debug button that replays the Pro celebration animation.
-msgctxt "test_animation"
-msgid "Test animation"
-msgstr "測試動畫"
-
 #. Shown inline in the upgrade flow, and as the restore result, when the server refuses an App Store sandbox purchase (a TestFlight build) because the account is not one of its internal testers: the purchase report answers invalid with error code sandbox_purchase (sdk IsSandboxPurchaseRefusal). Test purchases are free, so they unlock nothing. Neutral on purpose: it must never name another way to pay (the App Store's anti-steering rule). Owner 2026-11-17: "Keep buttons, neutral notice" (Shared/ViewModels/AppStoreSubscriptionManager.swift).
 msgctxt "test_purchases_in_test_builds_don_t_unlock_pro"
 msgid "Test purchases in test builds don't unlock Pro."
@@ -48965,10 +48500,6 @@ msgstr "已連接"
 msgctxt "tile_status_disconnected"
 msgid "Disconnected"
 msgstr "已斷開連接"
-
-msgctxt "title_login"
-msgid "Login"
-msgstr "登入"
 
 #. Badge text for the head mining spot.
 msgctxt "top200"
@@ -49468,11 +48999,6 @@ msgid "Top Matches"
 msgstr "最佳匹配"
 
 #. Call to action
-msgctxt "total_account_points"
-msgid "Total account points"
-msgstr "帳戶總積分"
-
-#. Call to action
 msgctxt "total_clients"
 msgid "Total Clients"
 msgstr "客戶端總數"
@@ -49502,16 +49028,6 @@ msgstr "流量 DNS"
 msgctxt "transaction"
 msgid "Transaction"
 msgstr "交易"
-
-#. Circle Wallet Transfer Screen
-msgctxt "transfer"
-msgid "Transfer"
-msgstr "轉帳"
-
-#. Wallet Screen
-msgctxt "transfer_funds"
-msgid "Transfer Funds"
-msgstr "轉移資金"
 
 #. Transfer Submitted Overlay
 msgctxt "transfer_submitted"
@@ -49703,25 +49219,10 @@ msgctxt "trial_used_title"
 msgid "Free trial already used"
 msgstr "免費試用已使用過"
 
-#. Used in Shared/Views/Introduction/IntroductionView.swift.
-msgctxt "trusted_by_over_100_000_private_networks"
-msgid "Trusted by over 100,000 private networks"
-msgstr "獲超過100,000個私人網絡信任"
-
 #. Billing errors. Every one is shown to the user WITH a remedy: a payment error they cannot see is a payment error they will hit again.
 msgctxt "try_again"
 msgid "Try again"
 msgstr "再試一次"
-
-#. Login initial
-msgctxt "try_guest_mode"
-msgid "Try Guest Mode"
-msgstr "試用訪客模式"
-
-#. Used in Authenticate/LoginInitial/GuestModeSheet.swift.
-msgctxt "try_guest_mode_2"
-msgid "Try guest mode"
-msgstr "試用訪客模式"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a guess. {value} is a length of time.
 msgctxt "tuning_about"
@@ -50348,7 +49849,7 @@ msgctxt "unpaid_data_provided_help"
 msgid "Data SN25 counted in epoch {} but did not pay, because no payout wallet was connected. This is data, not money owed."
 msgstr "SN25 在週期 {} 中計入但未支付的數據，因為當時沒有連接支付錢包。這是數據，不是應付的款項。"
 
-#. A file was saved while the storage was away or full, and this device can't keep any more changes until it is back. What was to be saved is not kept, so the person must not close it.
+#. Changes that aren’t in your storage (unsent_title, Account > Storage): what the person chose for a file had to wait on this device, as the device that holds the storage can’t be reached, and this device keeps as many changes as it may. Nothing changed, and the file stays in the list.
 msgctxt "unsaved_queue_full"
 msgid "This device has no room for more changes until your storage takes some. This one wasn’t saved."
 msgstr "在你的儲存空間接收部分更改之前，此裝置沒有空間儲存更多更改。此更改未儲存。"
@@ -50826,11 +50327,6 @@ msgctxt "upgrade_now"
 msgid "Upgrade now"
 msgstr "立即升級"
 
-#. Upgrade subscription overlay
-msgctxt "upgrade_subscription"
-msgid "Upgrade Subscription"
-msgstr "升級訂閱"
-
 #. Button that opens the Stripe checkout to upgrade the plan.
 msgctxt "upgrade_with_stripe"
 msgid "Upgrade with Stripe"
@@ -51026,11 +50522,6 @@ msgctxt "ur_unsupported"
 msgid "Not available on this computer"
 msgstr "在此電腦上無法使用"
 
-#. Call to action
-msgctxt "urnetwork_intro_description"
-msgid "URnetwork is the most local and most private network on the planet."
-msgstr "URnetwork 是全球最本地化及最私密的網絡。"
-
 #. Used in Shared/Intents/DisconnectIntent.swift.
 msgctxt "urnetwork_is_disconnected"
 msgid "URnetwork is disconnected"
@@ -51197,16 +50688,6 @@ msgstr "驗證碼"
 msgctxt "verify_seeker"
 msgid "Verify Seeker"
 msgstr "驗證 Seeker"
-
-#. Call to action
-msgctxt "verify_seeker_token_btn"
-msgid "Verify Seeker Pre-Order Token"
-msgstr "驗證 Seeker 預購代幣"
-
-#. Call to action
-msgctxt "verify_send_error"
-msgid "Error"
-msgstr "錯誤"
 
 #. Sign-in verify and Add a sign-in method, sending a verification code: the outcome is unknown. A code may be on its way; asking again resends the live code.
 msgctxt "verify_send_outcome_unknown"
@@ -52043,16 +51524,6 @@ msgctxt "yes"
 msgid "Yes"
 msgstr "是"
 
-#. Used in Shared/Views/Introduction/ParticipateReferView.swift.
-msgctxt "you_get_30_gib_month_for_life"
-msgid "You get 30 GiB/month for life"
-msgstr "你每月獲得30 GiB，永久有效"
-
-#. Text displayed in a scrollable view within a VStack in the body of a view that is displayed when the user is viewing their referral code.
-msgctxt "you_get_3_gib_day_for_life"
-msgid "You get 3 GiB/day for life"
-msgstr "你終身獲得 3 GiB/日"
-
 #. Detail line under the onboarding data page title.
 msgctxt "you_get_free_data_every_day"
 msgid "You get free data every day."
@@ -52093,16 +51564,6 @@ msgctxt "your_email_com"
 msgid "your@email.com"
 msgstr "name@email.com"
 
-#. Used in Shared/Views/Introduction/ParticipateReferView.swift.
-msgctxt "your_friend_gets_30_gib_month_for_life"
-msgid "Your friend gets 30 GiB/month for life"
-msgstr "你的朋友每月獲得30 GiB，永久有效"
-
-#. Text displayed in a scrollable view within a VStack in the body of a view that is displayed in a modal.
-msgctxt "your_friend_gets_3_gib_day_for"
-msgid "Your friend gets 3 GiB/day for life"
-msgstr "你的朋友終身獲得 3 GiB/日"
-
 #. Heading of the panel beside the leaderboard on wide screens (an unfolded foldable phone, a tablet, a wide window). The panel shows the user's own URnetwork network: its current ranking, the data it provided, its points, its longest streak and the switch that shows it on the leaderboard. "Network" is the user's URnetwork account (the network they named), not a Wi-Fi or mobile network. A short heading: two or three words.
 msgctxt "your_network"
 msgid "Your network"
@@ -52117,11 +51578,6 @@ msgstr "你的購買需要獲得批准才能完成。一旦通過，UR Pro 會�
 msgctxt "your_referral_code"
 msgid "Your referral code"
 msgstr "你的推薦碼"
-
-#. Used in Shared/Views/Introduction/ParticipateReferView.swift.
-msgctxt "your_referral_link"
-msgid "Your referral link"
-msgstr "你的推薦連結"
 
 #. A title displayed above the user's seedphrase.
 msgctxt "your_seedphrase"

@@ -251,12 +251,6 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
                                             }});
     others_->set_halign(Gtk::Align::START);
     head().AddBlock(*others_);
-    // a plan that isn't paid keeps nobody from their own things
-    takeOut_ = MakeButton(ButtonKind::Text, {T_("takeout_title", "Take everything out"), [this] {
-                                               this->context().open(Route{kTakeout});
-                                             }});
-    takeOut_->set_halign(Gtk::Align::START);
-    head().AddBlock(*takeOut_);
     leftTitle_ = head().AddTitle({});
     head().AddCard(left_);
     head().AddBlock(textButtons_);
@@ -589,8 +583,6 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     }
     facts_.Show(facts);
     settings_->set_visible(At(urnet::SidecarStorageMoveStepSettings));
-    takeOut_->set_visible(move() &&
-                          move()->waits_for_id == urnet::SidecarStorageMoveWaitsForPayment);
     const int64_t ends = move() ? move()->grace_ends_at_millis : 0;
     ends_->set_visible(ends != 0);
     if (ends != 0)
@@ -686,7 +678,6 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   Gtk::Label* turnOnFirst_ = nullptr;
   KeyedGroup turnOn_;
   Gtk::Button* others_ = nullptr;
-  Gtk::Button* takeOut_ = nullptr;
   Gtk::Label* leftTitle_ = nullptr;
   KeyedGroup left_;
   WrapBox textButtons_;

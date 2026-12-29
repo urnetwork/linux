@@ -56,10 +56,18 @@ UR_TEST(SidecarTakeout_TheFoldersErrorEndsWithTheNextAct) {
 
 // Where the app says that a plan isn't paid, the way to one's own things stands beside it.
 UR_TEST(SidecarTakeout_AnUnpaidPlanLeadsToIt) {
-  const std::string move = wiring::ReadCode("sidecar/storage/StorageMoveScreen.cpp");
-  UR_EXPECT_TRUE(wiring::Contains(move, "open(Route{kTakeout})"));
-  UR_EXPECT_TRUE(wiring::Before(move, "takeOut_->set_visible(move() &&",
-                                "SidecarStorageMoveWaitsForPayment);"));
+  // the sdk's own button among the move's, so the page has no second one
+  const std::string lines = wiring::ReadCode("sidecar/storage/StorageLines.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(lines, "std::optional<Route> RouteOfAction("),
+                                  "urnet::SidecarStorageActionOpenTakeout"));
+  UR_EXPECT_TRUE(wiring::Contains(lines, "{\"takeout_title\","));
+  UR_EXPECT_TRUE(!wiring::Contains(wiring::ReadCode("sidecar/storage/StorageMoveScreen.cpp"),
+                                   "takeout_title"));
+  const std::string words = wiring::ReadSdk("sidecar_storage_move_words.go");
+  if (words.empty()) UR_SKIP("no sdk beside this repository (set URNETWORK_SDK_SOURCE)");
+  const std::string runs = wiring::FunctionBody(words, "func (self *sidecarMoveWriter) runs() {");
+  UR_EXPECT_TRUE(wiring::Before(runs, "SidecarStorageActionOpenPayment",
+                                "SidecarStorageActionOpenTakeout"));
 }
 
 UR_TEST(SidecarTakeout_LoginsAreOffEachTimeThePageOpens) {

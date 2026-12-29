@@ -4746,7 +4746,6 @@ name_case_withdraw
 name_case_withdraw_line
 name_case_withdraw_title
 name_cases
-name_changed_hands
 name_claim_cancel
 name_claim_cancel_line
 name_claim_cancel_title
@@ -8883,6 +8882,7 @@ unlock_way_password
 unlock_way_terminal
 unpaid_data_provided
 unpaid_data_provided_help
+unsaved_queue_full
 unsaved_waits_full
 unsaved_waits_locked
 unsent_again
