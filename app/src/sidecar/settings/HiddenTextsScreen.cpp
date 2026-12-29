@@ -67,7 +67,7 @@ std::string NoticeText(const Snapshot& snapshot) {
 // the page, and of the sheet.
 class HiddenTextsCards : public Gtk::Box {
  public:
-  HiddenTextsCards(ActFn act, bool page)
+  explicit HiddenTextsCards(ActFn act)
       : Gtk::Box(Gtk::Orientation::VERTICAL, 12), act_(std::move(act)) {
     append(notice_);
     content_ = Gtk::make_managed<Column>();
@@ -76,11 +76,10 @@ class HiddenTextsCards : public Gtk::Box {
     read_ = Gtk::make_managed<ReadBox>(*content_, 3);
     read_->OnRetry([this] { act_([](const Controller& c) { c.refresh(); }); });
     append(*read_);
-    if (page)
-      content_->AddNote(T_("hidden_texts_intro",
-                           "Devices you removed erased parts of your conversations with agents. "
-                           "URnetwork can’t tell whether you wanted that, so they’re hidden, not "
-                           "deleted."));
+    content_->AddNote(T_("hidden_texts_intro",
+                         "Devices you removed erased parts of your conversations with agents. "
+                         "URnetwork can’t tell whether you wanted that, so they’re hidden, not "
+                         "deleted."));
     content_->AddBlock(cards_);
   }
 
@@ -202,7 +201,7 @@ class HiddenTextsScreen : public ControllerScreen<Controller, Snapshot> {
       : ControllerScreen(context,
                          T_("hidden_texts_title", "Erased conversations to check")) {
     cards_ = Gtk::make_managed<HiddenTextsCards>(
-        [this](std::function<void(const Controller&)> act) { Act(std::move(act)); }, true);
+        [this](std::function<void(const Controller&)> act) { Act(std::move(act)); });
     column().AddBlock(*cards_);
     Open([](const urnet::Sidecar& sidecar, const urnet::Api& api) {
       return sidecar.openHiddenTextsViewController(api, "");
@@ -291,8 +290,7 @@ void HiddenTextsReview::Open(Gtk::Widget& over, Host& host, const std::string& e
   body_ = Gtk::make_managed<Body>(
       [this](std::function<void(const HiddenTextsController&)> act) {
         if (following_) following_->Act(std::move(act));
-      },
-      false);
+      });
   sheet_->column().append(*body_);
   following_.emplace(
       host,
