@@ -29,7 +29,7 @@ std::string ErrorText(const std::string& id) {
   if (id.empty()) return {};
   if (id == urnet::SidecarStorageBringBackErrorFiles)
     return T_("storage_back_error_files",
-              "This isn’t an export or a takeout, or files are missing.");
+              "This isn’t an export or a copy made with “Take everything out”, or files are missing.");
   if (id == urnet::SidecarStorageBringBackErrorFolder)
     return T_("storage_back_error_folder", "The files can’t be read. Choose them again.");
   if (id == urnet::SidecarStorageBringBackErrorNetwork)
@@ -145,7 +145,7 @@ class BringBackScreen : public ControllerScreen<Controller, Snapshot> {
                         [this] { Act([](const Controller& c) { c.dismissNotice(); }); }});
     PasswordRefused(snapshot && snapshot->notice_id == urnet::SidecarStorageNoticeNoUnlock);
     Set(*about_, shown_ ? T_("storage_back_about",
-                             "Choose an export or a takeout. Nothing in your storage is "
+                             "Choose an export, or a copy made with “Take everything out”. Nothing in your storage is "
                              "overwritten.")
                         : std::string());
     Set(*line_, LineText());
