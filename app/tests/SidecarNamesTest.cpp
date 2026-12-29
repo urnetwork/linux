@@ -72,3 +72,13 @@ UR_TEST(SidecarNames_IsThereWithoutASidecar) {
   // a new name is shown everywhere, and the sign-in has it
   UR_EXPECT_TRUE(wiring::Contains(Page(), "c.setNameChangedListener("));
 }
+
+// A name that came with a claim says so where the sdk doesn't know the X handle too, and
+// then with no end after its colon.
+UR_TEST(SidecarNames_AClaimWithoutAHandleHasItsOwnWords) {
+  const std::string page = Page();
+  UR_EXPECT_TRUE(wiring::Before(page, "binding_id == urnet::SidecarNameBindingX",
+                                "T_(\"name_claimed_with_x\", \"Claimed with X\")"));
+  UR_EXPECT_TRUE(wiring::Before(page, "now.handle.empty()",
+                                "T_(\"name_claimed_with_x\", \"Claimed with X\")"));
+}

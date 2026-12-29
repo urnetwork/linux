@@ -22,7 +22,8 @@ bool IsStoppingJob(const std::optional<urnet::SidecarRunActs>& acts, const std::
 class QueuedMessages : public Gtk::Box {
  public:
   explicit QueuedMessages(std::function<void(const std::string& id)> takeBack);
-  void Show(const std::optional<urnet::SidecarQueuedMessageList>& queued,
+  // `thread`: null for none.
+  void Show(const urnet::SidecarThreadSnapshot* thread,
             const std::optional<urnet::SidecarRunActs>& acts);
 
  private:

@@ -58,7 +58,7 @@ UR_TEST(SidecarTakeout_TheFoldersErrorEndsWithTheNextAct) {
 UR_TEST(SidecarTakeout_AnUnpaidPlanLeadsToIt) {
   const std::string move = wiring::ReadCode("sidecar/storage/StorageMoveScreen.cpp");
   UR_EXPECT_TRUE(wiring::Contains(move, "open(Route{kTakeout})"));
-  UR_EXPECT_TRUE(wiring::Before(move, "takeOut_->set_visible(move &&",
+  UR_EXPECT_TRUE(wiring::Before(move, "takeOut_->set_visible(move() &&",
                                 "SidecarStorageMoveWaitsForPayment);"));
 }
 
