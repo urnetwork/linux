@@ -60,12 +60,12 @@ void EnsureOnboardingCss() {
 .ur-onb-gold { color: $gold; }
 .ur-onb-gold-light { color: $goldLight; }
 .ur-onb-ref-gold-light { color: $refGoldLight; }
-.ur-onb-kicker { color: $refGold; font-size: 8.25pt; line-height: 12pt; font-weight: bold; letter-spacing: 2px; }
+.ur-onb-kicker { color: $refGold; font-family: "PP Neue Montreal"; font-size: 8.25pt; line-height: 12pt; font-weight: 400; letter-spacing: 2px; }
 .ur-onb-blue-light { color: alpha($info, 0.85); }
 .ur-onb-blue-faint { color: alpha($info, 0.6); }
-.ur-onb-progress-count { font-size: 9pt; line-height: 12pt; }
+.ur-onb-progress-count { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; }
 .ur-onb-code-pill { border: 1px dashed alpha($refGold, 0.55); border-radius: 999px; background-color: alpha($shade, 0.35); padding: 8px 8px 8px 16px; }
-.ur-onb-code { color: $refGoldLight; font-weight: bold; font-size: 10.5pt; line-height: 15pt; letter-spacing: 1px; }
+.ur-onb-code { color: $refGoldLight; font-family: monospace; font-weight: 400; font-size: 10.5pt; line-height: 15pt; letter-spacing: 1px; }
 button.ur-onb-gold-btn { background: linear-gradient(#FFE38A, #F5B93C); color: #241A05; border-radius: 12px; min-height: 36px; padding: 0 16px; font-family: "PP NeueBit"; font-size: 18pt; line-height: 18pt; font-weight: bold; }
 button.ur-onb-gold-btn:hover { background: linear-gradient(#FFEBA0, #F7C24F); }
 button.ur-onb-link { color: $textMuted; background: none; border: none; box-shadow: none; }

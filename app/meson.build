@@ -402,6 +402,19 @@ sidecar_thread_tests = executable('sidecar-thread-tests',
   install : false)
 test('sidecar-thread', sidecar_thread_tests, protocol : 'exitcode', timeout : 90)
 
+# One inset, regular titles and the app's faces on the older pages, measured as laid out.
+app_inset_tests = executable('app-inset-tests',
+  sources : ['tests/AppInsetTest.cpp'],
+  objects : gui.extract_all_objects(recursive : false),
+  include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
+  dependencies : gui_deps,
+  cpp_args : sdk_warn_args + i18n_args + exhaustive_switch_args,
+  link_args : '-Wl,--wrap=main',
+  build_rpath : sdk_root,
+  install : false)
+test('app-inset', app_inset_tests, protocol : 'exitcode', timeout : 90,
+     workdir : meson.current_source_dir())
+
 # Parts of the sidecar's pages that only a display can show, the same way.
 sidecar_parts_tests = executable('sidecar-parts-tests',
   sources : ['tests/SidecarPartsTest.cpp'],

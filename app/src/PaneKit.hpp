@@ -23,6 +23,11 @@
 
 namespace urnw::kit {
 
+// A pane's edge to its content and a card's edge to its text (DESIGNSTYLE): the
+// one inset of rows, headers, notes and whatever stands in a pane beside them.
+// The stylesheets write it as 16px.
+inline constexpr int kPaneInset = 16;
+
 // ---- the one desktop breakpoint (windows UrComponents.h) -------------------
 // Below it: the centred single column; at or above: the horizontal pane
 // composition. Home additionally folds at 640 and grows a third pane at 1800.
@@ -155,7 +160,7 @@ struct PaneGroupHeader {
 PaneGroupHeader MakePaneGroupHeader(const Glib::ustring& title,
                                     const Glib::ustring& meta = {});
 
-// The row itself: fixed height, bottom hairline, the pane's 12px inset.
+// The row itself: fixed height, bottom hairline, the pane's inset.
 Gtk::Box* MakePaneRow(int height);
 
 // key on the left, value hard right, one line each, both trimmed (34px).

@@ -363,8 +363,8 @@ Gtk::Widget* MakeStatusSeparator() {
   rule->add_css_class("ur-vrule");
   rule->set_size_request(1, 14);
   rule->set_valign(Gtk::Align::CENTER);
-  rule->set_margin_start(16);
-  rule->set_margin_end(16);
+  rule->set_margin_start(kPaneInset);
+  rule->set_margin_end(kPaneInset);
   return rule;
 }
 
@@ -448,7 +448,7 @@ ListRowParts BuildListRowParts() {
   return out;
 }
 
-// a bordered fixed-height host carrying the pane inset + bottom hairline
+// a bordered fixed-height host carrying the pane inset (kPaneInset) + bottom hairline
 Gtk::Box* MakeRowHost(int height) {
   auto* host = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   host->set_size_request(-1, height);
@@ -460,8 +460,8 @@ Gtk::Box* MakeRowHost(int height) {
   host->set_vexpand(false);
   host->set_valign(Gtk::Align::START);
   auto* inner = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
-  inner->set_margin_start(12);
-  inner->set_margin_end(12);
+  inner->set_margin_start(kPaneInset);
+  inner->set_margin_end(kPaneInset);
   inner->set_vexpand(true);
   host->append(*inner);
   auto* rule = Gtk::make_managed<Gtk::Box>();
@@ -476,7 +476,7 @@ Gtk::Box* RowHostInner(Gtk::Box* host) {
 }
 }  // namespace
 
-// The row itself: fixed height, bottom hairline, the pane's 12px inset.
+// The row itself: fixed height, bottom hairline, the pane's inset.
 // Append content to the returned box's first child (the inset inner row).
 Gtk::Box* MakePaneRow(int height) { return MakeRowHost(height); }
 
@@ -559,7 +559,12 @@ Gtk::Box* MakeTwoLineText(Gtk::Label*& title, Gtk::Label*& note,
   text->set_hexpand(true);
   title = MakeStyledLabel(titleText, "ur-row-title");
   text->append(*title);
-  note = MakeStyledLabel({}, "ur-row-note");
+  // what a switch does is said whole: it wraps, and the row grows
+  note = MakeStyledLabel({}, "ur-row-note", 0.f, false);
+  note->set_wrap(true);
+  note->set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+  text->set_margin_top(4);
+  text->set_margin_bottom(4);
   SetTextOrCollapse(*note, noteText);
   text->append(*note);
   return text;
@@ -572,7 +577,7 @@ PaneTwoLineRow MakePaneTwoLineRow(const Glib::ustring& title, const Glib::ustrin
   auto* host = MakeRowHost(height);
   auto* inner = RowHostInner(host);
   inner->append(*MakeTwoLineText(out.title, out.note, title, note));
-  out.trailing = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
+  out.trailing = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
   out.trailing->set_halign(Gtk::Align::END);
   out.trailing->set_valign(Gtk::Align::CENTER);
   inner->append(*out.trailing);

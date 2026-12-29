@@ -269,7 +269,7 @@ void ProviderLocationsSheet::BuildOverrideSection(Gtk::Box& root) {
   {
     auto* popover = Gtk::make_managed<Gtk::Popover>();
     auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
-    content->set_margin(12);
+    content->set_margin(kit::kPaneInset);
     content->set_size_request(320, -1);
     for (const char* text : {
              T_("mock_location_guide_intro",

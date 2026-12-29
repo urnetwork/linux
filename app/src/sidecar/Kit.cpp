@@ -85,6 +85,8 @@ button.ur-sc-button.text.ur-sc-more.on-page, button.ur-sc-button.text.ur-sc-more
 }
 button.ur-sc-button.text.ur-sc-more:hover { text-decoration: underline; }
 .ur-sc-sheet headerbar { background: none; box-shadow: none; }
+/* a button of words alone among a dialog's words: its words stand in line with them */
+.ur-sc-sheet .ur-sc-sheetwords > button.ur-sc-button.text:not(.ur-sc-more) { margin-left: -8px; margin-right: -8px; }
 .ur-sc-sheet list.ur-sc-group { background-color: $sheetCard; }
 .ur-sc-sheet list.ur-sc-group > row.activatable:hover { background-color: $sheetCardHover; }
 .ur-sc-sheet list.ur-sc-group > row.activatable:active { background-color: $sheetCardPress; }

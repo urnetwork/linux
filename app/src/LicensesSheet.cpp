@@ -282,8 +282,8 @@ void LicensesSheet::BuildDetailPage() {
 
   // back to the list (Escape does the same)
   auto* bar = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
-  bar->set_margin_start(12);
-  bar->set_margin_end(12);
+  bar->set_margin_start(kit::kPaneInset);
+  bar->set_margin_end(kit::kPaneInset);
   bar->set_margin_top(8);
   auto* back = Gtk::make_managed<Gtk::Button>();
   back->set_icon_name("go-previous-symbolic");
@@ -341,11 +341,11 @@ void LicensesSheet::BuildDetailPage() {
   detailText_->set_monospace(true);
   detailText_->add_css_class("ur-mono-12");
   detailText_->set_wrap_mode(Gtk::WrapMode::WORD_CHAR);
-  detailText_->set_left_margin(12);
-  detailText_->set_right_margin(12);
-  detailText_->set_top_margin(12);
-  detailText_->set_bottom_margin(12);
-  detailText_->set_margin_top(12);
+  detailText_->set_left_margin(kit::kPaneInset);
+  detailText_->set_right_margin(kit::kPaneInset);
+  detailText_->set_top_margin(kit::kPaneInset);
+  detailText_->set_bottom_margin(kit::kPaneInset);
+  detailText_->set_margin_top(kit::kPaneInset);
   detailText_->set_hexpand(true);
   body->append(*detailText_);
 

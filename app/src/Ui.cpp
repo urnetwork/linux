@@ -32,6 +32,9 @@ namespace {
 // secondary, one control outline and no fill. Its provider sits under the
 // app's others, so every other rule of the app wins over it.
 constexpr const char* kPlainButtonCss = R"(
+/* no text in the system's face, and no button bold by the theme's own rule */
+window, popover, tooltip { font-family: "PP Neue Montreal"; }
+button { font-weight: 400; }
 button.text-button:not(.flat):not(.link) {
   background-color: transparent; background-image: none; color: $text;
   border: 1px solid $controlLine; border-radius: 12px; box-shadow: none;
@@ -77,7 +80,7 @@ button.ur-card-tappable { background: none; box-shadow: none; padding: 0;
 button.ur-copy-text { background: none; box-shadow: none; padding: 0;
   min-height: 0; min-width: 0; font-weight: normal; border-radius: 8px; }
 button.ur-copy-text:hover { background-color: alpha($line, .04); }
-.ur-banner { background-color: $card; border-radius: 12px; padding: 12px; }
+.ur-banner { background-color: $card; border-radius: 12px; padding: 16px; }
 /* dns recommendation pill: a small left-aligned coral-tinted capsule atop the
    Custom DNS card, nudging when the applied dns settings differ from the
    recommended ones (apple ConnectStatsSections.DnsRecommendationPill). font +
@@ -86,7 +89,7 @@ button.ur-copy-text:hover { background-color: alpha($line, .04); }
 .ur-dns-pill { font-size: 8.25pt; line-height: 12pt; color: $textBright; padding: 4px 12px;
   border-radius: 999px; background-color: alpha($coral, .15); }
 /* capsule state chips */
-.ur-chip { font-size: 8.25pt; line-height: 12pt; font-weight: bold; padding: 4px 8px; border-radius: 999px; }
+.ur-chip { font-size: 8.25pt; line-height: 12pt; font-weight: 400; padding: 4px 8px; border-radius: 999px; }
 .ur-chip-green { color: $green; background-color: alpha($green, .14); }
 .ur-chip-green-hi { color: $onFill; background-color: $green; }
 .ur-chip-gold { color: $gold; background-color: alpha($gold, .14); }

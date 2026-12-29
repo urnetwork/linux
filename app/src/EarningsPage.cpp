@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "ProvideModeGlyph.hpp"
+#include "PaneKit.hpp"
 #include "ExternalLaunch.hpp"
 #include "LogText.hpp"
 #include "EarningsPage.hpp"
@@ -2772,9 +2773,9 @@ void EarningsPage::BuildEarningsPane() {
   {
     keyBanner_ = Gtk::make_managed<Gtk::Button>();
     keyBanner_->add_css_class("ur-key-banner");
-    keyBanner_->set_margin_start(12);
-    keyBanner_->set_margin_end(12);
-    keyBanner_->set_margin_top(12);
+    keyBanner_->set_margin_start(kit::kPaneInset);
+    keyBanner_->set_margin_end(kit::kPaneInset);
+    keyBanner_->set_margin_top(kit::kPaneInset);
     auto* inside = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     auto* warning = Gtk::make_managed<Gtk::Image>();
     warning->set_from_icon_name("dialog-warning-symbolic");
@@ -3170,8 +3171,8 @@ void EarningsPage::BuildLedgerPane() {
     auto* boards = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
     boards->add_css_class("linked");
     boards->set_halign(Gtk::Align::START);
-    boards->set_margin_start(12);
-    boards->set_margin_end(12);
+    boards->set_margin_start(kit::kPaneInset);
+    boards->set_margin_end(kit::kPaneInset);
     boards->set_margin_top(8);
     boards->set_margin_bottom(8);
     protocolBoardTab_ =
@@ -3358,8 +3359,8 @@ void EarningsPage::BuildNetworkPane() {
   // navigates; the mode is changed there. Hidden while there is no reason.
   {
     statusLineRow_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-    statusLineRow_->set_margin_start(12);
-    statusLineRow_->set_margin_end(12);
+    statusLineRow_->set_margin_start(kit::kPaneInset);
+    statusLineRow_->set_margin_end(kit::kPaneInset);
     statusLineRow_->set_margin_bottom(8);
     statusLineText_ = MakeWrappedNote({}, "ur-row-note");
     statusLineText_->set_hexpand(true);
@@ -7232,8 +7233,8 @@ void EarningsPage::BuildPointsBoard() {
   auto* sorts = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
   sorts->add_css_class("linked");
   sorts->set_halign(Gtk::Align::START);
-  sorts->set_margin_start(12);
-  sorts->set_margin_end(12);
+  sorts->set_margin_start(kit::kPaneInset);
+  sorts->set_margin_end(kit::kPaneInset);
   sorts->set_margin_bottom(8);
   const char* const sortIds[3] = {urnet::PointsLeaderboardSortPoints,
                                   urnet::PointsLeaderboardSortBlocks,
@@ -7258,7 +7259,7 @@ void EarningsPage::BuildPointsBoard() {
 
   // the footer: the page spinner, or the error with its retry
   pointsFooter_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
-  pointsFooter_->set_margin(12);
+  pointsFooter_->set_margin(kit::kPaneInset);
   pointsFooter_->set_halign(Gtk::Align::CENTER);
   pointsFooterSpinner_ = Gtk::make_managed<Gtk::Spinner>();
   pointsFooterSpinner_->set_visible(false);
