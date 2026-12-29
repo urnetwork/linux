@@ -178,6 +178,17 @@ void AddProgramPreviews(Areas& areas) {
   templates("bot-templates", TemplatesRoute(), TemplatesOf);
   templates("bot-template-choices", TemplatesRoute(), TemplateFormOf);
   templates("bot-template-repository", TemplatesRoute(), TemplateRepositoryOf);
+  templates("bot-template-own", TemplatesRoute(), TemplateOwnOf);
+  // its sheet opens over a window that is there
+  add("bot-template-own-list", [](ScreenContext context) -> Screen* {
+    context.route = TemplatesRoute();
+    auto* screen = Gtk::make_managed<TemplatesScreen>(context, std::make_shared<BotLink>());
+    screen->ShowSample(TemplateOwnOf());
+    screen->signal_map().connect([screen] {
+      Glib::signal_idle().connect_once([screen] { screen->PickRepository(); });
+    });
+    return screen;
+  });
   templates("bot-template-plan", TemplatesRoute(), TemplatePlanOf);
   templates("bot-template-blocked", TemplatesRoute(), TemplateBlockedOf);
   // its sheet opens over a window that is there

@@ -5,6 +5,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
+#include <functional>
 #include <memory>
 #include <optional>
 #include <string>
@@ -21,10 +22,24 @@
 
 namespace urnw::sidecar::bot {
 
+// The person's own repositories, by name: the sdk knows each by its key, which nobody reads.
+class OwnRepositorySheet : public LiveSheet {
+ public:
+  OwnRepositorySheet(Gtk::Widget& over, std::function<void(const std::string& key)> picked,
+                     std::function<void()> retry);
+  void Show(const urnet::SidecarTemplateForm& form);
+
+ private:
+  const std::function<void(const std::string& key)> picked_;
+  KeyedGroup rows_;
+  ReadBox read_{rows_};
+};
+
 class TemplatesScreen final : public BotScreen<urnet::SidecarTemplatesViewController,
                                                urnet::SidecarTemplatesSnapshot> {
  public:
   TemplatesScreen(const ScreenContext& context, BotLinkPtr link);
+  void PickRepository();
 
  protected:
   void Draw(const urnet::SidecarTemplatesSnapshot* snapshot) override;
@@ -73,6 +88,8 @@ class TemplatesScreen final : public BotScreen<urnet::SidecarTemplatesViewContro
   Choice* teaches_ = nullptr;
   Gtk::Label* teachLine_ = nullptr;
   FormField* repository_ = nullptr;
+  // one of the person's own in its place, or the way to pick one
+  KeyedGroup own_;
   // why the repository gets no plan, and the way out of it
   Gtk::Box repositoryWhy_{Gtk::Orientation::VERTICAL, 8};
   FailedLine repositoryProblem_;
@@ -98,6 +115,7 @@ class TemplatesScreen final : public BotScreen<urnet::SidecarTemplatesViewContro
   std::string receiptShown_;
 
   std::unique_ptr<LiveSheet> sheet_;  // a check, or the instructions
+  std::unique_ptr<OwnRepositorySheet> repositories_;
   std::unique_ptr<DiffSheet> file_;
   std::string fileShown_;
 

@@ -109,6 +109,22 @@ urnet::SidecarTemplatesSnapshot TemplateRepositoryOf() {
   return shown;
 }
 
+urnet::SidecarTemplatesSnapshot TemplateOwnOf() {
+  urnet::SidecarTemplatesSnapshot shown = TemplateFormOf();
+  auto& form = *shown.form;
+  form.repository.clear();
+  form.repository_name = "parser";
+  form.repositories_read = SampleRead<urnet::SidecarReadState>("content");
+  auto& own = form.repositories.emplace();
+  for (const char* name : {"parser", "The website that two of us write\nand nobody else"}) {
+    urnet::SidecarStorageRepository one;
+    one.key = "0193f0a2-0000-7000-8000-00000000000" + std::to_string(own.size());
+    one.name = name;
+    own.push_back(std::move(one));
+  }
+  return shown;
+}
+
 urnet::SidecarTemplatesSnapshot TemplatePlanOf() {
   urnet::SidecarTemplatesSnapshot shown = TemplateFormOf();
   shown.review = ReviewAt(urnet::SidecarReviewStageReview);
