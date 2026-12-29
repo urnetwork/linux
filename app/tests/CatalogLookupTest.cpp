@@ -275,16 +275,19 @@ bool ReadsAsText(const std::string& value) {
   return false;
 }
 
+// What a table row's third text is to the lookup: a {key, label, detail} row is
+// also looked up as <key>_detail (DeveloperPage.cpp's DetailKey), and a {key,
+// one, other} row as TN_ would (StorageLines.cpp's TextOf).
+enum class RowThird { Nothing, Detail, Plural };
+
 // The lookups in one source. A pair is a key id with an underscore followed by
 // a whole UI-text literal; a one-word key ({"none", "None"}) counts only when
 // `catalogKeys` has it and its English is capitalized. The key may also be a
 // constant this source defines as a key id (kName = "key_id";), or be assigned
 // apart from its English: a <prefix>English = "..."; assignment pairs with the
-// last <prefix>Key = "..."; before it. With `derivesDetailKeys`, a {key,
-// label, detail} row is also looked up as <key>_detail (DeveloperPage.cpp's
-// DetailKey).
+// last <prefix>Key = "..."; before it.
 Scan ScanSource(const std::string& file, const std::string& text,
-                const std::set<std::string>& catalogKeys, bool derivesDetailKeys) {
+                const std::set<std::string>& catalogKeys, RowThird third) {
   Scan scan;
   const std::vector<Token> tokens = Tokenize(text);
   // keeps a pair that reads as a lookup, and says whether it did
@@ -354,11 +357,15 @@ Scan ScanSource(const std::string& file, const std::string& text,
       continue;
     }
     if (!addPair(key, *english, line)) continue;
-    if (derivesDetailKeys && IsPunct(tokens, k, ',')) {
+    if (third != RowThird::Nothing && IsPunct(tokens, k, ',')) {
       ++k;
-      const std::optional<std::string> detail = LiteralRun(tokens, k);
-      if (detail && (IsPunct(tokens, k, ',') || IsPunct(tokens, k, '}'))) {
-        scan.pairs.push_back(Lookup{file, line, key + "_detail", *detail, std::nullopt});
+      const std::optional<std::string> text = LiteralRun(tokens, k);
+      if (text && (IsPunct(tokens, k, ',') || IsPunct(tokens, k, '}'))) {
+        if (third == RowThird::Plural) {
+          scan.pairs.back().plural = *text;
+        } else {
+          scan.pairs.push_back(Lookup{file, line, key + "_detail", *text, std::nullopt});
+        }
       }
     }
   }
@@ -584,6 +591,15 @@ const std::map<std::string, std::string>& UnscannedTaggedKeys() {
   return keys;
 }
 
+// The tables whose rows have a third text for the lookup (RowThird).
+RowThird ThirdOf(const std::string& relative) {
+  if (relative == "DeveloperPage.cpp") return RowThird::Detail;
+  if (relative == "ManageDevicesPresentation.hpp" || relative == "sidecar/storage/StorageLines.cpp") {
+    return RowThird::Plural;
+  }
+  return RowThird::Nothing;
+}
+
 // The sources only urnetworkd builds (meson.build), which link no gettext.
 bool IsDaemonSource(const std::string& relative) {
   return relative.rfind("daemon/", 0) == 0 || relative == "Tunnel.cpp";
@@ -602,7 +618,7 @@ Scan ScanGui() {
         std::filesystem::relative(entry.path(), CatalogSrcDir()).generic_string();
     if (IsDaemonSource(relative)) continue;
     const Scan scan = ScanSource("src/" + relative, ReadCatalogLookupText(entry.path()),
-                                 catalogKeys, relative == "DeveloperPage.cpp");
+                                 catalogKeys, ThirdOf(relative));
     all.calls.insert(all.calls.end(), scan.calls.begin(), scan.calls.end());
     all.pairs.insert(all.pairs.end(), scan.pairs.begin(), scan.pairs.end());
     all.dynamicCalls += scan.dynamicCalls;
@@ -672,7 +688,7 @@ row = T_(spec.key, spec.label);
 const char* css = R"css(a { T_("raw_key", "Raw") })css";
 const char* text = "T_(\"string_key\", \"String\")";
 int ms = 21'600; label.set_text(T_("after_separator", "After"));
-)src", {}, false);
+)src", {}, RowThird::Nothing);
   UR_EXPECT_TRUE(calls.calls.size() == 4);
   UR_EXPECT_TRUE(calls.dynamicCalls == 1);
   if (calls.calls.size() == 4) {
@@ -695,13 +711,27 @@ add("sample_button", "Drop", Fault::Drop);
 return fail("sample_code", "invalid name '" + name + "'");
 {"none", "None"};
 {"off", "Off"};
-)src", {"none"}, true);
+)src", {"none"}, RowThird::Detail);
   std::string seen;
   for (const Lookup& pair : pairs.pairs) seen += pair.key + "=" + pair.english + "; ";
   UR_EXPECT_TRUE_MSG(seen, seen == "sample_label=Sample label; sample_error=Something failed.; "
                                "sample_button=Drop; sample_row=Row label; "
                                "sample_row_detail=Row detail; none=None; ");
   UR_EXPECT_TRUE(pairs.calls.empty());
+
+  const Scan counted = ScanSource("counted.cpp", R"src(
+constexpr LineWords kWords[] = {
+    {"sample_days", "{} day left", "{} days left", "C"},
+    {"sample_done", "All " "done", nullptr, ""},
+};
+inline constexpr CountedText kFound{"sample_found", "{} match", "{} matches"};
+)src", {}, RowThird::Plural);
+  seen.clear();
+  for (const Lookup& pair : counted.pairs) {
+    seen += pair.key + "=" + pair.english + "|" + pair.plural.value_or("-") + "; ";
+  }
+  UR_EXPECT_TRUE_MSG(seen, seen == "sample_days={} day left|{} days left; sample_done=All done|-; "
+                               "sample_found={} match|{} matches; ");
 
   const Scan assigned = ScanSource("assigned.cpp", R"src(
 struct Reading {
@@ -720,7 +750,7 @@ r.textEnglish = "State";
 if (r.textKey == other.textKey) r.textEnglish = "Not paired";
 static const Text kErrors[] = {{kSampleCode, "The code is invalid."}, {kSampleTag, "TLS"}};
 Use(kSamplePrefKey, "sample_value");
-)src", {"off"}, false);
+)src", {"off"}, RowThird::Nothing);
   seen.clear();
   for (const Lookup& pair : assigned.pairs) {
     seen += pair.key + "=" + pair.english + "@" + std::to_string(pair.line) + "; ";
@@ -861,7 +891,7 @@ UR_TEST(catalogLookupScanBoundariesStillHold) {
         std::filesystem::relative(entry.path(), CatalogSrcDir()).generic_string();
     if (!IsDaemonSource(relative)) continue;
     ++daemonSources;
-    const Scan scan = ScanSource(relative, ReadCatalogLookupText(entry.path()), {}, false);
+    const Scan scan = ScanSource(relative, ReadCatalogLookupText(entry.path()), {}, RowThird::Nothing);
     UR_EXPECT_TRUE_MSG("src/" + relative + " calls T_ or TN_: scan it (IsDaemonSource)",
                        scan.calls.empty() && scan.dynamicCalls == 0);
   }

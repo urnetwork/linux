@@ -221,6 +221,10 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     head().AddCard(enclaveCard_);
     head().AddCard(places_);
     head().AddCard(choices_);
+    turnOnSays_ = MakeParagraph(
+        T_("storage_move_turn_on_first",
+           "Turn these on first, for a few minutes, or remove those that won’t come back."));
+    head().AddBlock(*turnOnSays_);
     head().AddCard(turnOn_);
     // where one that won't come back is removed
     others_ = MakeButton(ButtonKind::Text, {T_("other_device_title", "Other devices"), [this] {
@@ -228,6 +232,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
                                             }});
     others_->set_halign(Gtk::Align::START);
     head().AddBlock(*others_);
+    leftTitle_ = head().AddTitle({});
     head().AddCard(left_);
     head().AddBlock(textButtons_);
     devicesTitle_ = head().AddTitle(T_("storage_move_devices_title", "Your devices"));
@@ -315,6 +320,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     ShowPlaces(AsksForYes() ? offerPlaces_ : places_, AsksForYes() ? places_ : offerPlaces_);
     ShowTurnOn();
     ShowLeft();
+    told_ = move() != nullptr;
     ShowDevices();
     ShowEnclave();
     ShowButtons();
@@ -451,6 +457,9 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
         At(urnet::SidecarStorageMoveStepLost) ? ValuesOf(move()->turn_on) : kNone;
     std::vector<std::string> keys;
     for (const TurnOn& device : rows) keys.push_back(device.key);
+    if (told_ && !keys.empty() && !turnOnSays_->get_visible())
+      Announce(*this, turnOnSays_->get_text());
+    turnOnSays_->set_visible(!keys.empty());
     others_->set_visible(!keys.empty());
     turnOn_.Show(keys, [&rows](Row& row, size_t index) {
       const TurnOn& device = rows[index];
@@ -470,6 +479,13 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     const auto& rows = At(urnet::SidecarStorageMoveStepLost) ? ValuesOf(move->left) : kNone;
     std::vector<std::string> keys;
     for (const Left& left : rows) keys.push_back(left.key);
+    const std::string title =
+        keys.empty() ? std::string()
+                     : Format(T_("storage_move_left_title", "These folders from {} can’t be kept"),
+                              DeviceIn(move->done_by_name));
+    if (told_ && !title.empty() && leftTitle_->get_text().raw() != title) Announce(*this, title);
+    if (leftTitle_->get_text().raw() != title) leftTitle_->set_text(title);
+    leftTitle_->set_visible(!title.empty());
     left_.Show(keys, [move, &rows](Row& row, size_t index) {
       row.SetTitle(LeftName(rows[index]));
       row.ShowWhole();
@@ -605,8 +621,12 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   LinesView lines_;
   KeyedGroup places_;
   KeyedGroup choices_;
+  // what both lists mean, read out where it comes while the page is open
+  bool told_ = false;
+  Gtk::Label* turnOnSays_ = nullptr;
   KeyedGroup turnOn_;
   Gtk::Button* others_ = nullptr;
+  Gtk::Label* leftTitle_ = nullptr;
   KeyedGroup left_;
   // its own button is one of the move's
   EnclaveCard enclaveCard_{{[this](std::function<void(const EnclaveCard::Controller&)> act) {
@@ -791,16 +811,35 @@ void AddPreviews(Areas& areas) {
   without.stay_word_id = "storage_move_lost_wait";
   Snapshot lost = Page(urnet::SidecarStorageMoveStepLost,
                        {Say("storage_move_lost_body", kCaution, "nas")}, {without});
+  lost.move->done_by_name = "nas";
+  add("lost", lost);
+  Snapshot turnOn = lost;
+  TurnOn studio;
+  studio.key = "studio";
+  studio.name = "studio";
+  studio.heard_at_millis = 1'766'000'000'000;
+  TurnOn tablet;
+  tablet.key = "tablet";
+  tablet.name = "sam-tablet";
+  tablet.phone = true;
+  TurnOn unnamed;
+  unnamed.key = "unnamed";
+  turnOn.move->turn_on = std::vector<TurnOn>{studio, tablet, unnamed};
+  add("team-lost-turn-on", turnOn);
+  Snapshot left = lost;
+  Left keyless;
+  keyless.key = "01944f2e-7c1a-7b52-9f0e-3a6d1c5b8e27";
+  keyless.keyless = true;
   Left broken;
   broken.key = "f3";
   broken.name = "client-site";
-  lost.move->left = std::vector<Left>{broken};
-  TurnOn phone;
-  phone.key = "phone";
-  phone.name = "sam-phone";
-  phone.phone = true;
-  lost.move->turn_on = std::vector<TurnOn>{phone};
-  add("lost", lost);
+  left.move->left = std::vector<Left>{keyless, broken};
+  StorageButton again = without;
+  again.confirm_lines =
+      std::vector<SaidLine>{Say("storage_move_left_ask", kTitle),
+                            Say("storage_move_left_body", kCaution, "nas")};
+  left.move->buttons = std::vector<StorageButton>{again};
+  add("team-lost-left", left);
 
   Snapshot clash = Sample(urnet::SidecarStorageMoveStepClash, 5);
   clash.clash = Clash{};

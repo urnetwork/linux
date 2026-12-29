@@ -30,12 +30,12 @@ std::string ReadersText(const Readers& row) {
   const std::string thing = InSentence(account::Outside(row.name));
   if (0 < row.more_count)
     return Format(TN_("storage_join_readers_more",
-                      "{0} and {1} more person could read {2} in your network’s storage. They "
+                      "{1} and {0} more person could read {2} in your network’s storage. They "
                       "can’t now.",
-                      "{0} and {1} more people could read {2} in your network’s storage. They "
+                      "{1} and {0} more people could read {2} in your network’s storage. They "
                       "can’t now.",
                       row.more_count),
-                  people, CountText(row.more_count), thing);
+                  CountText(row.more_count), people, thing);
   return Format(T_("storage_join_readers",
                    "{0} could read {1} in your network’s storage. They can’t now."),
                 people, thing);

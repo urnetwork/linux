@@ -10,6 +10,7 @@
 #include <gtkmm.h>
 #include <gtkmm/init.h>
 
+#include <algorithm>
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
@@ -675,15 +676,16 @@ struct Paygo {
     return Find<Gtk::Button>(
         from, [&](Gtk::Button& button) { return Plain(button.get_label()) == words; });
   }
-  // What came of a press on the button or the row of that name.
+  // What came of a person's press on the button or the row of that name: activate() alone
+  // presses one that is off, too.
   std::vector<std::string> Press(Gtk::Widget& from, const std::string& words) {
     asked.clear();
     if (auto* button = ButtonOf(from, words)) {
-      button->activate();
+      if (button->is_sensitive()) button->activate();
     } else if (auto* label = Find<Gtk::Label>(
                    from, [&](Gtk::Label& at) { return Plain(at.get_text()) == words; })) {
       auto* row = dynamic_cast<Gtk::ListBoxRow*>(label->get_ancestor(GTK_TYPE_LIST_BOX_ROW));
-      if (row) row->activate();
+      if (row && row->is_sensitive() && row->get_activatable()) row->activate();
     }
     Settle();
     return asked;
@@ -774,7 +776,7 @@ void EachPartOfItsPageHasItsField() {
              !at.Has(at.window, "Monthly cap (USD)"),
          "what wasn't read isn't shown as nothing");
   const int before = at.refreshed;
-  at.Press(at.window, "Try again");
+  at.Press(at.window, "Retry");
   Expect(at.refreshed == before + 1, "and is read again");
 }
 
@@ -807,8 +809,23 @@ void TheLimitsAreTheSdksToRead() {
   fields[0]->set_text("2,5x");
   fields[2]->set_text("15");
   Settle();
-  Expect(at.asked == Asks{"limit threshold 2,5x", "limit cap 15"},
+  // GTK empties a field before it puts the new text in, and that is a change of its own
+  const auto last = [&](const std::string& limit) {
+    std::string said;
+    for (const auto& one : at.asked) {
+      if (one.rfind(limit, 0) == 0) said = one.substr(limit.size());
+    }
+    return said;
+  };
+  Expect(last("limit threshold ") == "2,5x" && last("limit cap ") == "15" &&
+             at.asked.back() == "limit cap 15",
          "each change goes on as it was typed");
+  Expect(std::none_of(at.asked.begin(), at.asked.end(),
+                      [](const std::string& one) {
+                        return one.rfind("limit threshold ", 0) != 0 &&
+                               one.rfind("limit cap ", 0) != 0;
+                      }),
+         "and no other limit is touched");
 
   ask.revision.clear();
   // what the sdk had read by then

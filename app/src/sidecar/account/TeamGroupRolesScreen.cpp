@@ -33,9 +33,16 @@ std::string RoleName(const std::optional<urnet::SidecarTeamAccessChoice>& role) 
   return role ? ChoiceTitle(*role) : T_("team_groups_no_role", "No role");
 }
 
+std::string GiveText(int64_t count) {
+  return Format(TN_("team_groups_give", "Give {} person their role", "Give {} people their role",
+                    count),
+                CountText(count));
+}
+
 std::string GroupFacts(const ProviderGroup& group) {
   std::string text = JoinFacts(
-      {Format(T_("team_groups_people", "{} people"), CountText(group.person_count)),
+      {Format(TN_("team_groups_people", "{} person", "{} people", group.person_count),
+              CountText(group.person_count)),
        RoleName(group.role)});
   if (group.gone)
     text += "\n" + std::string(T_("team_groups_gone",
@@ -69,12 +76,15 @@ ActWords WordsFor(const Change& change) {
              "somebody who left the group."));
     if (0 < change.lack_count)
       words.effect.push_back(Format(
-          T_("team_groups_follow_lack", "{} people in the group don’t have the role."),
+          TN_("team_groups_follow_lack", "{} person in the group doesn’t have the role.",
+              "{} people in the group don’t have the role.", change.lack_count),
           CountText(change.lack_count)));
     if (0 < change.beside_count)
       words.effect.push_back(
-          Format(T_("team_groups_follow_beside",
-                    "{} people have the role and were never in the group. They keep it."),
+          Format(TN_("team_groups_follow_beside",
+                     "{} person has the role and was never in the group. They keep it.",
+                     "{} people have the role and were never in the group. They keep it.",
+                     change.beside_count),
                  CountText(change.beside_count)));
     return words;
   }
@@ -84,8 +94,7 @@ ActWords WordsFor(const Change& change) {
             {T_("team_groups_unfollow_effect", "Everybody who has the role keeps it.")}};
   if (act == urnet::SidecarTeamGroupGive)
     return {T_("team_groups_give_title", "Give these people their role?"),
-            Format(T_("team_groups_give", "Give {} people their role"),
-                   CountText(static_cast<int64_t>(ValuesOf(change.people).size()))),
+            GiveText(static_cast<int64_t>(ValuesOf(change.people).size())),
             {}};
   if (act == urnet::SidecarTeamGroupTake)
     return {T_("team_groups_take_title", "Take this role?"),
@@ -226,8 +235,7 @@ class TeamGroupRolesScreen : public ListScreen<Controller, Snapshot, ProviderGro
         row.OnPress([this] { Act([](const Controller& c) { c.chooseAll(true); }); });
         return;
       }
-      row.SetTitle(Format(T_("team_groups_give", "Give {} people their role"),
-                          CountText(now->chosen_count)));
+      row.SetTitle(GiveText(now->chosen_count));
       row.SetGo();
       row.OnPress([this] { Act([](const Controller& c) { c.openGive(); }); });
     });
@@ -267,7 +275,8 @@ class TeamGroupRolesScreen : public ListScreen<Controller, Snapshot, ProviderGro
     people_->set_text(
         GroupFacts(group) +
         (0 < group.outside_count
-             ? "\n" + Format(T_("team_groups_outside", "{} more aren’t in this team"),
+             ? "\n" + Format(TN_("team_groups_outside", "{} more isn’t in this team",
+                                 "{} more aren’t in this team", group.outside_count),
                              CountText(group.outside_count))
              : std::string()));
     const auto& roles = ValuesOf(now->roles);
@@ -363,7 +372,8 @@ class TeamGroupRolesScreen : public ListScreen<Controller, Snapshot, ProviderGro
                   }});
     if (1 < change->needed_count)
       column.append(*MakeNote(
-          Format(T_("team_groups_signatures", "{} Owners and Admins have to sign."),
+          Format(TN_("team_groups_signatures", "{} Owner or Admin has to sign.",
+                     "{} Owners and Admins have to sign.", change->needed_count),
                  CountText(change->needed_count))));
   }
 
