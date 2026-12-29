@@ -8777,10 +8777,10 @@ msgctxt "plan_billed_yearly_price_for_country"
 msgid "Billed once a year · price for {}"
 msgstr "חיוב פעם בשנה · מחיר עבור {}"
 
-#. Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.
+#. Shown while a payment waits for the customer on a page in the browser, after Pay on the screen Change to yearly and after a yes to subscribing without the free trial: the bank's confirmation (3-D Secure), or paying with Klarna, Cash App Pay, Amazon Pay or Link. The page opens in the browser at the same moment. Here = this app, or this page.
 msgctxt "plan_change_bank_confirm"
-msgid "Your bank wants to confirm this payment. Finish it in the browser, then come back here."
-msgstr "הבנק שלכם רוצה לאשר את התשלום הזה. השלימו את האישור בדפדפן, ואז חזרו לכאן."
+msgid "Finish this payment in the browser, then come back here."
+msgstr "השלימו את התשלום הזה בדפדפן, ואז חזרו לכאן."
 
 #. The second line of the screen Change to yearly: how much less is paid today, because the month already paid for has days left. {amount} is that reduction, with its currency (for example $3.33). Your month = the current month of the monthly plan.
 msgctxt "plan_change_credit"
@@ -8826,11 +8826,6 @@ msgstr "דילוג על תקופת הניסיון ותשלום עכשיו"
 msgctxt "plan_terms_first_year_billed_today"
 msgid "{0} billed today for your first year, then {1}/year. Cancel anytime."
 msgstr "{0} מחויב היום על השנה הראשונה, ואחר כך {1} לשנה. אפשר לבטל בכל עת."
-
-#. Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.
-msgctxt "plan_terms_first_year_price"
-msgid "{0} for your first year, then {1}/year. Cancel anytime."
-msgstr "{0} לשנה הראשונה, ואחר כך {1} לשנה. אפשר לבטל בכל עת."
 
 #. Plan picker: the terms line under the button for the yearly plan with its trial.
 msgctxt "plan_terms_yearly"
@@ -13267,6 +13262,36 @@ msgstr "לתקופת ניסיון בחינם צריך כרטיס"
 msgctxt "trial_question_not_now_notice"
 msgid "Nothing was charged. You're on the free plan."
 msgstr "לא חויבתם בדבר. אתם בתוכנית החינמית."
+
+#. Second line under trial_refused_pay_title: the yearly plan without the free trial. {price} is the same price as in the title.
+msgctxt "trial_refused_pay_charge"
+msgid "If you pay now, {} is charged today, then every year."
+msgstr "אם תשלמו עכשיו, תחויבו ב-{} היום, ואחר כך מדי שנה."
+
+#. Button of trial_refused_pay_title that opens the payment. {price} is the same price as in the title.
+msgctxt "trial_refused_pay_now"
+msgid "Pay {} now"
+msgstr "תשלום של {} עכשיו"
+
+#. First line under trial_refused_pay_title. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on the free trial can be started.
+msgctxt "trial_refused_pay_time"
+msgid "You can start the free trial again after {}."
+msgstr "אפשר להתחיל שוב את תקופת הניסיון בחינם אחרי {}."
+
+#. Title of the question that plan_skip_trial_pay_now asks after the server refused to start the free trial, before the payment opens. {price} is what is charged today, a formatted price, for example $40.
+msgctxt "trial_refused_pay_title"
+msgid "Pay {} today, without the free trial?"
+msgstr "לשלם {} היום, בלי תקופת הניסיון בחינם?"
+
+#. On a plan screen, in place of the usual error line: the server refused to start the free trial because it was started too often, and nothing else happened. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on it can be started.
+msgctxt "trial_refused_try_after"
+msgid "The free trial was started too many times in the last 24 hours. You can start it again after {}. Nothing was charged, and you still have your free trial."
+msgstr "תקופת הניסיון בחינם הופעלה יותר מדי פעמים ב-24 השעות האחרונות. אפשר להתחיל אותה שוב אחרי {}. לא חויבתם בדבר, ותקופת הניסיון בחינם עדיין שמורה לכם."
+
+#. Button of trial_refused_pay_title that closes the question: nothing is paid, and the free trial can be started later.
+msgctxt "trial_refused_wait"
+msgid "Wait for the free trial"
+msgstr "המתנה לתקופת הניסיון בחינם"
 
 #. Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.
 msgctxt "trial_reminder_body"
