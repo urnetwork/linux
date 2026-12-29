@@ -38,6 +38,7 @@
 #include "PlanPicker.hpp"
 #include "RedeemCodeSheet.hpp"
 #include "SdkHost.hpp"
+#include "SkipTrialButton.hpp"
 #include "SubscriptionBalance.hpp"
 #include "UpgradeSheet.hpp"
 #include "UsageBar.hpp"
@@ -109,7 +110,8 @@ class OnboardingWindow : public Gtk::Window {
   // as the balance has been fetched (offer.screen.eligible), keyed on the
   // balance, never on whether the offer shows, so neither arm records it later
   void RecordOfferDecision();
-  void StartCheckout(bool yearly, const char* surface);
+  // `skipTrial`: the yearly plan by card is charged now, without its free trial.
+  void StartCheckout(bool yearly, const char* surface, bool skipTrial = false);
   int64_t StepElapsedMs() const;
   void SelectPlan(bool yearly);
   // ---- the payment method (both purchase pages) ----
@@ -127,6 +129,8 @@ class OnboardingWindow : public Gtk::Window {
   void SelectMethod(const std::string& method);
   Glib::ustring StartLabel() const;
   Glib::ustring OfferCtaLabel() const;
+  // Both pages' second button, for the plan and method chosen on each.
+  void ApplySkipTrial();
   void FlyConnector(bool toHeader);
   void PlaceConnector(double x, double y, double size);
 
@@ -172,6 +176,7 @@ class OnboardingWindow : public Gtk::Window {
   RouteLine* route_ = nullptr;
   PlanPicker* plans_ = nullptr;
   Gtk::Button* startButton_ = nullptr;
+  SkipTrialButton* welcomeSkipTrial_ = nullptr;
   std::unique_ptr<UpgradeSheet> checkout_;
   std::unique_ptr<RedeemCodeSheet> redeem_;
 
@@ -194,8 +199,10 @@ class OnboardingWindow : public Gtk::Window {
   Gtk::Label* offerThen_ = nullptr;
   bool offerThenRenews_ = false;  // offerThen_ is the offer's renewal line
   Gtk::Label* offerTrial_ = nullptr;
+  Gtk::Label* offerTrialNote_ = nullptr;
   OfferCard* offerCard_ = nullptr;
   Gtk::Button* offerCta_ = nullptr;
+  SkipTrialButton* offerSkipTrial_ = nullptr;
 
   // the payment method: one choice, a row on each purchase page
   std::string method_ = crypto_pay::kMethodCard;

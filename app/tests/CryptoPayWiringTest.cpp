@@ -246,7 +246,7 @@ UR_TEST(CryptoPayWiring_PaidAndRefusals) {
   InOrder(emit, {"PaymentMethodEventStore(purchaseMethod_)",
                  "const std::string coinProduct = coin ? PaymentMethodEventProduct(purchaseMethod_) : std::string();",
                  "const std::string product = coinProduct.empty() ? std::string(PlanProduct(yearly)) : coinProduct;",
-                 "const bool trial = yearly && !coin;", "events.StartPurchase(store, product,",
+                 "const bool trial = yearly && !coin && !withoutTrial_;", "events.StartPurchase(store, product,",
                  "events.SetPurchaseTerms(trial, price,", "events.CompletePurchase(storeId);",
                  "events.CancelPurchase();", "events.FailPurchase(errorClass, storeId);"});
   UR_EXPECT_FALSE(Contains(emit, "(store, PlanProduct("));
@@ -458,7 +458,7 @@ UR_TEST(CryptoPayWiring_TheOnboardingPagesCarryTheRow) {
   const std::string start = FunctionBody(onboarding, "void OnboardingWindow::StartCheckout(");
   InOrder(start, {"PaymentMethodEventStore(method_)",
                   "checkout_->OpenCryptoCheckout(method_, crypto_pay::CoinPlan(ShowsOffer()));",
-                  "checkout_->OpenCheckout(yearly);"});
+                  "checkout_->OpenCheckout(yearly, skipTrial);"});
   Has(FunctionBody(onboarding, "bool OnboardingWindow::ShowsOffer() const {"),
       "offerEnabled_ && balance_.Offer().active");
   InOrder(FunctionBody(onboarding, "void OnboardingWindow::ApplyMethod() {"),
@@ -726,7 +726,7 @@ UR_TEST(CryptoPayWiring_ThePaidSuccessShowsTheRefundCode) {
           {"if (state == State::Success) {", "successRefund_->SetCode(paidRefundCode_);",
            "successBox_->set_visible(state == State::Success);"});
   // another purchase starts without the last one's code
-  InOrder(FunctionBody(sheet, "void UpgradeSheet::StartCheckout() {"),
+  InOrder(FunctionBody(sheet, "void UpgradeSheet::StartCheckout(bool skipTrial) {"),
           {"paidRefundCode_.clear();", "EmitPurchase(\"started\");"});
   InOrder(FunctionBody(sheet, "void UpgradeSheet::StartCrypto(const std::string& plan) {"),
           {"paidRefundCode_.clear();", "EmitPurchase(\"started\");", "StartInvoice(method_, plan)"});

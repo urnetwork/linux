@@ -185,8 +185,8 @@ UR_TEST(OfferPage_NoOfferShowsTheRegularYearlyPlan) {
   UR_EXPECT_TRUE(Before(update, "const OfferPagePrice price = OfferPagePriceFor(true, tier, offer);",
                         "price.offer ? OfferDeadlineText(offer) : std::string();"));
   UR_EXPECT_TRUE(Before(update, "if (!price.offer) {", "TN_(\"plan_terms_yearly\""));
-  UR_EXPECT_TRUE(Before(update, "TN_(\"plan_terms_yearly\"", "T_(\"plan_terms_yearly_billed_today\""));
-  UR_EXPECT_TRUE(Before(update, "T_(\"plan_terms_yearly_billed_today\"", "TN_(\"offer_terms_first_year\""));
+  UR_EXPECT_TRUE(Before(update, "TN_(\"plan_terms_yearly\"", ": PaidTodayTerms(price));"));
+  UR_EXPECT_TRUE(Before(update, ": PaidTodayTerms(price));", "TN_(\"offer_terms_first_year\""));
   UR_EXPECT_TRUE(!Contains(update, "offer.firstYear"));
 
   // the store keeps no offer numbers of its own: the renewal it was not sent
