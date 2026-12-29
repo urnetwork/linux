@@ -13601,6 +13601,16 @@ msgctxt "use_most_stable_provider"
 msgid "Use most stable provider"
 msgstr "Utiliza o fornecedor mais estável"
 
+#. The label of a switch, on by default, in the Advanced provider settings (a screen opened from the connect drawer), in ur.io's connect options, and in ur.io's form that creates a hosted proxy. While it is on and the city or region the user chose has no provider available, the connection uses one in the same region, then the same country. use_nearby_locations_note stands under it.
+msgctxt "use_nearby_locations"
+msgid "Use nearby locations"
+msgstr "Usar locais próximos"
+
+#. The note under the use_nearby_locations switch: what the connection does while the switch is on. Region and country are the location list's own words (the regions and countries keys).
+msgctxt "use_nearby_locations_note"
+msgid "If no provider is available in the place you chose, connect through one in the same region or country."
+msgstr "Se não houver nenhum fornecedor disponível no local que você escolheu, conectar por um da mesma região ou do mesmo país."
+
 #. Settings row that opens the cloud proxies page on ur.io (https://ur.io/app/proxies), where the user can create a WireGuard, OpenVPN, SOCKS or HTTPS proxy to use on a TV, a game console or a router. Replaces use_wireguard_socks_https_proxy. The app itself has no protocol switch.
 msgctxt "use_on_tv_console_router"
 msgid "Use on a TV, console or router"

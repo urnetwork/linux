@@ -264,6 +264,25 @@ UR_TEST(AdvancedWiring_ThePanelOpensWithNoDevice) {
                          {"TeardownDeviceLocked();", "CloseAdvancedPanelLocked();"}));
 }
 
+// Nearby locations is the editor's switch in every mode, before post-quantum
+// encryption, with its note: the snapshot's value, on by default in the sdk,
+// and the controller's action. The host keeps no value of its own.
+UR_TEST(AdvancedWiring_NearbyLocationsIsTheEditorsSwitch) {
+  const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::BuildUi() {"),
+                         {"T_(\"advanced_fixed_ip_backup\", \"Fixed IP backup\")",
+                          "nearbyLocations_ = MakeSwitchRow(",
+                          "T_(\"use_nearby_locations\", \"Use nearby locations\")",
+                          "T_(\"use_nearby_locations_note\",", "if (syncing_) return;",
+                          "vc.setUseNearbyLocations(on);", "postQuantum_ = MakeSwitchRow("}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplySettings() {"),
+                         {"syncing_ = true;",
+                          "nearbyLocations_->set_active(snapshot_.UseNearbyLocations);",
+                          "syncing_ = false;"}));
+  const std::string host = wiring::ReadCode("SdkHost.cpp") + wiring::ReadCode("SdkHost.hpp");
+  UR_EXPECT_FALSE(wiring::Contains(host, "UseNearbyLocations"));
+}
+
 // Post-quantum encryption is the editor's last row, a switch of the sdk's
 // controller wherever its snapshot has the row, and no longer one of the
 // drawer's. The notice's "Turn off post-quantum" writes the same setting, and

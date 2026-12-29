@@ -1919,6 +1919,8 @@ urnetwork_status
 usdc_solana_network_only
 use_extender_settings
 use_most_stable_provider
+use_nearby_locations
+use_nearby_locations_note
 use_on_tv_console_router
 use_on_tv_console_router_note
 used_data_key

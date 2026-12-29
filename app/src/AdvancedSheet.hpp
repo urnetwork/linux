@@ -4,8 +4,8 @@
 // IP with its New address button, and the exit filter's status under them),
 // Speed check (test the
 // connected providers, a row for each, remove the slow ones), Mobile carrier,
-// Excluded locations (Settings' list), Fixed IP backup, Post Quantum
-// Encryption, then Reset to defaults and Done.
+// Excluded locations (Settings' list), Fixed IP backup, Use nearby locations,
+// Post Quantum Encryption, then Reset to defaults and Done.
 //
 // The sheet draws one controller of the sdk's, AdvancedSettingsViewController
 // (sdk 654649d9; connect CODESTYLE, SDK), and calls its actions: its snapshot
@@ -164,6 +164,7 @@ class AdvancedSheet : public Gtk::Window {
   // is for
   Gtk::Label* carrierReason_ = nullptr;
   Gtk::Label* backupNote_ = nullptr;
+  Gtk::Switch* nearbyLocations_ = nullptr;
   Gtk::Box* postQuantumCard_ = nullptr;
   Gtk::Switch* postQuantum_ = nullptr;
 };

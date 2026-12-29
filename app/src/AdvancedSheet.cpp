@@ -409,6 +409,23 @@ void AdvancedSheet::BuildUi() {
     card->append(*backupNote_);
   }
 
+  // Nearby locations: its switch alone, with no heading, in every mode (owner,
+  // 2026-12-29)
+  {
+    auto* card = MakeSection(*form, {});
+    nearbyLocations_ = MakeSwitchRow(
+        *card, T_("use_nearby_locations", "Use nearby locations"),
+        T_("use_nearby_locations_note",
+           "If no provider is available in the place you chose, connect through one in the same "
+           "region or country."));
+    nearbyLocations_->property_active().signal_changed().connect([this] {
+      if (syncing_) return;
+      const bool on = nearbyLocations_->get_active();
+      host_.AdvancedPanelAction(
+          [on](const urnet::AdvancedSettingsViewController& vc) { vc.setUseNearbyLocations(on); });
+    });
+  }
+
   // Post-quantum encryption: its switch alone, with no heading, wherever the
   // sdk says the row is (ApplySettings)
   {
@@ -477,6 +494,7 @@ void AdvancedSheet::ApplySettings() {
     }
     excludedValue_->set_text(count);
   }
+  if (nearbyLocations_) nearbyLocations_->set_active(snapshot_.UseNearbyLocations);
   if (postQuantum_) {
     postQuantum_->set_active(snapshot_.PostQuantumEncryption);
     postQuantumCard_->get_parent()->set_visible(snapshot_.PostQuantumEncryptionAvailable);
