@@ -60,6 +60,20 @@ struct ShellRow {
   }
 };
 
+// Something else on this computer that keeps the account's sign-in where other programs read
+// it (the daemon snapshot's readable_sign_ins).
+struct ReadableSignIn {
+  std::string kind;          // app, extension
+  std::string browser;       // "" for not known
+  std::string cleanVersion;  // "" while none is out
+  bool off = false;          // the extension is turned off
+
+  bool operator==(const ReadableSignIn& other) const {
+    return kind == other.kind && browser == other.browser && cleanVersion == other.cleanVersion &&
+           off == other.off;
+  }
+};
+
 // Where a link lands: the tab to show, "" for the one shown, and the screens over it.
 struct Landing {
   std::string tab;
@@ -99,6 +113,7 @@ struct ShellState {
   bool inApp = false;  // the daemon is this app's own, not the person's ur
   // this computer is out of the network and still keeps its storage: a row leads to its page
   bool signedOutStorage = false;
+  std::vector<ReadableSignIn> readableSignIns;
   std::vector<Badge> badges;
   std::vector<std::string> working;  // the ids of the sections whose icon moves
   std::vector<std::string> needing;  // of those with a dot: an agent waits for the person
@@ -122,6 +137,7 @@ struct ShellState {
            actionLimit == other.actionLimit &&
            helpReason == other.helpReason && lock == other.lock && inApp == other.inApp &&
            signedOutStorage == other.signedOutStorage &&
+           readableSignIns == other.readableSignIns &&
            badges == other.badges && working == other.working && needing == other.needing &&
            settingsRows == other.settingsRows && bar == other.bar &&
            updateRequired == other.updateRequired && deviceLimit == other.deviceLimit &&
