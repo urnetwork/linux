@@ -11,6 +11,7 @@
 #include <string_view>
 #include <utility>
 
+#include <adwaita.h>
 #include <gio/gio.h>
 
 #ifdef UR_HAVE_WEBKIT
@@ -29,6 +30,7 @@
 #include "CheckoutSessionMode.hpp"
 #include "ClientEvents.hpp"
 #include "DisplayText.hpp"
+#include "Formatters.hpp"  // LocalDateTime
 #include "GuestConversion.hpp"
 #include "I18n.hpp"
 #include "KeyedFlow.hpp"
@@ -947,9 +949,67 @@ void UpgradeSheet::OpenCrypto() {
   methodPicked_ = true;
 }
 
+// "Skip the trial and pay now" once the server refused to start the free trial (owner
+// 2026-12-29): the button stays, and first says what is charged today. Whether to ask is
+// the sdk's rule, whose api keeps the refused trial whichever page started it. True while
+// the question is up; its yes starts the checkout, and any other answer buys nothing.
+bool UpgradeSheet::AskPayNow() {
+  const OfferPagePrice price = OfferPagePriceFor(true, balance_.Tier(), balance_.Offer());
+  const std::optional<urnet::StripePayNowQuestion> question =
+      host_.api().stripePayNowQuestion(price.yearPrice, price.renewal);
+  if (!question) return false;
+  if (payNowDialog_ != nullptr) return true;
+  const std::string today = FormatMoney(price.yearPrice, price.currency);
+  std::string body;
+  if (question->retry_time_unix_millis != 0) {
+    body = Format(T_("trial_refused_pay_time", "You can start the free trial again after {}."),
+                  LocalDateTime(question->retry_time_unix_millis / 1000)) +
+           "\n\n";
+  }
+  body += question->first_year
+              ? PaidTodayTerms(price)
+              : Format(T_("trial_refused_pay_charge",
+                          "If you pay now, {} is charged today, then every year."),
+                       today);
+  const std::string title =
+      Format(T_("trial_refused_pay_title", "Pay {} today, without the free trial?"), today);
+  const std::string pay = Format(T_("trial_refused_pay_now", "Pay {} now"), today);
+  G_GNUC_BEGIN_IGNORE_DEPRECATIONS
+  GtkWidget* dialog = adw_message_dialog_new(GTK_WINDOW(gobj()), title.c_str(), body.c_str());
+  adw_message_dialog_add_responses(ADW_MESSAGE_DIALOG(dialog), "wait",
+                                   T_("trial_refused_wait", "Wait for the free trial"), "pay",
+                                   pay.c_str(), nullptr);
+  adw_message_dialog_set_response_appearance(ADW_MESSAGE_DIALOG(dialog), "pay",
+                                             ADW_RESPONSE_SUGGESTED);
+  adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), "wait");
+  adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "wait");
+  G_GNUC_END_IGNORE_DEPRECATIONS
+  payNowDialog_ = dialog;
+  g_object_add_weak_pointer(G_OBJECT(dialog), reinterpret_cast<gpointer*>(&payNowDialog_));
+  struct Ctx {
+    UpgradeSheet* self;
+    std::shared_ptr<bool> alive;
+  };
+  g_signal_connect_data(
+      dialog, "response",
+      G_CALLBACK(+[](AdwMessageDialog*, const char* response, gpointer data) {
+        auto* ctx = static_cast<Ctx*>(data);
+        if (!*ctx->alive || g_strcmp0(response, "pay") != 0) return;
+        ctx->self->payNowAgreed_ = true;
+        ctx->self->StartCheckout(/*skipTrial=*/true);
+      }),
+      new Ctx{this, alive_}, +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); },
+      G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
+  gtk_window_present(GTK_WINDOW(dialog));
+  return true;
+}
+
 void UpgradeSheet::StartCheckout(bool skipTrial) {
   // no checkout without a session (windows UpgradeSheet::BeginCheckout parity)
   if (state_ == State::Launching || !host_.IsLoggedIn()) return;
+  // after a refused trial, today's charge gets a yes of its own
+  if (skipTrial && !std::exchange(payNowAgreed_, false) && AskPayNow()) return;
   SetState(State::Launching);
   errorLabel_->set_visible(false);
   // a new attempt: an older one's refusal is no longer the sheet's to show,
@@ -1038,6 +1098,11 @@ void UpgradeSheet::RequestPaymentSheet() {
           const std::string payUrl =
               clientSecret.empty() ? std::string()
                                    : urnet::buildPaySheetUrl(result, plan, ClientEventLocale());
+          if (!err && result && result->error &&
+              FailTrialLimit(urnet::stripePaymentSheetRefusedStart(
+                  result->error, plan == urnet::PlanYearly && !skipTrial_))) {
+            return;
+          }
           if (clientSecret.empty() || !result->publishable_key || result->publishable_key->empty() ||
               payUrl.empty()) {
             // nothing rendered yet: the embedded checkout session saves the
@@ -1072,6 +1137,25 @@ void UpgradeSheet::FailCheckoutCall(const std::string& kind) {
       kCheckoutStartUnknownLine);
   errorLabel_->set_text(ServerRefusalDisplay(T_(refusal.line.key, refusal.line.english), refusal));
   errorLabel_->set_visible(true);
+}
+
+// A free trial that was started too often, by the sdk's reading of a leg's refusal: the
+// sheet says when it can start again, and the attempt ends there, since every later leg
+// would be refused as well. False for any other refusal.
+bool UpgradeSheet::FailTrialLimit(const std::optional<urnet::StripeRefusedStart>& refused) {
+  if (!refused || refused->line != urnet::StripeRefusedStartLineTrial) return false;
+  if (!purchaseEmitted_) {
+    EmitPurchase("failed", "transport");
+    purchaseEmitted_ = true;
+  }
+  SetState(State::Options);
+  errorLabel_->set_text(
+      Format(T_("trial_refused_try_after",
+                "The free trial was started too many times in the last 24 hours. You can start it "
+                "again after {}. Nothing was charged, and you still have your free trial."),
+             LocalDateTime(refused->retry_time_unix_millis / 1000)));
+  errorLabel_->set_visible(true);
+  return true;
 }
 
 void UpgradeSheet::RefuseForGuest() {
@@ -1127,6 +1211,11 @@ void UpgradeSheet::RequestSession(bool embedded) {
                   PurchaseRefusal::AddSignIn) {
             // a guest network: no other session can sell it a plan either
             RefuseForGuest();
+            return;
+          }
+          if (!err && result && result->error &&
+              FailTrialLimit(urnet::stripeCheckoutRefusedStart(
+                  result->error, attemptYearly_ && !skipTrial_))) {
             return;
           }
           // the session this attempt goes on with, which the finished payment

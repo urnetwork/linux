@@ -142,6 +142,11 @@ class UpgradeSheet : public Gtk::Window {
   void BuildUi();
   // `skipTrial`: the yearly plan is charged now, without its free trial.
   void StartCheckout(bool skipTrial = false);
+  // Before a year paid without its free trial, once the server refused to start that
+  // trial: asks with today's price. False when there is nothing to ask.
+  bool AskPayNow();
+  // Ends the attempt with when the trial can start again; false for another refusal.
+  bool FailTrialLimit(const std::optional<urnet::StripeRefusedStart>& refused);
   // ---- crypto ----
   // The row's segments from the balance; true when they changed.
   bool RefreshMethods();
@@ -288,6 +293,8 @@ class UpgradeSheet : public Gtk::Window {
   // drops what a controller that went posted
   std::shared_ptr<uint64_t> trialEpoch_ = std::make_shared<uint64_t>(0);
   trial_question::TrialQuestionView trialView_;
+  GtkWidget* payNowDialog_ = nullptr;  // AskPayNow's, while it is up
+  bool payNowAgreed_ = false;          // its yes, for the checkout it starts
   // the answer on its way: since when, and what shows its line
   std::chrono::steady_clock::time_point answeringSince_;
   sigc::connection trialSlow_;

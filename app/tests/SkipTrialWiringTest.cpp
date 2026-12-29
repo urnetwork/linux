@@ -57,6 +57,40 @@ UR_TEST(SkipTrialWiring_EveryCheckoutOfTheAttemptAsksForIt) {
                       "skipTrialButton_->on_click = [this] { StartCheckout(", "true); };"});
 }
 
+// After a free trial that the server refused, the button asks first, with the price
+// that is charged today (owner 2026-12-29). Before, it charged the year at once, right
+// beside the refusal. Only the dialog's "pay" goes on, once, and whether to ask is the
+// sdk's rule (sdk/stripe_refused_start_test.go).
+UR_TEST(SkipTrialWiring_AfterARefusedTrialPayingWithoutItAsksFirst) {
+  const std::string sheet = ReadCode("UpgradeSheet.cpp");
+  SkipInOrder(FunctionBody(sheet, "void UpgradeSheet::StartCheckout(bool skipTrial) {"),
+              {"if (skipTrial && !std::exchange(payNowAgreed_, false) && AskPayNow()) return;", "SetState(State::Launching);",
+               "EmitPurchase(\"started\");", "RequestPaymentSheet();", "RequestSession("});
+  const std::string ask = FunctionBody(sheet, "bool UpgradeSheet::AskPayNow() {");
+  SkipInOrder(ask, {"OfferPagePriceFor(true, balance_.Tier(), balance_.Offer())",
+                    "stripePayNowQuestion(price.yearPrice, price.renewal);", "if (!question) return false;",
+                    "FormatMoney(price.yearPrice, price.currency)", "retry_time_unix_millis", "\"trial_refused_pay_time\"",
+                    "question->first_year", "PaidTodayTerms(price)", "\"trial_refused_pay_charge\"", "today);",
+                    "\"trial_refused_pay_title\"", "today);", "\"trial_refused_pay_now\"", "today);",
+                    "g_strcmp0(response, \"pay\") != 0) return;", "payNowAgreed_ = true;", "StartCheckout("});
+  UR_EXPECT_TRUE(Count(ask, "StartCheckout(") == 1);
+  UR_EXPECT_TRUE(Count(sheet, "payNowAgreed_ = true;") == 1);
+  UR_EXPECT_TRUE(ask.find("set_close_response(ADW_MESSAGE_DIALOG(dialog), \"wait\")") != std::string::npos);
+}
+
+// A trial that was started too often says when it can start again, at the first leg
+// that is refused: every later one would be too.
+UR_TEST(SkipTrialWiring_ATrialStartedTooOftenSaysWhenItCanStartAgain) {
+  const std::string sheet = ReadCode("UpgradeSheet.cpp");
+  SkipInOrder(FunctionBody(sheet, "void UpgradeSheet::RequestPaymentSheet() {"),
+              {"FailTrialLimit(urnet::stripePaymentSheetRefusedStart(", "return;", "RequestSession("});
+  SkipInOrder(FunctionBody(sheet, "void UpgradeSheet::RequestSession(bool embedded) {"),
+              {"FailTrialLimit(urnet::stripeCheckoutRefusedStart(", "return;", "RequestSession("});
+  SkipInOrder(FunctionBody(sheet, "bool UpgradeSheet::FailTrialLimit("),
+              {"refused->line != urnet::StripeRefusedStartLineTrial) return false;", "SetState(State::Options);",
+               "\"trial_refused_try_after\"", "LocalDateTime(refused->retry_time_unix_millis / 1000)", "return true;"});
+}
+
 // The button follows the plan, the method and the server's prices on every page.
 UR_TEST(SkipTrialWiring_TheButtonFollowsThePage) {
   const std::string balance = ReadCode("SubscriptionBalance.cpp");
