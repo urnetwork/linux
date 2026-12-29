@@ -524,3 +524,14 @@ UR_TEST(SidecarBurner_MailThatWaitsIsTextAlone) {
   UR_EXPECT_FALSE(
       wiring::Contains(wiring::FunctionBody(list, "void DrawRows("), "waiting"));
 }
+
+// The same message sent before: its time in place of the refusal's words, and the one button
+// that sends it all the same.
+UR_TEST(SidecarBurner_AMessageSentBeforeCanGoAgain) {
+  namespace wiring = urnw::testing::wiring;
+  const std::string compose = wiring::ReadCode("sidecar/burner/ComposeScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(compose, "snapshot.refused && snapshot.sent_before_ms != 0"));
+  UR_EXPECT_TRUE(wiring::Contains(compose, "\"mail_sent_before\""));
+  UR_EXPECT_TRUE(wiring::Contains(compose, "\"mail_send_again_anyway\""));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(compose, "compose.sendAnyway();"));
+}
