@@ -45,7 +45,6 @@ class DocumentView : public Gtk::Box {
   void HandOver(const std::string& path);
 
   const DocumentDoor door_;
-  const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   std::string path_;  // the file that is drawn
   std::string shows_;
   Gtk::Label* readOnly_ = nullptr;
