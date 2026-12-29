@@ -29,6 +29,8 @@ namespace urnw::sidecar::bot {
 // Text from outside this app, for a line of its own and for a sentence of ours.
 std::string Shown(const std::string& text);
 std::string Within(const std::string& text);
+// A device that was removed, inside a sentence: its name, or that it was one.
+std::string RemovedDevice(const std::string& name);
 // One to a line, without the empty ones.
 std::string JoinLines(const std::vector<std::string>& lines);
 // The rest of a route's argument that begins with `mark`; nothing where it begins otherwise.

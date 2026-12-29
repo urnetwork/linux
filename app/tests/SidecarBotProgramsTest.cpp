@@ -238,3 +238,21 @@ UR_TEST(EachScoreOfASkillIsNamedByItsPlace) {
       page, "words.key ? T_(words.key, words.english) : Shown(score.text)"));
   UR_EXPECT_TRUE(wiring::CountOf(page, "score.text") == 1);
 }
+
+// What a removed device turned off says so, and a text is kept only after the question.
+UR_TEST(SidecarPrograms_WhatARemovedDeviceTurnedOffSaysSo) {
+  namespace wiring = urnw::testing::wiring;
+  const std::string page = wiring::ReadCode("sidecar/bot/programs/ProgramPage.cpp");
+  const std::string ask = wiring::FunctionBody(page, "void ProgramPage::AskKeep(");
+  UR_EXPECT_TRUE(wiring::Before(ask, "Confirm(screen_.over,", "c.keepText(version);"));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.keepText("));
+  for (const char* key :
+       {"programs_not_checked_title", "programs_not_checked_body", "programs_text_saved",
+        "programs_text_not_checked", "programs_keep_title", "programs_keep_body",
+        "programs_keep_plan", "programs_keep_failed", "programs_not_checked_elsewhere",
+        "programs_schedule_off_removed", "programs_share_off_removed"})
+    UR_EXPECT_TRUE(wiring::Contains(page, std::string("\"") + key + "\""));
+  const std::string words = wiring::ReadCode("sidecar/bot/programs/ProgramWords.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(words, "\"programs_not_checked\""));
+  UR_EXPECT_TRUE(wiring::Contains(words, "\"programs_removed_device\""));
+}

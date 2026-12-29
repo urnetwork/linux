@@ -17,6 +17,8 @@ constexpr double kDrawnWide = 600;
 constexpr size_t kLastRuns = 3;
 // a link's row that offers to revoke it or to leave it to the members
 constexpr const char* kMade = "ur-bot-revokes";
+// a text's row that offers to keep it
+constexpr const char* kKeeps = "ur-bot-keeps";
 
 unsigned long Many(int64_t count) { return static_cast<unsigned long>(count); }
 
@@ -62,6 +64,15 @@ ProgramPage::ProgramPage(Column& into, Screen screen)
     if (page() && page()->row) OpenRun(page()->row->run_id, name());
   });
   nowBox_.append(*needs_);
+  off_.set_margin(0);
+  off_.SetUnder(0);
+  off_.set_visible(false);
+  off_.AddTitle(T_("programs_not_checked_title", "This program is off"));
+  offBody_ = off_.AddNote({});
+  off_.AddCard(texts_);
+  offNote_ = off_.AddNote({});
+  content_.AddBlock(off_);
+
   now_.AddBlock(nowBox_);
   state_ = Gtk::make_managed<Row>();
   state_->ShowWhole();
@@ -203,9 +214,11 @@ void ProgramPage::Draw(const Snapshot* snapshot) {
 
 void ProgramPage::Redraw() {
   if (!page()) return;
-  failed_->set_visible(!shown_->failed.empty());
+  // a text that wasn't kept says so under the texts
+  failed_->set_visible(!shown_->failed.empty() && shown_->failed != urnet::SidecarProgramActKeep);
   partial_->set_visible(page()->partial || shown_->status_failed);
   apart_->set_visible(!page()->import_name.empty());
+  DrawOff();
   DrawNow();
   DrawAgents();
   DrawRuns();
@@ -386,6 +399,71 @@ void ProgramPage::DrawRuns() {
 
 // ---- how it runs ---------------------------------------------------------------------
 
+// The newest text is one of a device that was removed since. Run isn't there (can_run), and the
+// person keeps a text of it.
+void ProgramPage::DrawOff() {
+  const auto& off = page()->not_checked;
+  off_.set_visible(off.has_value());
+  if (!off) return;
+  const auto& texts = ValuesOf(off->texts);
+  offBody_->set_text(Format(
+      T_("programs_not_checked_body",
+         "{} wrote its newest text and was removed since. Choose the text it goes on with."),
+      RemovedDevice(off->device_name)));
+  std::vector<std::string> keys;
+  for (const auto& text : texts) keys.push_back(text.version);
+  const bool keeping = shown_->making == urnet::SidecarProgramActKeep;
+  texts_.Show(keys, [&](Row& row, size_t i) {
+    const auto& text = texts[i];
+    row.ShowWhole();
+    row.SetTitle(Shown(text.name));
+    row.SetNoteLines(-1);
+    row.SetNote(JoinLines(
+        {Shown(text.description),
+         Format(T_("programs_text_saved", "Saved {0} on {1}"), ClockText(text.saved_at_millis),
+                RemovedDevice(text.device_name)),
+         text.not_checked ? std::string(T_("programs_text_not_checked",
+                                           "Not checked: you read and trust it again before it "
+                                           "runs"))
+                          : std::string()}));
+    const bool busy = keeping && shown_->making_key == text.version;
+    row.SetBusy(busy);
+    if (busy) {
+      row.SetValue("");
+      row.remove_css_class(kKeeps);
+    } else if (!row.has_css_class(kKeeps)) {
+      // a key's act is always the same, and a button made anew would lose the focus
+      row.add_css_class(kKeeps);
+      row.SetAction({T_("programs_keep", "Keep this text"),
+                     [this, text] { AskKeep(text); }});
+    }
+  });
+  const bool failed = shown_->failed == urnet::SidecarProgramActKeep;
+  offNote_->set_text(texts.empty()
+                         ? T_("programs_not_checked_elsewhere",
+                              "Choose the text on another of your devices.")
+                         : T_("programs_keep_failed", "Not kept. Try again."));
+  offNote_->set_visible(texts.empty() || failed);
+}
+
+void ProgramPage::AskKeep(const urnet::SidecarProgramText& text) {
+  std::vector<std::string> lines = {
+      T_("programs_keep_body",
+         "It becomes yours, on all your devices. Its schedule stays off until you approve it "
+         "again.")};
+  for (const auto& plan : ValuesOf(text.plans))
+    lines.push_back(Format(T_("programs_keep_plan", "{0} uses {1}, on your own plan"),
+                           Within(plan.agent), Within(plan.model)));
+  Confirm(screen_.over,
+          {T_("programs_keep_title", "Go on with this text?"), JoinLines(lines),
+           T_("programs_keep", "Keep this text")},
+          [this, program = program_, version = text.version,
+           alive = std::weak_ptr<bool>(alive_)] {
+            if (alive.expired() || program != program_) return;
+            screen_.act([version](const Controller& c) { c.keepText(version); });
+          });
+}
+
 void ProgramPage::DrawHow() {
   const auto& shown = *page();
   std::vector<std::string> keys;
@@ -427,7 +505,9 @@ void ProgramPage::DrawHow() {
       const int64_t saved = shown.times ? shown.times->month_saving_nano_usd : 0;
       row.SetTitle(T_("programs_schedule", "Schedule"));
       // the sentence below says what paused it, where that is known
-      const bool next = shown.times && shown.times->paused_for.empty();
+      // off since the device that set it up was removed, which is said in place of a next run
+      const bool removed = shown.times && !shown.times->off_device_id.empty();
+      const bool next = shown.times && shown.times->paused_for.empty() && !removed;
       const std::string facts = JoinFacts(
           {next ? ProgramNextWords(shown.times->paused, shown.times->next_run_at_millis)
                 : std::string(),
@@ -436,8 +516,14 @@ void ProgramPage::DrawHow() {
                : Format(T_("programs_local_month_saving",
                            "Saved {} by waiting on this device this month (UTC)"),
                         MoneyText(saved, Money::Balance))});
-      row.SetNote(
-          JoinLines({facts, shown.times ? ScheduleOutcomeWords(*shown.times) : std::string()}));
+      const std::string off =
+          removed ? Format(T_("programs_schedule_off_removed",
+                              "Off. {} set it up and was removed since. Approve the schedule again "
+                              "to turn it on."),
+                           RemovedDevice(shown.times->off_device_name))
+                  : std::string();
+      row.SetNote(JoinLines(
+          {off, facts, shown.times ? ScheduleOutcomeWords(*shown.times) : std::string()}));
       const std::string none = shown.times ? "" : T_("none", "None");
       if (shown.can_schedule) {
         row.SetGo(none);
@@ -632,6 +718,11 @@ void ProgramPage::DrawAbout() {
       row.SetNote(JoinFacts(
           {LinkForWords(LinkForOf(found->audience)),
            found->audience_now == found->audience ? ""
+           : found->audience_now.empty() && !found->off_device_id.empty()
+               ? Format(T_("programs_share_off_removed",
+                           "Closed to everyone since {} changed it, which was removed. Share the "
+                           "program again for a new link."),
+                        RemovedDevice(found->off_device_name))
            : found->audience_now.empty()
                ? T_("programs_share_closed",
                     "Nobody can open it now: your network has turned sharing off, or this "

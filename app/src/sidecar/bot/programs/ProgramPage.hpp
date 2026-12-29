@@ -61,6 +61,8 @@ class ProgramPage {
   const urnet::SidecarProgramPage* page() const;
   std::string name() const;
   void Redraw();
+  void DrawOff();
+  void AskKeep(const urnet::SidecarProgramText& text);
   void DrawNow();
   void DrawAgents();
   void DrawRuns();
@@ -100,6 +102,12 @@ class ProgramPage {
   ReadBox read_{content_, 6};
   Gtk::Label* failed_ = nullptr;
   Gtk::Label* partial_ = nullptr;
+
+  // a program whose newest text nobody checked: why, and the texts it can go on with
+  Column off_;
+  Gtk::Label* offBody_ = nullptr;
+  KeyedGroup texts_;
+  Gtk::Label* offNote_ = nullptr;
 
   Group now_;
   Gtk::Box nowBox_{Gtk::Orientation::VERTICAL, 4};
