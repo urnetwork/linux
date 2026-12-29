@@ -145,8 +145,9 @@ class UpgradeSheet : public Gtk::Window {
   // Before a year paid without its free trial, once the server refused to start that
   // trial: asks with today's price. False when there is nothing to ask.
   bool AskPayNow();
-  // Ends the attempt with when the trial can start again; false for another refusal.
-  bool FailTrialLimit(const std::optional<urnet::StripeRefusedStart>& refused);
+  // Ends the attempt with when it can start again, after one that was started too often;
+  // false for another refusal.
+  bool FailStartLimit(const std::optional<urnet::StripeRefusedStart>& refused);
   // ---- crypto ----
   // The row's segments from the balance; true when they changed.
   bool RefreshMethods();

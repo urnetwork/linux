@@ -967,7 +967,10 @@ bool UpgradeSheet::AskPayNow() {
            "\n\n";
   }
   body += question->first_year
-              ? PaidTodayTerms(price)
+              ? Format(T_("trial_refused_pay_charge_offer",
+                          "If you pay now, {0} is charged today for the first year, then {1} "
+                          "every year."),
+                       today, FormatMoney(price.renewal, price.currency))
               : Format(T_("trial_refused_pay_charge",
                           "If you pay now, {} is charged today, then every year."),
                        today);
@@ -1099,7 +1102,7 @@ void UpgradeSheet::RequestPaymentSheet() {
               clientSecret.empty() ? std::string()
                                    : urnet::buildPaySheetUrl(result, plan, ClientEventLocale());
           if (!err && result && result->error &&
-              FailTrialLimit(urnet::stripePaymentSheetRefusedStart(
+              FailStartLimit(urnet::stripePaymentSheetRefusedStart(
                   result->error, plan == urnet::PlanYearly && !skipTrial_))) {
             return;
           }
@@ -1139,21 +1142,28 @@ void UpgradeSheet::FailCheckoutCall(const std::string& kind) {
   errorLabel_->set_visible(true);
 }
 
-// A free trial that was started too often, by the sdk's reading of a leg's refusal: the
-// sheet says when it can start again, and the attempt ends there, since every later leg
-// would be refused as well. False for any other refusal.
-bool UpgradeSheet::FailTrialLimit(const std::optional<urnet::StripeRefusedStart>& refused) {
-  if (!refused || refused->line != urnet::StripeRefusedStartLineTrial) return false;
+// A free trial, or any card purchase, that was started too often, by the sdk's reading of
+// a leg's refusal: the sheet says when it can start again, and the attempt ends there,
+// since every later leg would be refused as well. False for any other refusal.
+bool UpgradeSheet::FailStartLimit(const std::optional<urnet::StripeRefusedStart>& refused) {
+  if (!refused) return false;
+  const bool trial = refused->line == urnet::StripeRefusedStartLineTrial;
+  if (!trial && refused->line != urnet::StripeRefusedStartLineGeneral) return false;
   if (!purchaseEmitted_) {
     EmitPurchase("failed", "transport");
     purchaseEmitted_ = true;
   }
   SetState(State::Options);
+  const std::string retryTime = LocalDateTime(refused->retry_time_unix_millis / 1000);
   errorLabel_->set_text(
-      Format(T_("trial_refused_try_after",
-                "The free trial was started too many times in the last 24 hours. You can start it "
-                "again after {}. Nothing was charged, and you still have your free trial."),
-             LocalDateTime(refused->retry_time_unix_millis / 1000)));
+      trial ? Format(T_("trial_refused_try_after",
+                        "The free trial was started too many times in the last 24 hours. You can "
+                        "start it again after {}. Nothing was charged, and you still have your "
+                        "free trial."),
+                     retryTime)
+            : Format(T_("purchase_refused_try_after",
+                        "Too many attempts. You can try again after {}. Nothing was charged."),
+                     retryTime));
   errorLabel_->set_visible(true);
   return true;
 }
@@ -1214,7 +1224,7 @@ void UpgradeSheet::RequestSession(bool embedded) {
             return;
           }
           if (!err && result && result->error &&
-              FailTrialLimit(urnet::stripeCheckoutRefusedStart(
+              FailStartLimit(urnet::stripeCheckoutRefusedStart(
                   result->error, attemptYearly_ && !skipTrial_))) {
             return;
           }

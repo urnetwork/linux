@@ -69,7 +69,8 @@ UR_TEST(SkipTrialWiring_AfterARefusedTrialPayingWithoutItAsksFirst) {
   SkipInOrder(ask, {"OfferPagePriceFor(true, balance_.Tier(), balance_.Offer())",
                     "stripePayNowQuestion(price.yearPrice, price.renewal);", "if (!question) return false;",
                     "FormatMoney(price.yearPrice, price.currency)", "retry_time_unix_millis", "\"trial_refused_pay_time\"",
-                    "question->first_year", "PaidTodayTerms(price)", "\"trial_refused_pay_charge\"", "today);",
+                    "question->first_year", "\"trial_refused_pay_charge_offer\"",
+                    "today, FormatMoney(price.renewal, price.currency))", "\"trial_refused_pay_charge\"", "today);",
                     "\"trial_refused_pay_title\"", "today);", "\"trial_refused_pay_now\"", "today);",
                     "g_strcmp0(response, \"pay\") != 0) return;", "payNowAgreed_ = true;", "StartCheckout("});
   UR_EXPECT_TRUE(Count(ask, "StartCheckout(") == 1);
@@ -77,17 +78,19 @@ UR_TEST(SkipTrialWiring_AfterARefusedTrialPayingWithoutItAsksFirst) {
   UR_EXPECT_TRUE(ask.find("set_close_response(ADW_MESSAGE_DIALOG(dialog), \"wait\")") != std::string::npos);
 }
 
-// A trial that was started too often says when it can start again, at the first leg
-// that is refused: every later one would be too.
+// A trial, or any card purchase, that was started too often says when it can start again,
+// at the first leg that is refused: every later one would be too.
 UR_TEST(SkipTrialWiring_ATrialStartedTooOftenSaysWhenItCanStartAgain) {
   const std::string sheet = ReadCode("UpgradeSheet.cpp");
   SkipInOrder(FunctionBody(sheet, "void UpgradeSheet::RequestPaymentSheet() {"),
-              {"FailTrialLimit(urnet::stripePaymentSheetRefusedStart(", "return;", "RequestSession("});
+              {"FailStartLimit(urnet::stripePaymentSheetRefusedStart(", "return;", "RequestSession("});
   SkipInOrder(FunctionBody(sheet, "void UpgradeSheet::RequestSession(bool embedded) {"),
-              {"FailTrialLimit(urnet::stripeCheckoutRefusedStart(", "return;", "RequestSession("});
-  SkipInOrder(FunctionBody(sheet, "bool UpgradeSheet::FailTrialLimit("),
-              {"refused->line != urnet::StripeRefusedStartLineTrial) return false;", "SetState(State::Options);",
-               "\"trial_refused_try_after\"", "LocalDateTime(refused->retry_time_unix_millis / 1000)", "return true;"});
+              {"FailStartLimit(urnet::stripeCheckoutRefusedStart(", "return;", "RequestSession("});
+  SkipInOrder(FunctionBody(sheet, "bool UpgradeSheet::FailStartLimit("),
+              {"if (!refused) return false;", "trial = refused->line == urnet::StripeRefusedStartLineTrial;",
+               "if (!trial && refused->line != urnet::StripeRefusedStartLineGeneral) return false;",
+               "SetState(State::Options);", "LocalDateTime(refused->retry_time_unix_millis / 1000)", "trial ? ",
+               "\"trial_refused_try_after\"", "\"purchase_refused_try_after\"", "return true;"});
 }
 
 // The button follows the plan, the method and the server's prices on every page.
