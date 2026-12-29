@@ -7,6 +7,7 @@
 #include <utility>
 
 #include "DisplayText.hpp"
+#include "ExternalLaunch.hpp"
 #include "I18n.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
@@ -192,30 +193,16 @@ void DocumentView::Refuse(const urnet::FileDocument& document) {
       kRefusedSeconds);
 }
 
-// Each copy once.
+// Each copy once, and never by GTK's own launcher, whose program would run in this app's
+// scope and so outside the tunnel (ExternalLaunch.hpp).
 void DocumentView::HandOver(const std::string& path) {
   handed_ = path;
-  noApp_->set_visible(false);
-  auto* window = dynamic_cast<Gtk::Window*>(get_root());
-  if (!window) return;
-  auto launcher = Gtk::FileLauncher::create(Gio::File::create_for_path(path));
-  launcher->launch(*window, [this, launcher, path, alive = std::weak_ptr<bool>(alive_)](
-                                const Glib::RefPtr<Gio::AsyncResult>& result) {
-    bool opened = false;
-    bool left = false;
-    try {
-      opened = launcher->launch_finish(result);
-    } catch (const Gtk::DialogError& error) {
-      left = error.code() == Gtk::DialogError::DISMISSED;
-    } catch (const Glib::Error&) {
-      opened = false;
-    }
-    if (alive.expired() || path != handed_ || opened) return;
-    if (!left) {
-      noApp_->set_visible(true);
-      Announce(*noApp_, noApp_->get_text());
-    }
-  });
+  gchar* uri = g_filename_to_uri(path.c_str(), nullptr, nullptr);
+  // in a Flatpak the portal alone can
+  const bool opened = uri && (ext_launch::OpenUri(uri) || ext_launch::OpenFile(path));
+  g_free(uri);
+  noApp_->set_visible(!opened);
+  if (!opened) Announce(*noApp_, noApp_->get_text());
 }
 
 void DocumentView::Flush() {
