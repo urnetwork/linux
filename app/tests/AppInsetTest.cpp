@@ -2,7 +2,7 @@
 // something keep one inset from the left and one from the right of their pane
 // (DESIGNSTYLE: 16), their titles are in the regular weight, no words are in the system's
 // face and none are pink, no page asks for a window wider than 488, and at 200% text
-// Account folds to one column with every row title whole. It measures what was laid out
+// Account and Settings fold to one column that fits even 488, with every row title whole. It measures what was laid out
 // and drawn, not the stylesheets. Without a display it is skipped (exit 77).
 // SPDX-License-Identifier: MPL-2.0
 #include <algorithm>
@@ -299,6 +299,17 @@ extern "C" int __wrap_main(int, char**) {
       Seen seen;
       Walk(window, seen);
       Expect(seen.cut.empty(), name + ": no row title is cut" + seen.cut);
+    }
+    // and in the narrowest window, where the content may not run off its side
+    window.set_default_size(kNarrowWindow, 800);
+    Settle(1500);
+    for (const char* page : {"account", "settings"}) {
+      if (!shell) break;
+      shell->Navigate(page);
+      Settle(1500);
+      Expect(LeastWidth(*shell) <= kNarrowWindow,
+             std::string(page) + " at 200% text: asks for " + std::to_string(LeastWidth(*shell)) +
+                 " of 488");
     }
   }
   std::printf("\n%d failed\n", failures);

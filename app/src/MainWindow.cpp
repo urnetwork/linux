@@ -3560,6 +3560,12 @@ void MainWindow::BuildHome() {
   GtkWidget* homeBin = adw_breakpoint_bin_new();
   gtk_widget_set_size_request(homeBin, window_geometry::kMinWidth, 300);
   adw_breakpoint_bin_set_child(ADW_BREAKPOINT_BIN(homeBin), GTK_WIDGET(shell_->gobj()));
+  // the bin lets its child go under its own minimum only when it has a
+  // breakpoint; the folding itself is the pages', so this one never applies
+  adw_breakpoint_bin_add_breakpoint(
+      ADW_BREAKPOINT_BIN(homeBin),
+      adw_breakpoint_new(adw_breakpoint_condition_new_length(ADW_BREAKPOINT_CONDITION_MAX_WIDTH,
+                                                             1, ADW_LENGTH_UNIT_PX)));
   stack_.add(*Glib::wrap(homeBin), "home");
   // a change of the desktop's text size folds the pages as another width does
   if (const auto settings = Gtk::Settings::get_default()) {
