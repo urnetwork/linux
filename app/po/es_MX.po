@@ -42727,6 +42727,11 @@ msgctxt "storage_part_unread"
 msgid "Part of your storage couldn’t be read."
 msgstr "No se pudo leer parte de tu almacenamiento."
 
+#. The migration bar (ST13 in DESIGN-UI.md), once the network’s plan keeps storage with our servers and one of the person’s devices still holds what is stored: {size} is how much that is, {device} the device that holds it. Nothing has moved yet. Beside it stands the button Move (migration_bar_move), on that device alone.
+msgctxt "storage_ready"
+msgid "Your hosted storage is ready. Move {0} from {1}."
+msgstr "Tu almacenamiento alojado está listo. Mueve {0} desde {1}."
+
 #. Moving storage: this item is at its destination, and its old copy is being removed
 msgctxt "storage_repo_checked"
 msgid "Checked"

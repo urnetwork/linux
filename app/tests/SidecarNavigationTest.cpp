@@ -5,7 +5,11 @@
 #include "TestHarness.hpp"
 #include "WiringSource.hpp"
 
+#include <cstdlib>
+#include <fstream>
+#include <iterator>
 #include <optional>
+#include <regex>
 #include <string>
 #include <vector>
 
@@ -23,6 +27,25 @@ using namespace urnw::sidecar;
 namespace {
 
 namespace wiring = urnw::testing::wiring;
+
+// A source of the sdk without its comments, from URNETWORK_SDK_SOURCE or the checkout beside this
+// repository; "" without one.
+std::string ReadSdk(const std::string& name) {
+  const char* dir = std::getenv("URNETWORK_SDK_SOURCE");
+  std::ifstream in((dir ? std::string(dir) : std::string(UR_SRC_DIR) + "/../../../sdk") + "/" + name,
+                   std::ios::binary);
+  return wiring::BlankComments({std::istreambuf_iterator<char>(in), {}});
+}
+
+// The first group of every match, but the empty ones.
+std::vector<std::string> NamesIn(const std::string& source, const std::string& pattern) {
+  const std::regex names(pattern);
+  std::vector<std::string> found;
+  for (std::sregex_iterator at(source.begin(), source.end(), names), end; at != end; ++at) {
+    if ((*at)[1].length() != 0) found.push_back((*at)[1].str());
+  }
+  return found;
+}
 
 Navigator TwoPanes() {
   Navigator nav;
@@ -563,6 +586,72 @@ UR_TEST(EachKindOfTheBarHasASentence) {
   UR_EXPECT_EQ(size_t{2}, wiring::CountOf(line, "InDaysText(bar.daysLeft)"));
   // a plan's end is the sdk's own lines
   UR_EXPECT_TRUE(wiring::Contains(line, "if (bar.kind == \"plan_end\") return bar.text;"));
+  // so is the offer of a plan's storage
+  UR_EXPECT_TRUE(wiring::Contains(line, "if (bar.kind == \"offer\") return bar.text;"));
+}
+
+// The bar's kinds, buttons and screens and the storage's sentences are the sdk's, which has no list
+// of them that this app is compiled against: one that isn't known here shows nothing.
+UR_TEST(TheBarKnowsEachNameOfTheSdk) {
+  const std::string rules = ReadSdk("sidecar_shell_rules.go");
+  if (rules.empty()) UR_SKIP("no sdk beside this repository (set URNETWORK_SDK_SOURCE)");
+  const std::string frame = wiring::ReadCode("sidecar/ShellFrame.cpp");
+  const std::string line = wiring::FunctionBody(frame, "static std::string Line(");
+  std::vector<std::string> kinds =
+      NamesIn(ReadSdk("sidecar_storage_bar.go"), R"re(sidecarStorageBar\w+\s*=\s*"(\w+)")re");
+  UR_EXPECT_TRUE(!kinds.empty());
+  // a kind whose names aren't known is said as another
+  for (const std::string& kind :
+       NamesIn(wiring::FunctionBody(rules, "saidKindId() string"), R"re(return "(\w+)")re")) {
+    kinds.push_back(kind);
+  }
+  for (const std::string& kind : kinds) {
+    // no bar, and where one comes from
+    if (kind == "none" || kind == "provider") continue;
+    UR_EXPECT_TRUE_MSG("the bar's kind " + kind,
+                       wiring::Contains(line, "if (bar.kind == \"" + kind + "\")"));
+  }
+
+  const std::string titles = wiring::FunctionBody(frame, "static const char* ActionTitle(");
+  const std::vector<std::string> actions =
+      NamesIn(rules, R"re(SidecarShellBarAction\w+\s*=\s*"(\w*)")re");
+  UR_EXPECT_TRUE(!actions.empty());
+  for (const std::string& action : actions) {
+    UR_EXPECT_TRUE_MSG("the bar's button " + action,
+                       wiring::Contains(titles, "\"migration_bar_" + action + "\""));
+  }
+
+  const std::string words = wiring::ReadCode("sidecar/storage/StorageLines.cpp");
+  // what only a browser or a phone gets
+  const std::vector<std::string> elsewhere = {
+      "storage_home_offer_browser", "storage_move_blocked_reload", "storage_move_blocked_session",
+      "storage_move_load",          "storage_move_load_failed",    "storage_move_use_mobile_data",
+      "storage_move_wait_unmetered"};
+  for (const char* file : {"sidecar_storage_home.go", "sidecar_storage_move_words.go",
+                           "sidecar_storage_stays.go"}) {
+    const std::vector<std::string> ids =
+        NamesIn(ReadSdk(file), R"re("((?:account_compute|other_device|storage|takeout)_[a-z_]+)")re");
+    UR_EXPECT_TRUE_MSG(file, !ids.empty());
+    for (const std::string& id : ids) {
+      if (std::find(elsewhere.begin(), elsewhere.end(), id) != elsewhere.end()) continue;
+      UR_EXPECT_TRUE_MSG("the words of " + id, wiring::Contains(words, "\"" + id + "\""));
+    }
+  }
+}
+
+// What a plan offers is in no list of moves: the move's page has to look for it, as from Storage.
+UR_TEST(TheBarsButtonOpensItsPage) {
+  MigrationBar bar;
+  bar.kind = "waiting";
+  bar.screen = "storage_move";
+  UR_EXPECT_TRUE(RouteOfBar(bar) == Route{"ST7"});
+  bar.kind = "offer";
+  UR_EXPECT_TRUE(RouteOfBar(bar) == (Route{"ST7", "pro"}));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/storage/Storage.hpp"),
+                                  "kMoveForPro = \"pro\";"));
+  bar.kind = "plan_end";
+  bar.screen = "storage";
+  UR_EXPECT_TRUE(RouteOfBar(bar) == Route{"ST3"});
 }
 
 UR_TEST(TheSdksScreenNamesHaveTheirRoutes) {

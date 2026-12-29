@@ -120,12 +120,13 @@ class ShellFrame::LimitLine : public ShellLine {
 // store.
 class ShellFrame::MigrationLine : public ShellLine {
  public:
-  // `open` gets the sdk's name of the screen to open.
-  explicit MigrationLine(std::function<void(const std::string&)> open)
-      : ShellLine([this, open = std::move(open)] { open(screen_); }) {}
+  explicit MigrationLine(std::function<void(const Route&)> open)
+      : ShellLine([this, open = std::move(open)] {
+          if (route_) open(*route_);
+        }) {}
 
   void Show(const MigrationBar& bar) {
-    screen_ = bar.screen;
+    route_ = RouteOfBar(bar);
     // its numbers move many times in a move; only another kind of news is said
     const bool opens = bar.kind == "plan_end";
     ShellLine::Show(Line(bar),
@@ -162,6 +163,7 @@ class ShellFrame::MigrationLine : public ShellLine {
       return Format(T_("migration_bar_countdown", "Storage on {0} ends {1}"), holder,
                     InSentence(InDaysText(bar.daysLeft)));
     if (bar.kind == "plan_end") return bar.text;
+    if (bar.kind == "offer") return bar.text;
     if (bar.kind == "ends")
       return Format(T_("migration_bar_ends", "Your network’s storage ends {}"),
                     InSentence(InDaysText(bar.daysLeft)));
@@ -174,7 +176,7 @@ class ShellFrame::MigrationLine : public ShellLine {
     return T_("migration_bar_move", "Move");
   }
 
-  std::string screen_;
+  std::optional<Route> route_;
   std::string kind_ = "none";
 };
 
@@ -203,9 +205,8 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   content_.append(*update_);
   limit_ = std::make_unique<LimitLine>();
   content_.append(*limit_);
-  migration_ = std::make_unique<MigrationLine>([this](const std::string& screen) {
-    if (const auto route = RouteOfScreen(screen)) Follow(Section::Account, {*route});
-  });
+  migration_ = std::make_unique<MigrationLine>(
+      [this](const Route& route) { Follow(Section::Account, {route}); });
   content_.append(*migration_);
   sections_.set_hhomogeneous(false);
   sections_.set_transition_type(Gtk::StackTransitionType::CROSSFADE);

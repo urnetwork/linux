@@ -557,6 +557,7 @@ constexpr LineWords kWords[] = {
      "Your own passwords, mail and sessions are moving to URnetwork, where the network’s "
      "storage is now.",
      nullptr, ""},
+    {"storage_ready", "Your hosted storage is ready. Move {0} from {1}.", nullptr, "BN"},
     {"storage_stays_devices",
      "Some of your own folders stay with URnetwork until you open URnetwork on {}.",
      nullptr, "S"},
