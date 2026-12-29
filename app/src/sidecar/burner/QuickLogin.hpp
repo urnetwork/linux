@@ -23,6 +23,7 @@
 
 namespace urnw::sidecar {
 class Host;
+class TimedCopy;
 }
 
 namespace urnw::sidecar::burner {
@@ -45,10 +46,9 @@ class QuickLogin {
 
  private:
   class Window;
-  class Clipboard;
 
   Host& host_;
-  std::unique_ptr<Clipboard> clipboard_;
+  std::unique_ptr<TimedCopy> clipboard_;
   std::unique_ptr<Window> window_;
   QuickShortcut shortcut_;
 };

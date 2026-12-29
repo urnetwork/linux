@@ -484,7 +484,8 @@ UR_TEST(ACopyThatTheClipboardRefusesNeverSaysCopied) {
 }
 
 // Every copy of the sidecar's screens goes that way: no other file reaches for the
-// clipboard or has the word. A key that a person pastes is read from it, and never put there.
+// clipboard or has the word. A key that a person pastes, and a table's or a page's cells, are
+// read from it, and never put there.
 UR_TEST(OnlyTheKitCopiesAndSaysSo) {
   int read = 0;
   for (const auto& entry :
@@ -494,9 +495,12 @@ UR_TEST(OnlyTheKitCopiesAndSaysSo) {
     std::ifstream in(entry.path(), std::ios::binary);
     const std::string source{std::istreambuf_iterator<char>(in), {}};
     ++read;
+    const bool pastes = name == "KeyForm.cpp" || name == "GridPart.cpp" || name == "PagePart.cpp";
+    if (pastes) UR_EXPECT_TRUE_MSG(name, source.find("read_text_async") != std::string::npos);
     const std::vector<const char*> owns =
-        name == "KeyForm.cpp"
-            ? std::vector<const char*>{"clipboard->set_text", "set_content", "\"copied\", \"Copied!\""}
+        pastes
+            ? std::vector<const char*>{"clipboard->set_text", "clipboard()->set_text", "set_content",
+                                       "\"copied\", \"Copied!\""}
             : std::vector<const char*>{"get_clipboard", "gdk_clipboard",
                                        "\"copied\", \"Copied!\""};
     for (const char* own : owns) {

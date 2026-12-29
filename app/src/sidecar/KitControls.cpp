@@ -699,23 +699,71 @@ void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> 
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
+namespace {
+
+// What the clipboard gets of a text; the caller's to let go.
+GdkContentProvider* CopyOf(const char* text, bool secret) {
+  GdkContentProvider* content = gdk_content_provider_new_typed(G_TYPE_STRING, text);
+  if (!secret) return content;
+  // as SeedphraseSheet's copy
+  GBytes* hint = g_bytes_new_static("secret", 6);
+  GdkContentProvider* parts[2] = {
+      content, gdk_content_provider_new_for_bytes("x-kde-passwordManagerHint", hint)};
+  g_bytes_unref(hint);
+  return gdk_content_provider_new_union(parts, 2);
+}
+
+// The screen's own, for a copy that outlives the window it was made in.
+GdkClipboard* Board() { return gdk_display_get_clipboard(gdk_display_get_default()); }
+
+}  // namespace
+
 bool CopyText(Gtk::Widget& from, const Glib::ustring& text, bool secret) {
   return CopyAndSay(
       [&] {
-        GdkContentProvider* content = gdk_content_provider_new_typed(G_TYPE_STRING, text.c_str());
-        if (secret) {
-          // as SeedphraseSheet's copy
-          GBytes* hint = g_bytes_new_static("secret", 6);
-          GdkContentProvider* parts[2] = {
-              content, gdk_content_provider_new_for_bytes("x-kde-passwordManagerHint", hint)};
-          g_bytes_unref(hint);
-          content = gdk_content_provider_new_union(parts, 2);
-        }
+        GdkContentProvider* content = CopyOf(text.c_str(), secret);
         const bool took = gdk_clipboard_set_content(from.get_clipboard()->gobj(), content);
         g_object_unref(content);
         return took;
       },
       [&](const Words& words) { ShowToast(from, T_(words.key, words.english)); });
+}
+
+TimedCopy::TimedCopy() {
+  // before GTK hands the clipboard to the desktop's own for after the app
+  if (const auto app = Gio::Application::get_default())
+    ending_ = app->signal_shutdown().connect([this] { Clear(); }, false);
+}
+
+TimedCopy::~TimedCopy() {
+  ending_.disconnect();
+  Clear();
+}
+
+bool TimedCopy::Put(const std::string& text, bool secret, int64_t seconds) {
+  Clear();
+  GdkContentProvider* content = CopyOf(text.c_str(), secret);
+  const bool took = gdk_clipboard_set_content(Board(), content);
+  if (took && seconds > 0) {
+    content_ = content;
+    over_ = Glib::signal_timeout().connect_seconds(
+        [this] {
+          Clear();
+          return false;
+        },
+        static_cast<unsigned>(seconds));
+  } else {
+    g_object_unref(content);
+  }
+  return took;
+}
+
+void TimedCopy::Clear() {
+  over_.disconnect();
+  if (!content_) return;
+  // what another copy put there since is the person's
+  if (gdk_clipboard_get_content(Board()) == content_) gdk_clipboard_set_content(Board(), nullptr);
+  g_object_unref(std::exchange(content_, nullptr));
 }
 
 std::string StoredSize(int64_t byteCount) {

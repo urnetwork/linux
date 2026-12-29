@@ -235,6 +235,26 @@ void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> 
 // it. A secret is marked, so clipboard histories that know the mark leave it out.
 bool CopyText(Gtk::Widget& from, const Glib::ustring& text, bool secret = false);
 
+// A copy that goes off the clipboard when its time is over, the app ends or this goes, if it
+// is still there. Its caller says that it is there (CopyAndSay).
+class TimedCopy {
+ public:
+  TimedCopy();
+  ~TimedCopy();
+  TimedCopy(const TimedCopy&) = delete;
+  TimedCopy& operator=(const TimedCopy&) = delete;
+
+  // False where the clipboard refused it. `seconds`: 0 for as long as nothing else comes.
+  bool Put(const std::string& text, bool secret, int64_t seconds);
+
+ private:
+  void Clear();
+
+  GdkContentProvider* content_ = nullptr;
+  sigc::connection over_;
+  sigc::connection ending_;
+};
+
 // The size of what is stored (KitRules.hpp), with this machine's decimal mark.
 std::string StoredSize(int64_t byteCount);
 
