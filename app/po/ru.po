@@ -10221,6 +10221,11 @@ msgctxt "resolvers"
 msgid "Resolvers"
 msgstr "Резолверы"
 
+#. Restore-purchases outcome: the plan is on a guest account without a sign-in that was used in the last 30 days, so it stays there for now. When that was on a lost phone, a restore from {date} on moves it here. {date} is the first day that can work, the month and the day ("January 24"), already formatted by the app in the person's language. "Restore purchases" is the button's own label (restore_purchases); keep it word for word. Apple: Shared/ViewModels/AppStoreSubscriptionManager.swift. Android, Google Play: settings/RestorePurchasesRow.kt.
+msgctxt "restore_account_used_lately"
+msgid "This plan is on an account that was used in the last 30 days. If that was on a phone you no longer have, tap Restore purchases again from {}."
+msgstr "Этот тариф привязан к аккаунту, которым пользовались в последние 30 дней. Если это было на телефоне, которого у вас больше нет, нажмите «Восстановить покупки» ещё раз начиная с {}."
+
 #. Button that resets the transport settings draft to the SDK default policy.
 msgctxt "restore_default_transports"
 msgid "Restore default transports"
