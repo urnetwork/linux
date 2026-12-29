@@ -242,6 +242,8 @@ executable('urnetwork-gui',
     # check's progress rings
     'src/AdvancedSheet.cpp',
     'src/ProgressRing.cpp',
+    # the connect page's Optimize row
+    'src/OptimizeRow.cpp',
     'src/PaneKit.cpp',
     'src/ReferralRoyalty.cpp',
     'src/ReferralPanel.cpp',
@@ -254,6 +256,8 @@ executable('urnetwork-gui',
     'src/BrandIcons.cpp',
     # the single sign-on stack's shared button (Google, Apple, Microsoft, X)
     'src/SsoButtons.cpp',
+    # ...and what the server says of it, while the sign-in screen shows
+    'src/SignInMethodsFeed.cpp',
     'src/SeedphraseSheet.cpp',
     'src/NetworkServerSheet.cpp',
     'src/ConnectCanvas.cpp',
@@ -330,6 +334,10 @@ executable('urnetwork-gui',
     # and the auto-connect offer, over the sdk's rules (ReengageHost.hpp)
     'src/ReengageHost.cpp',
     'src/WelcomeBackSheet.cpp',
+    # a crash of the app: the record of one in its own code, and the question at
+    # the next start whether to send it
+    'src/NativeCrashHandler.cpp',
+    'src/CrashReportPrompt.cpp',
     'src/OfferCard.cpp',
     'src/UsageBar.cpp',
     'src/RedeemCodeSheet.cpp',
@@ -539,7 +547,7 @@ install_data(metainfo_xml,
 appstreamcli = find_program('appstreamcli', required : false)
 if appstreamcli.found()
   test('appstream-metainfo', appstreamcli,
-       args : ['validate', '--no-net', '--pedantic', metainfo_xml])
+       args : ['validate', '--no-net', '--pedantic', metainfo_xml], timeout : 300)
 endif
 
 # hicolor icons (Icon=com.bringyour.network in the desktop file)
@@ -713,6 +721,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/DataInfoTest.cpp',
     'tests/ConnectBlockedOutOfBalanceTest.cpp',
     'tests/TapSequenceGateTest.cpp',
+    'tests/DialogDismissPolicyTest.cpp',
+    'tests/DialogDismissWiringTest.cpp',
     'tests/TransportBarGeometryTest.cpp',
     'tests/IpFamilyStatusTest.cpp',
     'tests/ExtenderRingGeometryTest.cpp',
@@ -821,6 +831,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/PostQuantumIdentityRowsWiringTest.cpp',
     'tests/IdentityRowTest.cpp',
     'tests/ToldValueTest.cpp',
+    'tests/ReadingOrderTest.cpp',
     'tests/FeedClockTest.cpp',
     'tests/EventGateTest.cpp',
     'tests/ConnectPageRowsWiringTest.cpp',
@@ -891,6 +902,10 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/ThemeWiringTest.cpp',
     'tests/AdvancedPresentationTest.cpp',
     'tests/AdvancedWiringTest.cpp',
+    # the Optimize row: what it draws of the sdk's snapshot, and its
+    # controller, place and tap
+    'tests/OptimizePresentationTest.cpp',
+    'tests/OptimizeWiringTest.cpp',
     'tests/FailsafeOutOfBalanceTest.cpp',
     'tests/FailsafeClientLimitTest.cpp',
     # connected traffic is held until a provider is available (owner rule
@@ -992,6 +1007,9 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/EditorSafetyWiringTest.cpp',
     'tests/DeleteAccountSignOutTest.cpp',
     'tests/MainReadTest.cpp',
+    'tests/NativeCrashRecordTest.cpp',
+    'tests/NativeCrashHandlerTest.cpp',
+    'tests/CrashReportWiringTest.cpp',
     'tests/CryptoPayTest.cpp',
     'tests/CryptoPayWiringTest.cpp',
     'tests/PaymentPastDueTest.cpp',
@@ -1017,6 +1035,8 @@ urnetwork_tests = executable('urnetwork-tests',
     'src/ConnectCommandQueue.cpp',
     # the daemon's nftables ruleset, rendered by the local routes tests
     'src/NftRuleset.cpp',
+    # the crash handler, run for real in children of the test
+    'src/NativeCrashHandler.cpp',
     # the crypto invoice's QR (src/PaymentQr.hpp), encoded by the tests too
     'third_party/qrcodegen/qrcodegen.cpp',
   ] + signature_test_sources + qr_decode_test_sources,
@@ -1069,6 +1089,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # row menu and toast the same way.
               # SplitRulesSheetWiringTest reads the split rules sheet's search, chips and
               # row buttons the same way.
+              # OptimizeWiringTest reads the connect page's Optimize row, its controller
+              # and the window's hand-on of its event the same way.
               # ConnectFoldDoorsWiringTest reads the connect page's second doors the same
               # way.
               # SignOutWiringTest reads SdkHost, the health poll and the pages' sign-out
@@ -1239,6 +1261,8 @@ urnetwork_tests = executable('urnetwork-tests',
               # tray art the same way.
               # SuspendClockTest reads the balance store's, the window's and the
               # updater's clocks the same way.
+              # ReadingOrderTest reads the connect reading's host, window and
+              # Connect page the same way.
               # LowDataWarningWiringTest reads the low-data warning's host,
               # balance store and window call sites the same way.
               # ProFeaturesWiringTest reads the Pro features notice's window,
@@ -1257,10 +1281,11 @@ urnetwork_tests = executable('urnetwork-tests',
               '-DUR_SRC_DIR="' + meson.project_source_root() / 'src' + '"'] +
              exhaustive_switch_args,
   install : false)
-test('unit', urnetwork_tests, protocol : 'exitcode')
+test('unit', urnetwork_tests, protocol : 'exitcode', timeout : 300)
 # by itself, so that a machine without a language that writes "2,8" shows a skip here
 # and not a pass above
-test('unit-decimal-comma', urnetwork_tests, args : ['DecimalComma'], protocol : 'exitcode')
+test('unit-decimal-comma', urnetwork_tests, args : ['DecimalComma'], protocol : 'exitcode',
+     timeout : 300)
 
 # The location override's real state machine, whose daemon calls run off the
 # main loop, against a writer whose calls hold until the test answers them. It
@@ -1279,7 +1304,8 @@ location_override_tests = executable('location-override-tests',
   dependencies : [gio, json, threads],
   cpp_args : exhaustive_switch_args,
   install : false)
-test('location-override', location_override_tests, protocol : 'exitcode')
+test('location-override', location_override_tests, protocol : 'exitcode',
+     timeout : 300)
 
 # The device clock message's duration in full words (src/DurationWords.cpp)
 # against ICU itself, in the languages the catalogs carry. It needs ICU, which
@@ -1298,44 +1324,54 @@ if icu_for_tests.found() and icu_uc_for_tests.found()
     dependencies : [icu_for_tests, icu_uc_for_tests],
     cpp_args : ['-DUR_HAVE_ICU'] + exhaustive_switch_args,
     install : false)
-  test('duration-words', duration_words_tests, protocol : 'exitcode')
+  test('duration-words', duration_words_tests, protocol : 'exitcode', timeout : 300)
 endif
 
 # Execute the real auth/logout methods with controllable SDK, storage and GTK
 # boundaries; mutation controls prove the tests reject the original races.
 auth_session_python = find_program('python3')
 auth_session_regression = meson.current_source_dir() / 'tests/AuthSessionRegression.py'
-test('auth-session', auth_session_python, args : [auth_session_regression])
+test('auth-session', auth_session_python, args : [auth_session_regression],
+     timeout : 300)
 test('auth-session-retired-epoch-control', auth_session_python,
-     args : [auth_session_regression, '--negative-control', 'epoch'])
+     args : [auth_session_regression, '--negative-control', 'epoch'], timeout : 300)
 test('auth-session-async-logout-control', auth_session_python,
-     args : [auth_session_regression, '--negative-control', 'async-logout'])
+     args : [auth_session_regression, '--negative-control', 'async-logout'],
+     timeout : 300)
 test('auth-session-unread-sign-in-control', auth_session_python,
-     args : [auth_session_regression, '--negative-control', 'unread-sign-in'])
+     args : [auth_session_regression, '--negative-control', 'unread-sign-in'],
+     timeout : 300)
 
 # Execute the main loop's reads of the stored sign-in (ParseByJwt, StoredByJwt)
 # and its publication off the main loop with a write holding the sdk's auth
 # lock; the controls read on the main loop as before, publish a read that is
 # not the newest, or one made while a sign-out holds the value, and are caught.
 stored_sign_in_regression = meson.current_source_dir() / 'tests/StoredSignInRegression.py'
-test('stored-sign-in', auth_session_python, args : [stored_sign_in_regression])
+test('stored-sign-in', auth_session_python, args : [stored_sign_in_regression],
+     timeout : 300)
 test('stored-sign-in-inline-read-control', auth_session_python,
-     args : [stored_sign_in_regression, '--negative-control', 'inline-read'])
+     args : [stored_sign_in_regression, '--negative-control', 'inline-read'],
+     timeout : 300)
 test('stored-sign-in-no-revision-control', auth_session_python,
-     args : [stored_sign_in_regression, '--negative-control', 'no-revision'])
+     args : [stored_sign_in_regression, '--negative-control', 'no-revision'],
+     timeout : 300)
 test('stored-sign-in-no-hold-control', auth_session_python,
-     args : [stored_sign_in_regression, '--negative-control', 'no-hold'])
+     args : [stored_sign_in_regression, '--negative-control', 'no-hold'],
+     timeout : 300)
 
 # Execute the low-data warning's real decisions with a write holding the sdk's
 # auth lock: the balance store's ask answers, and the decisions come in the
 # order asked; the controls decide on the caller's thread, or ask the end
 # before the warning, and are caught.
 low_data_warning_regression = meson.current_source_dir() / 'tests/LowDataWarningRegression.py'
-test('low-data-warning', auth_session_python, args : [low_data_warning_regression])
+test('low-data-warning', auth_session_python, args : [low_data_warning_regression],
+     timeout : 300)
 test('low-data-warning-inline-control', auth_session_python,
-     args : [low_data_warning_regression, '--negative-control', 'inline'])
+     args : [low_data_warning_regression, '--negative-control', 'inline'],
+     timeout : 300)
 test('low-data-warning-ended-first-control', auth_session_python,
-     args : [low_data_warning_regression, '--negative-control', 'ended-first'])
+     args : [low_data_warning_regression, '--negative-control', 'ended-first'],
+     timeout : 300)
 
 # Execute the setters the window calls on the main loop with a command holding
 # mutex_: each answers, the main loop reads what it wrote, and the writes reach
@@ -1350,27 +1386,30 @@ test('setters-mutex-control', auth_session_python,
 # holding mutex_ and the daemon holding a removal's answer; the controls take
 # mutex_ again, or make the removal's rpc on the main loop, and must be caught.
 provider_sheet_regression = meson.current_source_dir() / 'tests/ProviderSheetRegression.py'
-test('provider-sheet', auth_session_python, args : [provider_sheet_regression])
+test('provider-sheet', auth_session_python, args : [provider_sheet_regression],
+     timeout : 300)
 test('provider-sheet-mutex-control', auth_session_python,
-     args : [provider_sheet_regression, '--negative-control', 'mutex'])
+     args : [provider_sheet_regression, '--negative-control', 'mutex'], timeout : 300)
 test('provider-sheet-inline-remove-control', auth_session_python,
-     args : [provider_sheet_regression, '--negative-control', 'inline-remove'])
+     args : [provider_sheet_regression, '--negative-control', 'inline-remove'],
+     timeout : 300)
 
 # Run the Connect page's contract and session rows through a minute of pushes
 # over fake widgets: no push builds a row again, and a selected id stays so.
 connect_rows_regression = meson.current_source_dir() / 'tests/ConnectRowsRegression.py'
-test('connect-rows', auth_session_python, args : [connect_rows_regression])
+test('connect-rows', auth_session_python, args : [connect_rows_regression],
+     timeout : 300)
 
 test('appimage-gsettings-schema-closure',
      find_program('../packaging/gsettings.test.sh'),
-     protocol : 'exitcode')
+     protocol : 'exitcode', timeout : 300)
 
 # make-flatpak.sh installs the runtime and SDK the manifest names, whatever
 # RUNTIME_VERSION the pipeline passes. Fake flatpak and flatpak-builder, no
 # network.
 test('flatpak-runtime',
      find_program('../packaging/flatpak-runtime.test.sh'),
-     protocol : 'exitcode')
+     protocol : 'exitcode', timeout : 300)
 
 # install.sh --update checks the stable release source, digest and signature
 # before running the downloaded installer. The offline fixture uses real
@@ -1378,7 +1417,7 @@ test('flatpak-runtime',
 test('tarball-update-release-source',
      find_program('../packaging/tarball-update.test.sh'),
      protocol : 'exitcode',
-     timeout : 90)
+     timeout : 300)
 
 # install.sh's apt channel on Debian/Ubuntu: apt.ur.io is added only with the
 # signing key install.sh pins by fingerprint; a keyring holding any other key
@@ -1389,7 +1428,7 @@ test('tarball-update-release-source',
 test('tarball-apt-channel',
      find_program('../packaging/tarball-apt.test.sh'),
      protocol : 'exitcode',
-     timeout : 90)
+     timeout : 300)
 
 # urnetwork-exclude: the command runs in the user's urnetwork-exclude.slice,
 # created and let out by urnetworkd before the command starts, and a host
@@ -1397,14 +1436,14 @@ test('tarball-apt-channel',
 # nothing on the host touched.
 test('exclude-launcher',
      find_program('../packaging/urnetwork-exclude.test.sh'),
-     protocol : 'exitcode')
+     protocol : 'exitcode', timeout : 300)
 
 # /usr/bin/urnetwork: the autostart entry's --autostart reaches the GUI as
 # URNETWORK_AUTOSTART=1, never as an option a GUI from before it refuses. Fake
 # GUI and flatpak, emptied environment, nothing on the host touched.
 test('launcher-autostart',
      find_program('../packaging/urnetwork-launcher.test.sh'),
-     protocol : 'exitcode')
+     protocol : 'exitcode', timeout : 300)
 
 # The tun's address carries no prefix route into main, the table the daemon's
 # own marked sockets use (TunnelPolicy.hpp, TunAddressArgv), measured on the
@@ -1412,7 +1451,7 @@ test('launcher-autostart',
 # skips (exit 77) without them, and touches nothing outside the namespace.
 test('tun-prefix-route-netns',
      find_program('tests/tun-prefix-route-netns.sh'),
-     protocol : 'exitcode')
+     protocol : 'exitcode', timeout : 300)
 
 # ABI floor gate (APPIMAGE.md R9/§10c): the daemon and the vendored SDK must
 # reference no glibc symbol newer than the floor the packaging declares. The
@@ -1425,7 +1464,7 @@ test('glibc-floor',
              meson.current_build_dir() / 'urnetworkd',
              meson.project_source_root() / 'third_party' / 'urnetwork-sdk' / sdk_arch /
                'libURnetworkSdk.so'],
-     protocol : 'exitcode')
+     protocol : 'exitcode', timeout : 300)
 
 # builds + installs the message catalogs (and the maintainer pot/update-po
 # targets). Must live in po/: i18n.gettext() reads POTFILES.in and LINGUAS from

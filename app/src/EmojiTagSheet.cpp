@@ -34,7 +34,7 @@ EmojiTagSheet::EmojiTagSheet(Gtk::Window& parent, Saver saver) : saver_(std::mov
   set_default_size(440, -1);
   set_resizable(false);
   set_hide_on_close(true);
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
   BuildUi();
 }
 

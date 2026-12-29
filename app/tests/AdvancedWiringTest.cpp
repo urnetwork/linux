@@ -36,12 +36,12 @@ bool InOrder(const std::string& text, const std::vector<std::string>& needles) {
 
 }  // namespace
 
-// The row: under the three provider switches, before the ad blocker, opening
+// The row: under the two provider switches, before the ad blocker, opening
 // the editor; its chips from the sdk's summary in the catalog's words.
 UR_TEST(AdvancedWiring_TheRowOpensTheEditorAndShowsTheSummary) {
   const std::string page = wiring::ReadCode("ConnectPage.cpp");
   UR_EXPECT_TRUE(InOrder(page, {"fixedIpToggle_ = addToggleRow(", "anonToggle_ = addToggleRow(",
-                                "pqeToggle_ = addToggleRow(", "advancedRow_ = Gtk::make_managed<Gtk::Button>();",
+                                "advancedRow_ = Gtk::make_managed<Gtk::Button>();",
                                 "if (on_open_advanced) on_open_advanced();",
                                 "moreOptionsHost_->append(*advancedRow_);",
                                 "blockerToggle_ = addToggleRow("}));
@@ -54,6 +54,7 @@ UR_TEST(AdvancedWiring_TheRowOpensTheEditorAndShowsTheSummary) {
                                    "T_(\"advanced_chip_carrier\", \"Carrier: {}\")",
                                    "TN_(\"advanced_chip_excluded_locations\",",
                                    "T_(\"advanced_fixed_ip_backup\", \"Fixed IP backup\")",
+                                   "T_(\"advanced_chip_post_quantum_off\", \"Post-quantum off\")",
                                    "advancedChips_->set_visible("}));
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   UR_EXPECT_TRUE(wiring::Contains(window, "connectPage_->on_open_advanced = [this] { OpenAdvanced(); };"));
@@ -87,8 +88,7 @@ UR_TEST(AdvancedWiring_TheProfileIsTheSdksBuild) {
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::SetConnectOptions("),
                          {"const uint64_t generation = ++connectOptionsGeneration_;", "RunCommand(",
                           "if (!localState_ || signedOut_.load()) return;",
-                          "localState_->buildPerformanceProfile(windowType, fixedIp,",
-                          "localState_->setPerformanceProfile(profile);",
+                          "localState_->saveConnectOptionsPerformanceProfile(windowType, fixedIp, allowDirect);",
                           "if (device_) device_->setPerformanceProfile(profile);",
                           "if (*built && generation == connectOptionsGeneration_) {",
                           "KeepOnMain<std::optional<urnet::PerformanceProfile>>(\"GetPerformanceProfile\""}));
@@ -135,7 +135,7 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
   // its actions
   for (const char* action : {"vc.stepMinProviders(delta);", "vc.stepMaxProviders(delta);",
                              "vc.setResidentialOnly(on);", "vc.setUniqueIp(on);",
-                             "vc.setCarrier(id, carrierName);", "vc.reloadCarriers();",
+                             "vc.requestNewAddress();", "vc.setCarrier(id, carrierName);", "vc.reloadCarriers();",
                              "vc.setCarriersWanted(true);", "vc.setCarriersWanted(false);",
                              "vc.setFixedIpBackup(location);", "vc.resetToDefaults();",
                              "vc.testConnectedProviders();", "vc.stopTest();", "vc.removeSlowProviders();",
@@ -150,7 +150,7 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
                          {"const urnet::AdvancedSettingsSnapshot snapshot = host_.AdvancedPanel();",
                           "if (!snapshot.Loaded) {", "form_->set_sensitive(false);", "return;",
                           "snapshot_ = snapshot;", "form_->set_sensitive(true);", "ApplySettings();",
-                          "ApplyStatus();", "ApplySpeedCheck();", "ShowCarriers();"}));
+                          "ApplyNewAddress();", "ApplyStatus();", "ApplySpeedCheck();", "ShowCarriers();"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::Open() {"), {"Refresh();", "present();"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::BuildUi() {"),
                          {"form->set_sensitive(false);", "form_ = form;"}));
@@ -186,8 +186,8 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
   // snapshot for the main loop, queues its actions behind the commands, and
   // closes it with the presentation
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::OpenAdvancedPanelLocked() {"),
-                         {"if (!device_ || advancedPanelVc_) return;",
-                          "device_->openAdvancedSettingsViewController();", "advancedPanelVc_->addListener(",
+                         {"if (advancedPanelVc_ || (!device_ && (!api_ || !localState_))) return;",
+                          "device_ ? device_->openAdvancedSettingsViewController()", "advancedPanelVc_->addListener(",
                           "EmitDrawerEvent(DrawerEvent::AdvancedPanel);"}));
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::CloseAdvancedPanelLocked() {"),
                          {"advancedPanelSub_.reset();", "advancedPanelVc_->close();", "advancedPanelVc_.reset();"}));
@@ -212,6 +212,87 @@ UR_TEST(AdvancedWiring_TheEditorReadsOnlyTheController) {
                          {"locationsSheet_->OpenToPickBackup(", "advancedSheet_->FixedIpBackup()",
                           "advancedSheet_->SetFixedIpBackup(location);"}));
   UR_EXPECT_EQ(2u, wiring::CountOf(window, "advancedSheet_->Refresh();"));
+}
+
+// New address stands under Unique IP, before the exit filter's line. The sheet
+// shows it only while Unique IP is on, and asks the sdk whether it can be
+// pressed and what the line under it says; every line has its own words.
+UR_TEST(AdvancedWiring_NewAddressIsTheControllers) {
+  const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::BuildUi() {"),
+                         {"uniqueIp_ = MakeSwitchRow(", "T_(\"advanced_new_address\", \"New address\")",
+                          "newAddressButton_->add_css_class(\"ur-pane-secondary\");",
+                          "vc.requestNewAddress();", "newAddress_->append(*newAddressNote_);",
+                          "newAddress_->set_visible(false);", "card->append(*newAddress_);",
+                          "card->append(*statusLine_);"}));
+  const std::string apply = wiring::FunctionBody(sheet, "void AdvancedSheet::ApplyNewAddress() {");
+  UR_EXPECT_TRUE(InOrder(apply, {"newAddress_->set_visible(snapshot_.UniqueIp);",
+                                 "newAddressButton_->set_sensitive(snapshot_.NewAddressEnabled);",
+                                 "advanced::NewAddressNoteFor(snapshot_.NewAddressNote)",
+                                 "newAddressNote_->set_text(text);",
+                                 "if (advanced::NewAddressWasRefused(note)) {"}));
+  for (const char* key : {"advanced_new_address_not_connected", "advanced_new_address_changing",
+                          "advanced_new_address_changed", "advanced_new_address_rate_limited",
+                          "advanced_new_address_no_supply", "advanced_new_address_unconfirmed",
+                          "advanced_new_address_failed"}) {
+    UR_EXPECT_TRUE_MSG(key, wiring::Contains(apply, std::string("T_(\"") + key + "\""));
+  }
+  // the line keeps its room, so the rows below never move as it changes
+  UR_EXPECT_TRUE(wiring::Contains(sheet, ".ur-advanced-new-address-note { min-height: 32px; }"));
+}
+
+// With no device the panel is the space's saved settings' (sdk
+// Api.OpenAdvancedSettingsViewController), so the row and the editor work
+// before a connect: open from the space's first read on, closed as a device is
+// made and as the space changes, open again once the device is gone, and kept
+// through a window that hides.
+UR_TEST(AdvancedWiring_ThePanelOpensWithNoDevice) {
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::OpenAdvancedPanelLocked() {"),
+                         {"advancedPanelStored_ = !device_;", "api_->openAdvancedSettingsViewController(*localState_);",
+                          "if (advancedPanelStored_) EmitDrawerEvent(DrawerEvent::AdvancedPanel);"}));
+  UR_EXPECT_TRUE(InOrder(host, {"OpenStoredSplitTunnelLocked();", "OpenAdvancedPanelLocked();",
+                                "CloseAdvancedPanelLocked();", "localState_ = asyncLocalState_->getLocalState();",
+                                "OpenAdvancedPanelLocked();",
+                                "if (advancedPanelStored_) CloseAdvancedPanelLocked();",
+                                "device_ = urnet::newDeviceRemoteWithDefaults("}));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::ClosePresentationLocked() {"),
+                                  "if (!advancedPanelStored_) CloseAdvancedPanelLocked();"));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::TeardownDeviceLocked() {"),
+                         {"device_.reset();", "OpenAdvancedPanelLocked();"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::Shutdown() {"),
+                         {"TeardownDeviceLocked();", "CloseAdvancedPanelLocked();"}));
+}
+
+// Post-quantum encryption is the editor's last row, a switch of the sdk's
+// controller wherever its snapshot has the row, and no longer one of the
+// drawer's. The notice's "Turn off post-quantum" writes the same setting, and
+// the AdvancedSettings event it tells builds the profile again.
+UR_TEST(AdvancedWiring_PostQuantumIsTheEditorsSwitch) {
+  const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::BuildUi() {"),
+                         {"T_(\"advanced_fixed_ip_backup\", \"Fixed IP backup\")",
+                          "postQuantum_ = MakeSwitchRow(", "T_(\"post_quantum_encryption\", \"Post Quantum Encryption\")",
+                          "if (syncing_) return;", "vc.setPostQuantumEncryption(on);",
+                          "T_(\"advanced_reset_defaults\", \"Reset to defaults\")"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplySettings() {"),
+                         {"syncing_ = true;", "postQuantum_->set_active(snapshot_.PostQuantumEncryption);",
+                          "set_visible(snapshot_.PostQuantumEncryptionAvailable);", "syncing_ = false;"}));
+
+  const std::string page = wiring::ReadCode("ConnectPage.cpp");
+  UR_EXPECT_FALSE(wiring::Contains(page, "T_(\"post_quantum_encryption\""));
+  UR_EXPECT_FALSE(wiring::Contains(page, "pqeToggle_"));
+  UR_EXPECT_TRUE(InOrder(page, {"T_(\"post_quantum_no_exits_turn_off\", \"Turn off post-quantum\")",
+                                "turnOff->signal_clicked().connect([this] { host_.TurnOffPostQuantum(); });"}));
+  const std::string host = wiring::ReadCode("SdkHost.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(host, "void SdkHost::TurnOffPostQuantum() {"),
+                         {"RunCommand(", "if (!localState_ || signedOut_.load()) return;",
+                          "localState_->setPostQuantumEncryption(false);"}));
+  // built and saved in one step of the sdk's, never a built profile saved
+  // after it, over a change made meanwhile
+  UR_EXPECT_FALSE(wiring::Contains(host, "localState_->buildPerformanceProfile("));
+  UR_EXPECT_FALSE(wiring::Contains(wiring::FunctionBody(host, "void SdkHost::SetConnectOptions("),
+                                   "localState_->setPerformanceProfile("));
 }
 
 // The connect options' Advanced row draws the chips of the Advanced panel's
@@ -366,7 +447,9 @@ UR_TEST(AdvancedWiring_TheSpeedCheckIsALiveList) {
       "result.Place.empty()", "T_(\"provider_location_unknown\", \"Location unknown\")",
       "SanitizeExternalDisplayText(result.Place)",
       "Format(T_(\"dns_lookup_latency\", \"{} ms\"), result.LatencyMillis)",
-      "Format(T_(\"provide_share_speed_mbps\", \"{} Mbps\"), result.SpeedMbps)",
+      // a test that could measure no more: the provider may be faster
+      "words.speed = result.SpeedAtLeast ? Format(T_(\"advanced_speed_at_least\", \"{} Mbps or more\"), result.SpeedMbps)",
+      ": Format(T_(\"provide_share_speed_mbps\", \"{} Mbps\"), result.SpeedMbps);",
       "T_(\"advanced_speed_no_answer\", \"No answer\")",
       "row.remove->set_visible(result.Removable && !row.clientId.empty());",
       "kit::SetAccessibleLabel(*row.remove,", "T_(\"advanced_remove_provider\", \"Remove provider\")"}));

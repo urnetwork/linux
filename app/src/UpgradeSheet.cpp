@@ -9,6 +9,7 @@
 
 #include <cstdio>
 #include <string_view>
+#include <utility>
 
 #include <gio/gio.h>
 
@@ -150,10 +151,19 @@ UpgradeSheet::UpgradeSheet(Gtk::Window& parent, SdkHost& host, SubscriptionBalan
   set_title("UR Pro");
   set_transient_for(parent);
   set_modal(true);
-  set_default_size(440, -1);
+  // the onboarding's width: the payment tabs stand on one line in most languages
+  set_default_size(560, -1);
   set_resizable(false);
   set_hide_on_close(true);
-  AddEscapeToClose(*this);
+  // A click outside or Escape leaves two pages, and their button closes them:
+  // the card page (the typed card would be lost, or the bank's check broken
+  // off) and a refund code not copied or saved yet, which is shown this once.
+  Dismissal dismissal;
+  dismissal.allowed = [this] {
+    return state_ != State::Checkout &&
+           !(state_ == State::Success && successRefund_->Unsaved());
+  };
+  CloseOnDismiss(*this, std::move(dismissal));
   BuildUi();
   // the invoice controller's changes, on the GTK loop
   invoiceSubscription_ = host_.CryptoInvoice().Subscribe([this] { OnInvoiceChanged(); });
@@ -232,6 +242,20 @@ void UpgradeSheet::BuildUi() {
   freeRefreshBox_->set_visible(false);
   optionsBox_->append(*freeRefreshBox_);
   signal_hide().connect([this] { freeRefreshTicker_.Stop(); });
+  signal_hide().connect([this] {
+    // closed while a card checkout starts: its answer opens no browser and no
+    // card page any more. A coin's invoice goes on and shows at the next open.
+    if (state_ == State::Launching && !cryptoStarting_) {
+      ++*epoch_;
+      if (!purchaseEmitted_) {
+        EmitPurchase("cancelled");
+        purchaseEmitted_ = true;
+      }
+      SetState(State::Options);
+    }
+    // the timed-out notice was read, however it was closed
+    if (state_ == State::TimedOut) balance_.ClearPurchaseConfirmationTimeout();
+  });
   // the success was closed (Close, Escape, the window's close): the refund
   // code it showed goes from memory, and the Pro celebration it held plays
   signal_hide().connect([this] {
@@ -519,10 +543,7 @@ void UpgradeSheet::BuildUi() {
   gotIt->add_css_class("suggested-action");
   gotIt->set_halign(Gtk::Align::CENTER);
   gotIt->set_margin_top(8);
-  gotIt->signal_clicked().connect([this] {
-    balance_.ClearPurchaseConfirmationTimeout();
-    set_visible(false);
-  });
+  gotIt->signal_clicked().connect([this] { set_visible(false); });
   timedOutBox_->append(*gotIt);
   root->append(*timedOutBox_);
 }

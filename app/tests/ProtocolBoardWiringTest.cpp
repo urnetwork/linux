@@ -162,6 +162,31 @@ UR_TEST(ProtocolBoardWiring_CloseToTheLineAndTheTileAreTheSdks) {
   UR_EXPECT_FALSE(Contains(tileFor, "row.margin <"));
 }
 
+// A claimed spot that hasn't started is read off the sdk's row and tile, and
+// drawn on the Earnings tile and on the board's own card, with a rank or without.
+UR_TEST(ProtocolBoardWiring_TheStartOfAClaimedSpotIsShown) {
+  const std::string board = ReadCode("ProtocolBoard.cpp");
+  const std::string row = FunctionBody(board, "pb::Row RowOf(const urnet::SnTopRow& r)");
+  for (const char* value :
+       {"r.starts_text.value_or(std::string()).empty()", "r.bound_from_epoch.value_or(0)",
+        "urnet::SnTopStartsTextDated", "r.bound_from_time.value_or(std::string())"}) {
+    UR_EXPECT_TRUE_MSG(value, Contains(row, value));
+  }
+  UR_EXPECT_TRUE(Contains(FunctionBody(board, "pb::SdkTile TileOf(const urnet::SnTopTile& t)"),
+                          "urnet::SnTopTileKindStarts"));
+  // a two-digit year would read an estimate centuries away as a near one
+  UR_EXPECT_TRUE(Contains(board, "return LocalMediumDate(unixSeconds);"));
+  const std::string render = FunctionBody(board, "void ProtocolSide::Render(");
+  UR_EXPECT_TRUE(Before(render, "kit::SetTextOrCollapse(*lineStarts_, card.starts);",
+                        "if (card.body != pb::CardBody::Ranked) return;"));
+  UR_EXPECT_TRUE(Contains(render, "starts_->set_text(card.starts);"));
+  const std::string tile =
+      FunctionBody(ReadCode("EarningsPage.cpp"), "void EarningsPage::RebuildTop200()");
+  UR_EXPECT_TRUE(Contains(tile, "tile.kind == protocol_board::TileKind::Starting;"));
+  UR_EXPECT_TRUE(Contains(tile, "MakeWrappedNote(tile.starts, \"ur-value\")"));
+  UR_EXPECT_TRUE(Contains(tile, "if (!tile.position.empty()) {"));
+}
+
 // No session: no service and no request, and the departed account's place goes.
 UR_TEST(ProtocolBoardWiring_NothingIsAskedWithoutASession) {
   const std::string board = ReadCode("ProtocolBoard.cpp");

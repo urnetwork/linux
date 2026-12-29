@@ -1,12 +1,14 @@
 // The single sign-on stack of the sign-in screen and of Account's "Add a
 // sign-in method" sheet (sdk sso_sign_in_methods.go): Google, Apple, Microsoft
-// and X, in that order, each as the one shared button (SsoButtons.hpp), each
-// shown as the sdk's default stack has it and this build runs its flow. The
-// sdk decides the stack (urnet::signInStack with no api list over
-// BuildSignInMethods, in SdkHost::DefaultSignInStack): the app never reads
-// the api's list (GET /auth/sign-in-methods), so opening a sign-in screen
-// pings no api (owner 2026-12-07). This header names the providers, their
-// buttons' words and marks, and reads the sdk's answer as the buttons to show.
+// and X, in that order, each as the one shared button (SsoButtons.hpp). The
+// server decides which are there, so that a service with a security problem can
+// be switched off for everyone at once, and on the sign-in screen the sdk's
+// SignInMethodsViewController reads it (SignInMethodsFeed.hpp): it is asked only
+// when that screen shows, and the screen never waits for the answer. The "Add a
+// sign-in method" sheet asks nothing: it shows the sdk's default stack
+// (SdkHost::DefaultSignInStack), and the server's refusal of a service that is
+// off. This header names the providers, their buttons' words and marks, and reads the
+// sdk's rows as the buttons to show.
 //
 // Header-only and free of GTK and the SDK (tests/SsoBridgeTest.cpp,
 // tests/GlyphPathTest.cpp).
@@ -67,6 +69,17 @@ constexpr ButtonText ButtonLabel(Provider provider) noexcept {
   return {"", ""};
 }
 
+// The provider's name, a brand: the same in every language.
+constexpr const char* ProviderName(Provider provider) noexcept {
+  switch (provider) {
+    case Provider::Google: return "Google";
+    case Provider::Apple: return "Apple";
+    case Provider::Microsoft: return "Microsoft";
+    case Provider::X: return "X";
+  }
+  return "";
+}
+
 // The providers this build runs, the sdk's build list: all four, through the
 // browser. Google's and Apple's own authorize pages need only the web client
 // ids this app carries (SsoBridge.hpp); Microsoft and X go through the api's
@@ -95,6 +108,48 @@ inline bool StackShows(const std::vector<std::string>& stack, Provider provider)
     if (shown == provider) return true;
   }
   return false;
+}
+
+// One button of the sign-in screen.
+struct Row {
+  Provider provider = Provider::Google;
+  // the server switched the service off for now: greyed in its place, and a
+  // press says so instead of starting a sign-in the server refuses
+  bool off = false;
+};
+
+inline bool operator==(const Row& a, const Row& b) {
+  return a.provider == b.provider && a.off == b.off;
+}
+
+// The row of a provider; none when the stack does not show it.
+inline std::optional<Row> RowOf(const std::vector<Row>& rows, Provider provider) {
+  for (const Row& row : rows) {
+    if (row.provider == provider) return row;
+  }
+  return std::nullopt;
+}
+
+// The sdk's rows (urnet::SignInMethodRow) as buttons, in its order, each once;
+// an id this build does not know is left out.
+template <typename SdkRow>
+std::vector<Row> RowsOf(const std::vector<SdkRow>& sdkRows) {
+  std::vector<Row> out;
+  for (const SdkRow& sdkRow : sdkRows) {
+    const std::optional<Provider> provider = ProviderFromId(sdkRow.Method);
+    if (provider && !RowOf(out, *provider)) out.push_back(Row{*provider, sdkRow.Off});
+  }
+  return out;
+}
+
+// Every provider this build runs, none off: what shows when the sdk says
+// nothing.
+inline std::vector<Row> BuildRows() {
+  std::vector<Row> out;
+  for (const std::string& id : BuildSignInMethods()) {
+    if (const std::optional<Provider> provider = ProviderFromId(id)) out.push_back(Row{*provider});
+  }
+  return out;
 }
 
 // ---- the marks the buttons draw (BrandIcons.cpp) ---------------------------

@@ -38,7 +38,7 @@ TransportSheet::TransportSheet(Gtk::Window& parent, SdkHost& host, Kind kind)
   set_modal(true);
   set_default_size(480, 540);
   set_hide_on_close(true);
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
   // the selectable modes in the SDK's default preference order: the order
   // every transport list shows (never a hardcoded list in the app)
   if (auto modes = urnet::selectableTransportModes()) modes_ = std::move(*modes);

@@ -89,14 +89,14 @@ UR_TEST(SessionLimitNotice_TheWordsAreTheCatalogs) {
 
 // Adding a sign-in method and converting a guest verify the new email or
 // phone with authVerify, which mints a session while this device is signed
-// in: the cap's refusal there says the signed-in line ahead of the server's
-// words.
+// in: the cap's refusal there says the signed-in line ahead of the failed
+// verify's own.
 UR_TEST(SessionLimitWiring_TheSignedInVerificationsShowTheSignedInLine) {
   for (const char* source : {"AccountPage.cpp", "GuestConversionSheet.cpp"}) {
     UR_EXPECT_TRUE_MSG(source, SessionLimitInOrder(wiring::ReadCode(source),
                                                    {"session_limit::Refused(result->error->code)",
                                                     "session_limit::kSignedInBody",
-                                                    "FirstMessage("}));
+                                                    "AddedSignInVerifyLine(result, err)"}));
   }
 }
 

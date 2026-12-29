@@ -4346,7 +4346,10 @@ void EarningsPage::RebuildTop200() {
   const protocol_board::Tile tile =
       protocol_board::TileFor(protocol_->Mine(), protocol_->SignedIn(), ProtocolBoardWords());
   const bool show = tile.kind != protocol_board::TileKind::Hidden;
-  const bool claimed = tile.kind == protocol_board::TileKind::Claimed;
+  // a claimed spot, from before it starts: its own claim is read beside it, as
+  // it can have more devices to bind until then
+  const bool claimed = tile.kind == protocol_board::TileKind::Claimed ||
+                       tile.kind == protocol_board::TileKind::Starting;
   spotTileOffers_ = show && (claimed || tile.bindingOpen);
   spotTile_ = SpotTileNow();
   top200Card_->set_visible(show);
@@ -4368,24 +4371,28 @@ void EarningsPage::RebuildTop200() {
   auto* title = MakeGoldLabel(tile.title, 14);
   title->set_hexpand(true);
   line->append(*title);
-  line->append(*MakeProtocolLabelChip(tile.label, tile.labelText));
+  if (!tile.labelText.empty()) line->append(*MakeProtocolLabelChip(tile.label, tile.labelText));
   card->append(*line);
-  // "#173" and "projected · 12% above the Top 200 line"
-  auto* place = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-  auto* position = MakeCondensedValue(tile.position, 30);
-  position->set_valign(Gtk::Align::END);
-  place->append(*position);
-  auto* projected = MakeSizedLabel(tile.projectedLine, 13, "ur-key");
-  projected->set_hexpand(true);
-  projected->set_max_width_chars(40);
-  projected->set_valign(Gtk::Align::END);
-  projected->set_margin_bottom(3);
-  place->append(*projected);
-  kit::SetAccessibleLabel(*place, tile.position + " " + tile.projectedLine);
-  kit::MarkDecorative(*position);
-  kit::MarkDecorative(*projected);
-  card->append(*place);
+  // "#173" and "projected · 12% above the Top 200 line"; a starting spot may
+  // have no rank yet
+  if (!tile.position.empty()) {
+    auto* place = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+    auto* position = MakeCondensedValue(tile.position, 30);
+    position->set_valign(Gtk::Align::END);
+    place->append(*position);
+    auto* projected = MakeSizedLabel(tile.projectedLine, 13, "ur-key");
+    projected->set_hexpand(true);
+    projected->set_max_width_chars(40);
+    projected->set_valign(Gtk::Align::END);
+    projected->set_margin_bottom(3);
+    place->append(*projected);
+    kit::SetAccessibleLabel(*place, tile.position + " " + tile.projectedLine);
+    kit::MarkDecorative(*position);
+    kit::MarkDecorative(*projected);
+    card->append(*place);
+  }
   if (claimed) {
+    if (!tile.starts.empty()) card->append(*MakeWrappedNote(tile.starts, "ur-value"));
     // each bound fleet: its UID, the validator's rank and its selection
     for (const protocol_board::TileFleet& fleet : tile.fleets) {
       auto* status = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
@@ -5420,6 +5427,7 @@ void EarningsPage::AskConsentColdkey(const std::string& walletId) {
       }),
       new Ctx{this, field, walletId, epoch_, *epoch_},
       +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); }, G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -5940,6 +5948,7 @@ void EarningsPage::ShowReplaceWarning(KeyAction action) {
       }),
       new Ctx{this, action, epoch_, *epoch_},
       +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); }, G_CONNECT_DEFAULT);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 
@@ -6874,7 +6883,7 @@ void EarningsPage::PresentSheet(const std::shared_ptr<Gtk::Window>& sheet) {
   }
   sheet->set_modal(true);
   sheet->add_css_class("ur-sheet");
-  AddEscapeToClose(*sheet);
+  CloseOnDismiss(*sheet);
   sheet_ = sheet;
   if (on_sheet_open_changed) on_sheet_open_changed(true);
   auto alive = alive_;
@@ -8569,6 +8578,7 @@ void EarningsPage::OnHostEvent(DrawerEvent event) {
     case DrawerEvent::HotspotProxyDevices:
     case DrawerEvent::AdvancedSettings:
     case DrawerEvent::AdvancedPanel:
+    case DrawerEvent::Optimize:
     case DrawerEvent::SplitRules:
     case DrawerEvent::AppSplit:
       // the connect page's, the settings page's and the window's surfaces

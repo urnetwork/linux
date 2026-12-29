@@ -41,6 +41,18 @@ void MarkDecorative(Gtk::Widget& widget);
 // has NO automatic name).
 void SetAccessibleLabel(Gtk::Widget& widget, const Glib::ustring& label);
 
+// One choice of a linked row in a pane, whose words can be longer than its
+// share of the row: they end in "…" there and the tooltip has them whole. The
+// caller groups the row's choices.
+Gtk::ToggleButton* MakeSegment(const Glib::ustring& text);
+
+// A row of choices that goes on on the next line where they do not fit one: a
+// group to assistive tech, named `label`. It selects nothing itself: its
+// choices are buttons the caller groups.
+Gtk::FlowBox* MakeChoiceFlow(const Glib::ustring& label);
+// Add `choice` at the end. Hiding the returned wrapper closes its place up.
+Gtk::FlowBoxChild* AppendChoice(Gtk::FlowBox& flow, Gtk::Widget& choice);
+
 // A 1px rule in the border token (horizontal).
 Gtk::Widget* MakeDivider();
 // The vertical rule BETWEEN two panes.

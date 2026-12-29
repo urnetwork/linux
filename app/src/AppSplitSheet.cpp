@@ -51,7 +51,7 @@ AppSplitSheet::AppSplitSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
   set_default_size(kSheetWidth, kSheetHeight);
   set_hide_on_close(true);
   add_css_class("ur-sheet");
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
 
   auto* scroller = Gtk::make_managed<Gtk::ScrolledWindow>();
   scroller->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
@@ -102,6 +102,7 @@ AppSplitSheet::AppSplitSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
   // a placeholder is not an accessible name
   kit::SetAccessibleLabel(*search_, T_("search_apps_placeholder", "Search apps"));
   search_->signal_search_changed().connect([this] { Render(); });
+  DismissOnStopSearch(*search_);
   intro->append(*search_);
   column->append(*intro);
 

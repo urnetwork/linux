@@ -47,6 +47,7 @@
 #include "ExtenderProvidePresentation.hpp"
 #include "InsufficientBalanceNotice.hpp"
 #include "IpFamilyStatusRow.hpp"
+#include "OptimizeRow.hpp"
 #include "PaneKit.hpp"
 #include "ProFeaturesNotice.hpp"
 #include "ProvideSharePresentation.hpp"
@@ -123,7 +124,7 @@ class ConnectPage : public Gtk::Box {
   // 2026-11-11): a network without Pro whose hosted proxies hold SOCKS or
   // WireGuard, or whose hosted proxies as a whole need Pro, now or from
   // `endTimeMillis`, while the sdk's controller says so (its MainPrompt), with
-  // the Embed plan's line, Get Pro, Manage devices and a close. Nothing here
+  // the special needs line, Get Pro, Manage devices and a close. Nothing here
   // disconnects or holds a connect back.
   void ApplyProFeaturesNotice(const pro_features::Notice& notice, int64_t endTimeMillis);
   // The Pro ending notice under them (DataPlanAlerts.hpp ProEndingDue): a
@@ -171,6 +172,10 @@ class ConnectPage : public Gtk::Box {
   // every case re-reads through the SdkHost accessors on the GTK thread and
   // re-applies ONE surface.
   void OnHostEvent(DrawerEvent event);
+  // DrawerEvent::Optimize, also while a command runs: the row draws the
+  // snapshot its listener told (SdkHost::Optimize), so nothing here waits on
+  // the device.
+  void OnOptimizeEvent() { ApplyOptimize(); }
   // Re-seed every pane B/C cache from the Current* getters (login, tab entry,
   // window re-show). Idempotent.
   void Resync();
@@ -397,9 +402,6 @@ class ConnectPage : public Gtk::Box {
   // (what is not default; SdkHost::AdvancedPanel): the row reads "Advanced"
   // alone without any.
   void RefreshAdvancedRow();
-  // the no-post-quantum-exits notice's second choice: post-quantum off through
-  // its own switch and the one profile writer
-  void TurnOffPostQuantum();
   void OnConnectionModeChanged();
 
   // ---- pane B / C writers (one per surface) --------------------------------
@@ -471,7 +473,8 @@ class ConnectPage : public Gtk::Box {
   void SelectConnection(const std::string& id);
   void ApplySessionCardsVisibility();
   void ApplySessionRows();
-  void ApplyLiveStatsGroup();  // pane C's "Connected to N providers" entry
+  void ApplyLiveStatsGroup();  // the "Connected to N providers" entries
+  void ApplyOptimize();        // the Optimize row, from the sdk's snapshot
   // THE SAME VERDICT THE HEADLINE RENDERED, for every surface that used to ask
   // its own looser version of the question (stats_.connected, connected_, or
   // the two ANDed). Never re-derived — it is what the last ApplyConnectStatus
@@ -774,7 +777,7 @@ class ConnectPage : public Gtk::Box {
   Gtk::Box* proFeaturesAlert_ = nullptr;
   Gtk::Label* proFeaturesTitle_ = nullptr;
   Gtk::Label* proFeaturesBody_ = nullptr;
-  Gtk::Label* proFeaturesEmbedPlan_ = nullptr;  // the Embed plan's line under it
+  Gtk::Label* proFeaturesProxyNeeds_ = nullptr;  // the special needs line under it
   // the Pro ending notice (ApplyProEndingNotice): its title names the end
   Gtk::Box* proEndingAlert_ = nullptr;
   Gtk::Label* proEndingTitle_ = nullptr;
@@ -856,13 +859,12 @@ class ConnectPage : public Gtk::Box {
   provide_share::Picker shareSpeedDrawn_;
   provide_share::Picker shareMonthlyDrawn_;
   // connect options (§2.8): the 3-item connection-mode segmented control and
-  // the three PerformanceProfile toggles, all echo-guarded
+  // the two PerformanceProfile toggles, all echo-guarded
   Gtk::ToggleButton* modeAuto_ = nullptr;
   Gtk::ToggleButton* modeWeb_ = nullptr;
   Gtk::ToggleButton* modeStreaming_ = nullptr;
   Gtk::Switch* fixedIpToggle_ = nullptr;
   Gtk::Switch* anonToggle_ = nullptr;
-  Gtk::Switch* pqeToggle_ = nullptr;
   // the options have shown the stored profile once (SeedConnectControls):
   // until then a change of the advanced settings builds no profile from them
   bool controlsSeeded_ = false;
@@ -878,6 +880,12 @@ class ConnectPage : public Gtk::Box {
   Gtk::Label* peersDot_ = nullptr;
   Gtk::Label* peersText_ = nullptr;
   Gtk::Box* peersHost_ = nullptr;
+  // the provider count under the headline while pane C, which carries it, is
+  // folded, and the Optimize row under it
+  Gtk::Stack* providerCountSlot_ = nullptr;
+  Gtk::Button* statusCountLine_ = nullptr;
+  Gtk::Label* statusCountText_ = nullptr;
+  OptimizeRow* optimizeRow_ = nullptr;
   // the second doors to pane C's sheets, shown while pane C is folded
   // (ApplyFold); the DNS and globe doors follow pane C's own rules for them
   Gtk::Box* foldDoorsHost_ = nullptr;

@@ -8,6 +8,7 @@
 
 #include "BittensorWalletFlow.hpp"
 #include "I18n.hpp"
+#include "Ui.hpp"
 
 namespace urnw {
 
@@ -34,6 +35,7 @@ GtkWidget* NewBittensorWalletChooser(GtkWindow* parent) {
                                              ADW_RESPONSE_SUGGESTED);
   adw_message_dialog_set_default_response(ADW_MESSAGE_DIALOG(dialog), first.c_str());
   adw_message_dialog_set_close_response(ADW_MESSAGE_DIALOG(dialog), "cancel");
+  CloseOnDismiss(dialog);
   return dialog;
 }
 

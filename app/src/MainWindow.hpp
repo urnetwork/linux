@@ -23,6 +23,7 @@
 #include "AuthViews.hpp"
 #include "BrowserSignInGate.hpp"
 #include "ConnectPage.hpp"
+#include "CrashReportPrompt.hpp"
 #include "DataInfoSheet.hpp"
 #include "DataPlanAlerts.hpp"
 #include "DeviceClock.hpp"
@@ -53,6 +54,7 @@
 #include "SdkHost.hpp"
 #include "SeedphraseSheet.hpp"
 #include "SessionsPage.hpp"
+#include "SignInMethodsFeed.hpp"
 #include "SlowInternet.hpp"
 #include "SsoButtons.hpp"
 #include "ProCelebration.hpp"
@@ -243,6 +245,9 @@ class MainWindow : public Gtk::ApplicationWindow {
  private:
   // run the carousel only on the initial login step while the window shows
   void UpdateCarouselRunning();
+  // The single sign-on buttons follow the server from the login step's showing
+  // until the window hides or Home shows; a step in between keeps them.
+  void UpdateSignInMethods();
   // App focus for the purchase-confirmation poll: true while ANY of the
   // process's toplevels is active (the upgrade and redeem sheets are their
   // own transient windows). Hooks every toplevel's notify::is-active as it
@@ -381,6 +386,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   // offer (ReengageHost), fed from the connect reading, the sign-ins and the
   // window's showing.
   ReengageHost reengage_;
+  // The question after a crash, from the window's first showing on.
+  CrashReportPrompt crashReportPrompt_;
   Gtk::Stack stack_;
 
   // The Pro celebration (ProCelebration.hpp): the overlay above the whole
@@ -442,6 +449,9 @@ class MainWindow : public Gtk::ApplicationWindow {
   motion::MotionBin* secondaryBin_ = nullptr;  // the icon tiles (four per row)
   // the single sign-on stack, the first of the full-width pills (SsoButtons.hpp)
   SsoButtonStack* ssoStack_ = nullptr;
+  // ...and what it shows, while the login step shows
+  SignInMethodsFeed signInMethods_{
+      host_, [this](const std::vector<sso::Row>& rows) { ssoStack_->Apply(rows); }};
   std::vector<Gtk::Widget*> loginAffordances_;  // everything SetLoginBusy toggles
   // armed while a browser sign-in waits on its deep link
   signin::BrowserFlowGate browserSignIn_;
@@ -545,7 +555,10 @@ class MainWindow : public Gtk::ApplicationWindow {
   std::unique_ptr<GuestConversionSheet> guestConversionSheet_;  // lazily built
   GuestUpgradeContinuation guestUpgrade_;
   std::unique_ptr<OnboardingWindow> onboarding_;
+  void EnsureOnboarding();
   void OpenOnboardingIfPending();
+  // the introduction was closed before its end: not again before the next start
+  bool onboardingClosed_ = false;
   // urnetwork://onboarding/<connect|widgets|offer|feedback> (the campaign
   // emails' buttons): Connect, Account (the closest page to Widgets), the
   // offer page (the upgrade sheet when no offer is active), the feedback form

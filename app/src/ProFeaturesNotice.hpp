@@ -63,17 +63,18 @@ inline constexpr Text kStoppedGraceBody{
 // (ProFeaturesPromptHostedProxiesProRequired).
 inline constexpr Text kHostedTitle{"hosted_proxies", "Hosted proxies"};
 inline constexpr Text kHostedGraceBody{"hosted_proxies_grace",
-                                       "Hosted proxies are moving to Pro. Yours works until {}."};
+                                       "Your hosted proxies work until {}. Keep them with UR Pro."};
 inline constexpr Text kHostedProRequiredBody{
-    "hosted_proxies_pro_required_message", "Hosted proxies are part of Pro. Upgrade to use them again."};
+    "hosted_proxies_pro_required_message",
+    "Use hosted proxies again with UR Pro: HTTPS, SOCKS, WireGuard and OpenVPN."};
 // The Settings row's note, which also stands where the account never had a
-// proxy: the body's first sentence, without the call to upgrade.
-inline constexpr Text kHostedProRequiredNote{"hosted_proxies_pro_required", "Hosted proxies are part of Pro."};
-// One line under a notice about hosted proxies as a whole, for someone running
-// many: the Embed plan, a link to its page (ProFeaturesText.hpp
-// MakeEmbedPlanLink). This app ships outside the stores that limit such a link.
-inline constexpr Text kEmbedPlan{"embed_plan_many_proxies",
-                                 "Running many proxies? Ask about the Embed plan: {}"};
+// proxy: the plain offer.
+inline constexpr Text kHostedProRequiredNote{"hosted_proxies_pro_required", "Get hosted proxies with UR Pro."};
+// One line under a notice about hosted proxies as a whole: someone whose needs
+// go beyond the plans can write to us, a mail link (ProFeaturesText.hpp
+// MakeProxyNeedsLink). This app ships outside the stores that limit such a line.
+inline constexpr Text kProxyNeeds{"special_proxy_needs",
+                                  "Special proxy needs? Tell us about your use case: {}"};
 
 // The sdk's prompt, by the values above, or none (a Pro network, no proxy the
 // prompt is about, a server that does not report the plan, a list not loaded
@@ -89,8 +90,8 @@ struct Notice {
   Text body = kUpgradeBody;
   // the body has one placeholder, the day hosted proxies stop
   bool dated = false;
-  // the Embed plan's line stands under it
-  bool namesEmbedPlan = false;
+  // the line for special proxy needs stands under it
+  bool asksProxyNeeds = false;
 };
 
 inline constexpr Notice NoticeFor(Prompt prompt) {
@@ -111,20 +112,20 @@ inline constexpr Notice NoticeFor(Prompt prompt) {
       notice.title = kStoppedTitle;
       notice.body = kStoppedGraceBody;
       notice.dated = true;
-      notice.namesEmbedPlan = true;
+      notice.asksProxyNeeds = true;
       break;
     case Prompt::HostedGrace:
       notice.shows = true;
       notice.title = kHostedTitle;
       notice.body = kHostedGraceBody;
       notice.dated = true;
-      notice.namesEmbedPlan = true;
+      notice.asksProxyNeeds = true;
       break;
     case Prompt::HostedProRequired:
       notice.shows = true;
       notice.title = kHostedTitle;
       notice.body = kHostedProRequiredBody;
-      notice.namesEmbedPlan = true;
+      notice.asksProxyNeeds = true;
       break;
     case Prompt::None:
       break;

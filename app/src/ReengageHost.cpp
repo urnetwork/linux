@@ -46,8 +46,8 @@ std::string ReminderBody(const std::string& highlight) {
   }
   if (highlight == urnet::ReengageHighlightPostQuantum) {
     return T_("reengage_reminder_post_quantum",
-              "Post Quantum Encryption is ready to use. Turn it on in the connection options on "
-              "the Connect screen.");
+              "Post Quantum Encryption is on by default. Find it under Advanced in the connection "
+              "options on the Connect screen.");
   }
   return T_("reengage_reminder_neutral",
             "URnetwork is ready when you need it. One tap connects you.");
@@ -504,6 +504,7 @@ void ReengageHost::MaybeOfferAutoConnect() {
                    }),
                    this);
   autoConnectOffer_ = dialog;
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
   reengage->autoConnectOfferShown(urnet::ReengageAutoConnectLaunchAtStartup);
   g_message("reengage: connecting automatically is offered");
@@ -632,6 +633,7 @@ void ReengageHost::ShowProductUpdatesPrompt(const urnet::AccountPreferencesGetRe
                    }),
                    this);
   productUpdatesPrompt_ = dialog;
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
   // it never shows again, whatever the answer
   reengage->productUpdatesPromptShown();

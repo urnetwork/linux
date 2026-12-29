@@ -84,7 +84,7 @@ ManageDevicesSheet::ManageDevicesSheet(Gtk::Window& parent, SdkHost& host) : hos
   set_modal(true);
   set_default_size(440, -1);
   set_hide_on_close(true);
-  AddEscapeToClose(*this);
+  CloseOnDismiss(*this);
   BuildUi();
   // however it hides, the list closes with it
   property_visible().signal_changed().connect([this] {
@@ -119,8 +119,8 @@ void ManageDevicesSheet::BuildUi() {
   proFeaturesBox_->append(*proFeaturesTitle_);
   proFeaturesBody_ = MakeLine("", "ur-body");
   proFeaturesBox_->append(*proFeaturesBody_);
-  proFeaturesEmbedPlan_ = pro_features::MakeEmbedPlanLink();
-  proFeaturesBox_->append(*proFeaturesEmbedPlan_);
+  proFeaturesProxyNeeds_ = pro_features::MakeProxyNeedsLink();
+  proFeaturesBox_->append(*proFeaturesProxyNeeds_);
   proFeaturesGetPro_ = Gtk::make_managed<Gtk::Button>(T_("get_pro", "Get Pro"));
   proFeaturesGetPro_->set_halign(Gtk::Align::START);
   proFeaturesGetPro_->signal_clicked().connect([this] {
@@ -280,7 +280,7 @@ void ManageDevicesSheet::Render() {
   proFeaturesBox_->set_visible(proFeatures.shows);
   proFeaturesTitle_->set_text(T_(proFeatures.title.key, proFeatures.title.english));
   proFeaturesBody_->set_text(pro_features::BodyText(proFeatures, snapshot_.hostedProxiesEndMillis));
-  proFeaturesEmbedPlan_->set_visible(proFeatures.namesEmbedPlan);
+  proFeaturesProxyNeeds_->set_visible(proFeatures.asksProxyNeeds);
   proFeaturesGetPro_->set_visible(pro_features::ListOffersUpgrade(forSignIn_));
 
   // the SMTP warning, whatever the list's own state says; dates and times in

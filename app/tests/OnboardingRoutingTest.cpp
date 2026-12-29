@@ -46,6 +46,17 @@ UR_TEST(offerPageHidesSkip) {
   UR_EXPECT_TRUE(OnboardingShowsSkip(kOnboardingStepReferral, false));
 }
 
+// Closed before its end, the introduction comes back once, at the next start.
+UR_TEST(anIntroductionClosedEarlyComesBackOnce) {
+  const OnboardingPending once = OnboardingAfterClose({/*pending=*/true, /*closedOnce=*/false});
+  UR_EXPECT_TRUE(once.pending && once.closedOnce);
+  const OnboardingPending twice = OnboardingAfterClose(once);
+  UR_EXPECT_FALSE(twice.pending || twice.closedOnce);
+  // nothing was pending: closing starts nothing
+  const OnboardingPending none = OnboardingAfterClose({});
+  UR_EXPECT_FALSE(none.pending || none.closedOnce);
+}
+
 UR_TEST(stepNamesMatchTheEventVocabulary) {
   UR_EXPECT_TRUE(std::string(OnboardingStepName(1)) == "welcome");
   UR_EXPECT_TRUE(std::string(OnboardingStepName(2)) == "bandwidth");
