@@ -1378,7 +1378,7 @@ msgstr "عندما تكون الجلسة مشغولة"
 #. Android T34, Agents settings for instructions, personal defaults and open work. Auto starts a new session only for separate work in another folder, or work that only reads, and queues everything else. At most 2 extra sessions run on a device.
 msgctxt "agent_prefs_busy_help"
 msgid "Auto starts a new session only for separate work in another folder, or work that only reads, and queues everything else. At most 2 extra sessions run on a device."
-msgstr "يفتح الوضع التلقائي جلسة جديدة فقط لعمل مستقل في مجلد آخر أو للقراءة فقط، ويضع الباقي في الطابور. جلستان إضافيتان كحد أقصى لكل جهاز."
+msgstr "يفتح الوضع التلقائي جلسة جديدة فقط لعمل مستقل في مجلد آخر أو للقراءة فقط، ويضع الباقي في الطابور. الحد الأقصى للجلسات الإضافية على كل جهاز: 2."
 
 #. Used and allowed UTF-8 bytes for personal instructions. Both counts are bytes, independent of the number of characters.
 msgctxt "agent_prefs_byte_count"
@@ -1746,7 +1746,7 @@ msgstr "ما الخطأ وكيف أُصلح"
 #. The Bot shows how these amplifiers affect a run. Retries.
 msgctxt "amp_retries"
 msgid "When a check fails, the agent tries again with what went wrong, up to 3 times."
-msgstr "عند فشل الفحص يحاول الوكيل من جديد مع سبب الفشل، حتى ثلاث مرات."
+msgstr "عند فشل الفحص يحاول الوكيل من جديد مع سبب الفشل، حتى 3 مرات."
 
 #. Bot amplifier controls and checked run results. Retry model.
 msgctxt "amp_retry_model"
@@ -6182,11 +6182,6 @@ msgctxt "auto_approvals_failed"
 msgid "Couldn’t load automatic approvals."
 msgstr "تعذر تحميل الموافقات التلقائية."
 
-#. Settings > Automatic approvals: the title over what the check approved
-msgctxt "auto_approvals_history"
-msgid "Approved automatically"
-msgstr "تمت الموافقة تلقائيًا"
-
 #. Settings > Automatic approvals: what the check approved could not be read
 msgctxt "auto_approvals_history_failed"
 msgid "Couldn’t load the history."
@@ -6222,11 +6217,6 @@ msgctxt "auto_approvals_network_refuses"
 msgid "Your network doesn’t allow automatic approvals. You are always asked."
 msgstr "شبكتك لا تسمح بالموافقات التلقائية، لذا يصلك كل طلب."
 
-#. Settings > Automatic approvals: the check approved nothing yet
-msgctxt "auto_approvals_none"
-msgid "Nothing was approved automatically."
-msgstr "لم يُوافق على أي شيء تلقائيًا."
-
 #. Settings > Automatic approvals. The list is empty: the check has not decided anything
 msgctxt "auto_approvals_none_decided"
 msgid "The check hasn’t decided anything."
@@ -6241,11 +6231,6 @@ msgstr "غير متاح في هذه الشبكة."
 msgctxt "auto_approvals_read_first"
 msgid "Read and acknowledge this under Disclosures first."
 msgstr "اقرأ هذا الإفصاح وأقرّ به في صفحة الإفصاحات أولًا."
-
-#. Settings > Automatic approvals: how many the check approved today. {count} is the number
-msgctxt "auto_approvals_today"
-msgid "Today: {}"
-msgstr "اليوم: {}"
 
 #. Settings > Automatic approvals. How many requests the check approved today. {count} is the number
 msgctxt "auto_approvals_today_approved"
@@ -7691,6 +7676,11 @@ msgctxt "bot_deadline_overdue"
 msgid "Overdue {}"
 msgstr "متأخر {}"
 
+#. The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · The agent that started it". Another agent started this run, and its own deadline holds for this run too.
+msgctxt "bot_deadline_parent"
+msgid "The agent that started it"
+msgstr "الوكيل الذي بدأه"
+
 #. The Bot tab shows the run's deadline. Processor use on one authorized host.
 msgctxt "bot_deadline_processor"
 msgid "CPU {}%"
@@ -7710,6 +7700,11 @@ msgstr "تمت المراجعة"
 msgctxt "bot_deadline_skeleton"
 msgid "Skeleton working"
 msgstr "الهيكل الأساسي يعمل"
+
+#. The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · Set at the start". What started this run gave it the deadline then.
+msgctxt "bot_deadline_spec"
+msgid "Set at the start"
+msgstr "حُدّد عند البدء"
 
 #. The Bot tab shows the run's deadline. Stop now and keep the last checked result.
 msgctxt "bot_deadline_stop"
@@ -11217,7 +11212,7 @@ msgstr "بريد جماعي"
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_capacity"
 msgid "{} blocked of 5,000"
-msgstr "تم حظر {} من خمسة آلاف"
+msgstr "تم حظر {} من 5,000"
 
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_cleaned"
@@ -11362,7 +11357,7 @@ msgstr "مراجعة المرسلين"
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_stats"
 msgid "{0} emails in 60 days · {1} opened"
-msgstr "{0} رسالة في ستين يومًا، فُتحت {1} منها"
+msgstr "{0} رسالة في 60 يومًا، فُتحت {1} منها"
 
 #. Draft Android Burner cleanup text for email owners. Preserve all placeholders.
 msgctxt "burner_cleanup_subscribe"
@@ -12344,7 +12339,7 @@ msgstr "جارٍ الإيقاف…"
 #. Burner, a product name, is the app's private email and password manager. Its indexer is the computer or rented machine that receives and searches the network's mail. This indexer runs on a machine that the network rents. After the person turned on setting a month aside: the balance is too small. Beside it, a button adds credit.
 msgctxt "burner_indexer_unfunded"
 msgid "The balance doesn’t cover the next 30 days."
-msgstr "الرصيد لا يغطي الثلاثين يومًا القادمة."
+msgstr "الرصيد لا يغطي الأيام الـ 30 القادمة."
 
 #. The Burner tab's first screen (B1 in DESIGN-UI.md), in the five-tab app. Burner, a product name, is the app's private email and password manager. Its line about the indexer, an always-on device (a computer, a NAS, a cloud machine) that receives the network's mail while the app is closed. The app could not find out whether there is one.
 msgctxt "burner_indexer_unknown"
@@ -13249,7 +13244,7 @@ msgstr "هل تريد الانتقال من العزل إلى الرفض؟ قد 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_history"
 msgid "Changes in the last 30 days"
-msgstr "تغييرات آخر ثلاثين يومًا"
+msgstr "تغييرات آخر 30 يومًا"
 
 #. Android mail history. A previous DNS check result shown with the public record name, type and time.
 msgctxt "burner_records_history_bogus"
@@ -13454,7 +13449,7 @@ msgstr "بدأ تشغيل البريد على جهاز آخر ولم يكتمل.
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_unsigned"
 msgid "{0} unsigned emails from {1} in the last 30 days"
-msgstr "{0} رسالة غير موقعة من {1} في آخر ثلاثين يومًا"
+msgstr "{0} رسالة غير موقعة من {1} في آخر 30 يومًا"
 
 #. Draft Android Burner records text for email owners. Preserve all placeholders.
 msgctxt "burner_records_wait"
@@ -13504,7 +13499,7 @@ msgstr "لا يمكنك الرد من عنوان فئة بعد. الرد من ع
 #. Burner, a product name, is the app's private email and password manager. A category is one email address with the logins of the sites that use it. Before the person replaces a category's address with a new one: what happens to the old address.
 msgctxt "burner_rotate_address_line"
 msgid "The old address keeps receiving for 30 days. Mail already here stays."
-msgstr "يستمر العنوان القديم في الاستقبال ثلاثين يومًا. البريد الموجود هنا يبقى."
+msgstr "يستمر العنوان القديم في الاستقبال 30 يومًا. البريد الموجود هنا يبقى."
 
 #. Burner, a product name, is the app's private email and password manager. Under a suggested new password: makes another random one in its place.
 msgctxt "burner_rotate_another"
@@ -15675,11 +15670,6 @@ msgctxt "cloud_sees_vm"
 msgid "A standard VM. Like any server you rent, {} can read its memory, where its keys for your mail and search live. Its disk holds only sealed data."
 msgstr "جهاز افتراضي عادي. كأي خادم تستأجره، يستطيع {} قراءة ذاكرته، حيث توجد مفاتيح بريدك وبحثك. لا يحتوي قرصه إلا على بيانات مختومة."
 
-#. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.
-msgctxt "cloud_setup_empty"
-msgid "No cloud can be set up from this device yet."
-msgstr "لا يمكن إعداد أي سحابة من هذا الجهاز بعد."
-
 #. Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.
 msgctxt "cloud_setup_entry"
 msgid "In your own cloud"
@@ -15863,7 +15853,7 @@ msgstr "ذكاء اصطناعي خاص يشغّل نماذج محلية أو ن�
 #. Account > Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.
 msgctxt "coming_compute_balance_line"
 msgid "Your compute balance, and where it was spent in the last 30 days and all time."
-msgstr "رصيد الحوسبة لديك، وأين أُنفق خلال آخر ثلاثين يومًا ومنذ البداية."
+msgstr "رصيد الحوسبة لديك، وأين أُنفق خلال آخر 30 يومًا ومنذ البداية."
 
 #. A label on a screen whose part of the app is not built yet (the Bot tab, screens inside the Burner tab, and Account's Compute balance, Team, Bridge, Connected apps and Storage), above one line on what it will do. Also beside or beneath a row that is not built yet, such as This phone's logs on the Support tab's sheet for adding to a message, or Sync status on the Burner tab.
 msgctxt "coming_soon"
@@ -15964,12 +15954,12 @@ msgstr "حسب الوكيل"
 #. The Bot tab's compute balance screen (T30 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 30 days only.
 msgctxt "compute_by_agent_month"
 msgid "Agents show their last 30 days only."
-msgstr "يظهر إنفاق الوكلاء لآخر ثلاثين يومًا فقط."
+msgstr "يظهر إنفاق الوكلاء لآخر 30 يومًا فقط."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. Under the agent heading when the all-time window is chosen: agents' figures cover 7 days only.
 msgctxt "compute_by_agent_week"
 msgid "Agents show their last 7 days only."
-msgstr "يظهر إنفاق الوكلاء لآخر سبعة أيام فقط."
+msgstr "يظهر إنفاق الوكلاء لآخر 7 أيام فقط."
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A heading: the spend split by AI model.
 msgctxt "compute_by_model"
@@ -16971,7 +16961,7 @@ msgstr "لم يُحفظ التغيير. حاول مرة أخرى."
 #. The compute balance page (T7 in DESIGN-UI.md): under an enclave (a private server) whose next 30 days can't be set aside. {amount} is the money missing from the balance, such as $4.32.
 msgctxt "compute_reserve_needs"
 msgid "{} more is needed for the next 30 days."
-msgstr "يلزم {} إضافية للأيام الثلاثين القادمة."
+msgstr "يلزم {} إضافية للأيام الـ 30 القادمة."
 
 #. The compute balance page (T7 in DESIGN-UI.md): the title over what is set aside from the balance for enclaves (private servers) and stored files.
 msgctxt "compute_reserved"
@@ -17125,11 +17115,6 @@ msgctxt "compute_storage_move_files"
 msgid "These files are read-only. To move them to local storage islands, run {} on your computer."
 msgstr "هذه الملفات للقراءة فقط. لنقلها إلى مساحات تخزين محلية معزولة، شغّل {} على جهاز الكمبيوتر."
 
-#. Compute balance, the warning over the balance once a plan with storage has ended, after the day on which the files are deleted. The files are kept on URnetwork's servers and can still be read, but nothing new is saved there. Under it stands the button storage_move_title, which opens the page that moves them. A device: a computer or phone of the person's own.
-msgctxt "compute_storage_move_home"
-msgid "These files are read-only. To keep them, move them to one of your own devices."
-msgstr "هذه الملفات للقراءة فقط. للاحتفاظ بها، انقلها إلى أحد أجهزتك."
-
 #. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.
 msgctxt "compute_storage_reserve"
 msgid "Reserved for storage retention"
@@ -17278,7 +17263,7 @@ msgstr "يتجدد في {}"
 #. Compute plans, balance and storage (T7 and T63–T68). Reserve this month · the first value for 30 days
 msgctxt "compute_tier_reserve"
 msgid "Reserve this month · {} for 30 days"
-msgstr "احجز هذا الشهر، {} مقابل ثلاثين يومًا"
+msgstr "احجز هذا الشهر، {} مقابل 30 يومًا"
 
 #. Compute plans, balance and storage (T7 and T63–T68). Reserved until the first value · the second value
 msgctxt "compute_tier_reserved"
@@ -17288,7 +17273,7 @@ msgstr "محجوز حتى {0}: {1}"
 #. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): why an amount is set aside for storage (COMPUTE §48.11). It is one month of what is stored, held once and returned as less is stored, and is not the monthly cost, which is charged beside it.
 msgctxt "compute_tier_retention"
 msgid "Stored files can stay for up to 30 days after you delete them or your balance runs out. That cost is set aside now, and comes back as you store less."
-msgstr "قد تبقى الملفات المخزّنة حتى ثلاثين يومًا بعد حذفها أو نفاد رصيدك. نحجز تكلفة ذلك الآن، وتعود إليك كلما خزّنت أقل."
+msgstr "قد تبقى الملفات المخزّنة حتى 30 يومًا بعد حذفها أو نفاد رصيدك. نحجز تكلفة ذلك الآن، وتعود إليك كلما خزّنت أقل."
 
 #. Compute plans, balance and storage (T7 and T63–T68). Only this enclave can use the reserve. If it stops early, you get the rest back.
 msgctxt "compute_tier_return"
@@ -17338,12 +17323,12 @@ msgstr "{0} – {1}، بأيام UTC"
 #. The Bot tab's compute balance screen (T30 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 30 days.
 msgctxt "compute_window_month"
 msgid "Last 30 days"
-msgstr "آخر ثلاثين يومًا"
+msgstr "آخر 30 يومًا"
 
 #. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A segment of a two-way switch over the spend: the last 7 days.
 msgctxt "compute_window_week"
 msgid "Last 7 days"
-msgstr "آخر سبعة أيام"
+msgstr "آخر 7 أيام"
 
 #. On ur.io in a browser, in a small window with the buttons Cancel and Confirm with your passkey. An AI agent asked the person for a secret, such as a password, and they have just typed it and pressed Submit. It says what the passkey confirms: the secret goes where the person was shown, once or for as long as they chose, and the agent itself can't read it.
 msgctxt "confirm_private_input"
@@ -23560,6 +23545,11 @@ msgctxt "git_refused_host_changed"
 msgid "{} shows another key than the one you confirmed. Ask who runs it before you remove the old one."
 msgstr "يُظهر {} مفتاحًا غير الذي أكّدته. اسأل من يديره قبل إزالة المفتاح القديم."
 
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): why nothing was saved for a git host whose key the app knows from the start, so that the person can neither confirm nor remove it.
+msgctxt "git_refused_host_known"
+msgid "This host’s key comes with URnetwork, so there is nothing to confirm or remove."
+msgstr "يأتي مفتاح هذا الخادم مع URnetwork، فلا شيء يحتاج إلى تأكيد أو إزالة."
+
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
 msgctxt "git_refused_host_unknown"
 msgid "Confirm this host’s key first."
@@ -23639,6 +23629,11 @@ msgstr "لا يمكن للمتصفح الوصول إلى هذا المضيف. ي
 msgctxt "git_refused_own_off"
 msgid "Your team sends git through its own exit, which can’t reach this host."
 msgstr "يمرّر فريقك Git عبر مخرجه الخاص، ولا يمكن لهذا المخرج الوصول إلى هذا الخادم."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): why the person can't let git use this device's own connection for a host. URnetwork reaches the host already, so that isn't needed.
+msgctxt "git_refused_own_unneeded"
+msgid "URnetwork reaches this host without this device’s own connection."
+msgstr "يصل URnetwork إلى هذا الخادم من دون اتصال هذا الجهاز نفسه."
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
 msgctxt "git_refused_policy_unread"
@@ -27152,7 +27147,7 @@ msgstr "احتفظ بذاكرة التخزين المؤقت مدة أطول عن
 #. Settings > Models (T49 and T62 in DESIGN-UI.md), where a person sets which AI models do their work and where those may run: under a model's name, beside a percentage: the part of what it read in the last 30 days that came from the provider's cache.
 msgctxt "models_cache_share"
 msgid "Read from cache in the last 30 days"
-msgstr "المقروء من الذاكرة المؤقتة في آخر ثلاثين يومًا"
+msgstr "المقروء من الذاكرة المؤقتة في آخر 30 يومًا"
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Where a change to the default model, TEE only or the allowed models didn't take.
 msgctxt "models_change_failed"
@@ -30782,7 +30777,7 @@ msgstr "سُئل مشرفو الشبكة عن متابعة استخدام {}."
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when there were none.
 msgctxt "overrun_calls_none"
 msgid "No call went past a budget in the last 30 days."
-msgstr "لم يتجاوز أي استدعاء الميزانية في آخر ثلاثين يومًا."
+msgstr "لم يتجاوز أي استدعاء الميزانية في آخر 30 يومًا."
 
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of one provider's calls that cost more than their budget, when they couldn't be read. A Retry button is beside it.
 msgctxt "overrun_calls_unread"
@@ -30947,7 +30942,7 @@ msgstr "تجاوزت رسوم {} ميزانيتك"
 #. Android Model providers and the charge summary on Compute balance. Last 30 days · {count} over budget · {amount} total excess {count} is the overrun count. {amount} is a USD amount already formatted.
 msgctxt "overrun_total"
 msgid "Last 30 days · {0} over budget · {1} total excess"
-msgstr "آخر ثلاثين يومًا، التجاوزات {0}، إجمالي التجاوز {1}"
+msgstr "آخر 30 يومًا، التجاوزات {0}، إجمالي التجاوز {1}"
 
 #. The model providers page (T60 in DESIGN-UI.md), about companies that sell answers of AI models and sometimes charge more than the budget allowed: in place of the list of providers, which couldn't be read. A Retry button is beside it.
 msgctxt "overrun_unread"
@@ -31262,7 +31257,7 @@ msgstr "الإجابة عن سؤال قصير"
 #. The Bot model picker, T4, T47 to T49. How to interpret scores. N× and Opus 5.5 are the score notation and reference model.
 msgctxt "picker_explanation"
 msgid "N× compares finished work for the money and time spent with Opus 5.5 working alone. Projections use published results and release prices. Measurements use 8 tasks run 3 times each. Lower prices can drive a high score, while slower runs lower it. Local models keep data on this device and charge no token fee. Their score counts electricity."
-msgstr "يقارن N× العمل المكتمل مقابل التكلفة والوقت بأداء Opus 5.5 وحده. تعتمد التقديرات على النتائج المنشورة وأسعار الإصدار. تشمل القياسات ثماني مهام تتكرر كل منها ثلاث مرات. قد يرفع انخفاض السعر التقييم ويخفضه البطء. تحفظ النماذج المحلية البيانات على هذا الجهاز بلا رسوم للرموز، ويُحتسب استهلاك الكهرباء فقط."
+msgstr "يقارن N× العمل المكتمل مقابل التكلفة والوقت بأداء Opus 5.5 وحده. تعتمد التقديرات على النتائج المنشورة وأسعار الإصدار. تشمل القياسات 8 مهام تتكرر كل منها 3 مرات. قد يرفع انخفاض السعر التقييم ويخفضه البطء. تحفظ النماذج المحلية البيانات على هذا الجهاز بلا رسوم للرموز، ويُحتسب استهلاك الكهرباء فقط."
 
 #. The Bot model picker, T4, T47 to T49. Short task type label used to select a model for this type of work.
 msgctxt "picker_files"
@@ -31403,7 +31398,7 @@ msgstr "استعادة التوصيات"
 #. The Bot model picker, T4, T47 to T49. The date and scope of an observed score. {date} is the signed results date.
 msgctxt "picker_rounds"
 msgid "Measured {} · 8 tasks, 3 rounds each"
-msgstr "القياس في {}، ثماني مهام، ثلاث جولات لكل مهمة"
+msgstr "القياس في {}، 8 مهام، 3 جولات لكل مهمة"
 
 #. The model picker and its pages (T4, T47 and T48 in DESIGN-UI.md), where a person chooses the AI model for a type of task: the title over the links to the published results that the numbers come from.
 msgctxt "picker_sources"
@@ -31865,11 +31860,6 @@ msgstr "تمنح {} تسجيل الدخول هذا لتطبيق واحد، وق�
 msgctxt "plans_grok_notice"
 msgid "xAI decides whether other apps may use your plan, and can stop this at any time."
 msgstr "تقرر xAI ما إذا كان يجوز للتطبيقات الأخرى استخدام اشتراكك، ويمكنها إيقاف ذلك في أي وقت."
-
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and it gave no time it resets.
-msgctxt "plans_limit_reached"
-msgid "Limit reached"
-msgstr "تم بلوغ الحد"
 
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and resets at {time} (a time, such as "3:30 PM", or a day and a time, in the person's own format).
 msgctxt "plans_limit_resets"
@@ -32517,11 +32507,6 @@ msgstr "يحتفظ {} بملفات لا يستطيع URnetwork البحث فيه
 msgctxt "private_flag_entry"
 msgid "Entry {}"
 msgstr "الإدخال {}"
-
-#. One flagged entry of the Team’s record, to an Owner or Admin. The command follows, with a button Copy
-msgctxt "private_flag_erase"
-msgid "To erase this entry, run this command in a terminal on a computer that has ur:"
-msgstr "لمحو هذا الإدخال، شغّل هذا الأمر في نافذة طرفية على كمبيوتر يوجد عليه ur:"
 
 #. One flagged entry of the Team’s record: the names of its fields that hold the redacted value, as the record writes them
 msgctxt "private_flag_fields"
@@ -42482,7 +42467,7 @@ msgstr "تعرض الطرفية لديك هذا الرمز:"
 #. ur.io/authorize and ur.io/authorize/device: what the command of ur login lets in, above the command and its code. ur is the command's name and is never translated.
 msgctxt "site_consent_command_device_text"
 msgid "ur asks for a key that lets one computer in, once, in the next 5 minutes. In a network with other devices, one of them still has to let it in."
-msgstr "يطلب ur مفتاحًا يسمح بدخول كمبيوتر واحد، مرة واحدة، خلال الدقائق الخمس القادمة. وفي شبكة بها أجهزة أخرى، لا يزال على أحدها أن يسمح بدخوله."
+msgstr "يطلب ur مفتاحًا يسمح بدخول كمبيوتر واحد، مرة واحدة، خلال الدقائق الـ 5 القادمة. وفي شبكة بها أجهزة أخرى، لا يزال على أحدها أن يسمح بدخوله."
 
 #. ur.io/authorize and ur.io/authorize/device: heading of the card for the command of ur login, in place of "{app} wants to run one command". The network's name follows below it.
 msgctxt "site_consent_command_device_title"
@@ -45259,16 +45244,6 @@ msgctxt "storage_act_refused"
 msgid "That change didn’t go through."
 msgstr "لم يتم تطبيق هذا التغيير."
 
-#. Account > Storage, under where the network’s data lives: this device had a storage of its own before its network had one, and nothing is lost. There is nothing to press.
-msgctxt "storage_apart_keeps_own"
-msgid "This device keeps its own storage. Its files can’t move to your network’s storage yet, so your other devices don’t show them."
-msgstr "يحتفظ هذا الجهاز بتخزينه الخاص. لا يمكن نقل ملفاته إلى تخزين شبكتك بعد، لذا لا تعرضها أجهزتك الأخرى."
-
-#. Account > Storage, under where the network’s data lives: the network’s storage is on another device, which this one can’t join yet. Nothing is lost, and there is nothing to press.
-msgctxt "storage_apart_outside"
-msgid "This device keeps its own storage. It can’t join your network’s storage yet, so your other devices don’t show what you save here."
-msgstr "يحتفظ هذا الجهاز بتخزينه الخاص. لا يمكنه الانضمام إلى تخزين شبكتك بعد، لذا لا تعرض أجهزتك الأخرى ما تحفظه هنا."
-
 #. Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.
 msgctxt "storage_aside_delete_body"
 msgid "It holds what this device stored until {}: files, mail, saved logins and sessions."
@@ -46613,11 +46588,6 @@ msgctxt "storage_move_blocked_reload"
 msgid "ur.io has a newer version. Reload the page, then try again."
 msgstr "يوجد إصدار أحدث من ur.io. أعد تحميل الصفحة، ثم حاول مرة أخرى."
 
-#. In place of the offer: that device manages a part of the storage and this one doesn't.
-msgctxt "storage_move_blocked_repo_admin"
-msgid "{} has to allow this device to move some of your files first."
-msgstr "يجب أولًا أن يسمح {} لهذا الجهاز بنقل بعض ملفاتك."
-
 #. In place of the offer: this device's disk is too full.
 msgctxt "storage_move_blocked_room"
 msgid "Free up {} on this device first. The move needs the space for a short time."
@@ -46948,11 +46918,6 @@ msgstr "يحصل {} على وصول كامل: يمكنه بعدها قراءة �
 msgctxt "storage_move_offer_no_charge"
 msgid "Nothing goes to URnetwork until you choose “{}”, and you pay nothing before your settings have arrived. If you stop there, they stay with URnetwork, and your mail, sessions and files stay on this device."
 msgstr "لا يذهب شيء إلى URnetwork حتى تختار «{}»، ولا تدفع شيئًا قبل وصول إعداداتك. إذا توقفت عند ذلك، تبقى الإعدادات لدى URnetwork، ويبقى بريدك وجلساتك وملفاتك على هذا الجهاز."
-
-#. Line of the offer: the storage can't be moved home.
-msgctxt "storage_move_offer_no_way_back"
-msgid "The apps can’t move it back to your own devices yet."
-msgstr "لا تستطيع التطبيقات بعد إعادتها إلى أجهزتك."
 
 #. As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.
 msgctxt "storage_move_offer_nothing_yet"
@@ -52011,11 +51976,6 @@ msgstr "يديرها موفّر الهوية"
 msgctxt "team_role_empty"
 msgid "Nobody has this role."
 msgstr "لا أحد لديه هذا الدور."
-
-#. Android Account, Team, a team’s own roles (TM5, TM6): an SSH rule whose check this release cannot make.
-msgctxt "team_role_enclave"
-msgid "The SSH rule to {} lets nobody into an enclave yet."
-msgstr "قاعدة SSH إلى {} لا تسمح لأحد بعد بدخول إنكليف."
 
 #. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the page’s place: the role, group or tag was taken out of the policy while the page was open.
 msgctxt "team_role_gone"

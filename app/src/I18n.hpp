@@ -54,6 +54,13 @@ inline const char* NpgettextAux(const char* msgCtxtId, const char* msgid,
   return translated;
 }
 
+// TN_ for a key and its two English forms that a table holds.
+inline const char* CountedText(const char* key, const char* one, const char* other,
+                               unsigned long n) {
+  const std::string id = std::string(key) + "\004" + one;
+  return NpgettextAux(id.c_str(), one, other, n);
+}
+
 // ---- placeholder substitution ----------------------------------------------
 // The store lowers its named placeholders to the C++ forms `{}` (a single
 // argument) and `{0}`, `{1}` (two or more, so a translation may reorder them) —

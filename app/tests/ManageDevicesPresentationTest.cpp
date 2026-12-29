@@ -19,6 +19,9 @@ namespace {
 md::Words EnglishWords() {
   md::Words words;
   words.lookup = [](const md::Text& text) { return std::string(text.english); };
+  words.counted = [](const md::Counted& text, int64_t count) {
+    return std::string(count == 1 ? text.one : text.other);
+  };
   words.format = [](const std::string& pattern, const std::string& arg) {
     std::string out = pattern;
     const size_t at = out.find("{}");
@@ -189,6 +192,9 @@ UR_TEST(ManageDevicesPresentation_CountsAndWhatASearchFound) {
   snapshot.search = "laptop";
   snapshot.matchCount = 3;
   UR_EXPECT_TRUE(md::MatchOf(snapshot, words) == "3 devices match");
+  snapshot.matchCount = 1;
+  UR_EXPECT_TRUE(md::MatchOf(snapshot, words) == "1 device matches");
+  snapshot.matchCount = 3;
   snapshot.countsMore = true;
   UR_EXPECT_TRUE(md::MatchOf(snapshot, words) == "Over 3 devices match");
   UR_EXPECT_TRUE(md::AllOf(snapshot, words) == "All (over 1200)");

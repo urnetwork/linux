@@ -191,9 +191,12 @@ class FormFields : public Gtk::Box {
     });
     letsInMeans_->set_visible(form.pre_approved);
     letsInMeans_->set_text(
-        Format(T_("team_key_lets_in_note",
-                  "Whoever has this key can add up to {0} devices until {1}, and nobody is asked. "
-                  "They get the role you chose."),
+        Format(TN_("team_key_lets_in_note",
+                   "Whoever has this key can add {0} device until {1}, and nobody is asked. It gets "
+                   "the role you chose.",
+                   "Whoever has this key can add up to {0} devices until {1}, and nobody is asked. "
+                   "They get the role you chose.",
+                   form.uses),
                InSentence(CountText(form.uses)),
                InSentence(DayText(g_get_real_time() / 1000 + form.expire_seconds * 1000))));
   }
@@ -549,7 +552,8 @@ class TeamAuthKeysScreen : public AccessScreen {
                              key.ephemeral ? T_("team_key_ephemeral", "Temporary devices") : "",
                              key.name.empty() ? Outside(key.id) : std::string()});
       if (0 < key.admits_until_millis)
-        note += "\n" + Format(T_("team_key_lets_in_left", "{0} more devices until {1}"),
+        note += "\n" + Format(TN_("team_key_lets_in_left", "{0} more device until {1}",
+                                  "{0} more devices until {1}", key.let_in_left),
                               CountText(key.let_in_left),
                               InSentence(DayAndTime(key.admits_until_millis)));
       if (key.only_admits)

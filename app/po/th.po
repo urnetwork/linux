@@ -6122,11 +6122,6 @@ msgctxt "auto_approvals_failed"
 msgid "Couldn’t load automatic approvals."
 msgstr "โหลดการอนุมัติอัตโนมัติไม่ได้"
 
-#. Settings > Automatic approvals: the title over what the check approved
-msgctxt "auto_approvals_history"
-msgid "Approved automatically"
-msgstr "อนุมัติโดยอัตโนมัติ"
-
 #. Settings > Automatic approvals: what the check approved could not be read
 msgctxt "auto_approvals_history_failed"
 msgid "Couldn’t load the history."
@@ -6162,11 +6157,6 @@ msgctxt "auto_approvals_network_refuses"
 msgid "Your network doesn’t allow automatic approvals. You are always asked."
 msgstr "เครือข่ายของคุณไม่อนุญาตให้อนุมัติอัตโนมัติ ระบบจะถามคุณทุกครั้ง"
 
-#. Settings > Automatic approvals: the check approved nothing yet
-msgctxt "auto_approvals_none"
-msgid "Nothing was approved automatically."
-msgstr "ยังไม่มีรายการที่อนุมัติโดยอัตโนมัติ"
-
 #. Settings > Automatic approvals. The list is empty: the check has not decided anything
 msgctxt "auto_approvals_none_decided"
 msgid "The check hasn’t decided anything."
@@ -6181,11 +6171,6 @@ msgstr "ไม่มีให้ใช้ในเครือข่ายนี
 msgctxt "auto_approvals_read_first"
 msgid "Read and acknowledge this under Disclosures first."
 msgstr "อ่านและรับทราบเรื่องนี้ในหน้าคำชี้แจงก่อน"
-
-#. Settings > Automatic approvals: how many the check approved today. {count} is the number
-msgctxt "auto_approvals_today"
-msgid "Today: {}"
-msgstr "วันนี้: {}"
 
 #. Settings > Automatic approvals. How many requests the check approved today. {count} is the number
 msgctxt "auto_approvals_today_approved"
@@ -7526,6 +7511,11 @@ msgctxt "bot_deadline_overdue"
 msgid "Overdue {}"
 msgstr "เกินกำหนด {}"
 
+#. The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · The agent that started it". Another agent started this run, and its own deadline holds for this run too.
+msgctxt "bot_deadline_parent"
+msgid "The agent that started it"
+msgstr "เอเจนต์ที่เริ่มงานนี้"
+
 #. The Bot tab shows the run's deadline. Processor use on one authorized host.
 msgctxt "bot_deadline_processor"
 msgid "CPU {}%"
@@ -7545,6 +7535,11 @@ msgstr "ตรวจสอบแล้ว"
 msgctxt "bot_deadline_skeleton"
 msgid "Skeleton working"
 msgstr "โครงสร้างพื้นฐานทำงานได้"
+
+#. The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · Set at the start". What started this run gave it the deadline then.
+msgctxt "bot_deadline_spec"
+msgid "Set at the start"
+msgstr "กำหนดไว้ตอนเริ่ม"
 
 #. The Bot tab shows the run's deadline. Stop now and keep the last checked result.
 msgctxt "bot_deadline_stop"
@@ -15277,11 +15272,6 @@ msgctxt "cloud_sees_vm"
 msgid "A standard VM. Like any server you rent, {} can read its memory, where its keys for your mail and search live. Its disk holds only sealed data."
 msgstr "VM มาตรฐาน เช่นเดียวกับเซิร์ฟเวอร์เช่าทั่วไป {} อ่านหน่วยความจำของเครื่องได้ ซึ่งเป็นที่อยู่ของคีย์สำหรับเมลและการค้นหาของคุณ ดิสก์มีเฉพาะข้อมูลที่ปิดผนึก"
 
-#. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.
-msgctxt "cloud_setup_empty"
-msgid "No cloud can be set up from this device yet."
-msgstr "ยังไม่สามารถตั้งค่าคลาวด์จากอุปกรณ์นี้ได้"
-
 #. Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.
 msgctxt "cloud_setup_entry"
 msgid "In your own cloud"
@@ -16701,11 +16691,6 @@ msgstr "พื้นที่จัดเก็บที่รวมอยู่
 msgctxt "compute_storage_move_files"
 msgid "These files are read-only. To move them to local storage islands, run {} on your computer."
 msgstr "ไฟล์เหล่านี้อ่านได้อย่างเดียว หากต้องการย้ายไปยังพื้นที่เก็บข้อมูลแยกในเครื่อง ให้เรียกใช้คำสั่ง {} บนคอมพิวเตอร์"
-
-#. Compute balance, the warning over the balance once a plan with storage has ended, after the day on which the files are deleted. The files are kept on URnetwork's servers and can still be read, but nothing new is saved there. Under it stands the button storage_move_title, which opens the page that moves them. A device: a computer or phone of the person's own.
-msgctxt "compute_storage_move_home"
-msgid "These files are read-only. To keep them, move them to one of your own devices."
-msgstr "ไฟล์เหล่านี้อ่านได้อย่างเดียว หากต้องการเก็บไว้ ให้ย้ายไปยังอุปกรณ์ของคุณเอง"
 
 #. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.
 msgctxt "compute_storage_reserve"
@@ -22932,6 +22917,11 @@ msgctxt "git_refused_host_changed"
 msgid "{} shows another key than the one you confirmed. Ask who runs it before you remove the old one."
 msgstr "{} แสดงคีย์อื่นที่ไม่ใช่คีย์ที่คุณยืนยันไว้ ถามผู้ดูแลโฮสต์ก่อนนำคีย์เก่าออก"
 
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): why nothing was saved for a git host whose key the app knows from the start, so that the person can neither confirm nor remove it.
+msgctxt "git_refused_host_known"
+msgid "This host’s key comes with URnetwork, so there is nothing to confirm or remove."
+msgstr "คีย์ของโฮสต์นี้มาพร้อมกับ URnetwork จึงไม่มีอะไรต้องยืนยันหรือลบ"
+
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
 msgctxt "git_refused_host_unknown"
 msgid "Confirm this host’s key first."
@@ -23006,6 +22996,11 @@ msgstr "มีเพียงการเชื่อมต่อของอุ
 msgctxt "git_refused_own_off"
 msgid "Your team sends git through its own exit, which can’t reach this host."
 msgstr "ทีมของคุณส่ง Git ผ่านทางออกของทีมเอง ซึ่งเข้าถึงโฮสต์นี้ไม่ได้"
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): why the person can't let git use this device's own connection for a host. URnetwork reaches the host already, so that isn't needed.
+msgctxt "git_refused_own_unneeded"
+msgid "URnetwork reaches this host without this device’s own connection."
+msgstr "URnetwork เข้าถึงโฮสต์นี้ได้โดยไม่ต้องใช้การเชื่อมต่อของอุปกรณ์นี้เอง"
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
 msgctxt "git_refused_policy_unread"
@@ -31078,11 +31073,6 @@ msgctxt "plans_grok_notice"
 msgid "xAI decides whether other apps may use your plan, and can stop this at any time."
 msgstr "xAI เป็นผู้ตัดสินว่าแอปอื่นใช้แพ็กเกจของคุณได้หรือไม่ และหยุดเรื่องนี้ได้ทุกเมื่อ"
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and it gave no time it resets.
-msgctxt "plans_limit_reached"
-msgid "Limit reached"
-msgstr "ถึงขีดจำกัดแล้ว"
-
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and resets at {time} (a time, such as "3:30 PM", or a day and a time, in the person's own format).
 msgctxt "plans_limit_resets"
 msgid "Limit reached. Resets at {}"
@@ -31689,11 +31679,6 @@ msgstr "{} เก็บไฟล์ที่ URnetwork ค้นหาไม่�
 msgctxt "private_flag_entry"
 msgid "Entry {}"
 msgstr "รายการ {}"
-
-#. One flagged entry of the Team’s record, to an Owner or Admin. The command follows, with a button Copy
-msgctxt "private_flag_erase"
-msgid "To erase this entry, run this command in a terminal on a computer that has ur:"
-msgstr "หากต้องการลบรายการนี้ ให้เรียกใช้คำสั่งนี้ในเทอร์มินัลบนคอมพิวเตอร์ที่มี ur:"
 
 #. One flagged entry of the Team’s record: the names of its fields that hold the redacted value, as the record writes them
 msgctxt "private_flag_fields"
@@ -40515,16 +40500,6 @@ msgctxt "storage_act_refused"
 msgid "That change didn’t go through."
 msgstr "การเปลี่ยนแปลงนั้นไม่สำเร็จ"
 
-#. Account > Storage, under where the network’s data lives: this device had a storage of its own before its network had one, and nothing is lost. There is nothing to press.
-msgctxt "storage_apart_keeps_own"
-msgid "This device keeps its own storage. Its files can’t move to your network’s storage yet, so your other devices don’t show them."
-msgstr "อุปกรณ์นี้เก็บพื้นที่จัดเก็บของตัวเอง ยังย้ายไฟล์ไปยังพื้นที่จัดเก็บของเครือข่ายคุณไม่ได้ อุปกรณ์อื่นของคุณจึงไม่แสดงไฟล์เหล่านี้"
-
-#. Account > Storage, under where the network’s data lives: the network’s storage is on another device, which this one can’t join yet. Nothing is lost, and there is nothing to press.
-msgctxt "storage_apart_outside"
-msgid "This device keeps its own storage. It can’t join your network’s storage yet, so your other devices don’t show what you save here."
-msgstr "อุปกรณ์นี้เก็บพื้นที่จัดเก็บของตัวเอง ยังเข้าร่วมพื้นที่จัดเก็บของเครือข่ายคุณไม่ได้ อุปกรณ์อื่นของคุณจึงไม่แสดงสิ่งที่คุณบันทึกที่นี่"
-
 #. Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.
 msgctxt "storage_aside_delete_body"
 msgid "It holds what this device stored until {}: files, mail, saved logins and sessions."
@@ -41719,11 +41694,6 @@ msgctxt "storage_move_blocked_refused"
 msgid "URnetwork can’t take this storage over. Nothing is lost, and it stays where it is."
 msgstr "URnetwork รับช่วงพื้นที่จัดเก็บนี้ไม่ได้ ไม่มีอะไรสูญหาย และข้อมูลยังอยู่ที่เดิม"
 
-#. In place of the offer: that device manages a part of the storage and this one doesn't.
-msgctxt "storage_move_blocked_repo_admin"
-msgid "{} has to allow this device to move some of your files first."
-msgstr "{} ต้องอนุญาตให้อุปกรณ์นี้ย้ายไฟล์บางส่วนของคุณก่อน"
-
 #. In place of the offer: this device's disk is too full.
 msgctxt "storage_move_blocked_room"
 msgid "Free up {} on this device first. The move needs the space for a short time."
@@ -42034,11 +42004,6 @@ msgstr "{} จะได้รับสิทธิ์เข้าถึงเต
 msgctxt "storage_move_offer_no_charge"
 msgid "Nothing goes to URnetwork until you choose “{}”, and you pay nothing before your settings have arrived. If you stop there, they stay with URnetwork, and your mail, sessions and files stay on this device."
 msgstr "ไม่มีสิ่งใดส่งไปที่ URnetwork จนกว่าคุณจะเลือก “{}” และคุณไม่ต้องจ่ายอะไรก่อนที่การตั้งค่าของคุณจะไปถึง หากคุณหยุดแค่นั้น การตั้งค่าจะยังอยู่กับ URnetwork ส่วนอีเมล เซสชัน และไฟล์ของคุณจะยังอยู่ในอุปกรณ์นี้"
-
-#. Line of the offer: the storage can't be moved home.
-msgctxt "storage_move_offer_no_way_back"
-msgid "The apps can’t move it back to your own devices yet."
-msgstr "แอปยังย้ายกลับมาที่อุปกรณ์ของคุณเองไม่ได้"
 
 #. As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.
 msgctxt "storage_move_offer_nothing_yet"
@@ -46787,11 +46752,6 @@ msgstr "ผู้ให้บริการข้อมูลประจำต
 msgctxt "team_role_empty"
 msgid "Nobody has this role."
 msgstr "ไม่มีใครมีบทบาทนี้"
-
-#. Android Account, Team, a team’s own roles (TM5, TM6): an SSH rule whose check this release cannot make.
-msgctxt "team_role_enclave"
-msgid "The SSH rule to {} lets nobody into an enclave yet."
-msgstr "กฎ SSH ไปยัง {} ยังไม่ให้ใครเข้า enclave"
 
 #. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the page’s place: the role, group or tag was taken out of the policy while the page was open.
 msgctxt "team_role_gone"
