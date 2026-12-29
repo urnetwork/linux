@@ -388,5 +388,6 @@ src/sidecar/settings/RecordEraseWords.cpp
 src/sidecar/settings/RemovedAccess.cpp
 src/sidecar/settings/RemovedDeletionsScreen.cpp
 src/sidecar/settings/SettingsRows.cpp
+src/sidecar/settings/SkillLibraryScreen.cpp
 src/sidecar/settings/ToConfirm.cpp
 src/sidecar/settings/ToConfirmScreen.cpp

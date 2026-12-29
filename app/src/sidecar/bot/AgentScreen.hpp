@@ -60,6 +60,7 @@ class AgentScreen final
   Column content_;
   ReadBox read_{content_, 4};
   FactsCard facts_;
+  Row* library_ = nullptr;
   Row* started_ = nullptr;
   Row* summary_ = nullptr;
   Row* threads_ = nullptr;
@@ -68,6 +69,7 @@ class AgentScreen final
   Row* reviewer_ = nullptr;
   Row* amplifiers_ = nullptr;
   bool runsFailed_ = false;
+  std::string libraryHeard_;  // why the skill library's switch went back
   Column shared_;  // what the team may do with it
   std::optional<AgentAccess> access_;
   ControllerHolder<AgentAccess::Controller, AgentAccess::Snapshot>* accessHolder_ = nullptr;

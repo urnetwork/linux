@@ -1,7 +1,7 @@
 // Pages where a person agrees to something for good, as their previews draw them, on a
 // display and by the app's own objects: a device's first set-up with its 12 words, one that
-// waits to be let in, the Team's plan with its seats, and what is left open. Without a
-// display it is skipped (exit 77).
+// waits to be let in, the Team's plan with its seats, what is left open, and the skills that
+// agents find. Without a display it is skipped (exit 77).
 // SPDX-License-Identifier: MPL-2.0
 #include <adwaita.h>
 #include <gtkmm.h>
@@ -23,6 +23,7 @@
 #include "sidecar/account/SignOutAsk.hpp"
 #include "sidecar/bot/BotPreviews.hpp"
 #include "sidecar/bot/programs/ProgramsArea.hpp"
+#include "sidecar/settings/Settings.hpp"
 #include "sidecar/storage/Storage.hpp"
 
 namespace {
@@ -106,6 +107,7 @@ struct Shell {
     bot::AddBotPreviews(areas);
     bot::AddProgramPreviews(areas);
     AddBurner(areas);
+    settings::AddSkillLibrary(areas);
   }
   urnw::SdkHost sdk;
   Host host{sdk};
@@ -540,6 +542,160 @@ void ACodeThatNobodyApprovedYetRests(Shell& shell) {
          "where a restore waits for a new code, the code's page says so though the old one counts");
 }
 
+// ---- skills ------------------------------------------------------------------------------
+
+// The row that says `words`, or null.
+Row* RowThatSays(Gtk::Widget& from, const std::string& words) {
+  Gtk::Widget* at = LabelOf(from, words);
+  while (at && !dynamic_cast<Row*>(at)) at = at->get_parent();
+  return dynamic_cast<Row*>(at);
+}
+bool IsOn(Gtk::Widget* row) {
+  auto* control = row ? SwitchIn(*row) : nullptr;
+  return control && control->get_active();
+}
+bool HasFilledButton(Gtk::Widget& from) {
+  return Walk(from, [](Gtk::Widget& at) {
+    return dynamic_cast<Gtk::Button*>(&at) && at.get_mapped() && at.has_css_class("primary");
+  });
+}
+
+constexpr const char* kLibrary = "Skill library";
+
+void TheSkillLibrarySaysWhereItIs(Shell& shell) {
+  {
+    // the usual first one: it is off, and nothing was downloaded
+    Shown first(shell, "skills-first", 900);
+    Row* row = RowThatSays(*first.page, kLibrary);
+    Expect(row && row->is_sensitive() && !IsOn(row), "the library starts off, to be turned on");
+    Expect(Says(*first.page, "Guides that agents open") && Says(*first.page, "Not on this device"),
+           "without a count, and it says that it isn't here");
+    Expect(Works(*first.page, "Download") && !ButtonOf(*first.page, "Delete"),
+           "it can be downloaded, and there is nothing to delete");
+    Expect(Says(*first.page, "No skills of your own yet"), "having none of one's own is said");
+    Expect(!HasFilledButton(*first.page), "no button is filled");
+  }
+  {
+    Shown here(shell, "skills", 1100);
+    Expect(IsOn(RowThatSays(*here.page, kLibrary)) &&
+               Says(*here.page, "guides that agents open") && Says(*here.page, "52.4\u00a0MB"),
+           "one that is here says how many there are and its size");
+    Expect(!HasFilledButton(*here.page), "and no button is filled there either");
+    Press(*here.page, "Delete");
+    Expect(AnyWindowSays("Delete the skill library?") && AnyWindowSays("Your own skills stay"),
+           "Delete asks first, and says what stays");
+  }
+  {
+    Shown coming(shell, "skills-coming", 900);
+    Expect(Says(*coming.page, "Downloading") && !ButtonOf(*coming.page, "Download now"),
+           "one on its way needs no press");
+  }
+  {
+    Shown waits(shell, "skills-waiting", 900);
+    Expect(Says(*waits.page, "Waiting for Wi-Fi") && Works(*waits.page, "Download now"),
+           "one that waits can be had now");
+  }
+  Shown none(shell, "skills-no-library", 900);
+  Expect(!Says(*none.page, kLibrary) && Says(*none.page, "Your skills") &&
+             Says(*none.page, "Missing commands"),
+         "a device that keeps none has the other two cards");
+}
+
+void OneSkillCardThatFailsLeavesTheOthers(Shell& shell) {
+  {
+    Shown own(shell, "skills-own-unread", 1100);
+    Expect(Says(*own.page, "the repository is still on its way") &&
+               !Says(*own.page, "No skills of your own yet"),
+           "skills that weren't read aren't none");
+    Expect(Says(*own.page, kLibrary) && Says(*own.page, "Waiting to be sent"),
+           "and the other cards stay");
+  }
+  {
+    Shown report(shell, "skills-report-unread", 1100);
+    Expect(Says(*report.page, "The report of missing commands couldn’t be read.") &&
+               Works(*report.page, "Retry") && Says(*report.page, "tide-tables"),
+           "a report that wasn't read says so on its own card");
+  }
+  Shown older(shell, "skills-older", 900);
+  Expect(Says(*older.page, "Update ur to use this.") && !Says(*older.page, "Your skills"),
+         "a ur that is too old for all of it is said once");
+}
+
+void AnOwnSkillIsRemovedOnlyWithAYes(Shell& shell) {
+  Shown skills(shell, "skills-unremoved", 1100);
+  Row* row = RowThatSays(*skills.page, "tide-tables");
+  Row* other = RowThatSays(*skills.page, "seed-order");
+  Expect(row && Says(*row, "the repository is <b>locked</b>"),
+         "why it stayed stands by it, as the text it is");
+  Expect(other && !Says(*other, "wasn’t removed"), "and by no other");
+  if (row) Press(*row, "Remove");
+  Expect(AnyWindowSays("tide-tables\u2069?") && AnyWindowSays("It goes from all your devices"),
+         "Remove asks first, by its name");
+}
+
+void WhatIsReportedStandsNameByName(Shell& shell) {
+  {
+    Shown skills(shell, "skills", 1100);
+    Row* row = RowThatSays(*skills.page, "Waiting to be sent");
+    Expect(row && Says(*row, "xmllint") && Says(*row, "Others, without their names (2)"),
+           "all that goes out is there, and what stays");
+    Expect(Says(*skills.page, "units"), "and what was sent");
+  }
+  Shown first(shell, "skills-first", 900);
+  Row* off = RowThatSays(*first.page, "Missing commands");
+  Expect(off && off->is_sensitive() && !IsOn(off) && !Says(*first.page, "Waiting to be sent"),
+         "it starts off, with nothing waiting");
+}
+
+void ASessionHasItsOwnSwitchForTheLibrary(Shell& shell) {
+  {
+    Shown agent(shell, "bot-agent-skills", 1100);
+    Expect(IsOn(RowThatSays(*agent.page, kLibrary)), "a session's switch is on its agent's page");
+  }
+  {
+    Shown unsaved(shell, "bot-agent-skills-unsaved", 1100);
+    Row* row = RowThatSays(*unsaved.page, kLibrary);
+    Expect(row && !IsOn(row) && Says(*row, "This is no longer available"),
+           "one that wasn't saved went back and says why");
+  }
+  Shown child(shell, "bot-agent", 1100);
+  Expect(!Says(*child.page, kLibrary), "an agent that leads no session here has none");
+}
+
+void TheSearchFindsTheLibrarysSkills(Shell& shell) {
+  const std::string from = "From SkillHub, not read by URnetwork";
+  {
+    Shown found(shell, "bot-skills-library", 1300);
+    Expect(Says(*found.page, from) && Says(*found.page, "No featured skill matches"),
+           "SkillHub's stand apart from the release's");
+    Row* free = RowThatSays(*found.page, "tide-tables");
+    Expect(free && Works(*free, "Get") &&
+               Says(*free, "https://git.example.org/harbour/skills · Apache-2.0"),
+           "one says where it is from and its license, and can be had");
+    Row* owned = RowThatSays(*found.page, "tide-pools");
+    Expect(owned && Says(*owned, "Yours") && !ButtonOf(*owned, "Get"),
+           "one that the person has is theirs");
+    Row* failed = RowThatSays(*found.page, "tide-<b>charts</b>");
+    Expect(failed && Says(*failed, "<a href=") && Says(*failed, "the repository is locked"),
+           "an author's words are text, and a copy that failed says why");
+  }
+  {
+    Shown none(shell, "bot-skills-library-none", 900);
+    Expect(Says(*none.page, from) && Says(*none.page, "Nothing matches"), "none found is said");
+  }
+  {
+    Shown failed(shell, "bot-skills-library-failed", 900);
+    Expect(Says(*failed.page, "The skill library couldn’t be read.") &&
+               Works(*failed.page, "Retry"),
+           "a search that failed can be asked again");
+  }
+  for (const char* without : {"bot-skills", "bot-skills-library-elsewhere"}) {
+    Shown list(shell, without, 900);
+    Expect(!Says(*list.page, from),
+           std::string(without) + ": without a search, or a library, there is no such part");
+  }
+}
+
 }  // namespace
 
 extern "C" int __wrap_main(int, char**) {
@@ -563,7 +719,10 @@ extern "C" int __wrap_main(int, char**) {
         NobodyIsSignedOutWhileNothingAnswers,
         AStorageGoesOnlyWithItsOwnYes, WhatIsOnItsWayCantBeLeft,
         NothingIsLeftOnlyWhereThatIsKnown, ATeamHasNoRowThatLeadsNowhere,
-        ALostDeviceNamesWhatHasToBeOnBeforeWhatIsLost, ACodeThatNobodyApprovedYetRests})
+        ALostDeviceNamesWhatHasToBeOnBeforeWhatIsLost, ACodeThatNobodyApprovedYetRests,
+        TheSkillLibrarySaysWhereItIs, OneSkillCardThatFailsLeavesTheOthers,
+        AnOwnSkillIsRemovedOnlyWithAYes, WhatIsReportedStandsNameByName,
+        ASessionHasItsOwnSwitchForTheLibrary, TheSearchFindsTheLibrarysSkills})
     each(shell);
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;

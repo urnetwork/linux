@@ -221,6 +221,16 @@ void AddProgramPreviews(Areas& areas) {
     });
   };
   skills("bot-skills", [](SkillsScreen& screen) { screen.ShowSample(SkillsOf()); });
+  skills("bot-skills-library",
+         [](SkillsScreen& screen) { screen.ShowSample(SkillsSearchOf("content")); });
+  skills("bot-skills-library-none",
+         [](SkillsScreen& screen) { screen.ShowSample(SkillsSearchOf("empty")); });
+  skills("bot-skills-library-loading",
+         [](SkillsScreen& screen) { screen.ShowSample(SkillsSearchOf("loading")); });
+  skills("bot-skills-library-failed",
+         [](SkillsScreen& screen) { screen.ShowSample(SkillsSearchOf("failed")); });
+  skills("bot-skills-library-elsewhere",
+         [](SkillsScreen& screen) { screen.ShowSample(SkillsSearchOf("unavailable")); });
   skills("bot-skill", [](SkillsScreen& screen) { screen.ShowSample(SkillsOf(), SkillOf()); });
   skills("bot-skill-review",
          [](SkillsScreen& screen) { screen.ShowSample(SkillsOf(), SkillReviewOf()); });

@@ -30,6 +30,7 @@ std::string RowTitle(const std::string& id) {
   if (id == "models") return T_("models_title", "Models");
   if (id == "model_providers") return T_("overrun_title", "Model providers");
   if (id == "memory") return T_("amp_memory", "Memory");
+  if (id == "skills") return T_("skills_kind_skills", "Skills");
   if (id == "default_mentor") return T_("amp_default", "Default mentor for cheaper models");
   return {};
 }

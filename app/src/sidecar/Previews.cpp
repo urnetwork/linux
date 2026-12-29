@@ -517,7 +517,8 @@ void AddShellPreviews(Areas& areas) {
            {"approvals", {"pending_approvals", "automatic_approvals", "lasting_approvals"}},
            {"privacy", {"privacy", "disclosures"}},
            {"devices", {"other_devices", "connected_services", "calendars"}},
-           {"agents", {"agents", "models", "model_providers", "memory", "default_mentor"}}}) {
+           {"agents",
+            {"agents", "models", "model_providers", "memory", "skills", "default_mentor"}}}) {
     for (const std::string& id : ids) state.settingsRows.push_back({id, group, true});
   }
   areas.AddPreview("account",
