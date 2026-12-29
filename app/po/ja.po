@@ -7600,6 +7600,11 @@ msgctxt "manage_devices_load_failed"
 msgid "Couldn't load your devices."
 msgstr "デバイスを読み込めませんでした。"
 
+#. Device list: the line above the list of a network with more devices and providers than an app can list. The list then holds only its newest devices, without its providers.
+msgctxt "manage_devices_newest_only"
+msgid "You have too many devices and providers to list them all. These are your newest devices; providers aren't shown."
+msgstr "デバイスとプロバイダーが多すぎるため、すべてを表示することはできません。表示しているのは最も新しいデバイスで、プロバイダーは表示されません。"
+
 #. The label of a hosted proxy, a proxy the account runs from ur.io, the browser extension or the API. Device list: it takes a slot of the plan while connected, so the user can remove it too. Sessions screen (Account > Sessions): row line 1 and the confirmation's {device} for a session in the hosted proxies section (sessions_group_hosted_proxies), in place of a device name.
 msgctxt "manage_devices_proxy"
 msgid "Hosted proxy"

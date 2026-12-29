@@ -154,6 +154,21 @@ UR_TEST(ManageDevicesPresentation_TheSpinnerIsOnlyForTheFirstLoad) {
   UR_EXPECT_TRUE(md::StatusOf(snapshot, true).line == nullptr);
 }
 
+// Too many clients to list them all: the line is above the rows, beside
+// whatever else the list says, and never without the rows.
+UR_TEST(ManageDevicesPresentation_TheNewestDevicesAloneSaySo) {
+  md::Snapshot snapshot;
+  snapshot.loaded = true;
+  UR_EXPECT_FALSE(md::StatusOf(snapshot, true).saysNewestOnly);
+  snapshot.newestDevicesOnly = true;
+  const md::Status status = md::StatusOf(snapshot, true);
+  UR_EXPECT_TRUE(status.saysNewestOnly && status.showsRows);
+  UR_EXPECT_TRUE(status.line == nullptr && !status.error);
+  snapshot.error = md::Error::RemoveFailed;
+  UR_EXPECT_TRUE(md::StatusOf(snapshot, true).saysNewestOnly);
+  UR_EXPECT_FALSE(md::StatusOf(snapshot, false).saysNewestOnly);
+}
+
 // One removal at a time: Remove waits while one is in flight.
 UR_TEST(ManageDevicesPresentation_OneRemovalAtATime) {
   md::Snapshot snapshot;
@@ -168,6 +183,7 @@ UR_TEST(ManageDevicesPresentation_OneRemovalAtATime) {
 UR_TEST(ManageDevicesPresentation_TheWordsAreTheStoresKeys) {
   UR_EXPECT_TRUE(std::string(md::kTitleText.key) == "manage_devices");
   UR_EXPECT_TRUE(std::string(md::kHelpText.key) == "manage_devices_help");
+  UR_EXPECT_TRUE(std::string(md::kNewestOnlyText.key) == "manage_devices_newest_only");
   UR_EXPECT_TRUE(std::string(md::kLastSeenText.key) == "manage_devices_last_seen");
   UR_EXPECT_TRUE(std::string(md::kRemoveBodyText.key) == "sessions_confirm_body_no_place");
   UR_EXPECT_TRUE(std::string(md::kUnknownDeviceText.key) == "sessions_device_unknown");

@@ -230,3 +230,15 @@ UR_TEST(ManageDevicesWiring_ConnectingIsTheSdksTimedLine) {
   UR_EXPECT_TRUE(wiring::Contains(presentation, "} else if (snapshot.connectingThisDevice) {"));
   UR_EXPECT_FALSE(wiring::Contains(presentation, "addRetryCount"));
 }
+
+// Too many clients to list them all: the sheet copies the sdk's
+// NewestDevicesOnly and shows the line with it.
+UR_TEST(ManageDevicesWiring_TheNewestDevicesLineIsTheSdks) {
+  const std::string sheet = wiring::ReadCode("ManageDevicesSheet.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(sheet, "manage_devices::Snapshot PlainOf(const urnet::ManageDevicesSnapshot& snapshot) {"),
+      "plain.newestDevicesOnly = snapshot.NewestDevicesOnly;"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "manage_devices::kNewestOnlyText.key"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(sheet, "void ManageDevicesSheet::Render() {"),
+                                  "newestOnlyText_->set_visible(status.saysNewestOnly);"));
+}
