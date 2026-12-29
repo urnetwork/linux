@@ -391,6 +391,10 @@ button.ur-pane-primary {
   font-family: "PP NeueBit"; font-size: 18pt; line-height: 18pt; font-weight: bold;
   transition: background-color 150ms ease;
 }
+/* in a row the row has the pane's inset: a button adds no margin to it, and words that
+   are a button begin where the words above them do */
+.ur-row-inner button.ur-pane-primary, .ur-row-inner button.ur-pane-secondary { margin-left: 0; margin-right: 0; }
+.ur-row-inner button.text-button.flat { padding-left: 0; padding-right: 0; }
 button.ur-pane-primary:hover { background-color: $blueHover; }
 button.ur-pane-primary:active { background-color: $bluePress; }
 button.ur-pane-primary:disabled { opacity: 0.38; }

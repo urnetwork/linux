@@ -462,6 +462,7 @@ Gtk::Box* MakeRowHost(int height) {
   host->set_vexpand(false);
   host->set_valign(Gtk::Align::START);
   auto* inner = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
+  inner->add_css_class("ur-row-inner");  // it has the inset: what is in it adds none
   inner->set_margin_start(kPaneInset);
   inner->set_margin_end(kPaneInset);
   inner->set_vexpand(true);
@@ -492,6 +493,7 @@ PaneKeyValueRow MakePaneKeyValueRow(const Glib::ustring& key, const Glib::ustrin
   MarkDecorative(*out.key);  // the key names the value; one fact, one node
   inner->append(*out.key);
   out.value = MakeStyledLabel(value, "ur-value", 1.f);
+  out.value->set_margin_start(12);
   SetAccessibleLabel(*out.value, key + ", " + value);
   inner->append(*out.value);
   out.root = host;
@@ -581,6 +583,7 @@ PaneTwoLineRow MakePaneTwoLineRow(const Glib::ustring& title, const Glib::ustrin
   inner->append(*MakeTwoLineText(out.title, out.note, title, note));
   out.trailing = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
   out.trailing->set_halign(Gtk::Align::END);
+  out.trailing->set_margin_start(12);  // wrapped words stop short of the switch
   out.trailing->set_valign(Gtk::Align::CENTER);
   inner->append(*out.trailing);
   // the inner row has no spacing of its own: the icon brings the gap
