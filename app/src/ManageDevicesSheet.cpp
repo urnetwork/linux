@@ -3,6 +3,8 @@
 
 #include <glib.h>
 
+#include <algorithm>
+#include <cstdint>
 #include <utility>
 
 #include "DisplayText.hpp"
@@ -338,6 +340,11 @@ manage_devices::Words ManageDevicesSheet::MakeWords() const {
   manage_devices::Words words;
   words.lookup = [](const manage_devices::Text& text) {
     return std::string(T_(text.key, text.english));
+  };
+  words.lookupCounted = [](const manage_devices::CountedText& text, int64_t count) {
+    const std::string id = std::string(text.key) + "\004" + text.one;
+    return std::string(NpgettextAux(id.c_str(), text.one, text.other,
+                                    static_cast<unsigned long>(std::max<int64_t>(0, count))));
   };
   words.format = [](const std::string& pattern, const std::string& arg) {
     return FormatArgs(pattern.c_str(), {arg});
