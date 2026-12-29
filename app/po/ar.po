@@ -7872,6 +7872,17 @@ msgctxt "bot_file_redo"
 msgid "Redo"
 msgstr "إعادة"
 
+#. The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A browser keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).
+msgctxt "bot_file_repos_away"
+msgid "{} repo not searched in this browser"
+msgid_plural "{} repos not searched in this browser"
+msgstr[0] "{} مستودعات لم يُبحث فيها في هذا المتصفح"
+msgstr[1] "مستودع واحد لم يُبحث فيه في هذا المتصفح"
+msgstr[2] "مستودعان لم يُبحث فيهما في هذا المتصفح"
+msgstr[3] "{} مستودعات لم يُبحث فيها في هذا المتصفح"
+msgstr[4] "{} مستودعًا لم يُبحث فيها في هذا المتصفح"
+msgstr[5] "{} مستودع لم يُبحث فيها في هذا المتصفح"
+
 #. Bot file editor (T43–T46). Resolve here
 msgctxt "bot_file_resolve"
 msgid "Resolve here"
@@ -7891,6 +7902,16 @@ msgstr "الحفظ الآن"
 msgctxt "bot_file_save_offline"
 msgid "Not saved: that device can’t be reached. Your changes are kept here."
 msgstr "لم يتم الحفظ: يتعذّر الوصول إلى ذلك الجهاز. تبقى تغييراتك هنا."
+
+#. The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. The button on the line that says how many of the person's repositories were not searched in this browser (bot_file_repos_away), since it keeps the names of only some of them: fetches the names of the rest and searches again.
+msgctxt "bot_file_search_more"
+msgid "Search more"
+msgstr "البحث في المزيد"
+
+#. The dialog "Share" of a file on ur.io (T44 in DESIGN-UI.md; DESIGN-COMPUTE.md 39.19). A browser opens its share sheet only right after a press, and reading the file took longer than that: the person presses Share once more. The dialog's title and its button are "Share".
+msgctxt "bot_file_share_ready"
+msgid "Your file is ready to share."
+msgstr "ملفك جاهز للمشاركة."
 
 #. Bot file editor (T43–T46). Take theirs
 msgctxt "bot_file_take"
