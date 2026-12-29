@@ -9626,6 +9626,11 @@ msgctxt "purchase_pending_title"
 msgid "Almost there."
 msgstr "Už to skoro je."
 
+#. On a plan screen, in place of the usual error line: the server refused to start a card payment because too many were started, with a free trial or without one, and nothing else happened. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on a payment can be started.
+msgctxt "purchase_refused_try_after"
+msgid "Too many attempts. You can try again after {}. Nothing was charged."
+msgstr "Příliš mnoho pokusů. Znovu to můžete zkusit po {}. Nic vám nebylo účtováno."
+
 #. Error when a chosen photo or image file holds no QR code.
 msgctxt "qr_code_not_found"
 msgid "No QR code was found in the image."
@@ -13226,6 +13231,11 @@ msgstr "Nic vám nebylo účtováno. Máte bezplatný tarif."
 msgctxt "trial_refused_pay_charge"
 msgid "If you pay now, {} is charged today, then every year."
 msgstr "Pokud zaplatíte teď, {} se vám naúčtuje dnes a pak každý rok."
+
+#. Second line under trial_refused_pay_title, in place of trial_refused_pay_charge while the welcome offer is on: the yearly plan without the free trial. {offer_price} is the first year's price, the same as in the title, and {price} is what each later year costs.
+msgctxt "trial_refused_pay_charge_offer"
+msgid "If you pay now, {0} is charged today for the first year, then {1} every year."
+msgstr "Pokud zaplatíte teď, {0} se vám naúčtuje dnes za první rok a pak {1} každý rok."
 
 #. Button of trial_refused_pay_title that opens the payment. {price} is the same price as in the title.
 msgctxt "trial_refused_pay_now"
