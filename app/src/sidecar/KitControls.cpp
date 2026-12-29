@@ -846,6 +846,7 @@ GtkWidget* Confirm(Gtk::Widget& over, const Question& question, std::function<vo
   // its page may go while it asks: what it would do goes with it
   g_signal_connect_object(over.gobj(), "destroy", G_CALLBACK(gtk_window_destroy), dialog,
                           G_CONNECT_SWAPPED);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
   return dialog;
 }

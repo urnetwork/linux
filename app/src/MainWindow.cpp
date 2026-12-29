@@ -4115,6 +4115,7 @@ void MainWindow::ShowTeamNotice() {
                      PostToMain([host = &self->host_] { host->teamSignIn().CloseNotice(); });
                    }),
                    this);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 

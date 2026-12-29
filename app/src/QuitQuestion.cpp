@@ -7,6 +7,7 @@
 #include <adwaita.h>
 
 #include "I18n.hpp"
+#include "Ui.hpp"
 
 namespace urnw {
 
@@ -60,6 +61,7 @@ void QuitQuestion::Ask(Gtk::Window& window, const Stops& stops, std::function<vo
       new std::function<void()>(std::move(quit)),
       +[](gpointer data, GClosure*) { delete static_cast<std::function<void()>*>(data); },
       GConnectFlags{});
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 

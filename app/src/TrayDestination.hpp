@@ -46,9 +46,13 @@ class Page : public std::enable_shared_from_this<Page> {
       : worker_(worker), host_(host), epoch_(epoch), link_(std::move(link)), words_(std::move(words)) {}
 
   void Show(GtkWindow* parent) {
-    window_ = GTK_WINDOW(gtk_window_new());
+    dialog_ = std::make_unique<Gtk::Window>();
+    // hidden, not destroyed, however it closes: dialog_ owns it
+    dialog_->set_hide_on_close(true);
+    CloseOnDismiss(*dialog_);
+    dialog_->signal_hide().connect([this] { Retire(); });
+    window_ = dialog_->gobj();
     gtk_window_set_transient_for(window_, parent);
-    gtk_window_set_destroy_with_parent(window_, true);
     gtk_window_set_modal(window_, true);
     gtk_window_set_title(window_, link_.title.c_str());
     gtk_window_set_default_size(window_, 440, 520);
@@ -62,9 +66,6 @@ class Page : public std::enable_shared_from_this<Page> {
     gtk_widget_set_margin_end(box, 24);
     gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), box);
     gtk_window_set_child(window_, scroll);
-    g_signal_connect(window_, "destroy", G_CALLBACK(+[](GtkWidget*, gpointer data) {
-      static_cast<Page*>(data)->Retire();
-    }), this);
     Line(T_("loading", "Loading..."));
     gtk_window_present(window_);
     const auto weak = weak_from_this();
@@ -81,11 +82,8 @@ class Page : public std::enable_shared_from_this<Page> {
   }
 
   void Close() {
-    if (window_) {
-      g_signal_handlers_disconnect_by_data(window_, this);
-      gtk_window_destroy(window_);
-    }
     Retire();
+    dialog_.reset();
   }
 
  private:
@@ -94,7 +92,8 @@ class Page : public std::enable_shared_from_this<Page> {
   const uint64_t epoch_;
   networkmenu::Link link_;
   networkmenu::Words words_;
-  GtkWindow* window_ = nullptr;
+  std::unique_ptr<Gtk::Window> dialog_;
+  GtkWindow* window_ = nullptr;  // dialog_'s, while the page is open
   GtkBox* content_ = nullptr;
   std::shared_ptr<Session> session_;
   urnet::SidecarStorage storage_;
@@ -254,6 +253,7 @@ class Page : public std::enable_shared_from_this<Page> {
         auto* search = gtk_search_entry_new();
         gtk_editable_set_text(GTK_EDITABLE(search), threadFilter_.c_str());
         gtk_box_append(content_, search);
+        DismissOnStopSearch(*Glib::wrap(GTK_SEARCH_ENTRY(search)));
         Button(T_("burner_search_title", "Search"), [this, search] {
           threadFilter_ = gtk_editable_get_text(GTK_EDITABLE(search));
           threadExpanded_.clear();
