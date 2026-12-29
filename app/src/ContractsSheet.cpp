@@ -553,10 +553,10 @@ class ContractStackView : public Gtk::Box {
     titleLabel->add_css_class("ur-caption-11");
     titleLabel->add_css_class("dim-label");
     auto* arrow = Gtk::make_managed<Gtk::Label>(mirrored ? "→" : "←");  // -> / <-
-    arrow->add_css_class(mirrored ? "ur-fg-green" : "ur-fg-pink");
+    if (mirrored) arrow->add_css_class("ur-fg-green");  // pink is never a word
     arrow->add_css_class("ur-caption-11");
     rate_ = Gtk::make_managed<Gtk::Label>();
-    rate_->add_css_class(mirrored ? "ur-fg-green" : "ur-fg-pink");
+    if (mirrored) rate_->add_css_class("ur-fg-green");
     rate_->add_css_class("ur-caption-10");
     if (mirrored) {
       header->append(*titleLabel);

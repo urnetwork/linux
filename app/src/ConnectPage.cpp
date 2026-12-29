@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "ConnectPage.hpp"
+#include "sidecar/Measure.hpp"
+#include "sidecar/Navigation.hpp"
 #include "PaneKit.hpp"
 #include "ConnectFold.hpp"
 #include "DataInfo.hpp"
@@ -5235,7 +5237,9 @@ void ConnectPage::ApplyFold(bool force) {
   // report the toplevel's, and this page sits behind HomeShell's 220dip nav
   // rail: folding on the window width turns the third pane on while the panes
   // have 780dip to share, which is less than pane A + pane C + the two rules.
-  const int allocated = get_width();
+  // in sp, as the window's width arrives: larger text leaves the panes less room
+  const int allocated =
+      static_cast<int>(get_width() / sidecar::ScaleOfSizes(sidecar::TextScale()));
   const int paneWidth = allocated > 0 ? allocated : std::max(0, widthDip_ - kShellChromeDip);
   const bool changed = (paneWidth != foldWidth_);
   foldWidth_ = paneWidth;

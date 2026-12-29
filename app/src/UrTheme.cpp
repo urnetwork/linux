@@ -226,6 +226,10 @@ scrolledwindow.ur-fade-bottom > undershoot.bottom {
   border-bottom: 1px solid $hairline;
   min-height: 40px; padding: 0 16px;
 }
+button.ur-back-link { background: none; background-image: none; border: none; box-shadow: none;
+  min-height: 32px; padding: 0; color: $blueText;
+  font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; font-weight: 400; }
+button.ur-back-link label, button.ur-back-link image { color: $blueText; }
 .ur-pane-title { font-family: "PP Neue Montreal"; font-size: 11.25pt; line-height: 15pt; font-weight: bold; color: $text; }
 .ur-pane-meta { font-family: "PP Neue Montreal"; font-size: 8.25pt; line-height: 12pt; color: $textMuted; }
 .ur-group-header {
@@ -248,8 +252,8 @@ scrolledwindow.ur-fade-bottom > undershoot.bottom {
    and apple give their Account rows' icons; a disabled row dims it with the
    rest of the row */
 .ur-row-icon { color: $textMuted; }
-/* the "Learn more" link inside a note: the pink accent, no underline */
-.ur-learn-more link { color: $pink; text-decoration-line: none; }
+/* the "Learn more" link inside a note: link blue like every link, no underline */
+.ur-learn-more link { color: $blueText; text-decoration-line: none; }
 /* TONE ON TOP OF A ROW CLASS. This provider outranks the one Ui.cpp installs
    (APPLICATION + 1), so a bare `.dim-label` added beside `.ur-value` LOSES and
    the label renders full white — every muted meta/value the kit builds was
@@ -615,6 +619,8 @@ flowbox.ur-choice-flow, flowbox.ur-choice-flow > flowboxchild { padding: 0; min-
 .linked > button:checked { background-color: $chosen; color: $text; }
 .linked > button:checked:hover, .linked > button:checked:active { background-color: $chosen; }
 .linked > button:focus-visible { outline-offset: -4px; }
+/* in a header row the control is 32 high, with the same space above and below */
+.ur-pane-header .linked > button { min-height: 24px; padding-top: 0; padding-bottom: 0; }
 
 /* ---- the one focus ring (the light-theme review): 2 px with a 2 px gap, the
    focus blue in light and the light blue in dark, wherever the keyboard's

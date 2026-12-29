@@ -684,6 +684,8 @@ class MainWindow : public Gtk::ApplicationWindow {
   // Last width (in dip) fanned out to the destinations. Pages fold their own
   // panes; nothing else in the app measures the window for them.
   int pageWidthDip_ = -1;
+  sigc::connection textScaleConnection_;
+  static int ScaledWidth(int widthDip);
   // One modal sheet at a time across the whole signed-in shell (the windows
   // rule): a page asks before presenting and reports its own open/close.
   bool sheetOpen_ = false;

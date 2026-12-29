@@ -157,6 +157,9 @@ struct PaneGroupHeader {
   Gtk::Label* meta = nullptr;
   Gtk::Box* trailing = nullptr;
 };
+// The way back: a chevron and the name of the page it leads to, at the start of
+// a header's line.
+Gtk::Button* MakeBackLink(const Glib::ustring& page);
 PaneGroupHeader MakePaneGroupHeader(const Glib::ustring& title,
                                     const Glib::ustring& meta = {});
 

@@ -118,9 +118,8 @@ button.ur-copy-text:hover { background-color: alpha($line, .04); }
   transition: color 1000ms ease; }
 .ur-ipfamily-line { transition: color 1000ms ease; }
 .ur-caption-10 { font-size: 8.25pt; line-height: 12pt; }
-/* contract-details direction tints (send green / receive pink): arrow + rate */
+/* contract-details send tint (green): arrow + rate; receive reads in the primary text */
 .ur-fg-green { color: $green; }
-.ur-fg-pink { color: $pink; }
 /* the "N new" chip of the contract details and the DNS sheet's recent lookups:
    accent capsule with dark text */
 button.ur-newchip { background-color: $blue; color: $onFill; border-radius: 999px;

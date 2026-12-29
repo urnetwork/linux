@@ -388,14 +388,11 @@ void ReferralsPage::BuildPane() {
 
   // "‹ Account" in the pane header: the page is reached from Account and has
   // no rail item of its own.
-  auto* back = Gtk::make_managed<Gtk::Button>();
-  back->add_css_class("flat");
-  back->set_label(Glib::ustring("‹ ") + T_("account", "Account"));
-  kit::SetAccessibleLabel(*back, T_("account", "Account"));
+  auto* back = kit::MakeBackLink(T_("account", "Account"));
   back->signal_clicked().connect([this] {
     if (on_back) on_back();
   });
-  pane_.header->append(*back);
+  pane_.header->prepend(*back);
 
   auto* content = pane_.content;
 

@@ -9,6 +9,11 @@
 namespace urnw::kit {
 namespace {
 
+void WrapWords(Gtk::Label& label) {
+  label.set_wrap(true);
+  label.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+}
+
 Gtk::Label* MakeStyledLabel(const Glib::ustring& text, const char* cssClass,
                             float xalign = 0.f, bool trim = true) {
   auto* label = Gtk::make_managed<Gtk::Label>(text);
@@ -180,7 +185,10 @@ Gtk::Widget* MakeEmptyState(const char* iconName, const Glib::ustring& text) {
 Gtk::Widget* MakeEmptyStateCard(const char* iconName, const Glib::ustring& text) {
   auto* card = Gtk::make_managed<Gtk::Box>();
   card->add_css_class("ur-card");
-  card->append(*MakeEmptyState(iconName, text));
+  auto* words = MakeEmptyState(iconName, text);
+  words->set_margin(0);  // the card's padding is the one inset
+  if (iconName == nullptr || *iconName == '\0') words->get_first_child()->set_visible(false);
+  card->append(*words);
   return card;
 }
 
@@ -397,6 +405,23 @@ Pane MakePane(const Glib::ustring& title, const Glib::ustring& meta) {
   return pane;
 }
 
+Gtk::Button* MakeBackLink(const Glib::ustring& page) {
+  auto* back = Gtk::make_managed<Gtk::Button>();
+  back->add_css_class("ur-back-link");
+  back->set_valign(Gtk::Align::CENTER);
+  auto* words = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
+  auto* chevron = Gtk::make_managed<Gtk::Image>();
+  // the theme turns it round in a right-to-left language
+  chevron->set_from_icon_name("go-previous-symbolic");
+  chevron->set_pixel_size(12);
+  MarkDecorative(*chevron);
+  words->append(*chevron);
+  words->append(*Gtk::make_managed<Gtk::Label>(page));
+  back->set_child(*words);
+  SetAccessibleLabel(*back, page);
+  return back;
+}
+
 PaneGroupHeader MakePaneGroupHeader(const Glib::ustring& title, const Glib::ustring& meta) {
   PaneGroupHeader out;
   auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
@@ -441,7 +466,8 @@ ListRowParts BuildListRowParts() {
   out.grid->append(*out.marker);
   out.dot = MakeDot(7);
   out.grid->append(*out.dot);
-  out.title = MakeStyledLabel({}, "ur-row-title");
+  out.title = MakeStyledLabel({}, "ur-row-title", 0.f, false);
+  WrapWords(*out.title);
   out.title->set_hexpand(true);
   out.grid->append(*out.title);
   out.meta = MakeStyledLabel({}, "ur-value", 1.f);
@@ -488,11 +514,14 @@ PaneKeyValueRow MakePaneKeyValueRow(const Glib::ustring& key, const Glib::ustrin
   PaneKeyValueRow out;
   auto* host = MakeRowHost(height);
   auto* inner = RowHostInner(host);
-  out.key = MakeStyledLabel(key, "ur-key");
+  out.key = MakeStyledLabel(key, "ur-key", 0.f, false);
+  WrapWords(*out.key);
   out.key->set_hexpand(true);
   MarkDecorative(*out.key);  // the key names the value; one fact, one node
   inner->append(*out.key);
-  out.value = MakeStyledLabel(value, "ur-value", 1.f);
+  out.value = MakeStyledLabel(value, "ur-value", 1.f, false);
+  WrapWords(*out.value);
+  out.value->set_justify(Gtk::Justification::RIGHT);
   out.value->set_margin_start(12);
   SetAccessibleLabel(*out.value, key + ", " + value);
   inner->append(*out.value);
@@ -561,12 +590,12 @@ Gtk::Box* MakeTwoLineText(Gtk::Label*& title, Gtk::Label*& note,
   auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   text->set_valign(Gtk::Align::CENTER);
   text->set_hexpand(true);
-  title = MakeStyledLabel(titleText, "ur-row-title");
+  title = MakeStyledLabel(titleText, "ur-row-title", 0.f, false);
+  WrapWords(*title);
   text->append(*title);
   // what a switch does is said whole: it wraps, and the row grows
   note = MakeStyledLabel({}, "ur-row-note", 0.f, false);
-  note->set_wrap(true);
-  note->set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+  WrapWords(*note);
   text->set_margin_top(4);
   text->set_margin_bottom(4);
   SetTextOrCollapse(*note, noteText);

@@ -143,7 +143,7 @@ void SupportPage::BuildMainStack() {
 
   // c. the star rating (windows RatingControl defaults: 5 stars, clearable,
   //    nothing customized) with its caption rendered AFTER the stars
-  auto* ratingRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  auto* ratingRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
   for (int i = 0; i < kStarCount; ++i) {
     auto* star = Gtk::make_managed<Gtk::Button>();
     star->add_css_class("flat");
@@ -164,6 +164,8 @@ void SupportPage::BuildMainStack() {
   auto* ratingCaption =
       Gtk::make_managed<Gtk::Label>(T_("how_are_we_doing", "How are we doing?"));
   ratingCaption->add_css_class("ur-caption");
+  ratingCaption->set_wrap(true);
+  ratingCaption->set_xalign(0);
   ratingCaption->set_valign(Gtk::Align::CENTER);
   ratingCaption->set_margin_start(4);
   ratingRow->append(*ratingCaption);
@@ -194,6 +196,10 @@ void SupportPage::BuildMainStack() {
   //    shipped once on windows with NO content; never repeat that)
   includeLogs_ = Gtk::make_managed<Gtk::CheckButton>(
       T_("feedback_include_logs", "Attach logs to feedback (optional)"));
+  if (auto* words = dynamic_cast<Gtk::Label*>(includeLogs_->get_last_child())) {
+    words->set_wrap(true);  // a narrow window has no room for it on one line
+    words->set_xalign(0);
+  }
   card->append(*includeLogs_);
 
   card->append(*kit::MakeDivider());

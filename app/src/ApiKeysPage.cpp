@@ -265,14 +265,11 @@ void ApiKeysPage::BuildPane() {
   refreshButton_->signal_clicked().connect([this] { binding_.Refresh(); });
   pane_.header->append(*refreshButton_);
 
-  auto* back = Gtk::make_managed<Gtk::Button>();
-  back->add_css_class("flat");
-  back->set_label(Glib::ustring("‹ ") + Lookup(api_keys::kAccountText));
-  kit::SetAccessibleLabel(*back, Lookup(api_keys::kAccountText));
+  auto* back = kit::MakeBackLink(Lookup(api_keys::kAccountText));
   back->signal_clicked().connect([this] {
     if (on_back) on_back();
   });
-  pane_.header->append(*back);
+  pane_.header->prepend(*back);
 
   Gtk::Box* content = pane_.content;
 
@@ -282,7 +279,7 @@ void ApiKeysPage::BuildPane() {
     Gtk::Box* column = nullptr;
     auto* row = MakeProseRow(column);
     column->append(*MakeNote(Lookup(api_keys::kIntroText)));
-    // the pink accent link of a note, with the outward arrow ("Learn more ↗")
+    // the link of a note, with the outward arrow ("Learn more ↗")
     auto* docs = Gtk::make_managed<Gtk::Label>();
     docs->set_markup("<a href=\"" + Glib::Markup::escape_text(api_keys::kDocsUrl) + "\">" +
                      Glib::Markup::escape_text(Lookup(api_keys::kDocsLinkText)) +
