@@ -365,8 +365,8 @@ constexpr LineWords kWords[] = {
      "everything meanwhile.",
      nullptr, "D"},
     {"storage_move_offer_follows",
-     "What’s on {} follows once you open URnetwork there and agree. Until then, everything on it "
-     "goes on working as before. What was deleted on {} in the last 7 days can’t be restored "
+     "What’s on {0} follows once you open URnetwork there and agree. Until then, everything on it "
+     "goes on working as before. What was deleted on {0} in the last 7 days can’t be restored "
      "after that.",
      nullptr, "N"},
     {"storage_move_offer_here",
@@ -581,8 +581,8 @@ constexpr LineWords kWords[] = {
      "Some folders of {} stay with URnetwork. No device that’s left can open or move them.",
      nullptr, "S"},
     {"storage_stays_lost_device",
-     "Some folders of {0} stay on {1}. No device that’s left can open or move them.",
-     nullptr, "SN"},
+     "Some folders of {1} stay on {0}. No device that’s left can open or move them.",
+     nullptr, "NS"},
     {"storage_stays_lost_unnamed",
      "No person’s device can open or move some folders any more. They stay with URnetwork.",
      nullptr, ""},
