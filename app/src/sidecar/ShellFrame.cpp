@@ -49,6 +49,12 @@ const char* NameOver(const std::string& tag) {
   return "";
 }
 
+// The pages with a way back of their own at the start of their header: the bar
+// would put a second one over it.
+bool HasOwnWayBack(const std::string& tag) {
+  return tag == "referrals" || tag == "sessions" || tag == "api_keys";
+}
+
 }  // namespace
 
 // One line over every section, with the one thing to do about it. It takes no room
@@ -303,7 +309,7 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   if (const auto asks = areas_.FindPart("private_input"))
     content_.append(*asks(content_, ContextFor({})));
 
-  // today's pages have no way back of their own: the rail was it
+  // most of today's pages have no way back of their own: the rail was it
   appBar_.add_css_class("ur-sc-bar");
   appBar_.append(*MakeIconButton("go-previous-symbolic", T_("back", "Back"), [this] { Back(); }));
   SetAsPageName(appName_);
@@ -467,7 +473,7 @@ void ShellFrame::ShowIn(Place& place, const Route& route) {
 
 void ShellFrame::SetCanGoBack(Place& place, const Route& route, bool can) {
   if (IsAppPage(route.screen) && place.section == Section::Account) {
-    appBar_.set_visible(can);
+    appBar_.set_visible(can && !HasOwnWayBack(route.screen));
     const Glib::ustring name = NameOver(route.screen);
     appName_.set_text(name);
     appName_.set_visible(!name.empty());
