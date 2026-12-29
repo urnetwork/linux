@@ -136,7 +136,8 @@ void BridgeAccessPart::ShowDeciders(const Access& access) {
   if (0 < more)
     lines.emplace_back(Format(T_("bridge_access_more", "{} more"), CountText(more)), "");
   if (1 < access.count)
-    lines.emplace_back(Format(T_("bridge_access_count", "{} of them have to approve"),
+    lines.emplace_back(Format(TN_("bridge_access_count", "{} of them has to approve",
+                                  "{} of them have to approve", access.count),
                               CountText(access.count)),
                        "");
   if (access.admin_too)
