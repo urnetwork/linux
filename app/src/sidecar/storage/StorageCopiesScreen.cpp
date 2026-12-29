@@ -44,6 +44,9 @@ std::string StateText(const Copy& copy) {
     return T_("storage_copy_ahead",
               "Has changes that your network’s storage doesn’t have, so it stays as it is. “Bring "
               "files back” on that device can add them");
+  // no copy: what the storage's old device still has
+  if (id == urnet::SidecarStorageCopyLeft)
+    return T_("storage_copy_left", "Has your storage from before it moved");
   return {};
 }
 
@@ -58,6 +61,7 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
     about_ = MakeParagraph({});
     column().AddBlock(*about_);
     holder_ = column().AddNote({});
+    locked_ = column().AddNote({});
     work_.AddBlock(progress_);
     column().AddCard(work_);
     column().AddCard(lost_);
@@ -94,6 +98,14 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
                   : 0 < now.away_since_millis
                       ? Format(T_("storage_copy_away", "{0} hasn’t been online since {1}."),
                                holder, InSentence(MomentText(now.away_since_millis)))
+                      : std::string());
+    // an enclave locks itself: no copy takes its place until the person said that it is gone
+    Set(*locked_, now.holder_locked
+                      ? Format(T_("storage_copy_holder_locked",
+                                  "{} may only be locked, with everything on it. Unlock it. If "
+                                  "it’s gone for good, delete it on the device that made it, and "
+                                  "use the copy there."),
+                               holder)
                       : std::string());
     DrawTakeOver(now);
     DrawRows(now);
@@ -289,6 +301,7 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
   HeadRead read_;
   Gtk::Label* about_ = nullptr;
   Gtk::Label* holder_ = nullptr;
+  Gtk::Label* locked_ = nullptr;
   Group work_;
   Progress progress_;
   KeyedGroup lost_;

@@ -617,9 +617,18 @@ UR_TEST(TheBarKnowsEachNameOfTheSdk) {
       "storage_move_wait_unmetered"};
   for (const char* file : {"sidecar_storage_home.go", "sidecar_storage_move_words.go",
                            "sidecar_storage_stays.go"}) {
-    const std::vector<std::string> ids =
-        NamesIn(ReadSdk(file), R"re("((?:account_compute|other_device|storage|takeout)_[a-z_]+)")re");
+    const std::string source = ReadSdk(file);
+    std::vector<std::string> ids =
+        NamesIn(source, R"re("((?:account_compute|other_device|storage|takeout)_[a-z_]+)")re");
     UR_EXPECT_TRUE_MSG(file, !ids.empty());
+    // what the sdk puts together itself: for a person on Pro, for who has no name, and where
+    // the storage comes from or goes to
+    for (const std::string& id : NamesIn(source, R"re(\bword\("(\w+)"\))re")) ids.push_back(id + "_pro");
+    for (const std::string& id : NamesIn(source, R"re(\bsay\("(\w+)", \w+, )re")) {
+      for (const char* end : {"_unnamed", "_device", "_unnamed_device"}) ids.push_back(id + end);
+    }
+    for (const std::string& id : NamesIn(source, R"re(\bsay\("(\w+)", \w+\))re"))
+      ids.push_back(id + "_urnetwork");
     for (const std::string& id : ids) {
       if (std::find(elsewhere.begin(), elsewhere.end(), id) != elsewhere.end()) continue;
       UR_EXPECT_TRUE_MSG("the words of " + id, wiring::Contains(words, "\"" + id + "\""));

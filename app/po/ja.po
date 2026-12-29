@@ -25987,6 +25987,11 @@ msgctxt "manage_devices_remove_title"
 msgid "Remove this device?"
 msgstr "このデバイスを削除しますか？"
 
+#. Device list of a team's network: a person removed a device that isn't their own, and it is still listed. This device has to confirm such a removal for the team, and didn't: their role doesn't let them remove other people's devices, this device isn't let in to the team yet, or they said no when they were asked to confirm. Owner and Admin are roles in the team.
+msgctxt "manage_devices_remove_unsigned"
+msgid "The device wasn’t removed. It isn’t yours, and this device couldn’t confirm the removal. Try again, or ask an Owner or Admin."
+msgstr "デバイスは削除されていません。あなたのデバイスではなく、このデバイスでは削除を確認できませんでした。もう一度試すか、オーナーまたは管理者に依頼してください。"
+
 #. Device list: The placeholder of the search field above the list. It searches the name, the description, the system and the model.
 msgctxt "manage_devices_search"
 msgid "Search devices"
@@ -41302,6 +41307,11 @@ msgstr "コピー中 · {}"
 msgctxt "storage_finish_first_device"
 msgid "Open URnetwork on the device you set up first. It finishes setting up your private storage."
 msgstr "最初に設定したデバイスで URnetwork を開いてください。そのデバイスがプライベートストレージの設定を完了します。"
+
+#. On the Storage page (ST3 in DESIGN-UI.md). This device is changing over from its own storage to the network's shared storage. Before that it waits, for a minute at most, until what it was already sending has arrived. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk.
+msgctxt "storage_finishing_writes"
+msgid "Your storage is moving. The last upload is being finished."
+msgstr "ストレージを移動しています。最後のアップロードを完了しています。"
 
 #. Account > Storage, under "Storage full on nas": what still works
 msgctxt "storage_full_body"

@@ -124,6 +124,57 @@ UR_TEST(TheMovesPageHasEachButtonOfTheSdk) {
                        "c.unlock();"));
 }
 
+// The states of the storage's pages (ST3), why a published name's paths aren't this person's to
+// change (BR5) and why an act on a cloud failed: one that isn't known shows nothing, or another's
+// sentence. A state that is said by the last sentence, for want of a better one, is named in
+// `other`.
+UR_TEST(ThePagesKnowEachStateOfTheSdk) {
+  struct Page {
+    const char* file;
+    const char* words;
+    const char* sdk;
+    const char* names;
+    const char* other;
+  };
+  const std::string copies = wiring::ReadCode("sidecar/storage/StorageCopiesScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(copies, "Set(*locked_, now.holder_locked"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/account/BridgeSignInScreen.cpp"),
+                                  "RulesWords(now.rules_reason_id)"));
+  if (wiring::ReadSdk("sidecar_storage_rules.go").empty())
+    UR_SKIP("no sdk beside this repository (set URNETWORK_SDK_SOURCE)");
+  for (const Page& page : {
+           Page{"sidecar/storage/StorageScreen.cpp",
+                "std::string MovingText(const urnet::SidecarStorageMoving& moving) {",
+                "sidecar_storage_rules.go", R"re((SidecarStorageMoving\w+)\s*=\s*"\w+")re",
+                "SidecarStorageMovingNow"},
+           Page{"sidecar/storage/StorageCopiesScreen.cpp",
+                "std::string StateText(const Copy& copy) {",
+                "sidecar_storage_copies_view_controller.go",
+                R"re((SidecarStorageCopy(?!Action|Group)\w+)\s*=\s*"\w+")re", ""},
+           Page{"sidecar/account/BridgeSignInScreen.cpp",
+                "std::string RulesWords(const std::string& id) {",
+                "sidecar_bridge_sign_in_view_controller.go",
+                R"re((SidecarBridgeRules\w+)\s*=\s*"\w+")re", "SidecarBridgeRulesDevice"},
+           // "refused" and "unavailable" are what the last sentence says
+           Page{"sidecar/bot/compute/CloudWords.cpp",
+                "std::string CloudErrorWords(const std::string& error, const std::string& cloud) {",
+                "sidecar_cloud_view_rules.go",
+                R"re((SidecarCloudError(?!Refused|Unavailable)\w+)\s*=\s*"\w+")re", ""},
+           Page{"ManageDevicesSheet.cpp", "", "manage_devices_view_controller.go",
+                R"re((ManageDevicesErrorRemove\w+)\s*=\s*"\w+")re", ""},
+       }) {
+    const std::string code = wiring::ReadCode(page.file);
+    const std::string known = *page.words ? wiring::FunctionBody(code, page.words) : code;
+    const std::vector<std::string> names = wiring::NamesIn(wiring::ReadSdk(page.sdk), page.names);
+    UR_EXPECT_TRUE_MSG(page.sdk, !names.empty());
+    for (const std::string& name : names) {
+      if (name == page.other) continue;
+      UR_EXPECT_TRUE_MSG(std::string(page.file) + " knows " + name,
+                         !wiring::NamesIn(known, "urnet::(" + name + ")\\b").empty());
+    }
+  }
+}
+
 // What is lost with this device alone, on top of Storage and of Burner.
 UR_TEST(TheShellsWarningsHaveTheirWords) {
   UR_EXPECT_TRUE(!urnw::sidecar::WordsForWarning(""));

@@ -160,6 +160,9 @@ std::vector<std::string> About(const Snapshot& storage) {
 // This device changes over to the network's store: until it has, its reads and its saves
 // fail and none is lost. The same lines as for one that failed (StorageLine).
 std::string MovingText(const urnet::SidecarStorageMoving& moving) {
+  if (moving.state_id == urnet::SidecarStorageMovingFinishes)
+    return T_("storage_finishing_writes",
+              "Your storage is moving. The last upload is being finished.");
   const bool waits = moving.state_id == urnet::SidecarStorageMovingWaits ||
                      moving.state_id == urnet::SidecarStorageMovingWaitsUnnamed;
   return StorageLine(waits ? urnet::SidecarStorageSwitchingWaits : urnet::SidecarStorageSwitching,

@@ -25987,6 +25987,11 @@ msgctxt "manage_devices_remove_title"
 msgid "Remove this device?"
 msgstr "이 기기를 제거할까요?"
 
+#. Device list of a team's network: a person removed a device that isn't their own, and it is still listed. This device has to confirm such a removal for the team, and didn't: their role doesn't let them remove other people's devices, this device isn't let in to the team yet, or they said no when they were asked to confirm. Owner and Admin are roles in the team.
+msgctxt "manage_devices_remove_unsigned"
+msgid "The device wasn’t removed. It isn’t yours, and this device couldn’t confirm the removal. Try again, or ask an Owner or Admin."
+msgstr "기기가 제거되지 않았습니다. 내 기기가 아니며, 이 기기에서 제거를 확인하지 못했습니다. 다시 시도하거나 소유자 또는 관리자에게 요청하세요."
+
 #. Device list: The placeholder of the search field above the list. It searches the name, the description, the system and the model.
 msgctxt "manage_devices_search"
 msgid "Search devices"
@@ -41302,6 +41307,11 @@ msgstr "복사 중 · {}"
 msgctxt "storage_finish_first_device"
 msgid "Open URnetwork on the device you set up first. It finishes setting up your private storage."
 msgstr "가장 먼저 설정한 기기에서 URnetwork를 여세요. 그 기기가 개인 저장 공간 설정을 마칩니다."
+
+#. On the Storage page (ST3 in DESIGN-UI.md). This device is changing over from its own storage to the network's shared storage. Before that it waits, for a minute at most, until what it was already sending has arrived. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk.
+msgctxt "storage_finishing_writes"
+msgid "Your storage is moving. The last upload is being finished."
+msgstr "저장 공간을 옮기는 중입니다. 마지막 업로드를 마무리하고 있습니다."
 
 #. Account > Storage, under "Storage full on nas": what still works
 msgctxt "storage_full_body"

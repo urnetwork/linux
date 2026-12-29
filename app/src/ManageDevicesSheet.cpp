@@ -61,6 +61,8 @@ manage_devices::Snapshot PlainOf(const urnet::ManageDevicesSnapshot& snapshot) {
     plain.error = manage_devices::Error::LoadMoreFailed;
   } else if (snapshot.ErrorId == urnet::ManageDevicesErrorRemoveFailed) {
     plain.error = manage_devices::Error::RemoveFailed;
+  } else if (snapshot.ErrorId == urnet::ManageDevicesErrorRemoveUnsigned) {
+    plain.error = manage_devices::Error::RemoveUnsigned;
   }
   // the sdk times "Connecting this device…": it says so for a while after a
   // removal added this device again, not for as long as the sheet shows

@@ -54,6 +54,11 @@ inline constexpr Text kSignInRequiredText{"manage_devices_sign_in_required",
 inline constexpr Text kLoadFailedText{"manage_devices_load_failed", "Couldn't load your devices."};
 inline constexpr Text kRemoveFailedText{"manage_devices_remove_failed",
                                         "Couldn't remove the device. Try again."};
+// another person's device, whose removal this one couldn't sign for the Team
+inline constexpr Text kRemoveUnsignedText{
+    "manage_devices_remove_unsigned",
+    "The device wasn’t removed. It isn’t yours, and this device couldn’t confirm the removal. Try "
+    "again, or ask an Owner or Admin."};
 // the search and the two filters, once there are more devices than fit; {} is a
 // count, and the ones ending in _more say that the server counts no further
 inline constexpr Text kSearchText{"manage_devices_search", "Search devices"};
@@ -94,7 +99,14 @@ inline constexpr Text kSmtpWarningRepeatText{
 inline constexpr const char* kSeparator = " · ";
 
 // The snapshot's ErrorId (the sdk's ManageDevicesError*).
-enum class Error { None, SignInRequired, LoadFailed, LoadMoreFailed, RemoveFailed };
+enum class Error {
+  None,
+  SignInRequired,
+  LoadFailed,
+  LoadMoreFailed,
+  RemoveFailed,
+  RemoveUnsigned
+};
 
 // Why there are no rows (the sdk's ManageDevicesEmpty*).
 enum class Empty { None, NoMatch, NoneConnected, NoDevices };
@@ -259,6 +271,9 @@ inline Status StatusOf(const Snapshot& snapshot, bool canManage) {
     status.offersRetry = true;
   } else if (snapshot.error == Error::RemoveFailed) {
     status.line = &kRemoveFailedText;
+    status.error = true;
+  } else if (snapshot.error == Error::RemoveUnsigned) {
+    status.line = &kRemoveUnsignedText;
     status.error = true;
   } else if (snapshot.connectingThisDevice) {
     status.line = &kConnectingText;

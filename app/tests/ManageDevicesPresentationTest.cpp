@@ -126,6 +126,10 @@ UR_TEST(ManageDevicesPresentation_FailuresSayWhatFailed) {
   status = md::StatusOf(snapshot, true);
   UR_EXPECT_TRUE(SameText(status.line, md::kRemoveFailedText));
   UR_EXPECT_TRUE(status.error && !status.offersRetry && status.showsRows);
+  snapshot.error = md::Error::RemoveUnsigned;
+  status = md::StatusOf(snapshot, true);
+  UR_EXPECT_TRUE(SameText(status.line, md::kRemoveUnsignedText));
+  UR_EXPECT_TRUE(status.error && !status.offersRetry && status.showsRows);
 }
 
 // A removal freed a slot and the sdk is adding this device again: the line
