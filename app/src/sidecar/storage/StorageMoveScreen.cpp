@@ -120,9 +120,9 @@ std::string ChoiceMeans(const std::string& choice, const Clash& clash, const Mov
   if (choice == urnet::SidecarMigrationSkip) {
     if (IsHere(move.from))
       return T_("storage_clash_skip_means_here",
-                "It stays only on this device until you move or delete it here");
+                "It stays only on this device until you move or delete it here, or until a member who also manages it brings it along");
     return Format(
-        T_("storage_clash_skip_means", "It stays only on {} until you move or delete it there"),
+        T_("storage_clash_skip_means", "It stays only on {} until you move or delete it there, or until a member who also manages it brings it along"),
         PlaceInSentence(move.from));
   }
   return {};

@@ -143,7 +143,7 @@ std::string StaysText(const std::string& id) {
               "Your full copies still have this content until they catch up.");
   if (id == urnet::SidecarOldVersionsStayMayFullCopies)
     return T_("old_versions_stays_may_full_copies",
-              "If one of your devices keeps full copies, it keeps this content for now.");
+              "If one of your devices keeps full copies, it still has this content until it catches up.");
   if (id == urnet::SidecarOldVersionsStayOffline)
     return T_("old_versions_stays_offline_devices",
               "A device that is offline can still open old versions it opened before.");
