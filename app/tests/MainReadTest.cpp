@@ -184,13 +184,24 @@ UR_TEST(MainReadWiring_NoMainLoopReadOfTheStoredSignIn) {
   // the listeners are told once their read published
   UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(host, "TunnelStartResult SdkHost::BindRemoteDeviceLocked("),
                                 "ReadStoredSignInOffMain([this] {", "if (onJwtRefreshed_) onJwtRefreshed_();"));
-  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(host, "void SdkHost::AdoptSpaceApiLocked() {"),
-                                "ReadStoredSignInOffMain([this, report] {",
-                                "if (onAccountSignInRequired_) onAccountSignInRequired_(report);"));
-  // and the notice's dismissal, a write under the same lock, is queued
-  const std::string dismiss = wiring::FunctionBody(host, "void SdkHost::DismissAccountSignInNotice() {");
-  UR_EXPECT_TRUE(wiring::Before(dismiss, "RunCommand(ConnectCommandQueue::Kind::Device,",
-                                "api_->dismissAccountSignInNotice();"));
+  // the account's credential went or came: the reader publishes it, and the window draws after
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(wiring::ReadCode("SdkHost.hpp"),
+                           "void ReadStoredSignInAgain(std::function<void()> then) {"),
+      "ReadStoredSignInOffMain(std::move(then));"));
+  const std::string window = wiring::ReadCode("MainWindow.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      wiring::FunctionBody(window, "void MainWindow::ApplySignInSaid() {"),
+      "host_.ReadStoredSignInAgain([this] { PostToMain([this] { RefreshAccountSignIn(); }); });"));
+  // and the notice's dismissal, a write under the same lock, is a step of the sdk's host, which
+  // it queues: the api's own, which writes at once, is called nowhere
+  const std::string shell = wiring::ReadCode("sidecar/Host.cpp");
+  UR_EXPECT_TRUE(
+      wiring::Contains(wiring::FunctionBody(shell, "void Host::DismissAccountNotice() {"),
+                       "if (desktop()) desktop()->dismissAccountNotice();"));
+  UR_EXPECT_TRUE(wiring::Contains(window, "sidecar_->DismissAccountNotice();"));
+  for (const std::string* code : {&host, &window, &shell})
+    UR_EXPECT_FALSE(wiring::Contains(*code, "dismissAccountSignInNotice("));
 }
 
 // The setters the main loop calls take mutex_ only inside the work they queue
@@ -220,12 +231,12 @@ UR_TEST(MainReadWiring_NoSetterTakesTheLockOnTheMainLoop) {
       "void SdkHost::SetFavoriteLocation(", "void SdkHost::SetExcludedExitLocation(",
       "void SdkHost::SetContractsAtTop(", "void SdkHost::SetDnsLookupsAtTop(",
       "void SdkHost::FilterLocations(", "void SdkHost::SetProviderStatusPolling(",
-      "void SdkHost::SetProviderExtenderPolling(", "void SdkHost::DismissAccountSignInNotice(",
+      "void SdkHost::SetProviderExtenderPolling(",
       "void SdkHost::ReconcileProviderAfterSpaceChange(", "bool SdkHost::ApplyNetworkServer(",
       "void SdkHost::SetVlessSettings(", "void SdkHost::SetControlDohUrls(",
       "std::string SdkHost::SetIngressCountryCode(", "void SdkHost::SetExtenderSettings(",
       "void SdkHost::ImportExtenderShare(", "void SdkHost::SetPrivateExtender(",
-      "void SdkHost::ReportKeptAccountSignInNotice(", "bool SdkHost::ResetExtenders(",
+      "bool SdkHost::ResetExtenders(",
       "std::optional<urnet::ExtenderShareResult> SdkHost::BuildExtenderShare(",
       "std::optional<urnet::ExtenderShareDecodeResult> SdkHost::DecodeExtenderShare(",
       // the Appearance setting's write (owner 2026-12-07)
