@@ -50,3 +50,19 @@ UR_TEST(SidecarTeamRules_AChangeWithoutWordsIsNotSigned) {
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "std::string RequestOf("),
                                   "change.enclave_key_sha256"));
 }
+
+// The rules that a device took over after a long time offline stand above the rules, with what
+// they allow more, and saying that it was looked at is the one call.
+UR_TEST(SidecarTeamRules_RulesTakenOverAreShown) {
+  const std::string page = wiring::ReadCode("sidecar/account/TeamRulesScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Before(page, "head().AddCard(taken_);", "head().AddCard(waiting_);"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "taken_.Show(now_.taken);"));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "c.seeRulesTaken(key);"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "AddEffectRows(*this, taken->gains)"));
+  for (const char* key :
+       {"team_rules_taken_title", "team_rules_taken_body", "team_rules_taken_body_unknown",
+        "team_rules_taken_signed", "team_rules_taken_more", "team_rules_taken_same",
+        "team_rules_taken_unknown", "team_rules_taken_seen", "team_rules_taken_failed",
+        "team_rules_effects_more"})
+    UR_EXPECT_TRUE(wiring::Contains(page, std::string("\"") + key + "\""));
+}

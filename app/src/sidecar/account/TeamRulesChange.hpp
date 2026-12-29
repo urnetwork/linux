@@ -28,6 +28,10 @@ void AddRulesWarnings(Gtk::Box& words,
 // Whether this version has words for each of them. Nobody confirms another here.
 bool KnowsRulesWarnings(const std::optional<urnet::SidecarTeamRulesWarningList>& warnings);
 
+// What somebody gains or loses, a row for each, on `card`.
+void AddEffectRows(Group& card,
+                   const std::optional<urnet::SidecarTeamRulesEffectList>& effects);
+
 // What a change does to the addresses of the Team's devices.
 void AddAddresses(Gtk::Box& words, const urnet::SidecarTeamAddressMoves& addresses);
 

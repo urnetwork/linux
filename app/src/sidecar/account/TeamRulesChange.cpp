@@ -202,18 +202,11 @@ Row* AddLine(Group& card, const std::string& title, const std::string& note = {}
 
 void AddEffects(Gtk::Box& words, const char* title,
                 const std::optional<urnet::SidecarTeamRulesEffectList>& effects) {
-  Group* card = nullptr;
-  for (const Effect& effect : ValuesOf(effects)) {
-    if (!card) {
-      words.append(*MakeSectionTitle(title));
-      card = Gtk::make_managed<Group>();
-      words.append(*card);
-    }
-    // of a kind without words here, what it is about alone
-    std::string about = EffectWords(effect);
-    if (about.empty() && effect.what) about = PartTitle(*effect.what);
-    AddLine(*card, SubjectsLine(effect.who, effect.who_count), about);
-  }
+  if (ValuesOf(effects).empty()) return;
+  words.append(*MakeSectionTitle(title));
+  auto* card = Gtk::make_managed<Group>();
+  words.append(*card);
+  AddEffectRows(*card, effects);
 }
 
 // Exactly as the policy has it.
@@ -239,6 +232,15 @@ void AddRecords(Gtk::Box& words, const char* title, const char* about,
 }
 
 }  // namespace
+
+void AddEffectRows(Group& card, const std::optional<urnet::SidecarTeamRulesEffectList>& effects) {
+  for (const Effect& effect : ValuesOf(effects)) {
+    // of a kind without words here, what it is about alone
+    std::string about = EffectWords(effect);
+    if (about.empty() && effect.what) about = PartTitle(*effect.what);
+    AddLine(card, SubjectsLine(effect.who, effect.who_count), about);
+  }
+}
 
 // The first repositories whose readers the save moves.
 void AddRepos(Gtk::Box& words, const std::optional<urnet::SidecarTeamRulesRepoList>& repos) {
