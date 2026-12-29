@@ -16323,11 +16323,6 @@ msgctxt "compute_launch_price"
 msgid "Price"
 msgstr "السعر"
 
-#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the disclosure above it has to be read first.
-msgctxt "compute_launch_read_first"
-msgid "Read the text above first."
-msgstr "اقرأ النص أعلاه أولًا."
-
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a switch that sets the next 30 days' cost of an enclave aside from the balance.
 msgctxt "compute_launch_reserve"
 msgid "Reserve this month"
@@ -16437,11 +16432,6 @@ msgstr "لن يتجدد {0}. تُضاف أيامه المدفوعة إلى {1}."
 msgctxt "compute_other_renews"
 msgid "{0} still renews on {1}"
 msgstr "لا يزال {0} يتجدد في {1}"
-
-#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a payment for credit finished. {amount} is money, such as $25.
-msgctxt "compute_pay_added"
-msgid "Paid. {} of credit was added."
-msgstr "تم الدفع. أُضيف رصيد بقيمة {}."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment was taken, and what was bought is not in the balance yet.
 msgctxt "compute_pay_adding"
@@ -17109,11 +17099,6 @@ msgstr "يُستخدم هذا أولًا. لا يدفع رصيدك إلا مقا
 msgctxt "compute_storage_included"
 msgid "Included storage"
 msgstr "التخزين المضمّن"
-
-#. The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.
-msgctxt "compute_storage_move_files"
-msgid "These files are read-only. To move them to local storage islands, run {} on your computer."
-msgstr "هذه الملفات للقراءة فقط. لنقلها إلى مساحات تخزين محلية معزولة، شغّل {} على جهاز الكمبيوتر."
 
 #. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.
 msgctxt "compute_storage_reserve"
@@ -27531,16 +27516,6 @@ msgctxt "models_tee_only"
 msgid "TEE only"
 msgstr "TEE فقط"
 
-#. Reason an attached session cannot receive a task. TEE means trusted execution environment.
-msgctxt "models_tee_only_active"
-msgid "TEE only is on"
-msgstr "وضع TEE فقط مفعّل"
-
-#. Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep URnetwork and ur as product names.
-msgctxt "models_tee_only_scope"
-msgid "Only models on your devices and in verified hardware read your work through URnetwork. Your plans aren’t used, no task goes to your own harnesses, your harnesses get your files and mail through ur only when their model calls go through ur, and your agents ask before they write to support."
-msgstr "لا يطّلع على عملك عبر URnetwork إلا النماذج على أجهزتك وفي عتاد تم التحقق منه. لا تُستخدم اشتراكاتك ولا تُرسل مهام إلى أدوات البرمجة الخاصة بك. ولا تحصل هذه الأدوات على ملفاتك وبريدك عبر ur إلا إذا مرّت طلبات النماذج عبر ur. ويطلب وكلاؤك إذنك قبل مراسلة الدعم."
-
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The screen's title.
 msgctxt "models_title"
 msgid "Models"
@@ -30319,11 +30294,6 @@ msgctxt "other_device_admin_approval"
 msgid "Another admin must approve. Until then the device would be paused and receive nothing new."
 msgstr "يلزم موافقة مشرف آخر. وحتى ذلك الحين سيُوقف الجهاز مؤقتًا ولن يتلقى شيئًا جديدًا."
 
-#. Android Settings L18 other-device revocation review. Someone may have used it
-msgctxt "other_device_compromise"
-msgid "Someone may have used it"
-msgstr "ربما استخدمه شخص ما"
-
 #. Other devices, under "Lost or stolen": what the device did after the person last had it is not taken into account any more. Not "undone": a deletion that ran cannot be.
 msgctxt "other_device_compromise_effect"
 msgid "What it did since you last had it no longer counts."
@@ -30503,11 +30473,6 @@ msgstr "نشط"
 msgctxt "other_device_lose"
 msgid "May be lost with this device"
 msgstr "قد يُفقد مع هذا الجهاز"
-
-#. Android Settings L18 other-device revocation review. It’s lost
-msgctxt "other_device_lost"
-msgid "It’s lost"
-msgstr "فقدت الجهاز"
 
 #. Android Settings L18 other-device revocation review. The device will receive nothing new and cannot act for you. It keeps what it already downloaded.
 msgctxt "other_device_lost_effect"
@@ -46839,11 +46804,6 @@ msgctxt "storage_move_not_here"
 msgid "This move can’t be run from this device"
 msgstr "لا يمكن تشغيل هذا النقل من هذا الجهاز"
 
-#. Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.
-msgctxt "storage_move_not_on_phone"
-msgid "This phone can’t move its storage yet. It stays on this phone."
-msgstr "لا يمكن لهذا الهاتف نقل تخزينه بعد. سيبقى على هذا الهاتف."
-
 #. Moving storage: {name} is what is being copied now
 msgctxt "storage_move_now"
 msgid "Moving {}"
@@ -52159,11 +52119,6 @@ msgstr[3] "{} قواعد"
 msgstr[4] "{} قاعدة"
 msgstr[5] "{} قاعدة"
 
-#. Android Account and Team: Roles and access rules section; status appears on the next line.
-msgctxt "team_roles_rules"
-msgid "Roles and access rules"
-msgstr "الأدوار وقواعد الوصول"
-
 #. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The name of the search field over the list.
 msgctxt "team_roles_search"
 msgid "Search roles, groups and tags"
@@ -53468,11 +53423,6 @@ msgstr "لم يُتحقَّق من أي طلب لانضمام جهاز لهذا 
 msgctxt "team_wait_gone"
 msgid "This device is no longer waiting."
 msgstr "لم يعد هذا الجهاز في الانتظار."
-
-#. Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.
-msgctxt "team_wait_leave"
-msgid "You can’t refuse a device yet. If you don’t know this one, leave it. It gets no access until someone approves it."
-msgstr "لا يمكنك رفض جهاز بعد. إذا كنت لا تعرف هذا الجهاز، فاتركه. لن يحصل على وصول حتى يوافق عليه أحد."
 
 #. The approval of a new device. The button: the person says that the number is the same, and approves the device with it.
 msgctxt "team_wait_matches"
@@ -56059,11 +56009,6 @@ msgstr "تعذّر استبدال ملف AppImage. تحقق من أذونات ا
 msgctxt "upd_install"
 msgid "Install"
 msgstr "تثبيت"
-
-#. Windows update banner when the installer could not be started: the user runs it by hand. Explorer is the Windows file manager.
-msgctxt "upd_manual_install_message"
-msgid "The installer didn't start (it needs administrator approval). The verified download was shown in Explorer — quit the app and run it."
-msgstr "لم يبدأ المثبّت (يحتاج إلى موافقة المسؤول). عُرض الملف الذي تم التحقق منه في مستكشف الملفات — أغلق التطبيق وشغّله."
 
 #. Windows Settings, version section: the note under the Check for updates row. Its button checks for a new release now, and the result shows on the Update row above it.
 msgctxt "upd_manual_note"
