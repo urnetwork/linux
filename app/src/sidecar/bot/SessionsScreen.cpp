@@ -306,6 +306,7 @@ void SessionsScreen::DrawRow(Gtk::Widget& card, const RowT& value) {
   std::string note = JoinFacts(
       {AgoText(value.last_millis), value.current ? T_("bot_sessions_current", "Current") : "",
        unknown ? T_("remote_harnesses_state_unknown", "Status unknown") : "", where,
+       value.not_checked ? T_("sessions_not_checked", "Not checked") : "",
        // how full its context is shows only once it is a reason to compact
        value.context_near_full ? Format(T_("bot_sessions_context_used", "{} of its context used"),
                                         PercentText(value.context_percent))
@@ -482,6 +483,9 @@ void SessionsScreen::DrawSwitch(const Snapshot* snapshot) {
     };
     actions.confirm = [this](int64_t plan) {
       Act([plan](const Controller& c) { c.confirmSwitch(plan); });
+    };
+    actions.fromLastChecked = [this] {
+      Act([](const Controller& c) { c.planFromLastChecked(); });
     };
     switchSheet_ = std::make_unique<SwitchSheet>(
         *this, *snapshot->switching, std::move(actions),

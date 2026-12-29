@@ -689,7 +689,13 @@ class ToolPart : public FoldingPart {
 
 // ---- what the run says of itself ---------------------------------------------------
 
-std::string GoneWords(const std::string& gone) {
+std::string GoneWords(const Value& row) {
+  const std::string& gone = row.gone;
+  if (gone == urnet::SidecarThreadGoneHidden && !row.gone_device.empty()) {
+    return Format(T_("thread_gone_hidden",
+                     "Erased by {}, not checked. The text is kept until you erase it for good."),
+                  Shown(row.gone_device));
+  }
   if (gone == urnet::SidecarThreadGoneErased)
     return T_("bot_run_gone_erased", "This part was erased.");
   if (gone == urnet::SidecarThreadGoneExpired)
@@ -765,7 +771,7 @@ class SaidPart : public RowPart {
   void Show(const Value& row, const std::string&) override {
     Clear();
     if (!row.gone.empty()) {
-      append(*MakeWords(GoneWords(row.gone), "ur-sc-detail"));
+      append(*MakeWords(GoneWords(row), "ur-sc-detail"));
     } else if (row.status) {
       ShowStatus(*row.status);
     } else if (row.approval) {
@@ -1131,6 +1137,10 @@ void ThreadRow::Show(const Value& row, const std::string& text) {
   }
   text_ = text;
   ShowMore(row);
+  // no mark on the row: a screen reader alone is told
+  g_object_set_data_full(
+      G_OBJECT(gobj()), kReadAs,
+      row.not_checked ? g_strdup(T_("thread_not_checked_part", "Not checked")) : nullptr, g_free);
   part_->set_margin_top(GapOver(row.kind, row.continues));
   part_->Show(row, text_);
 }

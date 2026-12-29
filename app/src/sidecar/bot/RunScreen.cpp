@@ -9,6 +9,7 @@
 #include <optional>
 #include <utility>
 
+#include "DisplayText.hpp"
 #include "ExternalLaunch.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
@@ -829,6 +830,16 @@ void RunScreen::DrawTranscriptHead() {
   }
   if (thread_ && thread_->older_unavailable)
     note = T_("bot_run_trimmed", "Earlier output isn’t kept here");
+  // a line for each removed device whose part nobody checked
+  if (thread_) {
+    for (const auto& unchecked : ValuesOf(thread_->not_checked)) {
+      if (!note.empty()) note += "\n";
+      note += Format(T_("thread_not_checked",
+                        "Not checked: {} was removed before any of your devices had read this. "
+                        "You can read and copy it, and it can’t go on from here."),
+                     SanitizeExternalDisplayText(unchecked.device_name));
+    }
+  }
   list_->ShowNote(note);
 }
 

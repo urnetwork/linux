@@ -27,6 +27,11 @@ constexpr int kUnderTitle = kGapTight;
 // The words of a row as they stand, for a screen reader on the row itself.
 void Gather(const Gtk::Widget& widget, Glib::ustring& words) {
   if (!widget.get_visible()) return;
+  if (const auto* said = static_cast<const char*>(g_object_get_data(
+          G_OBJECT(const_cast<GtkWidget*>(widget.gobj())), kReadAs))) {
+    if (!words.empty()) words += "\n";
+    words += said;
+  }
   if (const auto* label = dynamic_cast<const Gtk::Label*>(&widget)) {
     const Glib::ustring text = label->get_text();
     if (text.empty()) return;

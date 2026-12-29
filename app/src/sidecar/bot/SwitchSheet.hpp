@@ -29,6 +29,8 @@ class SwitchSheet : public LiveSheet {
   struct Actions {
     std::function<void()> chooseModel;
     std::function<void(int64_t plan)> confirm;
+    // plans a new session from the last part that was checked: the person's press alone
+    std::function<void()> fromLastChecked;
   };
   SwitchSheet(Gtk::Widget& over, const urnet::SidecarSessionSwitch& switching, Actions actions,
               std::function<void()> left);
@@ -36,6 +38,7 @@ class SwitchSheet : public LiveSheet {
 
  private:
   void Build(const urnet::SidecarSessionSwitch& switching);
+  void BuildNotChecked(const urnet::SidecarSessionSwitch& switching);
 
   const Actions actions_;
   Gtk::Box parts_{Gtk::Orientation::VERTICAL, 8};

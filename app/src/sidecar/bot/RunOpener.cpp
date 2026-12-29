@@ -59,6 +59,9 @@ void RunOpener::Draw(const urnet::SidecarSessionsSnapshot* snapshot) {
         actions.confirm = [this](int64_t plan) {
           sessions_->Act([plan](const Controller& c) { c.confirmSwitch(plan); });
         };
+        actions.fromLastChecked = [this] {
+          sessions_->Act([](const Controller& c) { c.planFromLastChecked(); });
+        };
         return std::make_unique<SwitchSheet>(
             over_, *snapshot->switching, std::move(actions),
             [this] { sessions_->Act([](const Controller& c) { c.dismissSwitch(); }); });
