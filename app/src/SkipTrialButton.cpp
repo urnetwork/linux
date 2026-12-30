@@ -9,7 +9,7 @@
 namespace urnw {
 
 SkipTrialButton::SkipTrialButton()
-    : Gtk::Box(Gtk::Orientation::VERTICAL, 6), button_(urnet::StripeSkipTrialButtonRoom) {
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 8), button_(urnet::StripeSkipTrialButtonRoom) {
   // outlined: the page keeps its one filled button
   pay_ = Gtk::make_managed<Gtk::Button>(T_("plan_skip_trial_pay_now", "Skip the trial and pay now"));
   pay_->add_css_class("pill");

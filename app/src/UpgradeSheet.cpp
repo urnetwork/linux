@@ -530,6 +530,8 @@ void UpgradeSheet::BuildUi() {
   trialTerms_ = trialLabel("dim-label");
   trialTerms_->add_css_class("caption");
   trialRing_ = Gtk::make_managed<Gtk::Spinner>();
+  trialRing_->set_halign(Gtk::Align::CENTER);
+  trialRing_->set_valign(Gtk::Align::CENTER);
   trialRing_->set_halign(Gtk::Align::START);
   trialRing_->set_size_request(24, 24);
   trialBox_->append(*trialRing_);
