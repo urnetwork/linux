@@ -2944,6 +2944,8 @@ void AccountPage::RegenerateRecoveryPhrase() {
       [this] { Snack(T_(kStillWorking.key, kStillWorking.english), false); });
   if (flow == 0) return;
   showPhraseButton_->set_sensitive(false);
+  // whose the answer is, until another network signs in
+  host_.NoteSignIn(host_.StoredClaimsJwt());
   host_.api().regenerateSeedphrase(
       urnet::RegenerateSeedphraseArgs{},
       [this, alive = alive_, asked = SignedInNetworkId(), flow](
@@ -2972,7 +2974,7 @@ void AccountPage::RegenerateRecoveryPhrase() {
             return;
           }
           if (Gtk::Window* root = RootWindow();
-              root && recovery_phrase::ShowsNewPhrase(asked, signedIn)) {
+              root && recovery_phrase::ShowsNewPhrase(asked, host_.LastSignInNetworkId())) {
             phraseSheet_ = std::make_unique<SeedphraseSheet>(*root, phrase);
             phraseSheet_->on_confirm = [this, asked] {
               prefs::Set(recovery_phrase::kUnconfirmedNetworkKey,

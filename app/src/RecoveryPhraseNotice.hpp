@@ -49,10 +49,14 @@ inline bool ShowsNotice(const std::string& markedNetworkId, const std::string& n
 // Where a new phrase is shown when it comes. The server ended the old phrase as
 // it made this one, so nobody else has it, and a sign-out in between leaves it
 // as the only way back in: it is shown on the sign-in page too. It isn't shown
-// to the network signed in since, which would take it for its own; the mark
-// stays then, and Show recovery phrase with it.
-inline bool ShowsNewPhrase(const std::string& askedNetworkId, const std::string& signedInNetworkId) {
-  return signedInNetworkId.empty() || signedInNetworkId == askedNetworkId;
+// once another network has signed in, whose person would take it for their own
+// and could read another account's: not while that one is signed in, nor on the
+// sign-in page after its own sign-out or a sign-in of it that failed. So
+// `lastNetworkId` is the network that signed in last (SdkHost::
+// LastSignInNetworkId), "" for one whose token doesn't say. The mark stays then,
+// and Show recovery phrase with it.
+inline bool ShowsNewPhrase(const std::string& askedNetworkId, const std::string& lastNetworkId) {
+  return lastNetworkId == askedNetworkId;
 }
 
 // The mark once the new phrase of `askedNetworkId` is saved: another network's

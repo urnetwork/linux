@@ -1092,6 +1092,14 @@ class SdkHost {
   // client where the account's sign-in isn't stored (AccountSignIn.hpp). ""
   // for none. Never logged.
   std::string StoredClaimsJwt();
+  // A sign-in was let in with this token: its network is the one that signed in
+  // last from here on, though the client step may still fail and leave its
+  // person on the sign-in page. Any thread.
+  void NoteSignIn(const std::string& byJwt);
+  // The network signed in now, else the one that signed in last: whose new
+  // recovery phrase the window shows (recovery_phrase::ShowsNewPhrase). "" for
+  // none, and for a token that doesn't say. In memory only.
+  std::string LastSignInNetworkId();
   // The low-data warning's two decisions for a balance just loaded, made in
   // this order for the same balance: the warning to show (nullopt for none,
   // and while signed out; urnet::lowDataWarningForBalance over this sign-in's
@@ -3494,6 +3502,9 @@ class SdkHost {
   // The sign-in whose client step failed last, under the same leaf lock
   // (HasPendingClientStep): its token and epoch, in memory only.
   std::optional<RefusedSignIn> pendingClientStep_;
+  // LastSignInNetworkId's, behind its own leaf lock
+  std::mutex lastSignInMutex_;
+  std::string lastSignInNetworkId_;
   ClientLimitRefusalHandler onClientLimitRefusal_;
   RefusedSignInRetryHandler onRefusedSignInRetry_;
   // The sign-up RetryPendingSignUp sends again (HasPendingSignUp), under

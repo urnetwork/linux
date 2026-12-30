@@ -23,6 +23,7 @@
 #include "ConnectionRegion.hpp"
 #include "ClientLimitNotice.hpp"
 #include "LogText.hpp"
+#include "RecoveryPhraseNotice.hpp"
 #include "SessionLimitNotice.hpp"
 #include "TeamSignIn.hpp"
 
@@ -34,6 +35,13 @@ namespace account_sign_in = urnw::account_sign_in;
 namespace team_sign_in = urnw::team_sign_in;
 // its words need the catalog (TeamSignInHost.cpp)
 namespace urnw::team_sign_in { std::string RequiredText() { return "Your Team signs in on its own."; } }
+
+// a token here is its network's name (SsoBridgeTest reads real ones)
+namespace sso {
+std::optional<std::string> JwtClaimString(const std::string& jwt, const std::string& claim) {
+  return claim == "network_id" && !jwt.empty() ? std::optional<std::string>(jwt) : std::nullopt;
+}
+}  // namespace sso
 
 using Task = std::function<void()>;
 std::deque<Task> mainTasks, workerTasks, storageTasks, readerTasks;
@@ -460,6 +468,12 @@ struct SdkHost {
   void Logout();
   void LogoutNow();
   std::string StoredByJwt();
+  std::string StoredClaimsJwt();
+  // the network that signed in last (RecoveryPhraseNotice.hpp ShowsNewPhrase)
+  void NoteSignIn(const std::string&);
+  std::string LastSignInNetworkId();
+  std::mutex lastSignInMutex_;
+  std::string lastSignInNetworkId_;
   // @STORED_SIGN_IN_MEMBERS@
   SdkHost() { storedSignInLocalState_ = localState_; }
 };
@@ -1284,6 +1298,43 @@ int main() {
       h.BeginAccountSignIn();
       Check(h.AuthEpochCurrent(before) && account_sign_in::AttemptOf(before)==0 &&
                 account_sign_in::AttemptOf(h.CaptureAuthEpoch())!=0, "an attempt is of the screen it began in");
+    }
+    // A asks for a new recovery phrase and signs out before its answer. The sign-in page shows it
+    // until another network signs in, also where that one's sign-in then fails or it signs out again.
+    for(int since=0;since<5;++since) {
+      Fresh(); SdkHost h; SignIn(h,"A");
+      h.NoteSignIn(h.StoredClaimsJwt());  // AccountPage::RegenerateRecoveryPhrase
+      const auto shown=[&] { return urnw::recovery_phrase::ShowsNewPhrase("A",h.LastSignInNetworkId()); };
+      Check(shown(),"a new phrase is shown to the network that asked for it");
+      const uint64_t before=h.CaptureAuthEpoch();
+      h.Logout(); Drain();
+      Check(!h.IsLoggedIn() && shown(),"and on the sign-in page after its sign-out");
+      if(since==0) {
+        h.RegisterNetworkClient("B",[](AuthResult) {},h.CaptureAuthEpoch());
+        Check(!shown(),"not from the moment another network's sign-in is let in");
+        Drain(); h.registrations.back()(std::nullopt,std::string("dial tcp: connection refused")); Drain();
+        Check(!h.IsLoggedIn() && !shown(),"nor on the sign-in page after that sign-in failed");
+      }
+      if(since==1) {
+        SignIn(h,"B"); Check(!shown(),"not while another network is signed in");
+        h.Logout(); Drain();
+        Check(!h.IsLoggedIn() && !shown(),"nor on the sign-in page after that one's sign-out");
+      }
+      if(since==2) {
+        bool made=false;
+        h.CreateInstantAccount("",[&](InstantAccount a) { made=a.ok; Check(!shown(),"not beside a new account's own phrase"); });
+        h.api_->create.back()(urnet::NetworkCreateResult{std::nullopt,urnet::OptionalNetwork{"B"},std::nullopt,std::string("its phrase")},std::nullopt);
+        Check(made && !shown(),"nor once that account was made");
+      }
+      if(since==3) {
+        h.RegisterNetworkClient("A",[](AuthResult) {},h.CaptureAuthEpoch()); Drain();
+        h.registrations.back()(std::nullopt,std::string("dial tcp: connection refused")); Drain();
+        Check(shown(),"the same network's failed sign-in ends nothing");
+      }
+      if(since==4) {
+        h.RegisterNetworkClient("B",[](AuthResult) {},before); Drain();
+        Check(shown(),"a sign-in that a sign-out retired is no sign-in");
+      }
     }
     std::printf("%d actual-method auth/session checks passed\n",checks);
     return 0;
