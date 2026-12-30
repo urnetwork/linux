@@ -2,8 +2,8 @@
 
 Native Linux desktop client for amd64 and arm64. It is built from two
 programs: a privileged daemon, `urnetworkd`, and an unprivileged GTK4 GUI,
-`urnetwork-gui`. Releases are attached to the GitHub release on
-[urnetwork/build](https://github.com/urnetwork/build/releases). There is no
+`urnetwork-gui`. Releases are on
+[urnetwork/linux](https://github.com/urnetwork/linux/releases). There is no
 store listing. The Snap was dropped on 2026-08-05 in favour of native packages
 plus an AppImage (see `APPIMAGE.md`, `MIGRATION.md` and `PLAN.md` §4, M4).
 

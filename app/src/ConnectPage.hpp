@@ -128,7 +128,7 @@ class ConnectPage : public Gtk::Box {
   // 2026-11-11): a network without Pro whose hosted proxies hold SOCKS or
   // WireGuard, or whose hosted proxies as a whole need Pro, now or from
   // `endTimeMillis`, while the sdk's controller says so (its MainPrompt), with
-  // the Embed plan's line, Get Pro, Manage devices and a close. Nothing here
+  // the special needs line, Get Pro, Manage devices and a close. Nothing here
   // disconnects or holds a connect back.
   void ApplyProFeaturesNotice(const pro_features::Notice& notice, int64_t endTimeMillis);
   // The Pro ending notice under them (DataPlanAlerts.hpp ProEndingDue): a
@@ -785,7 +785,7 @@ class ConnectPage : public Gtk::Box {
   Gtk::Box* proFeaturesAlert_ = nullptr;
   Gtk::Label* proFeaturesTitle_ = nullptr;
   Gtk::Label* proFeaturesBody_ = nullptr;
-  Gtk::Label* proFeaturesEmbedPlan_ = nullptr;  // the Embed plan's line under it
+  Gtk::Label* proFeaturesProxyNeeds_ = nullptr;  // the special needs line under it
   // the Pro ending notice (ApplyProEndingNotice): its title names the end
   Gtk::Box* proEndingAlert_ = nullptr;
   Gtk::Label* proEndingTitle_ = nullptr;
