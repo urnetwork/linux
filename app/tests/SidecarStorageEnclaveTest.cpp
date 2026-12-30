@@ -107,11 +107,13 @@ UR_TEST(TheMoveReadsItsEnclaveWhenUnlockComes) {
 }
 
 // Move storage where the storage has to leave a computer, the enclave's or a cloud machine that is
-// to be deleted: no move has begun there, so the move's page has to look for a device that can take
-// it. Opened as it is, it said "Nothing to move".
+// to be deleted, and at the end of the setup of a machine that is to hold it: no move has begun
+// there, so the move's page has to look for a device that can take it. Opened as it is, it said
+// "Nothing to move".
 UR_TEST(MoveStorageOffersTheDevicesThatCanTakeIt) {
   for (const char* file : {"sidecar/storage/StorageScreen.cpp", "sidecar/bot/RunScreen.cpp",
-                           "sidecar/bot/compute/CloudMachinesScreen.cpp"}) {
+                           "sidecar/bot/compute/CloudMachinesScreen.cpp",
+                           "sidecar/bot/compute/CloudSetupScreen.cpp"}) {
     const std::string page = wiring::ReadCode(file);
     UR_EXPECT_TRUE_MSG(file, !wiring::Contains(page, "{\"ST7\"}"));
     UR_EXPECT_TRUE_MSG(file, wiring::Contains(page, "kMoveToDevice}"));

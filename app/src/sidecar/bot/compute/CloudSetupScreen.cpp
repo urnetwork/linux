@@ -8,6 +8,7 @@
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/SignInPage.hpp"
+#include "sidecar/storage/Storage.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -651,9 +652,10 @@ void CloudSetupScreen::DrawFoot(const Snapshot* snapshot) {
     buttons.push_back({holds ? ButtonKind::Secondary : ButtonKind::Primary,
                        {T_("done", "Done"), [this] { context().back(); }}});
     if (holds) {
-      // what this network keeps moves there
+      // the machine is only named by now: the move to it is chosen there
       buttons.push_back({ButtonKind::Primary, {T_("storage_move_title", "Move storage"), [this] {
-                                                 context().open(Route{"ST7"});
+                                                 context().open(
+                                                     Route{"ST7", storage::kMoveToDevice});
                                                }}});
     }
   }
