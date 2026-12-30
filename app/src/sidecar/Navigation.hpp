@@ -24,6 +24,7 @@
 #include <utility>
 #include <vector>
 
+#include "sidecar/ShellState.hpp"
 #include "sidecar/StateWords.hpp"
 
 namespace urnw::sidecar {
@@ -98,6 +99,13 @@ inline std::optional<Route> RouteOfScreen(const std::string& id) {
   if (id == "leaderboard") return Route{"earnings", "leaderboard"};
   if (id == "provider_locations") return Route{"network"};
   return Route{id};
+}
+
+// What the button of the line over every section opens. A plan's offer is no move yet: the move's
+// page looks for it, as from Storage (storage::kMoveForPro).
+inline std::optional<Route> RouteOfBar(const MigrationBar& bar) {
+  if (bar.kind == "offer") return Route{"ST7", "pro"};
+  return RouteOfScreen(bar.screen);
 }
 
 // What the shell shows now.

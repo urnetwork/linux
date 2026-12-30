@@ -46,13 +46,28 @@ QueuedMessages::QueuedMessages(std::function<void(const std::string& id)> takeBa
   set_visible(false);
 }
 
-void QueuedMessages::Show(const std::optional<urnet::SidecarQueuedMessageList>& queued,
+void QueuedMessages::Show(const urnet::SidecarThreadSnapshot* thread,
                           const std::optional<urnet::SidecarRunActs>& acts) {
-  const auto& messages = ValuesOf(queued);
+  static const urnet::SidecarThreadSnapshot kNone;
+  const auto& shown = thread ? *thread : kNone;
+  const auto& messages = ValuesOf(shown.queued);
   std::vector<std::string> keys;
   if (!messages.empty()) keys.push_back("");  // the heading's
   for (const auto& message : messages) keys.push_back(message.id);
+  // a device from before the list tells the texts alone
+  std::vector<std::string> texts;
+  if (messages.empty()) {
+    texts = ValuesOf(shown.steering);
+    for (const std::string& text : ValuesOf(shown.follow_up)) texts.push_back(text);
+    for (size_t at = 0; at < texts.size(); ++at) keys.push_back("text-" + std::to_string(at));
+  }
   rows_.Show(keys, [&](Row& row, size_t at) {
+    if (!texts.empty()) {
+      row.SetTitleLines(3);
+      row.SetTitle(Format(T_("bot_run_waiting_to_go", "Waiting to go: {}"),
+                          InSentence(SanitizeExternalDisplayText(texts[at]))));
+      return;
+    }
     if (at == 0) {
       row.SetTitle(T_("run_act_queued", "Waiting to be read"));
       return;
@@ -78,7 +93,7 @@ void QueuedMessages::Show(const std::optional<urnet::SidecarQueuedMessageList>& 
     if (!failed.empty()) Announce(*this, failed);
   }
   failed_.Show(failed);
-  set_visible(!messages.empty() || !failed.empty());
+  set_visible(!keys.empty() || !failed.empty());
 }
 
 }  // namespace urnw::sidecar::bot

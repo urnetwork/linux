@@ -351,8 +351,8 @@ src/sidecar/account/WaitingScreen.cpp
 src/sidecar/storage/EnclaveCard.cpp
 src/sidecar/storage/GoCompiler.cpp
 src/sidecar/storage/LeftStorage.cpp
-src/sidecar/storage/OtherHolderAsk.hpp
 src/sidecar/storage/OldVersionsScreen.cpp
+src/sidecar/storage/OtherHolderAsk.hpp
 src/sidecar/storage/Repositories.cpp
 src/sidecar/storage/RepositoryAccess.cpp
 src/sidecar/storage/RepositoryFoldersScreen.cpp
@@ -371,11 +371,11 @@ src/sidecar/storage/TakeoutScreen.cpp
 src/sidecar/settings/ApprovalFiles.cpp
 src/sidecar/settings/ApprovalKey.cpp
 src/sidecar/settings/ApprovalLines.cpp
-src/sidecar/settings/CalendarTimes.hpp
 src/sidecar/settings/ApprovalWords.cpp
 src/sidecar/settings/ApprovalsScreen.cpp
 src/sidecar/settings/AssistantsScreen.cpp
 src/sidecar/settings/AutoApprovalsScreen.cpp
+src/sidecar/settings/CalendarTimes.hpp
 src/sidecar/settings/CalendarsScreen.cpp
 src/sidecar/settings/ConnectionsScreen.cpp
 src/sidecar/settings/DisclosureView.cpp

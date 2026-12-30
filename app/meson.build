@@ -1511,6 +1511,9 @@ test('auth-session-async-logout-control', auth_session_python,
 test('auth-session-unread-sign-in-control', auth_session_python,
      args : [auth_session_regression, '--negative-control', 'unread-sign-in'],
      timeout : 300)
+test('auth-session-unnoted-sign-in-control', auth_session_python,
+     args : [auth_session_regression, '--negative-control', 'unnoted-sign-in'],
+     timeout : 300)
 
 # Execute the main loop's reads of the stored sign-in (ParseByJwt, StoredByJwt)
 # and its publication off the main loop with a write holding the sdk's auth

@@ -23,6 +23,7 @@
 #include "ConnectionRegion.hpp"
 #include "ClientLimitNotice.hpp"
 #include "LogText.hpp"
+#include "RecoveryPhraseNotice.hpp"
 #include "SessionLimitNotice.hpp"
 #include "TeamSignIn.hpp"
 
@@ -34,6 +35,13 @@ namespace account_sign_in = urnw::account_sign_in;
 namespace team_sign_in = urnw::team_sign_in;
 // TeamSignInHost.hpp's, which has the sdk under it
 namespace urnw::team_sign_in { inline std::string RequiredText() { return "Sign in through your Team."; } }
+
+// a token here is its network's name (SsoBridgeTest reads real ones)
+namespace sso {
+std::optional<std::string> JwtClaimString(const std::string& jwt, const std::string& claim) {
+  return claim == "network_id" && !jwt.empty() ? std::optional<std::string>(jwt) : std::nullopt;
+}
+}  // namespace sso
 
 using Task = std::function<void()>;
 std::deque<Task> mainTasks, workerTasks, storageTasks, readerTasks;
@@ -307,6 +315,14 @@ struct AuthResult {
   bool clientStepPending = false;
   bool teamRequired = false;
 };
+// The Team that a sign-in links itself to first; "" where none waits (TeamSignIn.hpp).
+struct TeamLink {
+  std::string teamByJwt;
+  std::vector<std::string> asked;
+  void LinkFirst(uint64_t, const std::string& byJwt, std::function<void(const std::string&)> next) {
+    asked.push_back(byJwt); next(teamByJwt);
+  }
+};
 struct InstantAccount { bool ok=false; std::string seedphrase, error, refusalText; bool sessionLimit=false; std::string apiErrorKind; int64_t retryAfterMillis=0; };
 enum class LoginRoute { Error, Login, Password, IncorrectAuth, Create };
 struct LoginRouting { LoginRoute route=LoginRoute::Error; std::string userAuth,error,authAllowed,refusalText; client_limit::Prompt clientLimitPrompt=client_limit::Prompt::None; bool sessionLimit=false; std::string apiErrorKind; int64_t retryAfterMillis=0; std::string signInFailureKind; };
@@ -318,12 +334,6 @@ struct Space {
   std::vector<std::string> asked;
   std::string answer = urnet::AccountSignInKept;
   std::string keepAccountSignIn(const std::string& byJwt) { asked.push_back(byJwt); return answer; }
-};
-// Nothing of a Team's sign-in was kept.
-struct NoTeamStore : team_sign_in::Store {
-  std::optional<team_sign_in::Kept> Load() const override { return std::nullopt; }
-  void Save(const team_sign_in::Kept&) override {}
-  void Clear() override {}
 };
 struct SdkHost {
   std::atomic<uint64_t> signInEpoch_{0};
@@ -429,11 +439,8 @@ struct SdkHost {
   void HandleNetworkCreateResult(std::optional<urnet::NetworkCreateResult>,std::optional<std::string>,std::function<void(AuthResult)>,uint64_t);
   void AuthLoginWithSso(const std::string&,const std::string&);
   void AuthLoginWithWallet(const std::string&,const std::string&,const std::string&,const std::string&);
-  // No Team's provider waits for the person's account here: their own sign-in goes on.
-  std::unique_ptr<team_sign_in::TeamSignIn> teamSignIn_=std::make_unique<team_sign_in::TeamSignIn>(
-      []() -> std::optional<team_sign_in::Server> { return std::nullopt; },
-      std::make_unique<NoTeamStore>(), [](Task run) { PostToMain(std::move(run)); },
-      []() -> int64_t { return 0; });
+  // The Team that waits for the person's account, if any; none: their own sign-in goes on.
+  std::unique_ptr<TeamLink> teamSignIn_=std::make_unique<TeamLink>();
   bool signedInToTeam_=false;
   std::function<void(urnet::TeamRepairViewController)> onTeamRepair_;
   AuthResult TeamRequired();
@@ -464,6 +471,12 @@ struct SdkHost {
   void Logout();
   void LogoutNow();
   std::string StoredByJwt();
+  std::string StoredClaimsJwt();
+  // the network that signed in last (RecoveryPhraseNotice.hpp ShowsNewPhrase)
+  void NoteSignIn(const std::string&);
+  std::string LastSignInNetworkId();
+  std::mutex lastSignInMutex_;
+  std::string lastSignInNetworkId_;
   // @STORED_SIGN_IN_MEMBERS@
   SdkHost() { storedSignInLocalState_ = localState_; }
 };
@@ -550,6 +563,26 @@ int main() {
       Check(retries==1 && answers==1 && !h.HasRefusedSignIn(),"successful retry clears refusal without answering original callback twice");
       h.Logout(); Drain();
       Check(h.api_->signedOutTokens==std::vector<std::string>{"A"},"server signs out before the leaving credential is cleared");
+    }
+    // A sign-in on the app's own pages links itself to the Team that waits for it, and then
+    // signs in to the Team; without one it is the account's own.
+    for (const std::string& team : {std::string(), std::string("Team")}) {
+      Fresh(); SdkHost h; int answers=0; h.teamSignIn_->teamByJwt=team;
+      h.LoginWithPassword("user","password",[&](AuthResult r) { Check(r.ok,"the sign-in answers"); ++answers; });
+      h.api_->password.back()(urnet::AuthLoginWithPasswordResult{std::nullopt,urnet::OptionalNetwork{"A"},std::nullopt},std::nullopt); Drain();
+      Check(h.teamSignIn_->asked==std::vector<std::string>{"A"},"the Team is asked with the account's token");
+      Check(h.registrationTokens==std::vector<std::string>{team.empty()?"A":"Team"},"the device registers with the Team's token where there is one");
+      Check(h.signedInToTeam_==!team.empty(),"and the app knows whose sign-in it is");
+      h.registrations.back()(urnet::AuthNetworkClientResult{std::nullopt,"client","id"},std::nullopt); Drain();
+      Check(answers==1,"once");
+    }
+    // One that ended meanwhile links and registers nothing.
+    {
+      Fresh(); SdkHost h; int superseded=0;
+      h.LoginWithPassword("user","password",[&](AuthResult r) { if(!r.ok) ++superseded; });
+      h.api_->password.back()(urnet::AuthLoginWithPasswordResult{std::nullopt,urnet::OptionalNetwork{"A"},std::nullopt},std::nullopt);
+      h.signInEpoch_.fetch_add(1); Drain();
+      Check(superseded==1 && h.teamSignIn_->asked.empty() && h.registrations.empty(),"a sign-in that ended links no Team");
     }
     // The account's cap of active sessions refuses a sign-in as the route's
     // result (sdk api_session_limit.go): every sign-in route hands its screen the
@@ -1289,6 +1322,43 @@ int main() {
       h.BeginAccountSignIn();
       Check(h.AuthEpochCurrent(before) && account_sign_in::AttemptOf(before)==0 &&
                 account_sign_in::AttemptOf(h.CaptureAuthEpoch())!=0, "an attempt is of the screen it began in");
+    }
+    // A asks for a new recovery phrase and signs out before its answer. The sign-in page shows it
+    // until another network signs in, also where that one's sign-in then fails or it signs out again.
+    for(int since=0;since<5;++since) {
+      Fresh(); SdkHost h; SignIn(h,"A");
+      h.NoteSignIn(h.StoredClaimsJwt());  // AccountPage::RegenerateRecoveryPhrase
+      const auto shown=[&] { return urnw::recovery_phrase::ShowsNewPhrase("A",h.LastSignInNetworkId()); };
+      Check(shown(),"a new phrase is shown to the network that asked for it");
+      const uint64_t before=h.CaptureAuthEpoch();
+      h.Logout(); Drain();
+      Check(!h.IsLoggedIn() && shown(),"and on the sign-in page after its sign-out");
+      if(since==0) {
+        h.RegisterNetworkClient("B",[](AuthResult) {},h.CaptureAuthEpoch());
+        Check(!shown(),"not from the moment another network's sign-in is let in");
+        Drain(); h.registrations.back()(std::nullopt,std::string("dial tcp: connection refused")); Drain();
+        Check(!h.IsLoggedIn() && !shown(),"nor on the sign-in page after that sign-in failed");
+      }
+      if(since==1) {
+        SignIn(h,"B"); Check(!shown(),"not while another network is signed in");
+        h.Logout(); Drain();
+        Check(!h.IsLoggedIn() && !shown(),"nor on the sign-in page after that one's sign-out");
+      }
+      if(since==2) {
+        bool made=false;
+        h.CreateInstantAccount("",[&](InstantAccount a) { made=a.ok; Check(!shown(),"not beside a new account's own phrase"); });
+        h.api_->create.back()(urnet::NetworkCreateResult{std::nullopt,urnet::OptionalNetwork{"B"},std::nullopt,std::string("its phrase")},std::nullopt);
+        Check(made && !shown(),"nor once that account was made");
+      }
+      if(since==3) {
+        h.RegisterNetworkClient("A",[](AuthResult) {},h.CaptureAuthEpoch()); Drain();
+        h.registrations.back()(std::nullopt,std::string("dial tcp: connection refused")); Drain();
+        Check(shown(),"the same network's failed sign-in ends nothing");
+      }
+      if(since==4) {
+        h.RegisterNetworkClient("B",[](AuthResult) {},before); Drain();
+        Check(shown(),"a sign-in that a sign-out retired is no sign-in");
+      }
     }
     std::printf("%d actual-method auth/session checks passed\n",checks);
     return 0;

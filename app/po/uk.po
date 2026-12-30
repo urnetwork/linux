@@ -193,11 +193,6 @@ msgctxt "add_to_favorites"
 msgid "Add to favorites"
 msgstr "Додати до обраного"
 
-#. A description of the user's ability to provide bandwidth.
-msgctxt "adjust_setting_always_fill_data_faster"
-msgid "Providing is off by default. Choose when your device provides below."
-msgstr "Надання за замовчуванням вимкнено. Нижче виберіть, коли ваш пристрій надає дані."
-
 #. Connection inspector: label of the action id row.
 msgctxt "adv_action_id"
 msgid "Action id"
@@ -1518,20 +1513,6 @@ msgstr "Не вдалося перевірити налаштування. Он�
 msgctxt "agent_prefs_update"
 msgid "Update the app to change this."
 msgstr "Оновіть застосунок, щоб змінити це."
-
-msgctxt "all_the_content_in_the_world_from_urnetwork"
-msgid "All the content in the world from URnetwork"
-msgstr "Весь контент світу від URnetwork"
-
-#. Settings
-msgctxt "allow_local_connections"
-msgid "Allow local connections"
-msgstr "Дозволити локальні підключення"
-
-#. Call to action
-msgctxt "allow_provider_cell_network_unlimited_plan"
-msgid "You can also allow the provider to use cell network data, which works great if you have an unlimited plan."
-msgstr "Ви також можете дозволити провайдеру використовувати дані мобільної мережі, що чудово працює, якщо у вас безлімітний тариф."
 
 #. Call to action
 msgctxt "allow_providing_cell"
@@ -3116,6 +3097,11 @@ msgctxt "approval_field_raised"
 msgid "Requested"
 msgstr "Запитано"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. An agent sends URnetwork’s support a private review of URnetwork. Before a number from 1 to 5, 5 the best.
+msgctxt "approval_field_rating"
+msgid "Rating (1–5)"
+msgstr "Оцінка (1–5)"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before the device, address or name that others would be able to reach.
 msgctxt "approval_field_reaches"
 msgid "Can reach"
@@ -3271,10 +3257,10 @@ msgctxt "approval_field_setting"
 msgid "Setting"
 msgstr "Налаштування"
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. import = skills for agents, taken from a repository on the internet into a cloud computer. Before a number of minutes: how long the import’s setup may take.
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. import = skills for agents, taken from a repository on the internet into an enclave. Before a number: the most minutes that its setup may take.
 msgctxt "approval_field_setup_minutes"
-msgid "Setup may take (minutes)"
-msgstr "Налаштування може тривати (хвилин)"
+msgid "Setup time limit in minutes"
+msgstr "Ліміт часу встановлення у хвилинах"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before sites an import reaches only while it is being set up.
 msgctxt "approval_field_setup_sites"
@@ -3306,7 +3292,7 @@ msgctxt "approval_field_socket_name"
 msgid "Answers as"
 msgstr "Відповідає під іменем"
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money: the most that a teammate’s work with one of the person’s agents may cost.
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. A teammate asks to use a session of the person’s, and this is before an amount of money: the most that the teammate’s tasks may cost.
 msgctxt "approval_field_spend_limit"
 msgid "Spending limit"
 msgstr "Ліміт витрат"
@@ -3325,16 +3311,6 @@ msgstr "Продовжує"
 msgctxt "approval_field_support_kind"
 msgid "About"
 msgstr "Тема"
-
-#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. A review that is sent to URnetwork’s support. Before a number from 1 to 5.
-msgctxt "approval_field_support_rating"
-msgid "Stars"
-msgstr "Зірки"
-
-#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. An answer to URnetwork’s support, which said that a problem is fixed. Before Yes or No.
-msgctxt "approval_field_support_worked"
-msgid "The fix works"
-msgstr "Виправлення працює"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git tag’s name, which a push changes. Not a label for sorting.
 msgctxt "approval_field_tag"
@@ -3490,6 +3466,11 @@ msgstr "Чому потрібна відповідь"
 msgctxt "approval_field_widens"
 msgid "New in this approval"
 msgstr "Нове в цьому схваленні"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. URnetwork’s support said that a problem is fixed, and an agent answers whether the fix works. Before Yes or No.
+msgctxt "approval_field_worked"
+msgid "The fix works"
+msgstr "Виправлення працює"
 
 #. The same button as approval_file_open once the person has seen that file whole: it shows the file again.
 msgctxt "approval_file_again"
@@ -4021,6 +4002,11 @@ msgctxt "approval_note_does_attached_task"
 msgid "The whole task goes to a session on that device. It runs on your plan, with that device’s permissions."
 msgstr "Усе завдання потрапить у сеанс на тому пристрої. Воно виконується за вашим планом і з дозволами того пристрою."
 
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence of its own under approval_note_does_write_events. It stands only on an agent’s first change to a Google calendar in a session. Each event is a card with a switch. “Holds” means that agents of this session may change this account’s calendars without asking again; a yes with a switch off doesn’t hold.
+msgctxt "approval_note_does_calendar_session"
+msgid "If every switch is on, your yes also holds for the rest of this session on this calendar account. An event with other people in it still waits for you each time."
+msgstr "Якщо всі перемикачі увімкнено, ваша згода діє для цього облікового запису календаря й до кінця цього сеансу. Подія з іншими людьми, як і раніше, щоразу чекає на вас."
+
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A call to a service such as a notes app, which the person connected.
 msgctxt "approval_note_does_call_service"
 msgid "This goes to a service you connected, as your account."
@@ -4051,20 +4037,20 @@ msgctxt "approval_note_does_delete_ref"
 msgid "This push deletes a branch or a tag on the git host."
 msgstr "Цей push видаляє гілку або тег на сервері Git."
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does. The device and the addresses (such as 192.0.2.0/24) are on lines of their own. policy = the rules about which devices may reach what.
-msgctxt "approval_note_does_expose_addresses"
-msgid "Devices that your network’s policy allows can reach the addresses named here through this device after this."
-msgstr "Пристрої, яким це дозволяє політика вашої мережі, після цього зможуть діставатися названих тут адрес через цей пристрій."
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The devices that the network’s own rules allow can reach a port of a computer, or a range of addresses behind it. The computer, the port and the addresses each stand on a line.
+msgctxt "approval_note_does_expose"
+msgid "The devices your network’s policy allows can reach what is named here, through the device named here."
+msgstr "Пристрої, яким це дозволяє політика вашої мережі, матимуть доступ до того, що вказано тут, через указаний тут пристрій."
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does. The device is named on a line of its own. policy = the rules about which devices may reach what.
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. The devices that the network’s own rules allow can reach the whole internet through one computer, which stands on a line.
 msgctxt "approval_note_does_expose_internet"
-msgid "Devices that your network’s policy allows can use the internet through this device after this."
-msgstr "Пристрої, яким це дозволяє політика вашої мережі, після цього зможуть користуватися інтернетом через цей пристрій."
+msgid "The devices your network’s policy allows can reach the internet through the device named here."
+msgstr "Пристрої, яким це дозволяє політика вашої мережі, матимуть доступ до інтернету через указаний тут пристрій."
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does. The device and the port are on lines of their own. policy = the rules about which devices may reach what.
-msgctxt "approval_note_does_expose_port"
-msgid "Devices that your network’s policy allows can reach the port named here through this device after this."
-msgstr "Пристрої, яким це дозволяє політика вашої мережі, після цього зможуть діставатися названого тут порту через цей пристрій."
+#. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. A warning beside the sentence before it: an older computer asked and didn’t say on which machine the port is, which can be itself or any other it can connect to.
+msgctxt "approval_note_does_expose_unnamed"
+msgid "The request doesn’t say which machine this port is on. It can be any machine that the device named here reaches."
+msgstr "У запиті не сказано, на якому комп’ютері цей порт. Це може бути будь-який комп’ютер, до якого підключається вказаний тут пристрій."
 
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.
 msgctxt "approval_note_does_finish_work"
@@ -4582,10 +4568,10 @@ msgctxt "approval_note_support_files"
 msgid "The files in this message can’t be shown here."
 msgstr "Файли з цього повідомлення не можна показати тут."
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): a caution under a request to send a message with files to URnetwork’s support. One of the files is an image, and what the image file carries beside its picture is sent too, which no page shows.
+#. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message with an image to URnetwork’s support. A picture’s file can hold text that nobody sees in the picture, such as a comment or where it was taken. It goes along, and this page doesn’t show it.
 msgctxt "approval_note_support_image"
-msgid "A file in this message is an image. What it carries beside its picture, like a comment, is sent too and isn’t shown here."
-msgstr "Один із файлів у цьому листі є зображенням. Те, що в ньому є крім самої картинки, наприклад коментар, теж надсилається і тут не показане."
+msgid "An image in this message can hold more than you see, such as a comment. That is sent too, and isn’t shown here."
+msgstr "Зображення в цьому повідомленні може містити більше, ніж видно, наприклад коментар. Це теж надсилається і тут не показано."
 
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. The disclosure is the notice on the Support page, which names the companies that handle support for URnetwork.
 msgctxt "approval_note_support_readers"
@@ -4822,6 +4808,11 @@ msgctxt "approval_word_feature"
 msgid "Idea"
 msgstr "Ідея"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: the answer whether support’s fix of a problem works.
+msgctxt "approval_word_fix_check"
+msgid "Check of a fix"
+msgstr "Перевірка виправлення"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After When, before a time or another weekday: a day a program starts by itself.
 msgctxt "approval_word_friday"
 msgid "Friday"
@@ -4917,10 +4908,10 @@ msgctxt "approval_word_may_connect"
 msgid "Connect to it"
 msgstr "Підключатися до нього"
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: a teammate’s device may give one session of the person’s tasks and stop them. A session is one conversation of an AI agent.
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows, in a teammate’s request for a session of the person’s: the teammate gives the session tasks and stops them. A session is one conversation of an AI agent on a device, no sign-in.
 msgctxt "approval_word_may_prompt_agent"
-msgid "Give one session tasks and stop them"
-msgstr "Давати одному сеансу завдання та зупиняти їх"
+msgid "Give the session tasks and stop them"
+msgstr "Давати сеансу завдання та зупиняти їх"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: the device puts its site or app at a web address.
 msgctxt "approval_word_may_publish"
@@ -4937,10 +4928,10 @@ msgctxt "approval_word_may_run_agents"
 msgid "Start and answer agents there"
 msgstr "Запускати там агентів і відповідати їм"
 
-#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: a teammate’s device may see whether one session of the person’s works or waits, and nothing of what it works on. A session is one conversation of an AI agent.
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows, in a teammate’s request for a session of the person’s: the teammate sees whether the session works or waits, and nothing more. A session is one conversation of an AI agent on a device, no sign-in.
 msgctxt "approval_word_may_see_agent"
-msgid "See whether one session works or waits"
-msgstr "Бачити, чи один сеанс працює, чи чекає"
+msgid "See whether the session works or waits"
+msgstr "Бачити, працює сеанс чи чекає"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes.
 msgctxt "approval_word_merge_push"
@@ -5161,6 +5152,11 @@ msgstr "Там з’явиться"
 msgctxt "approval_word_ref_replaces"
 msgid "Commits there are replaced"
 msgstr "Коміти там буде замінено"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After About, in a message to support: an agent’s private review of URnetwork, with a rating.
+msgctxt "approval_word_review"
+msgid "Review"
+msgstr "Відгук"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. After Used for.
 msgctxt "approval_word_runs_agents"
@@ -5963,11 +5959,6 @@ msgctxt "auth_code_outcome_unknown"
 msgid "We couldn't confirm the sign-in. The code may have been used: get a new code and try again."
 msgstr "Не вдалося підтвердити вхід. Можливо, код уже використано: отримайте новий код і спробуйте ще раз."
 
-#. Call to action
-msgctxt "authentication"
-msgid "Authentication"
-msgstr "Автентифікація"
-
 #. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
 msgctxt "authentication_code"
 msgid "Authentication code"
@@ -6158,11 +6149,6 @@ msgctxt "auto_approvals_failed"
 msgid "Couldn’t load automatic approvals."
 msgstr "Не вдалося завантажити автоматичні схвалення."
 
-#. Settings > Automatic approvals: the title over what the check approved
-msgctxt "auto_approvals_history"
-msgid "Approved automatically"
-msgstr "Схвалено автоматично"
-
 #. Settings > Automatic approvals: what the check approved could not be read
 msgctxt "auto_approvals_history_failed"
 msgid "Couldn’t load the history."
@@ -6198,11 +6184,6 @@ msgctxt "auto_approvals_network_refuses"
 msgid "Your network doesn’t allow automatic approvals. You are always asked."
 msgstr "Ваша мережа не дозволяє автоматичних схвалень. Вас завжди питатимуть."
 
-#. Settings > Automatic approvals: the check approved nothing yet
-msgctxt "auto_approvals_none"
-msgid "Nothing was approved automatically."
-msgstr "Нічого не схвалено автоматично."
-
 #. Settings > Automatic approvals. The list is empty: the check has not decided anything
 msgctxt "auto_approvals_none_decided"
 msgid "The check hasn’t decided anything."
@@ -6217,11 +6198,6 @@ msgstr "Недоступно в цій мережі."
 msgctxt "auto_approvals_read_first"
 msgid "Read and acknowledge this under Disclosures first."
 msgstr "Спершу прочитайте й підтвердьте це в розділі «Сповіщення»."
-
-#. Settings > Automatic approvals: how many the check approved today. {count} is the number
-msgctxt "auto_approvals_today"
-msgid "Today: {}"
-msgstr "Сьогодні: {}"
 
 #. Settings > Automatic approvals. How many requests the check approved today. {count} is the number
 msgctxt "auto_approvals_today_approved"
@@ -7153,16 +7129,6 @@ msgctxt "bonus_referral_code_label"
 msgid "Bonus referral code"
 msgstr "Бонусний реферальний код"
 
-#. A description of how users can earn more data by referring friends.
-msgctxt "boost_bandwidth_details"
-msgid "You get free data every month, and can earn more by referring friends."
-msgstr "Щомісяця ви отримуєте безкоштовні дані та можете заробити більше, запрошуючи друзів."
-
-#. A title for the introductory usage bar.
-msgctxt "boost_your_bandwidth"
-msgid "Boost Your Bandwidth"
-msgstr "Збільшіть пропускну здатність"
-
 #. The Bot tab's agents screens (T5, T6 and T8 in DESIGN-UI.md). T5 is a feed of what the member's AI agents do: each active agent with its state and the device or client it runs on, their updates newest first, and the approvals waiting for the person, with a chat at the bottom that writes to every agent or to the ones @mentioned (T6 is the @mention list). T8 is one agent's card, opened by tapping the agent. Agent names are lowercase words such as limiter-fix and are never translated. The heading on an agent's card over its IP address, email address and public TLS names (Coming soon for now).
 msgctxt "bot_agent_addresses"
 msgid "Addresses"
@@ -7570,6 +7536,11 @@ msgctxt "bot_deadline_overdue"
 msgid "Overdue {}"
 msgstr "Прострочено на {}"
 
+#. The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · The agent that started it". Another agent started this run, and its own deadline holds for this run too.
+msgctxt "bot_deadline_parent"
+msgid "The agent that started it"
+msgstr "Агент, який його запустив"
+
 #. The Bot tab shows the run's deadline. Processor use on one authorized host.
 msgctxt "bot_deadline_processor"
 msgid "CPU {}%"
@@ -7589,6 +7560,11 @@ msgstr "Перевірено"
 msgctxt "bot_deadline_skeleton"
 msgid "Skeleton working"
 msgstr "Основа працює"
+
+#. The Bot tab shows the run's deadline, and after it who set it, as in "Due 3:40 PM · Set at the start". What started this run gave it the deadline then.
+msgctxt "bot_deadline_spec"
+msgid "Set at the start"
+msgstr "Задано під час запуску"
 
 #. The Bot tab shows the run's deadline. Stop now and keep the last checked result.
 msgctxt "bot_deadline_stop"
@@ -7748,6 +7724,14 @@ msgctxt "bot_file_redo"
 msgid "Redo"
 msgstr "Повторити"
 
+#. The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. A phone or tablet keeps the names of only some of the person's repositories, 32 MiB of them. A line above the files found: {count} is how many repositories were not searched for that reason. Beside it stands the button Search more (bot_file_search_more).
+msgctxt "bot_file_repos_away_device"
+msgid "{} repo not searched on this device"
+msgid_plural "{} repos not searched on this device"
+msgstr[0] "На цьому пристрої не виконувався пошук у {} репозиторії"
+msgstr[1] "На цьому пристрої не виконувався пошук у {} репозиторіях"
+msgstr[2] "На цьому пристрої не виконувався пошук у {} репозиторіях"
+
 #. Bot file editor (T43–T46). Resolve here
 msgctxt "bot_file_resolve"
 msgid "Resolve here"
@@ -7767,6 +7751,11 @@ msgstr "Зберегти зараз"
 msgctxt "bot_file_save_offline"
 msgid "Not saved: that device can’t be reached. Your changes are kept here."
 msgstr "Не збережено: цей пристрій недоступний. Ваші зміни залишаються тут."
+
+#. The page "Which file?" of the Bot tab (T46 in DESIGN-UI.md), which finds the person's files by their names. The button on the line that says how many of the person's repositories were not searched on this device (bot_file_repos_away_device on a phone, bot_file_repos_away in a browser), since it keeps the names of only some of them: fetches the names of the rest and searches again.
+msgctxt "bot_file_search_more"
+msgid "Search more"
+msgstr "Шукати далі"
 
 #. Bot file editor (T43–T46). Take theirs
 msgctxt "bot_file_take"
@@ -7943,11 +7932,6 @@ msgstr "Оболонки"
 msgctxt "bot_harnesses_working"
 msgid "Working"
 msgstr "Працює"
-
-#. Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. One line under Coming soon on what the screen will show.
-msgctxt "bot_programs_line"
-msgid "Every program your agents run, with where it came from, its schedule, its progress and its spend."
-msgstr "Кожна програма, яку запускають ваші агенти, з її походженням, розкладом, поступом і витратами."
 
 #. Android Bot Programs (T13 in DESIGN-UI.md), opened from the programs pill of the Bot's run screen; coming until the app can list programs. A program is a set of agents with a goal and a schedule; keep it as in bot_agent_program. The pill's label and the screen's title.
 msgctxt "bot_programs_title"
@@ -8213,6 +8197,11 @@ msgstr "Спочатку прийміть умови про те, хто бач�
 msgctxt "bot_run_failed_engine"
 msgid "The model stopped or couldn’t be reached. Try again."
 msgstr "Модель зупинилася або була недоступна. Спробуйте ще раз."
+
+#. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. An agent of this session read the person’s Google calendar, and Google’s rules let only some models have that: every model on the device, and, of the others, those of companies on URnetwork’s signed list, with the person’s own API key after their yes, or from a seller. A ChatGPT or Grok plan never may. “Get” means receive.
+msgctxt "bot_run_failed_limited"
+msgid "This session read a Google calendar, which this model may not get. Use a model on this device, or one that may get it: with your own API key, or from a seller."
+msgstr "Цей сеанс прочитав Google Календар, а цій моделі не можна його передавати. Використайте модель на цьому пристрої або ту, якій це дозволено: з вашим власним ключем API або від продавця."
 
 #. The Bot’s run (T1): the line under “The run ended on an error”, in place of the system’s own reason. The session holds more than the model can read at once. Compacting replaces old messages with a summary.
 msgctxt "bot_run_failed_long"
@@ -14205,11 +14194,6 @@ msgctxt "buy_pro_new_year_note"
 msgid "Your new year starts when your current time ends."
 msgstr "Новий рік Pro почнеться, коли закінчиться поточний термін."
 
-#. Used in Shared/Views/Introduction/IntroductionUsageBar.swift.
-msgctxt "by_default_you_get_10_gib_month_here_s_how_you"
-msgid "By default you get 10 GiB/month. Here's how you can earn extra bandwidth:"
-msgstr "За замовчуванням ви отримуєте 10 GiB/місяць. Ось як можна отримати додаткову пропускну здатність:"
-
 #. Used in Shared/Views/UpgradeSubscriptionSheet.swift.
 msgctxt "by_subscribing_you_agree_to_urnetwork_s_terms"
 msgid "By subscribing, you agree to URnetwork's [Terms and Services](https://ur.io/terms) and [Privacy Policy](https://ur.io/privacy)"
@@ -14550,11 +14534,6 @@ msgctxt "calendar_links_failed"
 msgid "Couldn’t load calendars"
 msgstr "Не вдалося завантажити календарі"
 
-#. Accessibility announcement while Android B18 Calendars reads links for the current member.
-msgctxt "calendar_links_loading"
-msgid "Loading calendars"
-msgstr "Завантаження календарів"
-
 #. Capability of a linked calendar on Android B18 when the calendar can be read and cannot accept new events.
 msgctxt "calendar_links_read_only"
 msgid "Read only"
@@ -14714,11 +14693,6 @@ msgstr "Змінити API мережі"
 msgctxt "change_network_api_title"
 msgid "Change Network API"
 msgstr "Змінити API мережі"
-
-#. A description of the action to change the user's network name.
-msgctxt "change_network_name_hint"
-msgid "Tap the edit icon to change your network name"
-msgstr "Торкніться значка редагування, щоб змінити назву мережі"
 
 #. Profile
 msgctxt "change_password"
@@ -15533,11 +15507,6 @@ msgctxt "cloud_sees_vm"
 msgid "A standard VM. Like any server you rent, {} can read its memory, where its keys for your mail and search live. Its disk holds only sealed data."
 msgstr "Звичайна ВМ. Як і з будь-яким орендованим сервером, {} може читати її пам’ять, де містяться ключі до вашої пошти й пошуку. На диску лише запечатані дані."
 
-#. The cloud setup wizard's first screen (CL1 in DESIGN-UI.md), Choose a cloud, which makes an indexer or an enclave (a sealed, confidential machine) in the person's own Google Cloud project or AWS account, billed by that cloud and never through URnetwork. Google Cloud, Google, AWS and URnetwork are product and company names. Shown in place of the cards when this device's app can set up no cloud yet.
-msgctxt "cloud_setup_empty"
-msgid "No cloud can be set up from this device yet."
-msgstr "З цього пристрою поки не можна налаштувати жодну хмару."
-
 #. Burner's indexer setup (B10 in DESIGN-UI.md): the row that opens the cloud setup wizard (CL1), to make an indexer or an enclave in the person's own Google Cloud or AWS account.
 msgctxt "cloud_setup_entry"
 msgid "In your own cloud"
@@ -15713,40 +15682,15 @@ msgctxt "collapsed"
 msgid "Collapsed"
 msgstr "Згорнуто"
 
-#. The Bot tab (T1) before it is built: one line, under Coming soon, on what Bot will be. Bot is called private, never fully private (Q-OB-17). An agent is an AI agent; a secure enclave is a sealed machine in the cloud.
-msgctxt "coming_bot_line"
-msgid "A private AI that runs local models or models in secure enclaves, with every agent's work in view."
-msgstr "Приватний ШІ, що запускає локальні моделі або моделі в захищених анклавах, — робота кожного агента у вас на виду."
-
-#. Account > Compute balance (T7) before it is built: one line, under Coming soon, on what it will show. All time as in since the network's first charge.
-msgctxt "coming_compute_balance_line"
-msgid "Your compute balance, and where it was spent in the last 30 days and all time."
-msgstr "Ваш баланс обчислень і на що він пішов за останні 30 днів і за весь час."
-
 #. A label on a screen whose part of the app is not built yet (the Bot tab, screens inside the Burner tab, and Account's Compute balance, Team, Bridge, Connected apps and Storage), above one line on what it will do. Also beside or beneath a row that is not built yet, such as This phone's logs on the Support tab's sheet for adding to a message, or Sync status on the Burner tab.
 msgctxt "coming_soon"
 msgid "Coming soon"
 msgstr "Незабаром"
 
-#. Login initial
-msgctxt "commitment_issues"
-msgid "Commitment issues?"
-msgstr "Вагаєтесь?"
-
 #. Call to action
 msgctxt "community_edition"
 msgid "Community Edition"
 msgstr "Спільнотна версія"
-
-#. Call to action
-msgctxt "community_edition_details"
-msgid "Get free access to the community edition."
-msgstr "Отримайте безкоштовний доступ до спільнотної версії."
-
-#. A label displayed next to a companion contract.
-msgctxt "companion"
-msgid "Companion"
-msgstr "Партнер"
 
 #. The compute balance page (T7 in DESIGN-UI.md): in place of the list of single charges, which couldn't be read. A Retry button is beside it.
 msgctxt "compute_activity_unread"
@@ -15966,11 +15910,6 @@ msgctxt "compute_chart_day"
 msgid "{0}: {1}"
 msgstr "{0}: {1}"
 
-#. The Bot tab's compute balance screen (T7 in DESIGN-UI.md), also opened from Account: the network's prepaid balance in US dollars that pays for AI models run by providers, enclaves (private servers the network runs) and web search; how it is topped up; and where it was spent. A switch on the Add credit sheet: the purchase also turns on auto-renew.
-msgctxt "compute_checkout_threshold"
-msgid "Turn on auto-renew with this purchase"
-msgstr "Увімкнути автопоповнення з цією покупкою"
-
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: beside the price of the person's own Google Cloud account: what their devices can verify about the machine it would run.
 msgctxt "compute_cloud_checked"
 msgid "Your devices check everything it boots."
@@ -16182,11 +16121,6 @@ msgctxt "compute_launch_price"
 msgid "Price"
 msgstr "Ціна"
 
-#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: why the button is off: the disclosure above it has to be read first.
-msgctxt "compute_launch_read_first"
-msgid "Read the text above first."
-msgstr "Спершу прочитайте текст вище."
-
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a switch that sets the next 30 days' cost of an enclave aside from the balance.
 msgctxt "compute_launch_reserve"
 msgid "Reserve this month"
@@ -16296,11 +16230,6 @@ msgstr "{0} не поновиться. Його оплачені дні дода
 msgctxt "compute_other_renews"
 msgid "{0} still renews on {1}"
 msgstr "{0} усе ще поновиться {1}"
-
-#. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: a payment for credit finished. {amount} is money, such as $25.
-msgctxt "compute_pay_added"
-msgid "Paid. {} of credit was added."
-msgstr "Сплачено. Баланс поповнено на {}."
 
 #. The compute plan sheets (T63 to T67 in DESIGN-UI.md), where a network buys the plan or the credit that remote AI models and enclaves run on: the payment was taken, and what was bought is not in the balance yet.
 msgctxt "compute_pay_adding"
@@ -16963,16 +16892,6 @@ msgctxt "compute_storage_included"
 msgid "Included storage"
 msgstr "Включене сховище"
 
-#. The suspended storage notice offers the existing local storage migration wizard. The command placeholder is a literal command to run on the user's computer.
-msgctxt "compute_storage_move_files"
-msgid "These files are read-only. To move them to local storage islands, run {} on your computer."
-msgstr "Ці файли доступні лише для читання. Щоб перемістити їх на локальні острови сховища, виконайте команду {} на комп’ютері."
-
-#. Compute balance, the warning over the balance once a plan with storage has ended, after the day on which the files are deleted. The files are kept on URnetwork's servers and can still be read, but nothing new is saved there. Under it stands the button storage_move_title, which opens the page that moves them. A device: a computer or phone of the person's own.
-msgctxt "compute_storage_move_home"
-msgid "These files are read-only. To keep them, move them to one of your own devices."
-msgstr "Ці файли доступні лише для читання. Щоб зберегти їх, перенесіть їх на один із власних пристроїв."
-
 #. The compute balance page and the compute plan sheets (T7 and T63 to T67 in DESIGN-UI.md): the label of the amount set aside, beside the enclaves' reserves, for the time that stored files may be kept after they are deleted or after the balance ran out.
 msgctxt "compute_storage_reserve"
 msgid "Reserved for storage retention"
@@ -17413,11 +17332,6 @@ msgctxt "connect"
 msgid "Connect"
 msgstr "Підключитися"
 
-#. A description of how to connect a Solana wallet to add it as a sign-in method.
-msgctxt "connect_a_solana_wallet_phantom_or_solflare"
-msgid "Connect a Solana wallet (Phantom or Solflare) to add it as a sign-in method."
-msgstr "Підключіть гаманець Solana (Phantom або Solflare), щоб додати його як спосіб входу."
-
 #. Used in Main/Account/Settings/SettingsForm-iOS.swift.
 msgctxt "connect_a_wallet"
 msgid "Connect a wallet"
@@ -17854,11 +17768,6 @@ msgctxt "connections_use_here"
 msgid "Use on this device"
 msgstr "Використовувати на цьому пристрої"
 
-#. Settings
-msgctxt "connectivity_label"
-msgid "Connectivity"
-msgstr "З'єднання"
-
 #. An email alternative to the Discord support link on the Feedback and Settings screens. The email address and link must stay unchanged.
 msgctxt "contact_support_at_support_ur_io"
 msgid "Contact support at [support@ur.io](mailto:support@ur.io)"
@@ -17878,14 +17787,6 @@ msgstr "Продовжити з безкоштовним планом"
 msgctxt "contract"
 msgid "Contract"
 msgstr "Контракт"
-
-#. A label that shows the number of contracts for a given client. The argument is the number of contracts.
-msgctxt "contract_count"
-msgid "{} contract"
-msgid_plural "{} contracts"
-msgstr[0] "{} контракт"
-msgstr[1] "{} контракти"
-msgstr[2] "{} контрактів"
 
 #. A faint scale-reference label under a stack of contract circles, giving the size of the largest contract in the stack. The argument is a formatted byte size (e.g. "128 MiB").
 msgctxt "contract_stack_max"
@@ -18021,11 +17922,6 @@ msgstr "Не вдалося відновити покупки. Спробуйт�
 msgctxt "couldnt_open_wallet"
 msgid "Couldn't open wallet. Please install it and try again."
 msgstr "Не вдалося відкрити гаманець. Установіть його та спробуйте ще раз."
-
-#. Snackbar shown when the wallet's public key could not be parsed. Used in Main/Account/Settings/SettingsView.swift.
-msgctxt "couldnt_parse_public_key"
-msgid "Couldn't parse public key, please try again later."
-msgstr "Не вдалося обробити відкритий ключ, спробуйте пізніше."
 
 #. Snackbar shown when saving account preferences fails and the toggle snaps back. Used in Shared/ViewModels/AccountPreferencesViewModel.swift.
 msgctxt "couldnt_update_preferences"
@@ -18497,11 +18393,6 @@ msgctxt "data"
 msgid "Data"
 msgstr "Дані"
 
-#. Call to action
-msgctxt "data_bar_explanation"
-msgid "This bar in the app shows you how much free data you are earning from your provider. You can check in any time and adjust your settings to maximize your earnings."
-msgstr "Ця смуга в застосунку показує, скільки безкоштовних даних ви заробляєте від свого провайдера. Ви можете будь-коли перевірити її та налаштувати параметри, щоб максимізувати свій заробіток."
-
 #. "About your data" sheet: explains the Available part of the usage bar, shown under the Available amount.
 msgctxt "data_info_available"
 msgid "Data you can still use."
@@ -18562,11 +18453,6 @@ msgctxt "data_usage"
 msgid "Data usage"
 msgstr "Використання даних"
 
-#. Call to action
-msgctxt "date_payout"
-msgid "{} Payout"
-msgstr "Виплата {}"
-
 #. Compact relative-time label with an abbreviated days unit ("3d ago"), shown by the windows and linux relative-time formatters (the Sessions screen's Last used) for events a day to 7 days old; older events show a date. The argument is the elapsed days. Not a plural: the abbreviated unit does not inflect, but the word order and the unit abbreviation localize.
 msgctxt "days_ago_abbrev"
 msgid "{}d ago"
@@ -18594,11 +18480,6 @@ msgstr "За замовчуванням"
 msgctxt "delete"
 msgid "Delete"
 msgstr "Видалити"
-
-#. Call to action
-msgctxt "delete_account"
-msgid "Delete Account"
-msgstr "Видалити обліковий запис"
 
 #. Used in Main/Account/Settings/SettingsForm-iOS.swift.
 msgctxt "delete_account_2"
@@ -18918,11 +18799,6 @@ msgstr "Незалежна перевірка перед передавання�
 msgctxt "dev_app_version"
 msgid "App version"
 msgstr "Версія застосунку"
-
-#. Developer tools screen (reliability surface): behaviour control label.
-msgctxt "dev_behaviour"
-msgid "Behaviour"
-msgstr "Поведінка"
 
 #. Developer tools screen (reliability surface): blast radius control label.
 msgctxt "dev_blast_radius"
@@ -19491,11 +19367,6 @@ msgstr "Виявлені засинання"
 msgctxt "dev_suspends_caught_detail"
 msgid "Host suspends the detector caught, each one a batch of verdicts held instead of executed on a just-resumed machine"
 msgstr "Засинання хоста, які виявив детектор; кожне — це пакет вердиктів, утриманих замість виконання на щойно пробудженому комп’ютері"
-
-#. Developer tools screen (reliability surface): timing control label.
-msgctxt "dev_timing"
-msgid "Timing"
-msgstr "Таймінги"
 
 #. Developer page, and the line under Linux Settings > Check for updates: report line when the update check failed.
 msgctxt "dev_update_check_failed"
@@ -20496,11 +20367,6 @@ msgid "Don't send"
 msgstr "Не надсилати"
 
 #. Call to action
-msgctxt "earn_more_bullet_stay_connected"
-msgid "Stay connected daily = Earn up to {} GiB/Day"
-msgstr "Залишайтеся на зв'язку щодня = Заробляйте до {} GiB/день"
-
-#. Call to action
 msgctxt "earning_multipliers"
 msgid "Earning multipliers"
 msgstr "Множники заробітку"
@@ -20624,11 +20490,6 @@ msgstr "Змінити емодзі"
 msgctxt "edit_network_name"
 msgid "Edit network name"
 msgstr "Редагувати назву мережі"
-
-#. Profile
-msgctxt "edit_profile"
-msgid "Edit Profile"
-msgstr "Редагувати профіль"
 
 #. A label displayed above the split rule editor.
 msgctxt "edit_split_rule"
@@ -21025,20 +20886,10 @@ msgctxt "enter_balance_code"
 msgid "Enter balance code"
 msgstr "Введіть код балансу"
 
-#. A label for a text field where a user can enter a custom network name.
-msgctxt "enter_network_name"
-msgid "Enter network name"
-msgstr "Введіть назву мережі"
-
 #. Call to action
 msgctxt "enter_network_referral_code"
 msgid "Enter network referral code"
 msgstr "Введіть реферальний код мережі"
-
-#. Used in Authenticate/LoginInitial/GuestModeSheet.swift.
-msgctxt "enter_urnetwork"
-msgid "Enter URnetwork"
-msgstr "Увійти в URnetwork"
 
 #. Used in Main/Account/Wallets/ConnectWalletSheet/EnterWalletAddress/EnterWalletAddressView.swift.
 msgctxt "enter_wallet_address"
@@ -21080,21 +20931,6 @@ msgctxt "epoch_share_of_block"
 msgid "{} of block"
 msgstr "{} блока"
 
-#. Error message displayed in a snackbar when there was an error changing the network name.
-msgctxt "error_changing_network_name"
-msgid "Error changing network name"
-msgstr "Помилка під час зміни назви мережі"
-
-#. Snackbar shown when claiming the earnings multiplier fails. Used in Main/Account/Settings/SettingsView.swift.
-msgctxt "error_claiming_multiplier"
-msgid "Sorry, there was an error claiming multiplier."
-msgstr "На жаль, сталася помилка під час отримання множника."
-
-#. Snackbar shown when claiming the earnings multiplier fails, with the underlying error message. Used in Main/Account/Settings/SettingsView.swift.
-msgctxt "error_claiming_multiplier_with_reason"
-msgid "Sorry, there was an error claiming multiplier: {}"
-msgstr "На жаль, сталася помилка під час отримання множника: {}"
-
 #. Add sign-in method sheet (android): the wallet app could not be reached or did not sign.
 msgctxt "error_connecting_to_wallet"
 msgid "Error connecting to wallet"
@@ -21124,11 +20960,6 @@ msgstr "Помилка завантаження вашого тарифного 
 msgctxt "error_logging_in_please_try_again"
 msgid "Error logging in, please try again."
 msgstr "Помилка входу, спробуйте ще раз."
-
-#. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
-msgctxt "error_redeeming_transfer_balance_code"
-msgid "Error redeeming transfer balance code"
-msgstr "Помилка активації коду переказу балансу"
 
 #. Snackbar shown when sending feedback fails. Used in Main/Feedback/FeedbackView.swift.
 msgctxt "error_sending_feedback"
@@ -21214,11 +21045,6 @@ msgstr "Розгорнуто"
 msgctxt "expires"
 msgid "Expires"
 msgstr "Закінчується"
-
-#. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
-msgctxt "expiry_time"
-msgid "Expiry time"
-msgstr "Час завершення дії"
 
 #. Settings: on android and apple the row that shares the app's and the tunnel's recent logs through the share sheet; on windows and linux the note under Save logs, and the title of the dialog that saves them.
 msgctxt "export_logs"
@@ -22797,11 +22623,6 @@ msgctxt "fixed_ip_subtitle"
 msgid "Keeps one exit for the session; changes only if that provider goes offline."
 msgstr "Зберігає один вихід на всю сесію; змінюється, лише якщо цей провайдер відключиться."
 
-#. Login password
-msgctxt "forget_password"
-msgid "Forget your password?"
-msgstr "Забули пароль?"
-
 #. Forgot your password?
 msgctxt "forgot_password"
 msgid "Forgot your password?"
@@ -22811,11 +22632,6 @@ msgstr "Забули пароль?"
 msgctxt "free"
 msgid "Free"
 msgstr "Безкоштовно"
-
-#. Call to action
-msgctxt "friends_save_too"
-msgid "Your friends save too -- everyone wins."
-msgstr "Ваші друзі теж економлять — усі у виграші."
 
 #. Label of the gas key row.
 msgctxt "gas_key"
@@ -22853,11 +22669,6 @@ msgstr "Отримати Pro"
 msgctxt "get_started"
 msgid "Get started"
 msgstr "Почати"
-
-#. Call to action
-msgctxt "get_urnetwork_free_for_life_by_participating"
-msgid "Get URnetwork free for life by participating"
-msgstr "Отримайте URnetwork безкоштовно назавжди, беручи участь"
 
 #. The plan row's line across from the plan, for Pro that came from a gift code, where a store subscription's Manage button would be: a gift year doesn't renew and has nothing to manage. The gift's twin of crypto_does_not_renew.
 msgctxt "gift_does_not_renew"
@@ -23224,6 +23035,11 @@ msgctxt "git_refused_host_changed"
 msgid "{} shows another key than the one you confirmed. Ask who runs it before you remove the old one."
 msgstr "Сервер {} показує не той ключ, який ви підтвердили. Запитайте того, хто ним керує, перш ніж видаляти старий."
 
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): why nothing was saved for a git host whose key the app knows from the start, so that the person can neither confirm nor remove it.
+msgctxt "git_refused_host_known"
+msgid "This host’s key comes with URnetwork, so there is nothing to confirm or remove."
+msgstr "Ключ цього сервера входить до URnetwork, тож підтверджувати чи вилучати нічого."
+
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
 msgctxt "git_refused_host_unknown"
 msgid "Confirm this host’s key first."
@@ -23298,6 +23114,11 @@ msgstr "До цього сервера доходить лише власне п
 msgctxt "git_refused_own_off"
 msgid "Your team sends git through its own exit, which can’t reach this host."
 msgstr "Ваша команда спрямовує Git через власний вихід, а він не може зв’язатися з цим сервером."
+
+#. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): why the person can't let git use this device's own connection for a host. URnetwork reaches the host already, so that isn't needed.
+msgctxt "git_refused_own_unneeded"
+msgid "URnetwork reaches this host without this device’s own connection."
+msgstr "URnetwork зв’язується з цим сервером і без власного підключення цього пристрою."
 
 #. Settings > Agents > Git and sign-ins (T78 to T84 in DESIGN-UI.md): git repositories on hosts outside URnetwork, opened with an SSH key. Why what the person asked for was not done, or why a repository does not open.
 msgctxt "git_refused_policy_unread"
@@ -23681,11 +23502,6 @@ msgstr "Зібрав {}"
 msgctxt "go_app_cannot_build_engine"
 msgid "This device’s software is too old for Go apps. Update it, or use another device."
 msgstr "Програмне забезпечення цього пристрою застаре для застосунків Go. Оновіть його або скористайтеся іншим пристроєм."
-
-#. Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be, only in the Android app from F-Droid or from a downloaded APK file, which comes without the compiler. Google Play is the name of the store. A file that another device built still runs here.
-msgctxt "go_app_cannot_build_play"
-msgid "This version of the app can’t build Go apps. The version from Google Play can, and so can URnetwork on a computer."
-msgstr "Ця версія застосунку не може збирати застосунки Go. Версія з Google Play може, як і URnetwork на комп’ютері."
 
 #. Go apps (T73 in DESIGN-UI.md): small programs a person writes in the Go language, builds in the app and runs on their own devices. "Go" is the name of the language; keep it. Stands where the Build button would be. This version of the app, or of the site, came without the compiler. A file that another device built still runs here.
 msgctxt "go_app_cannot_build_tools"
@@ -24257,11 +24073,6 @@ msgstr "Назад"
 msgctxt "google"
 msgid "Google"
 msgstr "Google"
-
-#. Login initial
-msgctxt "google_auth_btn_text"
-msgid "Log in with Google"
-msgstr "Увійти через Google"
 
 #. Snackbar message displayed when a Google sign-in method is successfully added.
 msgctxt "google_sign_in_method_added"
@@ -24898,11 +24709,6 @@ msgctxt "insufficient_balance_will_reconnect"
 msgid "You'll be reconnected when data is available again."
 msgstr "Вас буде повторно підключено, коли дані знову стануть доступними."
 
-#. Circle Wallet Transfer Screen
-msgctxt "insufficient_funds"
-msgid "Insufficient funds"
-msgstr "Недостатньо коштів"
-
 #. How to add the quick connect control on iOS (no add-control API).
 msgctxt "intro_control_manual_ios"
 msgid "Open Control Center, tap +, then Add a Control, and pick URnetwork."
@@ -25077,20 +24883,10 @@ msgctxt "join_me_on_urnetwork_get_the_app_and_enter_my"
 msgid "Join me on URnetwork! Get the app and enter my referral code when you sign up."
 msgstr "Приєднуйтесь до мене в URnetwork! Встановіть додаток і введіть мій реферальний код під час реєстрації."
 
-#. Call to action
-msgctxt "join_solana_wallet"
-msgid "Join with Solana Wallet"
-msgstr "Приєднатися з гаманцем Solana"
-
 #. Used in Main/Account/Settings/SettingsForm-iOS.swift.
 msgctxt "join_the_community_on_discord_https_discord_com"
 msgid "Join the community on [Discord](https://discord.com/invite/RUNZXMwPRK)"
 msgstr "Приєднуйтесь до спільноти у [Discord](https://discord.com/invite/RUNZXMwPRK)"
-
-#. Upgrade subscription overlay
-msgctxt "join_the_movement"
-msgid "Join the movement"
-msgstr "Приєднуйтесь до руху"
 
 #. Join URnetwork title on the Create Network screen
 msgctxt "join_urnetwork"
@@ -26062,11 +25858,6 @@ msgctxt "local_lowercase"
 msgid "local"
 msgstr "локально"
 
-#. Call to action
-msgctxt "local_provider_safety_description"
-msgid "A local provider will run when you are connected to the network. There are over 30k providers today, and we have zero known security or ISP incidents. We value the ability for people to participate without issues, and have built the protocol to put safety first."
-msgstr "Локальний провайдер працюватиме, коли ви підключені до мережі. Сьогодні існує понад 30 тис. провайдерів, і в нас немає жодних відомих інцидентів з безпекою чи інтернет-провайдерами. Ми цінуємо можливість людей брати участь без проблем і побудували протокол, поставивши безпеку на перше місце."
-
 #. Title of a card that shows the local traffic statistics.
 msgctxt "local_statistics"
 msgid "Local statistics"
@@ -26287,11 +26078,6 @@ msgctxt "low_data_warning_title"
 msgid "Running low on data"
 msgstr "Дані закінчуються"
 
-#. Call to action
-msgctxt "low_user_ip_ratio"
-msgid "Lowest user/IP ratio to access content"
-msgstr "Найнижче співвідношення користувачів до IP для доступу до контенту"
-
 #. Writing a mail. The button under mail_sent_before, which sends the same message once more.
 msgctxt "mail_send_again_anyway"
 msgid "Send again"
@@ -26402,6 +26188,11 @@ msgstr "Не вдалося видалити пристрій. Спробуйт�
 msgctxt "manage_devices_remove_title"
 msgid "Remove this device?"
 msgstr "Видалити цей пристрій?"
+
+#. Device list of a team's network: a person removed a device that isn't their own, and it is still listed. This device has to confirm such a removal for the team, and didn't: their role doesn't let them remove other people's devices, this device isn't let in to the team yet, or they said no when they were asked to confirm. Owner and Admin are roles in the team.
+msgctxt "manage_devices_remove_unsigned"
+msgid "The device wasn’t removed. It isn’t yours, and this device couldn’t confirm the removal. Try again, or ask an Owner or Admin."
+msgstr "Пристрій не видалено. Він не ваш, і цей пристрій не зміг підтвердити видалення. Спробуйте ще раз або попросіть власника чи адміністратора."
 
 #. Device list: The placeholder of the search field above the list. It searches the name, the description, the system and the model.
 msgctxt "manage_devices_search"
@@ -26985,15 +26776,20 @@ msgctxt "models_exits_unknown"
 msgid "A way this app can’t show yet"
 msgstr "Шлях, який застосунок поки не вміє показати"
 
+#. Beside a model that runs in a TEE, in the model picker and under an answer. The shared core (sidecar attest_gpu_notes.go) decides when and shows this English in every app and ur; the apps have no rule of their own. The graphics driver is the software that runs the graphics cards (GPUs) of the machine. {provider} is the company that runs the machines and has to update it, such as Chutes. Customer: anyone else who rents part of that machine.
+msgctxt "models_gpu_driver"
+msgid "The graphics driver on the machines of {0} has a known security hole. Until {0} updates it, another customer on the same machine could use the hole to read your text."
+msgstr "У графічному драйвері на машинах {0} є відома вразливість. Доки {0} його не оновить, інший клієнт на тій самій машині може скористатися вразливістю й прочитати ваш текст."
+
 #. Beside a model that runs in a TEE, in the model picker and under an answer. The shared core (sidecar attest_gpu_notes.go) decides when and shows this English in every app and ur; the apps have no rule of their own. Before a run, while its machine isn’t chosen yet: some of the company’s machines have several GPUs that talk to each other unencrypted.
 msgctxt "models_gpu_may_be_unencrypted"
 msgid "Where the model runs on several GPUs, they may talk to each other unencrypted."
 msgstr "Коли модель працює на кількох GPU, вони можуть обмінюватися даними без шифрування."
 
-#. Beside a model that runs in a TEE, in the model picker and under an answer. The shared core (sidecar attest_gpu_notes.go) decides when and shows this English in every app and ur; the apps have no rule of their own. GPU: the graphics chip. The processor is the CPU whose signed report the device checked. {provider} is the company that runs the machines, such as Chutes.
-msgctxt "models_gpu_placement"
-msgid "We can’t prove that the GPU is in the same machine as the processor we checked. For that we rely on {}."
-msgstr "Ми не можемо довести, що GPU є в тій самій машині, що й перевірений нами процесор. У цьому ми покладаємося на {}."
+#. Beside a model that runs in a TEE, in the model picker, before a run. The shared core (sidecar attest_gpu_notes.go) decides when and shows this English in every app and ur; the apps have no rule of their own. The model uses some of the machine’s graphics cards (GPUs), and other customers of the same company may have the others.
+msgctxt "models_gpu_shared"
+msgid "Other customers may use other graphics cards in the same machine."
+msgstr "Інші клієнти можуть використовувати інші відеокарти в тій самій машині."
 
 #. Beside a model that runs in a TEE, in the model picker and under an answer. The shared core (sidecar attest_gpu_notes.go) decides when and shows this English in every app and ur; the apps have no rule of their own. Of the machine that gave the answer, which has several GPUs.
 msgctxt "models_gpu_unencrypted"
@@ -27004,11 +26800,6 @@ msgstr "GPU цієї машини обмінюються даними без ш�
 msgctxt "models_harnesses"
 msgid "In your harnesses"
 msgstr "У ваших оболонках"
-
-#. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. Under the harnesses row with nothing to press yet.
-msgctxt "models_harnesses_coming"
-msgid "The models your harnesses use show here once this app can list them."
-msgstr "Моделі ваших оболонок з'являться тут, коли застосунок зможе їх показати."
 
 #. Settings for the model picker and where computing is permitted. TEE means trusted execution environment. Holder means the organization in physical possession of a machine.
 msgctxt "models_holder"
@@ -27246,16 +27037,6 @@ msgctxt "models_tee_only"
 msgid "TEE only"
 msgstr "Лише TEE"
 
-#. Reason an attached session cannot receive a task. TEE means trusted execution environment.
-msgctxt "models_tee_only_active"
-msgid "TEE only is on"
-msgstr "Увімкнено режим «Лише TEE»"
-
-#. Privacy explanation below the TEE only switch on T4 and T49. Plans are personal model subscriptions. Harnesses are coding tools such as Claude Code or Codex. Keep URnetwork and ur as product names.
-msgctxt "models_tee_only_scope"
-msgid "Only models on your devices and in verified hardware read your work through URnetwork. Your plans aren’t used, no task goes to your own harnesses, your harnesses get your files and mail through ur only when their model calls go through ur, and your agents ask before they write to support."
-msgstr "Через URnetwork вашу роботу читають лише моделі на ваших пристроях і перевіреному обладнанні. Ваші передплати не використовуються. Інструменти розробки не отримують завдань і отримують файли та пошту через ur, лише якщо викликають моделі через ur. Агенти запитують дозволу, перш ніж написати в підтримку."
-
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. The screen's title.
 msgctxt "models_title"
 msgid "Models"
@@ -27286,20 +27067,10 @@ msgctxt "more_options"
 msgid "More options"
 msgstr "Інші параметри"
 
-#. Android app string: multiple ips.
-msgctxt "multiple_ips"
-msgid "Multiple IPs"
-msgstr "Кілька IP"
-
 #. Call to action
 msgctxt "multiplier"
 msgid "Multiplier"
 msgstr "Множник"
-
-#. A progress bar that shows how many friends you've invited. The first argument is the number of friends you've invited. The second argument is the maximum number of friends you can invite.
-msgctxt "n_20"
-msgid "{}/20"
-msgstr "{}/20"
 
 #. A label that shows the daily data usage from referrals. The argument is the number of referrals.
 msgctxt "n_gib_day"
@@ -28176,11 +27947,6 @@ msgctxt "name_owner_only"
 msgid "Only an Owner or Admin can change the name."
 msgstr "Змінити ім’я може лише Власник або Адміністратор."
 
-#. Create Network Form
-msgctxt "name_placeholder"
-msgid "Your name"
-msgstr "Ваше ім'я"
-
 #. Account, Profile, Name (DESIGN-UI.md, N1 to N4; DESIGN-NAMES.md). A network's name is what others see and can change; the address below it never does. Why a person decides about a name, why it can't be claimed, or how a claim ended.
 msgctxt "name_reason_brand"
 msgid "It is the name of a known brand."
@@ -28561,11 +28327,6 @@ msgctxt "name_x_title"
 msgid "Before you go to X"
 msgstr "Перш ніж перейти до X"
 
-#. Call to action
-msgctxt "need_more_data_faster"
-msgid "Need more data, faster?"
-msgstr "Потрібно більше даних, швидше?"
-
 #. Earnings page: lowercase caption under the net points total.
 msgctxt "net_points_earned"
 msgid "net points earned"
@@ -28720,6 +28481,11 @@ msgstr "ID мережі {}"
 msgctxt "netshare_no_code"
 msgid "This code doesn’t work. Ask for a new one."
 msgstr "Цей код не працює. Попросіть новий."
+
+#. "Shared with other networks" (netshare_title), under netshare_pick, the question what to share. In place of the list, when there is nothing in it, and nothing was searched: no device of the network has an address on Bridge yet. A computer gets one once its person confirms, on that computer’s own page under Bridge, what other devices see of it. Bridge is the name of a page of the app (account_bridge).
+msgctxt "netshare_none"
+msgid "There is nothing to share yet. Open Bridge on a computer of yours and let your other devices see it."
+msgstr "Ділитися поки нічим. Відкрийте «Міст» на одному зі своїх комп’ютерів і зробіть його видимим для інших своїх пристроїв."
 
 #. Shared with other networks (netshare_title): what came of the person's act, a short notice: a code's offer was accepted.
 msgctxt "netshare_notice_accepted"
@@ -29066,11 +28832,6 @@ msgctxt "network_api_enter_domain"
 msgid "Enter a network domain"
 msgstr "Введіть домен мережі"
 
-#. Error shown when switching the network API fails. The argument is the error message.
-msgctxt "network_api_failed"
-msgid "Failed: {}"
-msgstr "Помилка: {}"
-
 #. Warning shown when a custom endpoint uses plain HTTP/WS instead of HTTPS/WSS.
 msgctxt "network_api_insecure_warning"
 msgid "Warning: one or more custom endpoints are not using HTTPS/WSS. Traffic may be unencrypted."
@@ -29090,11 +28851,6 @@ msgstr "Переключено на {}"
 msgctxt "network_api_use_default"
 msgid "Use default network"
 msgstr "Використовувати мережу за замовчуванням"
-
-#. Call to action
-msgctxt "network_create_bonus_message"
-msgid "Someone invited you to join 🥳 \nClaim your bonus by creating a network!"
-msgstr "Хтось запросив вас приєднатися 🥳 \nОтримайте свій бонус, створивши мережу!"
 
 #. Android Settings, signed network disclosure review. Acknowledge for this network
 msgctxt "network_disclosures_ack"
@@ -29173,11 +28929,6 @@ msgstr "Переглянути в застосунку"
 msgctxt "network_name_changed_to_n"
 msgid "Network name changed to {}"
 msgstr "Назву мережі змінено на {}"
-
-#. Call to action
-msgctxt "network_name_check_error"
-msgid "Not available. Must be at least 3 characters different than an existing network. Make it unique or longer."
-msgstr "Недоступно. Має відрізнятися щонайменше на 3 символи від наявної мережі. Зробіть її унікальнішою або довшою."
 
 #. Create Network Form: the network name availability check could not reach the server. Not a verdict on the name; the user may still create the network.
 msgctxt "network_name_check_failed"
@@ -29335,11 +29086,6 @@ msgctxt "no_claims_yet_linux"
 msgid "Nothing to claim yet. Alpha accrues from the next finalized epoch."
 msgstr "Поки нічого отримувати. Alpha нараховується з наступної завершеної епохи."
 
-#. Add sign-in method sheet (android): no installed wallet app can sign the challenge.
-msgctxt "no_compatible_wallet_app_found"
-msgid "No compatible wallet app found on this device."
-msgstr "На цьому пристрої не знайдено сумісного застосунку гаманця."
-
 #. A description of the benefits of creating an Instant Account.
 msgctxt "no_email_phone_or_password_needed_your"
 msgid "No email, phone, or password needed. Your account is secured by a seedphrase."
@@ -29399,11 +29145,6 @@ msgstr "Ми не змогли знайти жодного провайдера.
 msgctxt "no_redeemed_balance_codes_found"
 msgid "No redeemed balance codes found"
 msgstr "Активованих кодів балансу не знайдено"
-
-#. Toast on the plan picker when the solana: payment link has no wallet app to open it.
-msgctxt "no_solana_wallet_found"
-msgid "No wallet app found to handle the Solana payment."
-msgstr "Не знайдено застосунок гаманця для оплати через Solana."
 
 #. Call to action
 msgctxt "no_solana_wallets_found"
@@ -29925,11 +29666,6 @@ msgctxt "onboarding_step_of"
 msgid "Step {0} of {1}"
 msgstr "Крок {0} з {1}"
 
-#. Call to action
-msgctxt "one_gib_per_day"
-msgid "1 GiB/Day"
-msgstr "1 GiB/день"
-
 #. A warning on top of the Storage screen, in every app: an enclave, a locked computer in the person’s own Google Cloud project or AWS account, has their storage, and this is the only device they have. After a restart only a device that is signed in already can unlock it. A recovery code is 12 words that let a new device in; it doesn’t help here. A tap opens the page of the person’s devices.
 msgctxt "only_device_enclave"
 msgid "Your storage is in an enclave that only this device can unlock. If you lose this device, everything in it can be lost, and a recovery code doesn’t help. Add a second device."
@@ -29959,11 +29695,6 @@ msgstr "Якщо ви втратите цей комп’ютер, його по
 msgctxt "open_nested_link"
 msgid "Connect to {0} and open link {1}"
 msgstr "Підключитися до {0} та відкрити посилання {1}"
-
-#. Call to action
-msgctxt "open_source_transparent"
-msgid "App and server source on GitHub"
-msgstr "Вихідний код застосунків і сервера на GitHub"
 
 #. macOS: the button that opens System Settings at the network extensions the user must allow. Use the name macOS gives System Settings in the language.
 msgctxt "open_system_settings"
@@ -30004,11 +29735,6 @@ msgstr "Інше"
 msgctxt "other_device_admin_approval"
 msgid "Another admin must approve. Until then the device would be paused and receive nothing new."
 msgstr "Потрібне схвалення іншого адміністратора. До того часу пристрій буде призупинено й він не отримуватиме нових даних."
-
-#. Android Settings L18 other-device revocation review. Someone may have used it
-msgctxt "other_device_compromise"
-msgid "Someone may have used it"
-msgstr "Можливо, ним хтось скористався"
 
 #. Other devices, under "Lost or stolen": what the device did after the person last had it is not taken into account any more. Not "undone": a deletion that ran cannot be.
 msgctxt "other_device_compromise_effect"
@@ -30184,11 +29910,6 @@ msgstr "Активний"
 msgctxt "other_device_lose"
 msgid "May be lost with this device"
 msgstr "Може бути втрачено разом із цим пристроєм"
-
-#. Android Settings L18 other-device revocation review. It’s lost
-msgctxt "other_device_lost"
-msgid "It’s lost"
-msgstr "Пристрій загублено"
 
 #. Android Settings L18 other-device revocation review. The device will receive nothing new and cannot act for you. It keeps what it already downloaded.
 msgctxt "other_device_lost_effect"
@@ -30635,21 +30356,6 @@ msgctxt "paid_in_usdc_on_solana"
 msgid "Paid in USDC on Solana."
 msgstr "Оплата в USDC у мережі Solana."
 
-#. Call to action
-msgctxt "participate"
-msgid "Participate"
-msgstr "Брати участь"
-
-#. Call to action
-msgctxt "participate_intro"
-msgid "Participate in the network and get free access to the community edition."
-msgstr "Беріть участь у мережі та отримайте безкоштовний доступ до спільнотної версії."
-
-#. Call to action
-msgctxt "participate_intro_details"
-msgid "URnetwork is powered by a decentralized ingress and egress protocol,\nrun on community devices in a large selection of countries."
-msgstr "В основі URnetwork — децентралізований протокол входу й виходу трафіку,\nщо працює на пристроях спільноти у великому виборі країн."
-
 #. Windows, Burner settings, under passkey_system_title.
 msgctxt "passkey_system_failed"
 msgid "Windows didn’t take Burner as a passkey manager. Install URnetwork again, then try once more."
@@ -30801,11 +30507,6 @@ msgid "Zcash"
 msgstr "Zcash"
 
 #. Call to action
-msgctxt "pay_with_solana_wallet"
-msgid "Pay with Solana Wallet"
-msgstr "Оплатити гаманцем Solana"
-
-#. Call to action
 msgctxt "pay_with_stripe"
 msgid "Join with Stripe"
 msgstr "Приєднатися через Stripe"
@@ -30889,11 +30590,6 @@ msgstr "Виявлення вузлів вимкнено до підключен
 msgctxt "pending_data_key"
 msgid "Pending"
 msgstr "В очікуванні"
-
-#. Payout list row label while a payout is still pending: the amount of traffic provided that the pending payout covers. Used in apple Shared/Views/PaymentsList.swift and android ui/wallet/PayoutRow.kt.
-msgctxt "pending_mb_provided"
-msgid "Pending: {} MB provided"
-msgstr "Очікується: надано {} МБ"
 
 #. Sign-up pages: the marketing opt-out switch shown at collection, on by default.
 msgctxt "periodic_product_updates"
@@ -31536,11 +31232,6 @@ msgctxt "plans_grok_notice"
 msgid "xAI decides whether other apps may use your plan, and can stop this at any time."
 msgstr "xAI вирішує, чи можуть інші застосунки використовувати ваш план, і може припинити це будь-коли."
 
-#. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and it gave no time it resets.
-msgctxt "plans_limit_reached"
-msgid "Limit reached"
-msgstr "Ліміт вичерпано"
-
 #. Account › Plans (A6 in DESIGN-UI.md): the person's own ChatGPT and Grok subscription plans (ChatGPT and Grok are product names; OpenAI and xAI are the companies behind them). The person signs in on each device they want to use it on, and the plan's models then work in the app's Bot (a product name) on that device alone. "Plan" here is a subscription to that AI product, not a URnetwork plan. A plan's line: the company's usage limit was reached, and resets at {time} (a time, such as "3:30 PM", or a day and a time, in the person's own format).
 msgctxt "plans_limit_resets"
 msgid "Limit reached. Resets at {}"
@@ -31665,11 +31356,6 @@ msgstr "Будь ласка, увійдіть до URnetwork, щоб підкл�
 msgctxt "please_try_again"
 msgid "Please try again."
 msgstr "Будь ласка, спробуйте ще раз."
-
-#. Profile
-msgctxt "please_wait"
-msgid "Please wait a few minutes and try again."
-msgstr "Будь ласка, зачекайте кілька хвилин і спробуйте ще раз."
 
 msgctxt "plus_amount"
 msgid "+{}"
@@ -32164,11 +31850,6 @@ msgctxt "private_flag_entry"
 msgid "Entry {}"
 msgstr "Запис {}"
 
-#. One flagged entry of the Team’s record, to an Owner or Admin. The command follows, with a button Copy
-msgctxt "private_flag_erase"
-msgid "To erase this entry, run this command in a terminal on a computer that has ur:"
-msgstr "Щоб стерти цей запис, виконайте цю команду в терміналі на комп’ютері, де є ur:"
-
 #. One flagged entry of the Team’s record: the names of its fields that hold the redacted value, as the record writes them
 msgctxt "private_flag_fields"
 msgid "In {}"
@@ -32475,11 +32156,6 @@ msgstr "Використати для цього запуску"
 msgctxt "private_used_at"
 msgid "Last used {}"
 msgstr "Востаннє використано {}"
-
-#. Upgrade screen: the one-line Pro benefits prompt under the Get Pro title.
-msgctxt "pro_benefits_simple"
-msgid "The best version of URnetwork."
-msgstr "Найкраща версія URnetwork."
 
 #. The benefits line on every Get Pro sheet: what UR Pro adds over the free plan, under the Get Pro title (android, apple, windows, linux and ur.io /app; owner 2026-12-21), and Android Settings' tooltip on Pro; replaces unlock_supporter_tooltip, whose claims were not true. The out-of-data notice keeps its own line (out_of_data_free_body). 'The quality tier of providers' is the tier of higher-quality providers that only Pro connects through; 'profiles' are the WireGuard, OpenVPN and SOCKS connection profiles a Pro user creates on ur.io; 'more hosted proxies' than the free plan allows. Keep UR Pro, TiB, WireGuard, OpenVPN and SOCKS as they are. No superlatives, no added claims.
 msgctxt "pro_benefits_tooltip"
@@ -36124,11 +35800,6 @@ msgid "Redeem Code"
 msgstr "Активувати код"
 
 #. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
-msgctxt "redeem_time"
-msgid "Redeem Time"
-msgstr "Час активації"
-
-#. Guidance for someone who has no code yet. Deliberately PLAIN TEXT with no link and no button: app store rules forbid steering a user to an external purchase, but nothing stops us saying where codes come from. Without this, the sheet asks for a code and gives no way to obtain one.
 msgctxt "redeemed"
 msgid "Redeemed"
 msgstr "Активовано"
@@ -36223,21 +35894,6 @@ msgctxt "reengage_welcome_back_title"
 msgid "Welcome back"
 msgstr "З поверненням"
 
-#. Used in Shared/Views/Introduction/IntroductionUsageBar.swift.
-msgctxt "refer_a_friend"
-msgid "Refer a friend"
-msgstr "Порекомендувати друга"
-
-#. Used in Shared/Views/Introduction/IntroductionUsageBar.swift.
-msgctxt "refer_a_friend_30_gib_month"
-msgid "Refer a friend = +30 GiB/Month"
-msgstr "Порекомендувати друга = +30 GiB/місяць"
-
-#. A bullet point in the introduction view that describes how much extra bandwidth you can earn by referring a friend.
-msgctxt "refer_a_friend_3_gib_day"
-msgid "Refer a friend = +3 GiB/Day"
-msgstr "Порекомендувати друга = +3 GiB/день"
-
 #. Account: the title of the Referrals page and of the Account row or menu item that opens it, where a user shares their referral code. A plain invitation: never mention earning, money or rewards (the reward is stated in refer_friends_detail).
 msgctxt "refer_and_earn"
 msgid "Invite friends"
@@ -36257,11 +35913,6 @@ msgstr "Запросіть друга: ви обоє отримуватимет�
 msgctxt "refer_friends_header"
 msgid "Refer friends"
 msgstr "Запросити друзів"
-
-#. Call to action
-msgctxt "refer_friends_increase_free_data"
-msgid "Refer some friends and watch your free data go up."
-msgstr "Запросіть друзів і спостерігайте, як збільшується ваш безкоштовний трафік."
 
 #. Referral perk bullet on the introduction referral screen. The referral grant is per day (pro.yml referral.period: 24h).
 msgctxt "refer_friends_perks"
@@ -36364,11 +36015,6 @@ msgctxt "referral_points"
 msgid "Referral points"
 msgstr "Реферальні бали"
 
-#. A label displaying the number of referrals a user has made. The argument is the number of referrals.
-msgctxt "referral_progress_of_five"
-msgid "{}/5"
-msgstr "{}/5"
-
 #. Celebration headline shown the moment a referral code is accepted (signup bonus sheet and the settings referral sheet). Royal king-frog theme, matches the ur.io referral panel.
 msgctxt "referral_royal_welcome"
 msgid "A royal welcome!"
@@ -36441,11 +36087,6 @@ msgctxt "reliability"
 msgid "Reliability"
 msgstr "Надійність"
 
-#. Call to action
-msgctxt "reliability_bonus"
-msgid "+{} GiB/Day"
-msgstr "+{} GiB/день"
-
 #. Network reliability chart: the legend entry beside a subtle shaded band, and the text a hover or tap on the band shows. The band marks a gap in the chart's lines: a stretch when the provider count of the whole network fell fast, so those minutes were set aside for every provider and count against no one. It is not an outage of the reader's own devices. Keep it short: it sits in the legend beside "Reliability Weight" and "Clients".
 msgctxt "reliability_network_event_not_counted"
 msgid "Network-wide event, not counted"
@@ -36456,20 +36097,10 @@ msgctxt "reliability_settings"
 msgid "Contribute bandwidth"
 msgstr "Діліться пропускною здатністю"
 
-#. A description of the benefits of providing.
-msgctxt "reliability_settings_details"
-msgid "Providing is optional. When you turn it on, the app can share your connection with the network while it runs in the background on Wi-Fi."
-msgstr "Надання необов'язкове. Якщо ввімкнути його, додаток зможе ділитися вашим підключенням з мережею, працюючи у фоновому режимі через Wi-Fi."
-
 #. Call to action
 msgctxt "reliability_weight"
 msgid "Reliability Weight"
 msgstr "Вага надійності"
-
-#. Call to action
-msgctxt "reliability_with_value"
-msgid "Reliability: {}"
-msgstr "Надійність: {}"
 
 #. Label for a chart showing the remote traffic.
 msgctxt "remote"
@@ -37610,11 +37241,6 @@ msgctxt "route_internet"
 msgid "Internet"
 msgstr "Інтернет"
 
-#. Call to action
-msgctxt "route_local"
-msgid "Allow local traffic when disconnected"
-msgstr "Дозволити локальний трафік, коли відключено"
-
 #. Left stop label of the onboarding route line the anonymized member travels along (you -> URnetwork -> internet).
 msgctxt "route_you"
 msgid "You"
@@ -37703,11 +37329,6 @@ msgstr "Зберегти"
 #. Call to action
 msgctxt "save_logs"
 msgid "Save logs"
-msgstr "Зберегти логи"
-
-#. Used in Shared/Views/ExportLogsButton/ExportLogsButton.swift.
-msgctxt "save_logs_2"
-msgid "Save Logs"
 msgstr "Зберегти логи"
 
 #. Split rules: note under the host input when the entry will be stored in a normalised form. {value} is that form, for example 10.0.0.0/8 for a typed 10.0.0.5/8.
@@ -38458,20 +38079,10 @@ msgctxt "settings_add_quick_tile"
 msgid "Add quick connect tile"
 msgstr "Додати плитку швидкого підключення"
 
-#. Description under the add-tile settings row.
-msgctxt "settings_add_quick_tile_description"
-msgid "Connect and disconnect from the Quick Settings panel and the lock screen."
-msgstr "Підключайтеся й відключайтеся з панелі Швидких налаштувань і з екрана блокування."
-
 #. Settings row that opens the widget picker to pin the app's widgets.
 msgctxt "settings_add_widgets"
 msgid "Add Home Screen widgets"
 msgstr "Додати віджети на головний екран"
-
-#. Description under the add-widgets settings row.
-msgctxt "settings_add_widgets_description"
-msgid "Quick connect, transfer balance, providers on the globe and your top contracts."
-msgstr "Швидке підключення, баланс даних, провайдери на глобусі та ваші основні контракти."
 
 #. Pending approvals: the name of a request in the list, and the title of its page: a new device waits to join the network.
 msgctxt "settings_approval_admission"
@@ -38527,11 +38138,6 @@ msgstr "Запитувати щоразу"
 msgctxt "settings_auto_approval_check_result"
 msgid "Check the current preference to see whether the change was saved."
 msgstr "Перевірте поточне налаштування, щоб дізнатися, чи збережено зміну."
-
-#. Explains that the Android preference is currently read-only.
-msgctxt "settings_auto_approval_read_only"
-msgid "This preference is read-only."
-msgstr "Це налаштування доступне лише для читання."
 
 #. Opens the personal disclosure list where the person can review the approvals disclosure.
 msgctxt "settings_auto_approval_review"
@@ -38881,11 +38487,6 @@ msgctxt "share_logs"
 msgid "Share logs"
 msgstr "Поділитися логами"
 
-#. Used in Shared/Views/ExportLogsButton/ExportLogsButton.swift.
-msgctxt "share_logs_2"
-msgid "Share Logs"
-msgstr "Поділитися логами"
-
 #. Confirmation after the share text of an extender code was copied to the clipboard.
 msgctxt "share_text_copied"
 msgid "Share text copied"
@@ -38915,11 +38516,6 @@ msgstr "Відключитися від URnetwork"
 msgctxt "show"
 msgid "Show"
 msgstr "Показати"
-
-#. Call to action
-msgctxt "show_icon_when_connected"
-msgid "Show UR icon when connected"
-msgstr "Показувати іконку UR, коли підключено"
 
 #. Accessibility label for the kill switch exception information button.
 msgctxt "show_kill_switch_exception"
@@ -39295,11 +38891,6 @@ msgstr "Увійти"
 msgctxt "sign_in_2"
 msgid "Sign In"
 msgstr "Увійти"
-
-#. Call to action
-msgctxt "sign_in_dgen1"
-msgid "Sign in with dGEN1"
-msgstr "Увійти через dGEN1"
 
 #. Generic error shown when signing in with email and password fails.
 msgctxt "sign_in_failed"
@@ -41009,11 +40600,6 @@ msgctxt "solana"
 msgid "Solana"
 msgstr "Solana"
 
-#. Note under the Solana payment button on the plan picker: Solana is a one-time yearly payment, the free trial is Stripe only.
-msgctxt "solana_one_time_payment"
-msgid "Paying with USDC on Solana is a one-time yearly payment, with no free trial."
-msgstr "Оплата в USDC у мережі Solana — це одноразовий річний платіж без безкоштовного пробного періоду."
-
 #. Shown once when the check for a Solana Pay payment (started when the app returns from the wallet) has run 20 seconds without the payment landing. The check keeps going for up to two minutes; the app cannot know whether the wallet actually sent anything, so do not say the payment was received.
 msgctxt "solana_payment_still_checking"
 msgid "Still checking for your Solana payment. Confirmation on the network can take a minute or two."
@@ -41222,11 +40808,6 @@ msgctxt "sso_sign_in_timed_out"
 msgid "Sign-in timed out. Please try again."
 msgstr "Час на вхід вичерпано. Спробуйте ще раз."
 
-#. Guest mode overlay
-msgctxt "start_earning_join"
-msgid "To start earning, join the network"
-msgstr "Щоб почати заробляти, приєднайтеся до мережі"
-
 #. Primary button of the plan picker (onboarding and upgrade): starts the paid plan's free trial. Replaces 'Join the movement'.
 msgctxt "start_free_trial"
 msgid "Start free trial"
@@ -41292,16 +40873,6 @@ msgctxt "step_into_the_internet"
 msgid "Step into the internet\nas it should be."
 msgstr "Крокуйте в інтернет,\nяким він має бути."
 
-#. Call to action
-msgctxt "step_one"
-msgid "Step 1"
-msgstr "Крок 1"
-
-#. Call to action
-msgctxt "step_two"
-msgid "Step 2"
-msgstr "Крок 2"
-
 #. Progress line beside a spinner, shown once a keyed call (a sign-up, its client step, an email change, a wallet disconnect, a recovery phrase, an API key, a proxy or a gift) has run about 10 s. The call keeps running until the sdk's 60 s deadline, and leaving the screen does not cancel it (owner decision 8).
 msgctxt "still_working"
 msgid "Still working…"
@@ -41321,16 +40892,6 @@ msgstr "Цю зміну не застосовано."
 msgctxt "storage_apart_further"
 msgid "Another device keeps your network’s storage now. It doesn’t have everything this one has read, so this device stays with what it has. To use the storage there, first save elsewhere what only this device has, then sign out and sign in again."
 msgstr "Тепер сховище вашої мережі тримає інший пристрій. Він не має всього, що прочитав цей, тому цей пристрій залишається зі своїм. Щоб користуватися тамтешнім сховищем, спочатку збережіть в іншому місці те, що є лише на цьому пристрої, потім вийдіть і ввійдіть знову."
-
-#. Account > Storage, under where the network’s data lives: this device had a storage of its own before its network had one, and nothing is lost. There is nothing to press.
-msgctxt "storage_apart_keeps_own"
-msgid "This device keeps its own storage. Its files can’t move to your network’s storage yet, so your other devices don’t show them."
-msgstr "Цей пристрій має власне сховище. Його файли поки не можна перенести до сховища вашої мережі, тому інші ваші пристрої їх не показують."
-
-#. Account > Storage, under where the network’s data lives: the network’s storage is on another device, which this one can’t join yet. Nothing is lost, and there is nothing to press.
-msgctxt "storage_apart_outside"
-msgid "This device keeps its own storage. It can’t join your network’s storage yet, so your other devices don’t show what you save here."
-msgstr "Цей пристрій має власне сховище. Він поки не може приєднатися до сховища вашої мережі, тому інші ваші пристрої не показують того, що ви зберігаєте тут."
 
 #. Account > Storage, under where the network’s data lives: this device keeps the network’s storage and was removed from the network, perhaps so that a full copy on another device takes its place. Export is on the same page and works
 msgctxt "storage_apart_signed_out"
@@ -42146,6 +41707,11 @@ msgctxt "storage_finish_first_device"
 msgid "Open URnetwork on the device you set up first. It finishes setting up your private storage."
 msgstr "Відкрийте URnetwork на пристрої, який ви налаштували першим. Він завершить налаштування вашого приватного сховища."
 
+#. On the Storage page (ST3 in DESIGN-UI.md). This device is changing over from its own storage to the network's shared storage. Before that it waits, for a minute at most, until what it was already sending has arrived. Nothing is lost, and the move goes on by itself. Storage is where the person's data is kept; it doesn't mean free space on a disk.
+msgctxt "storage_finishing_writes"
+msgid "Your storage is moving. The last upload is being finished."
+msgstr "Ваше сховище переноситься. Завершується останнє завантаження."
+
 #. Account > Storage, under "Storage full on nas": what still works
 msgctxt "storage_full_body"
 msgid "New files, mail and history aren’t saved there until there’s room. Reading and deleting still work, and incoming mail waits with its senders."
@@ -42559,11 +42125,6 @@ msgctxt "storage_move_blocked_refused"
 msgid "URnetwork can’t take this storage over. Nothing is lost, and it stays where it is."
 msgstr "URnetwork не може прийняти це сховище. Нічого не втрачено, воно залишається там, де є."
 
-#. In place of the offer: that device manages a part of the storage and this one doesn't.
-msgctxt "storage_move_blocked_repo_admin"
-msgid "{} has to allow this device to move some of your files first."
-msgstr "Спочатку пристрій {} має дозволити цьому пристрою перенести частину ваших файлів."
-
 #. In place of the offer: this device's disk is too full.
 msgctxt "storage_move_blocked_room"
 msgid "Free up {} on this device first. The move needs the space for a short time."
@@ -42797,11 +42358,6 @@ msgctxt "storage_move_not_here"
 msgid "This move can’t be run from this device"
 msgstr "Це перенесення не можна виконати з цього пристрою"
 
-#. Moving storage (ST7) on a phone, whose storage can’t be moved yet by it or by another device. The second sentence is about that storage.
-msgctxt "storage_move_not_on_phone"
-msgid "This phone can’t move its storage yet. It stays on this phone."
-msgstr "Цей телефон поки не може перенести своє сховище. Воно залишається на цьому телефоні."
-
 #. Moving storage: {name} is what is being copied now
 msgctxt "storage_move_now"
 msgid "Moving {}"
@@ -42876,11 +42432,6 @@ msgstr "Пристрій {} отримає повний доступ: він з�
 msgctxt "storage_move_offer_no_charge"
 msgid "Nothing goes to URnetwork until you choose “{}”, and you pay nothing before your settings have arrived. If you stop there, they stay with URnetwork, and your mail, sessions and files stay on this device."
 msgstr "Нічого не потрапить до URnetwork, доки ви не виберете «{}», і ви нічого не платите, доки ваші налаштування не перенесено. Якщо ви зупинитеся на цьому, вони залишаться в URnetwork, а пошта, сеанси та файли — на цьому пристрої."
-
-#. Line of the offer: the storage can't be moved home.
-msgctxt "storage_move_offer_no_way_back"
-msgid "The apps can’t move it back to your own devices yet."
-msgstr "Застосунки поки не вміють переносити його назад на ваші пристрої."
 
 #. As storage_move_offer_no_charge, for Pro. {button} is storage_move_title.
 msgctxt "storage_move_offer_nothing_yet"
@@ -43451,6 +43002,11 @@ msgstr "Зберігається на цьому пристрої"
 msgctxt "storage_part_unread"
 msgid "Part of your storage couldn’t be read."
 msgstr "Не вдалося прочитати частину сховища."
+
+#. The migration bar (ST13 in DESIGN-UI.md), once the network’s plan keeps storage with our servers and one of the person’s devices still holds what is stored: {size} is how much that is, {device} the device that holds it. Nothing has moved yet. Beside it stands the button Move (migration_bar_move), on that device alone.
+msgctxt "storage_ready"
+msgid "Your hosted storage is ready. Move {0} from {1}."
+msgstr "Ваше розміщене сховище готове. Перенесіть {0} з пристрою {1}."
 
 #. Moving storage: this item is at its destination, and its old copy is being removed
 msgctxt "storage_repo_checked"
@@ -44093,11 +43649,6 @@ msgctxt "subscription_purchased_under_different_account"
 msgid "Your subscription was purchased under a different account. Log in to that account to use it."
 msgstr "Вашу підписку придбано в іншому обліковому записі. Увійдіть у той обліковий запис, щоб користуватися нею."
 
-#. Snackbar shown when the earnings multiplier is claimed successfully. Used in Main/Account/Settings/SettingsView.swift.
-msgctxt "successfully_claimed_multiplier"
-msgid "Successfully claimed multiplier!"
-msgstr "Множник успішно отримано!"
-
 #. A heading for a list of suggested remote DNS servers.
 msgctxt "suggested_remote_dns_servers"
 msgid "Suggested remote DNS servers"
@@ -44596,11 +44147,6 @@ msgctxt "support_urnetwork"
 msgid "URnetwork support"
 msgstr "Підтримка URnetwork"
 
-#. Upgrade subscription overlay
-msgctxt "support_us"
-msgid "Support us in building a new kind of network that gives instead of takes."
-msgstr "Підтримайте нас у створенні нового типу мережі, яка дає, а не бере."
-
 #. The Support tab's conversation with URnetwork's support team (S1 in DESIGN-UI.md), in the five-tab app. Support is the support team, not backing. The hint in the empty field the person writes their message in.
 msgctxt "support_write"
 msgid "Write to support"
@@ -44722,11 +44268,6 @@ msgstr "************"
 msgctxt "symbol_space"
 msgid " "
 msgstr " "
-
-#. Toggle that makes the device report the location of the longest-connected provider (Android mock location) instead of the real location.
-msgctxt "sync_device_location_with_oldest_provider"
-msgid "Sync device location with oldest provider"
-msgstr "Синхронізувати місцезнаходження пристрою з провайдером, підключеним найдовше"
 
 #. Toggle that makes the device (or browser, on the extension) report a connected provider's location instead of the real location. The provider used is the most stable (longest-connected) one.
 msgctxt "sync_device_location_with_provider"
@@ -45273,10 +44814,10 @@ msgctxt "team_ask_waits"
 msgid "Waiting for somebody to let this device in"
 msgstr "Очікування, поки хтось впустить цей пристрій"
 
-#. Team, the audit log. What an event was, as the title of its row: an Owner or Admin stopped a device or a person from connecting for now, by a signed change.
+#. Team, the audit log. What an event was, as the title of its row: the access of a person or a device was ended for now, and can be given back.
 msgctxt "team_audit_access_suspended"
-msgid "Device or person suspended"
-msgstr "Пристрій або людину призупинено"
+msgid "Access suspended"
+msgstr "Доступ призупинено"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_api_key_created"
@@ -45343,7 +44884,7 @@ msgctxt "team_audit_charges_on"
 msgid "Paying for data on other sites turned on"
 msgstr "Оплату даних на інших сайтах увімкнено"
 
-#. Team, the audit log. What an event was, as the title of its row: somebody opened the payment page for the plan. Nothing says yet that they paid.
+#. Team, the audit log. What an event was, as the title of its row: somebody opened the page where the team’s plan is paid. Whether they paid is not said.
 msgctxt "team_audit_checkout_opened"
 msgid "Payment page for the plan opened"
 msgstr "Відкрито сторінку оплати плану"
@@ -45453,10 +44994,10 @@ msgctxt "team_audit_group_changed"
 msgid "Directory group changed"
 msgstr "Групу каталогу змінено"
 
-#. Team, the audit log. What an event was, as the title of its row: a device started the network’s indexer again by itself, on a new cloud computer. The indexer receives the network’s mail and answers its search.
+#. Team, the audit log. What an event was, as the title of its row: the cloud computer that keeps the team’s search index was started again.
 msgctxt "team_audit_indexer_restarted"
-msgid "Indexer started again on a new computer"
-msgstr "Індексатор знову запущено на новому комп’ютері"
+msgid "Indexer restarted"
+msgstr "Індексатор перезапущено"
 
 #. Team, the audit log. What an event was, as the title of its row: an open invite was taken back, so its link lets nobody in any more.
 msgctxt "team_audit_invite_revoked"
@@ -45498,35 +45039,35 @@ msgctxt "team_audit_mail_records_fixed"
 msgid "Mail records fixed"
 msgstr "Поштові записи виправлено"
 
-#. Team, the audit log. What an event was, as the title of its row: somebody sent this network’s answer in a case about its name.
+#. Team, the audit log. What an event was, as the title of its row: a person at URnetwork decides who gets a name, and a member said something for the network: its answer, or that it needs more days for it.
 msgctxt "team_audit_name_case_answered"
-msgid "Answered a claim to the name"
-msgstr "Надано відповідь на заявку на ім’я"
+msgid "Replied in a case about a name"
+msgstr "Надано відповідь у справі про назву"
 
-#. Team, the audit log. What an event was, as the title of its row: somebody appealed what was decided in a case about a name.
+#. Team, the audit log. What an event was, as the title of its row: a person at URnetwork decided who gets a name, and a member appealed for the network, so another person looks at it again.
 msgctxt "team_audit_name_case_appealed"
 msgid "Appealed a decision about a name"
 msgstr "Подано апеляцію на рішення щодо імені"
 
-#. Team, the audit log. What an event was, as the title of its row: another network claims this network’s name, and somebody here objected.
+#. Team, the audit log. What an event was, as the title of its row: another network claimed the name of this one, and a member of this one objected.
 msgctxt "team_audit_name_claim_objected"
-msgid "Objected to a claim to the name"
-msgstr "Подано заперечення проти заявки на ім’я"
+msgid "Objected to a claim on the network’s name"
+msgstr "Подано заперечення проти заявки на назву мережі"
 
-#. Team, the audit log. What an event was, as the title of its row: this network took back its claim to another network’s name.
+#. Team, the audit log. What an event was, as the title of its row: the network took back its own claim on a name.
 msgctxt "team_audit_name_claim_withdrawn"
-msgid "Claim to a name taken back"
-msgstr "Заявку на ім’я відкликано"
+msgid "Claim on a name taken back"
+msgstr "Заявку на назву відкликано"
 
-#. Team, the audit log. What an event was, as the title of its row: this network claimed a name that another network has.
+#. Team, the audit log. What an event was, as the title of its row: a member claimed a name for the network. A claim is a wish for a name that may be somebody else’s: whether the network gets it shows later.
 msgctxt "team_audit_name_claimed"
-msgid "Name of another network claimed"
-msgstr "Заявлено ім’я іншої мережі"
+msgid "Network name claimed"
+msgstr "Подано заявку на назву мережі"
 
-#. Team, the audit log. What an event was, as the title of its row: a network’s name went to another network, by a claim, a decision or a hand-over. It stands in the list of both networks.
+#. Team, the audit log. What an event was, as the title of its row: the network’s name is another one now, because a claim on a name went through or a person at URnetwork decided it. The network got the name it claimed, or lost its own to somebody else and has another in its place.
 msgctxt "team_audit_name_moved"
-msgid "Name moved from one network to another"
-msgstr "Ім’я перенесено з однієї мережі в іншу"
+msgid "Network name changed by a claim or decision"
+msgstr "Назву мережі змінено за заявкою або рішенням"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_network_alias_changed"
@@ -45573,6 +45114,11 @@ msgctxt "team_audit_person_asked"
 msgid "Person requested"
 msgstr "Запитано додавання учасника"
 
+#. Team, the audit log. What an event was, as the title of its row: a person had to sign in through the identity provider before a deadline to keep their access. The deadline is gone, so it ends their access no more.
+msgctxt "team_audit_person_deadline_cleared"
+msgid "Person’s sign-in deadline removed"
+msgstr "Термін входу для учасника скасовано"
+
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_person_invited"
 msgid "Person invited"
@@ -45613,7 +45159,7 @@ msgctxt "team_audit_preapproval_added"
 msgid "Pre-approval added"
 msgstr "Додано попереднє схвалення"
 
-#. Team, the audit log. What an event was, as the title of its row: a pre-approval ended by a signed change, by which a key or a client could approve devices.
+#. Team, the audit log. What an event was, as the title of its row: a key or a program that could let devices in by itself can’t any more.
 msgctxt "team_audit_preapproval_removed"
 msgid "Pre-approval removed"
 msgstr "Попереднє схвалення вилучено"
@@ -45708,20 +45254,15 @@ msgctxt "team_audit_roles_changed"
 msgid "Roles changed"
 msgstr "Ролі змінено"
 
-#. Team, the audit log. What an event was, as the title of its row: seats were bought for the team’s plan.
+#. Team, the audit log. What an event was, as the title of its row: the team’s plan has more seats. A seat is a place for one more person in the team.
 msgctxt "team_audit_seats_added"
 msgid "Seats added"
 msgstr "Додано місця"
 
-#. Team, the audit log. What an event was, as the title of its row: seats go from the team’s plan with its next period.
+#. Team, the audit log. What an event was, as the title of its row: the team’s plan has fewer seats from its next period on. A seat is a place for one person in the team.
 msgctxt "team_audit_seats_removed"
 msgid "Seats removed"
 msgstr "Прибрано місця"
-
-#. Team, the audit log. What an event was, as the title of its row: a person had to sign in at the team’s identity provider again by a day, and no longer has to.
-msgctxt "team_audit_sign_in_deadline_lifted"
-msgid "Deadline to sign in again lifted"
-msgstr "Знято строк для повторного входу"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_sign_in_not_required"
@@ -46023,20 +45564,10 @@ msgctxt "team_create_continuity"
 msgid "Upgrade a personal network in place. Its devices, addresses and mail stay with it, and you become the first Owner."
 msgstr "Оновіть свою особисту мережу. Пристрої, адреси та пошта залишаться в ній, а ви станете її першим власником."
 
-#. Account Team (A4): credit for the unused Pro subscription time when upgrading a personal network.
-msgctxt "team_create_credit"
-msgid "Unused days on Pro are credited when a personal network upgrades."
-msgstr "Під час оновлення особистої мережі вартість невикористаних днів Pro зараховується в рахунок оплати."
-
 #. Account Team (A4): the personal-to-Team upgrade adds the listed features and per-seat limits.
 msgctxt "team_create_features"
 msgid "Add people and devices, give each role its own address range, and use your own sign-in and domain. Each seat increases the team’s limits by about one Pro plan."
 msgstr "Додавайте людей і пристрої, призначайте кожній ролі власний діапазон адрес і використовуйте власну систему входу та домен. Кожне місце збільшує ліміти команди приблизно на обсяг одного плану Pro."
-
-#. Account Team (A4): three-seat Google Play subscription and where to buy additional seats.
-msgctxt "team_create_seats"
-msgid "The Google Play subscription includes three seats. Additional seats are sold on ur.io."
-msgstr "Передплата в Google Play охоплює три місця. Додаткові місця можна придбати на ur.io."
 
 #. Account Team (A4): the per-device storage move from Community to Team.
 msgctxt "team_create_storage"
@@ -47492,11 +47023,6 @@ msgctxt "team_remove_agents"
 msgid "Agents that stay with the team"
 msgstr "Агенти, що залишаться в команді"
 
-#. Android, the dialog that removes a person from the team: how many agents the person set up for the team go on working without them. %1$s is a number.
-msgctxt "team_remove_agents_count"
-msgid "Agents of theirs that stay: %1$s"
-msgstr "Агенти цієї особи, що залишаться: %1$s"
-
 #. The same dialog, a checkbox under the words that name a shared inbox whose mail becomes unreadable once the person is removed.
 msgctxt "team_remove_anyway"
 msgid "I read this. Remove them anyway."
@@ -47506,11 +47032,6 @@ msgstr "Я прочитав(-ла) це. Усе одно вилучити."
 msgctxt "team_remove_devices"
 msgid "Devices that lose access"
 msgstr "Пристрої, що втратять доступ"
-
-#. Android, the dialog that removes a person from the team: how many devices of the person stop working in the network. %1$s is a number.
-msgctxt "team_remove_devices_count"
-msgid "Devices that lose access: %1$s"
-msgstr "Пристрої, що втратять доступ: %1$s"
 
 #. Team. Under the question whether to remove a person: what they lose and keep.
 msgctxt "team_remove_effect"
@@ -47977,11 +47498,6 @@ msgid_plural "{} rules"
 msgstr[0] "{} правило"
 msgstr[1] "{} правила"
 msgstr[2] "{} правил"
-
-#. Android Account and Team: Roles and access rules section; status appears on the next line.
-msgctxt "team_roles_rules"
-msgid "Roles and access rules"
-msgstr "Ролі та правила доступу"
 
 #. Team roles (TM5 in DESIGN-UI.md), a page that only shows: who holds each role, what it reaches and what it manages, from the policy that the team has signed. The name of the search field over the list.
 msgctxt "team_roles_search"
@@ -49333,11 +48849,6 @@ msgctxt "team_wait_gone"
 msgid "This device is no longer waiting."
 msgstr "Цей пристрій більше не очікує."
 
-#. Team, a waiting device’s request (TM3), under the check of its safety number. No app can refuse a device yet, and this one line says so.
-msgctxt "team_wait_leave"
-msgid "You can’t refuse a device yet. If you don’t know this one, leave it. It gets no access until someone approves it."
-msgstr "Відхилити пристрій поки не можна. Якщо ви його не знаєте, залиште його. Без схвалення він не матиме доступу."
-
 #. The approval of a new device. The button: the person says that the number is the same, and approves the device with it.
 msgctxt "team_wait_matches"
 msgid "It matches. Approve"
@@ -50051,11 +49562,6 @@ msgctxt "terms_checkbox"
 msgid "I agree to URnetwork's {terms_start}Terms and Services{terms_end} and {privacy_start}Privacy Policy{privacy_end}"
 msgstr "Я погоджуюся з {terms_start}Умовами та Послугами{terms_end} та {privacy_start}Політикою конфіденційності{privacy_end} URnetwork"
 
-#. Get Pro screen: debug button that replays the Pro celebration animation.
-msgctxt "test_animation"
-msgid "Test animation"
-msgstr "Перевірити анімацію"
-
 #. Shown inline in the upgrade flow, and as the restore result, when the server refuses an App Store sandbox purchase (a TestFlight build) because the account is not one of its internal testers: the purchase report answers invalid with error code sandbox_purchase (sdk IsSandboxPurchaseRefusal). Test purchases are free, so they unlock nothing. Neutral on purpose: it must never name another way to pay (the App Store's anti-steering rule). Owner 2026-11-17: "Keep buttons, neutral notice" (Shared/ViewModels/AppStoreSubscriptionManager.swift).
 msgctxt "test_purchases_in_test_builds_don_t_unlock_pro"
 msgid "Test purchases in test builds don't unlock Pro."
@@ -50150,10 +49656,6 @@ msgstr "Підключено"
 msgctxt "tile_status_disconnected"
 msgid "Disconnected"
 msgstr "Відключено"
-
-msgctxt "title_login"
-msgid "Login"
-msgstr "Вхід"
 
 #. Badge text for the head mining spot.
 msgctxt "top200"
@@ -50657,11 +50159,6 @@ msgid "Top Matches"
 msgstr "Найкращі збіги"
 
 #. Call to action
-msgctxt "total_account_points"
-msgid "Total account points"
-msgstr "Загальні бали облікового запису"
-
-#. Call to action
 msgctxt "total_clients"
 msgid "Total Clients"
 msgstr "Всього клієнтів"
@@ -50693,16 +50190,6 @@ msgstr "DNS для трафіку"
 msgctxt "transaction"
 msgid "Transaction"
 msgstr "Транзакція"
-
-#. Circle Wallet Transfer Screen
-msgctxt "transfer"
-msgid "Transfer"
-msgstr "Переказати"
-
-#. Wallet Screen
-msgctxt "transfer_funds"
-msgid "Transfer Funds"
-msgstr "Переказати кошти"
 
 #. Transfer Submitted Overlay
 msgctxt "transfer_submitted"
@@ -50894,25 +50381,10 @@ msgctxt "trial_used_title"
 msgid "Free trial already used"
 msgstr "Безкоштовний пробний період уже використано"
 
-#. Used in Shared/Views/Introduction/IntroductionView.swift.
-msgctxt "trusted_by_over_100_000_private_networks"
-msgid "Trusted by over 100,000 private networks"
-msgstr "Довіряють понад 100 000 приватних мереж"
-
 #. Billing errors. Every one is shown to the user WITH a remedy: a payment error they cannot see is a payment error they will hit again.
 msgctxt "try_again"
 msgid "Try again"
 msgstr "Спробуйте ще раз"
-
-#. Login initial
-msgctxt "try_guest_mode"
-msgid "Try Guest Mode"
-msgstr "Спробувати Гостьовий Режим"
-
-#. Used in Authenticate/LoginInitial/GuestModeSheet.swift.
-msgctxt "try_guest_mode_2"
-msgid "Try guest mode"
-msgstr "Спробувати гостьовий режим"
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a guess. {value} is a length of time.
 msgctxt "tuning_about"
@@ -51549,7 +51021,7 @@ msgctxt "unpaid_data_provided_help"
 msgid "Data SN25 counted in epoch {} but did not pay, because no payout wallet was connected. This is data, not money owed."
 msgstr "Дані, які SN25 врахувала в епоху {}, але не оплатила, бо не було підключено гаманця для виплат. Це дані, а не гроші, які вам винні."
 
-#. A file was saved while the storage was away or full, and this device can't keep any more changes until it is back. What was to be saved is not kept, so the person must not close it.
+#. Changes that aren’t in your storage (unsent_title, Account > Storage): what the person chose for a file had to wait on this device, as the device that holds the storage can’t be reached, and this device keeps as many changes as it may. Nothing changed, and the file stays in the list.
 msgctxt "unsaved_queue_full"
 msgid "This device has no room for more changes until your storage takes some. This one wasn’t saved."
 msgstr "На цьому пристрої немає місця для нових змін, доки ваше сховище не прийме частину з них. Цю зміну не збережено."
@@ -51923,11 +51395,6 @@ msgctxt "upd_install"
 msgid "Install"
 msgstr "Установити"
 
-#. Windows update banner when the installer could not be started: the user runs it by hand. Explorer is the Windows file manager.
-msgctxt "upd_manual_install_message"
-msgid "The installer didn't start (it needs administrator approval). The verified download was shown in Explorer — quit the app and run it."
-msgstr "Інсталятор не запустився (потрібне схвалення адміністратора). Перевірений файл показано в Провіднику — закрийте застосунок і запустіть його."
-
 #. Windows Settings, version section: the note under the Check for updates row. Its button checks for a new release now, and the result shows on the Update row above it.
 msgctxt "upd_manual_note"
 msgid "Runs the release check now; the outcome lands on the row above."
@@ -52037,11 +51504,6 @@ msgstr "Оновити"
 msgctxt "upgrade_now"
 msgid "Upgrade now"
 msgstr "Оновити зараз"
-
-#. Upgrade subscription overlay
-msgctxt "upgrade_subscription"
-msgid "Upgrade Subscription"
-msgstr "Оновити підписку"
 
 #. Button that opens the Stripe checkout to upgrade the plan.
 msgctxt "upgrade_with_stripe"
@@ -52238,11 +51700,6 @@ msgctxt "ur_unsupported"
 msgid "Not available on this computer"
 msgstr "Недоступно на цьому комп’ютері"
 
-#. Call to action
-msgctxt "urnetwork_intro_description"
-msgid "URnetwork is the most local and most private network on the planet."
-msgstr "URnetwork — це найлокальніша та найприватніша мережа на планеті."
-
 #. Used in Shared/Intents/DisconnectIntent.swift.
 msgctxt "urnetwork_is_disconnected"
 msgid "URnetwork is disconnected"
@@ -52411,16 +51868,6 @@ msgstr "Код підтвердження"
 msgctxt "verify_seeker"
 msgid "Verify Seeker"
 msgstr "Підтвердити Seeker"
-
-#. Call to action
-msgctxt "verify_seeker_token_btn"
-msgid "Verify Seeker Pre-Order Token"
-msgstr "Перевірити токен попереднього замовлення Seeker"
-
-#. Call to action
-msgctxt "verify_send_error"
-msgid "Error"
-msgstr "Помилка"
 
 #. Sign-in verify and Add a sign-in method, sending a verification code: the outcome is unknown. A code may be on its way; asking again resends the live code.
 msgctxt "verify_send_outcome_unknown"
@@ -53267,16 +52714,6 @@ msgctxt "yes"
 msgid "Yes"
 msgstr "Так"
 
-#. Used in Shared/Views/Introduction/ParticipateReferView.swift.
-msgctxt "you_get_30_gib_month_for_life"
-msgid "You get 30 GiB/month for life"
-msgstr "Ви отримуєте 30 GiB/місяць назавжди"
-
-#. Text displayed in a scrollable view within a VStack in the body of a view that is displayed when the user is viewing their referral code.
-msgctxt "you_get_3_gib_day_for_life"
-msgid "You get 3 GiB/day for life"
-msgstr "Ви отримуєте 3 GiB/день назавжди"
-
 #. Detail line under the onboarding data page title.
 msgctxt "you_get_free_data_every_day"
 msgid "You get free data every day."
@@ -53319,16 +52756,6 @@ msgctxt "your_email_com"
 msgid "your@email.com"
 msgstr "name@email.com"
 
-#. Used in Shared/Views/Introduction/ParticipateReferView.swift.
-msgctxt "your_friend_gets_30_gib_month_for_life"
-msgid "Your friend gets 30 GiB/month for life"
-msgstr "Ваш друг отримує 30 GiB/місяць назавжди"
-
-#. Text displayed in a scrollable view within a VStack in the body of a view that is displayed in a modal.
-msgctxt "your_friend_gets_3_gib_day_for"
-msgid "Your friend gets 3 GiB/day for life"
-msgstr "Ваш друг отримує 3 GiB/день назавжди"
-
 #. Heading of the panel beside the leaderboard on wide screens (an unfolded foldable phone, a tablet, a wide window). The panel shows the user's own URnetwork network: its current ranking, the data it provided, its points, its longest streak and the switch that shows it on the leaderboard. "Network" is the user's URnetwork account (the network they named), not a Wi-Fi or mobile network. A short heading: two or three words.
 msgctxt "your_network"
 msgid "Your network"
@@ -53343,11 +52770,6 @@ msgstr "Покупку потрібно підтвердити, щоб вона 
 msgctxt "your_referral_code"
 msgid "Your referral code"
 msgstr "Ваш реферальний код"
-
-#. Used in Shared/Views/Introduction/ParticipateReferView.swift.
-msgctxt "your_referral_link"
-msgid "Your referral link"
-msgstr "Ваше реферальне посилання"
 
 #. A title displayed above the user's seedphrase.
 msgctxt "your_seedphrase"

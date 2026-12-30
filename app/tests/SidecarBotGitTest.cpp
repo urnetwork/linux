@@ -5,6 +5,7 @@
 #include "WiringSource.hpp"
 
 #include <cstring>
+#include <map>
 #include <string>
 
 #include "sidecar/bot/git/GitRules.hpp"
@@ -17,6 +18,30 @@ using namespace urnw::sidecar::bot;
 
 constexpr const char* kSheet = "sidecar/bot/git/GitSheet.cpp";
 constexpr const char* kForm = "sidecar/bot/git/KeyForm.cpp";
+
+// The ids of the sdk that begin with name and have no words of their own in a source,
+// where each stands as test does.
+std::string WithoutWords(const std::string& file, const std::string& name,
+                         const std::string& silent, const std::string& source,
+                         const std::string& before, size_t least) {
+  std::string left;
+  std::map<std::string, std::string> said;
+  size_t found = 0;
+  for (const std::string& id :
+       wiring::NamesIn(wiring::ReadSdk(file), "(" + name + "[A-Za-z]+) += \"")) {
+    if (silent.find(" " + id.substr(name.size()) + " ") != std::string::npos) continue;
+    ++found;
+    const size_t at = source.find(before + "urnet::" + id + ")");
+    const size_t words = at == std::string::npos ? at : source.find("T_(\"", at);
+    const size_t next = at == std::string::npos ? at : source.find(before, at + 1);
+    const std::string key =
+        words == std::string::npos || next < words
+            ? std::string()
+            : source.substr(words + 4, source.find('"', words + 4) - words - 4);
+    if (key.empty() || !said.emplace(key, id).second) left += " " + id;
+  }
+  return found < least ? "only " + std::to_string(found) + " ids" : left;
+}
 
 }  // namespace
 
@@ -169,4 +194,23 @@ UR_TEST(SidecarBotGit_CloudComputersGoByTheList) {
   UR_EXPECT_EQ(calls, size_t{2});
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(sheet, "void GitSheet::MakeRepository("),
                                   "\"git_repository_cloud_note\""));
+}
+
+// One without them read "Something went wrong", or the due time stood there alone.
+UR_TEST(SidecarBotGit_EveryRefusalAndEachDeadlinesSourceHasWords) {
+  const std::string file = "sidecar_git_snapshot.go";
+  if (wiring::ReadSdk(file).empty())
+    UR_SKIP("no sdk beside this repository (set URNETWORK_SDK_SOURCE)");
+  // Failed is the failure itself, and only ur.io is told OwnNever
+  UR_EXPECT_EQ("", WithoutWords(file, "SidecarGitRefused", " None Failed OwnNever ",
+                                wiring::FunctionBody(
+                                    wiring::ReadCode("sidecar/bot/git/GitWords.cpp"),
+                                    "std::string GitRefusalWords("),
+                                "if (is(", 27));
+  UR_EXPECT_EQ("", WithoutWords("sidecar_run_deadline_view_controller.go", "SidecarRunDue",
+                                " None ",
+                                wiring::FunctionBody(
+                                    wiring::ReadCode("sidecar/bot/RunDeadline.cpp"),
+                                    "std::string DueWords("),
+                                "if (card.due_from == ", 6));
 }

@@ -63,6 +63,8 @@ manage_devices::Snapshot PlainOf(const urnet::ManageDevicesSnapshot& snapshot) {
     plain.error = manage_devices::Error::LoadMoreFailed;
   } else if (snapshot.ErrorId == urnet::ManageDevicesErrorRemoveFailed) {
     plain.error = manage_devices::Error::RemoveFailed;
+  } else if (snapshot.ErrorId == urnet::ManageDevicesErrorRemoveUnsigned) {
+    plain.error = manage_devices::Error::RemoveUnsigned;
   }
   // the sdk times "Connecting this device…": it says so for a while after a
   // removal added this device again, not for as long as the sheet shows
@@ -342,9 +344,8 @@ manage_devices::Words ManageDevicesSheet::MakeWords() const {
     return std::string(T_(text.key, text.english));
   };
   words.lookupCounted = [](const manage_devices::CountedText& text, int64_t count) {
-    const std::string id = std::string(text.key) + "\004" + text.one;
-    return std::string(NpgettextAux(id.c_str(), text.one, text.other,
-                                    static_cast<unsigned long>(std::max<int64_t>(0, count))));
+    return std::string(CountedText(text.key, text.one, text.other,
+                                   static_cast<unsigned long>(std::max<int64_t>(0, count))));
   };
   words.format = [](const std::string& pattern, const std::string& arg) {
     return FormatArgs(pattern.c_str(), {arg});

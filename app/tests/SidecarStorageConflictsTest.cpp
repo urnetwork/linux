@@ -3,6 +3,7 @@
 // versions that stood there. The page needs GTK and the SDK, so it is read as text here.
 // SPDX-License-Identifier: MPL-2.0
 #include <string>
+#include <vector>
 
 #include "TestHarness.hpp"
 #include "WiringSource.hpp"
@@ -74,6 +75,22 @@ UR_TEST(SidecarStorageConflicts_NoNameGoesIntoALogOrARoute) {
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(storage, "Route{\"ST20\"}"));
   UR_EXPECT_TRUE(wiring::Contains(
       storage, "if (0 < storage.conflict_count) keys.insert(keys.begin(), \"unsent\");"));
+}
+
+// Each reason why nothing was done has its own words: a full device's was told as "That didn't
+// work", which the person can only try again.
+UR_TEST(SidecarStorageConflicts_EachErrorOfTheSdkHasItsWords) {
+  const std::string errors = wiring::FunctionBody(Page(), "std::string ErrorText(");
+  UR_EXPECT_TRUE(
+      wiring::Before(errors, "SidecarStorageConflictErrorNoRoom)", "\"unsaved_queue_full\""));
+  const std::string sdk = wiring::ReadSdk("sidecar_storage_conflicts.go");
+  if (sdk.empty()) UR_SKIP("no sdk beside this repository (set URNETWORK_SDK_SOURCE)");
+  const std::vector<std::string> names =
+      wiring::NamesIn(sdk, R"re((SidecarStorageConflictError\w+)\s*=\s*"\w+")re");
+  UR_EXPECT_TRUE(!names.empty());
+  for (const std::string& name : names)
+    UR_EXPECT_TRUE_MSG(name, name == "SidecarStorageConflictErrorFailed" ||
+                                 wiring::Contains(errors, "if (id == urnet::" + name + ")"));
 }
 
 // Signing out and erasing what a deleted network left take these changes along: their count is

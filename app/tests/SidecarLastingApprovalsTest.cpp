@@ -22,13 +22,11 @@ UR_TEST(SidecarLastingApprovals_OnlyTheQuestionTakesBack) {
 
 UR_TEST(SidecarLastingApprovals_AnUnknownOutcomeIsNotDone) {
   const std::string page = wiring::ReadCode(kPage);
-  const size_t words = page.find("std::string LastingOutcome(");
-  UR_EXPECT_TRUE(words != std::string::npos);
+  const std::string body = wiring::FunctionBody(page, "std::string LastingOutcome(");
+  UR_EXPECT_TRUE(wiring::Contains(body, "\"approvals_lasting_still\""));
   // what is left at the end is that it still stands
-  const size_t end = page.find("\n}\n", words);
-  const std::string body = page.substr(words, end - words);
-  UR_EXPECT_TRUE(body.rfind("approvals_lasting_still") > body.rfind("approvals_lasting_done"));
-  UR_EXPECT_TRUE(body.rfind("approvals_lasting_still") > body.rfind("approvals_lasting_unsure"));
+  for (const char* before : {"\"approvals_lasting_done\"", "\"approvals_lasting_unsure\""})
+    UR_EXPECT_TRUE(wiring::Before(body, before, "\"approvals_lasting_still\""));
 }
 
 // Of a public port, a way out, a group's address and a higher limit.

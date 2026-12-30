@@ -444,6 +444,21 @@ UR_TEST(ExternalLaunch_TheLaunchSites) {
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(glue, "g_spawn_async("));
 }
 
+// Without systemd-run, as in a Flatpak and on a computer without systemd, a file's address opens
+// nothing (RouteForUri), and the portal takes the file itself.
+UR_TEST(ExternalLaunch_AFileOpensWithoutSystemdRunToo) {
+  for (const char* file : {"sidecar/bot/files/DocumentView.cpp", "sidecar/burner/MailFileSheet.cpp"}) {
+    const std::string page = wiring::ReadCode(file);
+    UR_EXPECT_TRUE_MSG(file, wiring::Before(page, "g_filename_to_uri(",
+                                            "(ext_launch::OpenUri(uri) || ext_launch::OpenFile("));
+    UR_EXPECT_EQ(wiring::CountOf(page, "g_filename_to_uri("), wiring::CountOf(page, "ext_launch::OpenFile("));
+  }
+  // a downloaded update's folder, never the file, which would run
+  UR_EXPECT_TRUE(wiring::Before(
+      wiring::FunctionBody(wiring::ReadCode("SettingsPage.cpp"), "void SettingsPage::OnUpdateButton("),
+      "!ext_launch::OpenUri(uri) &&", "!ext_launch::OpenFolderOf(snap.installedPath)"));
+}
+
 namespace {
 
 std::string UnifiedCgroupOf(const std::string& procCgroup) {

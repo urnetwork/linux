@@ -567,6 +567,8 @@ void AddComputePreviews(Areas& areas) {
       [] {
         auto sample = BalanceOf("low");
         sample.at_risk_enclave_count = 2;
+        sample.storage_days_left = 12;
+        sample.storage_delete_millis = 1'767'000'000'000;
         sample.reserves->front().need_nano_usd = 6 * kDollar;
         sample.reserves->front().renew = false;
         sample.search_current = sample.search_accepted = false;

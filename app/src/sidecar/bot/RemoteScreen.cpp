@@ -356,7 +356,7 @@ void RemoteScreen::DrawFoot(const urnet::SidecarThreadSnapshot& snapshot) {
     }
   }
   link_.Show(words, action);
-  waits_.Show(snapshot.queued, snapshot.acts);
+  waits_.Show(&snapshot, snapshot.acts);
   // the text comes back into the composer, beside what is typed there
   const int64_t returned = snapshot.acts ? snapshot.acts->returned_count : 0;
   if (returned > returned_) {

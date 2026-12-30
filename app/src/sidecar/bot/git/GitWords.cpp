@@ -44,6 +44,9 @@ std::string GitRefusalWords(const std::string& refusal, const std::string& host,
   if (is(urnet::SidecarGitRefusedDevice))
     return T_("git_refused_device",
               "SSH keys can be changed only in the app on one of your own devices.");
+  if (is(urnet::SidecarGitRefusedHostKnown))
+    return T_("git_refused_host_known",
+              "This host’s key comes with URnetwork, so there is nothing to confirm or remove.");
   if (is(urnet::SidecarGitRefusedHostUnknown))
     return T_("git_refused_host_unknown", "Confirm this host’s key first.");
   if (is(urnet::SidecarGitRefusedKeyNotPrivate))
@@ -80,6 +83,9 @@ std::string GitRefusalWords(const std::string& refusal, const std::string& host,
   if (is(urnet::SidecarGitRefusedOwnOff))
     return T_("git_refused_own_off",
               "Your team sends git through its own exit, which can’t reach this host.");
+  if (is(urnet::SidecarGitRefusedOwnUnneeded))
+    return T_("git_refused_own_unneeded",
+              "URnetwork reaches this host without this device’s own connection.");
   if (is(urnet::SidecarGitRefusedPolicyUnread))
     return T_("git_refused_policy_unread",
               "This device hasn’t read the network’s settings yet. Try again in a moment.");

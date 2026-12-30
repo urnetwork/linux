@@ -15,6 +15,7 @@ urnet::SidecarTemplatesSnapshot TemplatesOf();
 // what was made.
 urnet::SidecarTemplatesSnapshot TemplateFormOf();
 urnet::SidecarTemplatesSnapshot TemplateRepositoryOf();
+urnet::SidecarTemplatesSnapshot TemplateOwnOf();
 urnet::SidecarTemplatesSnapshot TemplatePlanOf();
 urnet::SidecarTemplatesSnapshot TemplateBlockedOf();
 urnet::SidecarTemplatesSnapshot TemplateFileOf();

@@ -93,6 +93,7 @@ class ComputeScreen final
   void MakeSpend();
   void MakeTerms();
   void DrawWarnings(const Snapshot* snapshot, bool content);
+  void DrawFilesGo();
   void DrawBar(const ComputeBarView& view);
   void DrawBalance(const Snapshot* snapshot);
   void DrawPlan(const Snapshot* snapshot);
@@ -135,6 +136,9 @@ class ComputeScreen final
   // what our servers still hold of a plan that ended
   storage::PlanEndCard planEnd_{
       [this](const Route& route) { storage::OpenAction(this->context(), route); }};
+  AttentionCard filesGo_;
+  int64_t filesGoDays_ = 0;
+  int64_t filesGoAt_ = 0;
   HeadRead read_;
   Group balance_;
   ComputeBarDrawing bar_;

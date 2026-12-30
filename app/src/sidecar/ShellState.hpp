@@ -27,7 +27,7 @@ struct Badge {
 };
 
 struct MigrationBar {
-  // none, waiting, moving, outside, skipped, countdown, ends, plan_end
+  // none, waiting, moving, outside, skipped, countdown, ends, plan_end, offer
   std::string kind = "none";
   int64_t repoCount = 0;
   int64_t byteCount = 0;
@@ -38,7 +38,7 @@ struct MigrationBar {
   int64_t daysLeft = 0;
   std::string action;  // move, open, review, or "" for no button
   std::string screen;  // what the button opens (Navigation.hpp RouteOfScreen)
-  std::string text;    // a plan's end, as the sdk lists it
+  std::string text;    // a plan's end and an offer, as the sdk says them
 
   bool operator==(const MigrationBar& other) const {
     return kind == other.kind && repoCount == other.repoCount && byteCount == other.byteCount &&
@@ -175,8 +175,8 @@ void TakeShell(ShellState& state, const Snapshot& shell) {
       if (tab.needs_you) state.needing.push_back(tab.id);
     }
   }
-  state.updateRequired = shell.update_required;
   state.warning = shell.warning_id;
+  state.updateRequired = shell.update_required;
   state.opensStorageJoin = shell.opens_storage_join;
   state.settingsRows.clear();
   if (shell.settings_rows) {

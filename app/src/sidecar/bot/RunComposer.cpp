@@ -391,7 +391,7 @@ void RunFoot::ShowThread(const urnet::SidecarThreadSnapshot* thread) {
   const bool away = thread && thread->follow == urnet::SidecarThreadReconnecting;
   if (away && !offline_.get_visible()) Announce(*this, offline_.get_text());
   offline_.set_visible(away);
-  waiting_.Show(thread ? thread->queued : std::nullopt, acts_);
+  waiting_.Show(thread, acts_);
 }
 
 }  // namespace urnw::sidecar::bot

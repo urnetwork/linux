@@ -162,6 +162,10 @@ std::string CloudErrorWords(const std::string& error, const std::string& cloud) 
     return T_("cloud_error_other_account",
               "That sign-in doesn’t reach the project or account this machine is in. Nothing "
               "was changed. Sign in to the one it was made in.");
+  if (error == urnet::SidecarCloudErrorOtherMember)
+    return T_("ur_other_sign_in",
+              "ur on this computer belongs to another person in your network. Sign in to the "
+              "computer with your own account to use yours.");
   if (error == urnet::SidecarCloudErrorAccessRemoved)
     return Format(T_("cloud_error_access_removed",
                      "This device’s access was removed in {}. Sign in here to manage it again."),

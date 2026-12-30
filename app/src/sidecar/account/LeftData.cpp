@@ -48,8 +48,11 @@ void LeftDataQuestion::Show(const Snapshot* now, Presses presses) {
   const bool failed = now->state_id == urnet::SidecarLeftDataFailed;
   const bool erasing = now->state_id == urnet::SidecarLeftDataErasing;
   const std::vector<urnet::SidecarLeftDataRow> rows = ValuesOf(now->rows);
+  // a Flatpak is a device of its own (owner decision 1231): the ur in a terminal isn't in its data
+  const bool withUr = !g_file_test("/.flatpak-info", G_FILE_TEST_EXISTS);
   bool enrolled = false;
-  for (const auto& network : rows) enrolled = enrolled || (network.chosen && network.enrolled);
+  for (const auto& network : rows)
+    enrolled = enrolled || (withUr && network.chosen && network.enrolled);
   choose_ = std::move(presses.choose);
   ActSheet::Face face;
   face.id = 1;

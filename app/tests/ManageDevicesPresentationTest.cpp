@@ -129,6 +129,10 @@ UR_TEST(ManageDevicesPresentation_FailuresSayWhatFailed) {
   status = md::StatusOf(snapshot, true);
   UR_EXPECT_TRUE(SameText(status.line, md::kRemoveFailedText));
   UR_EXPECT_TRUE(status.error && !status.offersRetry && status.showsRows);
+  snapshot.error = md::Error::RemoveUnsigned;
+  status = md::StatusOf(snapshot, true);
+  UR_EXPECT_TRUE(SameText(status.line, md::kRemoveUnsignedText));
+  UR_EXPECT_TRUE(status.error && !status.offersRetry && status.showsRows);
 }
 
 // A removal freed a slot and the sdk is adding this device again: the line
@@ -188,6 +192,9 @@ UR_TEST(ManageDevicesPresentation_CountsAndWhatASearchFound) {
   snapshot.search = "laptop";
   snapshot.matchCount = 3;
   UR_EXPECT_TRUE(md::MatchOf(snapshot, words) == "3 devices match");
+  snapshot.matchCount = 1;
+  UR_EXPECT_TRUE(md::MatchOf(snapshot, words) == "1 device matches");
+  snapshot.matchCount = 3;
   snapshot.countsMore = true;
   UR_EXPECT_TRUE(md::MatchOf(snapshot, words) == "Over 3 devices match");
   snapshot.countsMore = false;
