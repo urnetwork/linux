@@ -48,6 +48,7 @@
 #include "TrayPolicy.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
+#include "WindowApplication.hpp"
 
 // Where the message catalogs are installed: meson passes the configured
 // localedir (see meson.build). The fallback is the FHS default, so the file
@@ -311,7 +312,9 @@ int main(int argc, char** argv) {
     urnw::startup::Refresh(urnw::startup::PosixFiles(), startupLocations);
 
     window = std::make_shared<urnw::MainWindow>(*host);
-    app->add_window(*window);
+    // in the application at every show, not only until the first hide to the
+    // tray: the title bar's close button works through it
+    urnw::KeepInApplication(*app, *window);
 
     tray = std::make_shared<urnw::Tray>();
     tray->on_activate = [&] { window->present(); };

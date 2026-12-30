@@ -1327,6 +1327,26 @@ if icu_for_tests.found() and icu_uc_for_tests.found()
   test('duration-words', duration_words_tests, protocol : 'exitcode', timeout : 300)
 endif
 
+# The title bar's close button over hides to the tray (src/WindowApplication.hpp),
+# on GTK itself. GTK needs a display: Xvfb's where xvfb-run is installed, else
+# the session's, and with neither the test says that it is skipped.
+if build_gui
+  window_application_tests = executable('window-application-tests',
+    sources : ['tests/WindowApplicationTest.cpp'],
+    include_directories : include_directories('src', 'tests'),
+    dependencies : [gtkmm],
+    install : false)
+  xvfb_run = find_program('xvfb-run', required : false)
+  if xvfb_run.found()
+    test('window-application', xvfb_run, args : ['-a', window_application_tests],
+         env : ['GDK_BACKEND=x11', 'GSK_RENDERER=cairo'], protocol : 'exitcode',
+         timeout : 300)
+  else
+    test('window-application', window_application_tests, protocol : 'exitcode',
+         timeout : 300)
+  endif
+endif
+
 # Execute the real auth/logout methods with controllable SDK, storage and GTK
 # boundaries; mutation controls prove the tests reject the original races.
 auth_session_python = find_program('python3')

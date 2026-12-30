@@ -137,7 +137,8 @@ UR_TEST(InstanceHandoverWiring_TheInstanceOpensOnlyOnceItsWindowAndTrayExist) {
   UR_EXPECT_TRUE(HandoverInOrder(
       startup, {"if (!host->Initialize(storageDir, logDir)) {", "urnw::instance::BeginExiting();",
                 "app->quit();", "return;", "window = std::make_shared<urnw::MainWindow>(*host);",
-                "app->add_window(*window);", "tray = std::make_shared<urnw::Tray>();",
+                "urnw::KeepInApplication(*app, *window);",
+                "tray = std::make_shared<urnw::Tray>();",
                 "app->hold();", "urnw::instance::OpenLaunches(G_APPLICATION(app->gobj()), serve);"}));
 }
 
