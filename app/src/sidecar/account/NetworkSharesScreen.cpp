@@ -514,7 +514,9 @@ class NetworkSharesScreen : public ControllerScreen<Controller, Snapshot> {
     if (!draft.is_reading) {
       read.body = candidates.empty() ? ReadBody::Message : ReadBody::Content;
       read.message = draft.query.empty()
-                         ? T_("bridge_no_endpoints", "No endpoints listed")
+                         ? T_("netshare_none",
+                              "There is nothing to share yet. Open Bridge on a computer of yours and "
+                              "let your other devices see it.")
                          : T_("bridge_no_matching", "No matching published endpoints.");
     }
     reading_->Show(read);
