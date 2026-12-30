@@ -71,8 +71,11 @@ void DisclosureView::Set(Parts parts) {
     AddTitle(T_("bot_run_private", "Private"));
     lines(shown_.kept);
   }
-  AddNote(JoinFacts({Format(T_("support_notice_version", "{0}, version {1}"), InSentence(shown_.id),
-                            shown_.textVersion),
+  // a `limited:` id is long and names nothing a person knows
+  const bool named = shown_.id.rfind("limited:", 0) != 0;
+  AddNote(JoinFacts({named ? Format(T_("support_notice_version", "{0}, version {1}"),
+                                    InSentence(shown_.id), shown_.textVersion)
+                           : std::string(),
                      shown_.locale.empty()
                          ? std::string()
                          : Format(T_("settings_auto_approval_revision", "{0}, revision {1}"),
