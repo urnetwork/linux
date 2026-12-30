@@ -108,8 +108,7 @@ UR_TEST(planChangeCommands) {
 UR_TEST(planChangeMessages) {
   UR_EXPECT_TRUE(MessageFor(PlanAt(kPhaseReady)) == nullptr);
   UR_EXPECT_TRUE(CopyIs(MessageFor(PlanAt(kPhaseConfirm)), "plan_change_bank_confirm",
-                        "Your bank wants to confirm this payment. Finish it in the browser, then "
-                        "come back here."));
+                        "Finish this payment in the browser, then come back here."));
   struct Case {
     const char* key;
     const char* english;

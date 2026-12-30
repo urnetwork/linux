@@ -438,6 +438,15 @@ PlanPicker::PlanPicker() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   });
   append(*monthlyCard_);
 
+  trialNote_ = Gtk::make_managed<Gtk::Label>("");
+  trialNote_->add_css_class("ur-onb-body");
+  trialNote_->add_css_class("ur-onb-muted");
+  trialNote_->set_xalign(0);
+  trialNote_->set_wrap(true);
+  trialNote_->set_margin_top(12);
+  trialNote_->set_visible(false);
+  append(*trialNote_);
+
   SetPrices(PriceTierView{}, OfferView{});
   Paint();
 }
@@ -467,6 +476,8 @@ void PlanPicker::SetTexts(const PlanCardTexts& texts) {
     kit::SetAccessibleLabel(*monthlyCard_,
                             PlanCardName({texts.monthlyPrice, monthlyNote_->get_text()}));
   }
+  trialNote_->set_text(texts.trialNote);
+  Paint();
 }
 
 void PlanPicker::SetMonthlyAllowed(bool allowed) {
@@ -483,7 +494,11 @@ void PlanPicker::SetMonthlyAllowed(bool allowed) {
                                         allowed ? monthlyLine_->get_text() : monthlyNote_->get_text()}));
 }
 
-void PlanPicker::SetCardTermsShown(bool shown) { yearlyCard_->SetCardTermsShown(shown); }
+void PlanPicker::SetCardTermsShown(bool shown) {
+  cardTerms_ = shown;
+  yearlyCard_->SetCardTermsShown(shown);
+  Paint();
+}
 
 void PlanPicker::Select(bool yearly) {
   yearly_ = yearly;
@@ -496,6 +511,7 @@ std::string PlanPicker::CtaLabel(bool yearly, int64_t trialDays) {
 }
 
 void PlanPicker::Paint() {
+  if (trialNote_) trialNote_->set_visible(yearly_ && cardTerms_ && !trialNote_->get_text().empty());
   if (yearlyCard_) yearlyCard_->SetSelected(yearly_);
   if (monthlyCard_) {
     if (yearly_) monthlyCard_->remove_css_class("selected");

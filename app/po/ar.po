@@ -31552,10 +31552,10 @@ msgctxt "plan_billed_yearly_price_for_country"
 msgid "Billed once a year · price for {}"
 msgstr "يُدفع مرة واحدة سنويًا · السعر لـ {}"
 
-#. Shown on the screen Change to yearly after Pay, when the buyer's bank asks for a confirmation (3-D Secure). The bank's page opens in the browser at the same moment. Here = this app, or this page.
+#. Shown while a payment waits for the customer on a page in the browser, after Pay on the screen Change to yearly and after a yes to subscribing without the free trial: the bank's confirmation (3-D Secure), or paying with Klarna, Cash App Pay, Amazon Pay or Link. The page opens in the browser at the same moment. Here = this app, or this page.
 msgctxt "plan_change_bank_confirm"
-msgid "Your bank wants to confirm this payment. Finish it in the browser, then come back here."
-msgstr "يريد البنك الذي تتعامل معه تأكيد هذه الدفعة. أكمل التأكيد في المتصفح، ثم عد إلى هنا."
+msgid "Finish this payment in the browser, then come back here."
+msgstr "أكمل هذه الدفعة في المتصفح، ثم عد إلى هنا."
 
 #. The second line of the screen Change to yearly: how much less is paid today, because the month already paid for has days left. {amount} is that reduction, with its currency (for example $3.33). Your month = the current month of the monthly plan.
 msgctxt "plan_change_credit"
@@ -31716,11 +31716,6 @@ msgstr "{} من مساحة التخزين لدى URnetwork لكل مقعد، ي�
 msgctxt "plan_terms_first_year_billed_today"
 msgid "{0} billed today for your first year, then {1}/year. Cancel anytime."
 msgstr "{0} يُحصَّل اليوم للسنة الأولى، ثم {1}/سنة. ألغِ في أي وقت."
-
-#. Plan picker terms line for the yearly plan with a first-year offer and no free trial (on Windows and Linux, the welcome offer's terms line when the plan has no trial). {first_year_price} and {yearly_price} are formatted prices, for example $39.99.
-msgctxt "plan_terms_first_year_price"
-msgid "{0} for your first year, then {1}/year. Cancel anytime."
-msgstr "{0} للسنة الأولى، ثم {1}/سنة. ألغِ في أي وقت."
 
 #. Plan picker: the terms line under the button for the yearly plan with its trial.
 msgctxt "plan_terms_yearly"
@@ -35860,6 +35855,11 @@ msgstr "عملية الشراء بانتظار الموافقة. سيتم تفع
 msgctxt "purchase_pending_title"
 msgid "Almost there."
 msgstr "اقتربت من الانتهاء."
+
+#. On a plan screen, in place of the usual error line: the server refused to start a card payment because too many were started, with a free trial or without one, and nothing else happened. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on a payment can be started.
+msgctxt "purchase_refused_try_after"
+msgid "Too many attempts. You can try again after {}. Nothing was charged."
+msgstr "محاولات كثيرة جدًا. يمكنك المحاولة مرة أخرى بعد {}. لم يُخصم أي مبلغ."
 
 #. Error when a chosen photo or image file holds no QR code.
 msgctxt "qr_code_not_found"
@@ -42830,6 +42830,36 @@ msgstr "احفظ كتابي بخصوصية، مع كل نسخة."
 msgctxt "site_bot_page_skill_git_end"
 msgid "Done. The book and its 41 versions are in your repository."
 msgstr "تم. الكتاب ونسخه الـ41 في مستودعك."
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go.
+msgctxt "site_bot_page_skill_go"
+msgid "Go apps"
+msgstr "تطبيقات Go"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go 1.
+msgctxt "site_bot_page_skill_go_1"
+msgid "Writes the app in Go, in your network's files"
+msgstr "يكتب التطبيق بلغة Go، في ملفات شبكتك"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go 2.
+msgctxt "site_bot_page_skill_go_2"
+msgid "Builds it and tries it out"
+msgstr "يبنيه ويجرّبه"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go 3.
+msgctxt "site_bot_page_skill_go_3"
+msgid "Tells you what it will ask permission for"
+msgstr "يخبرك بالأذونات التي سيطلبها"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go ask.
+msgctxt "site_bot_page_skill_go_ask"
+msgid "Make me a small app for my notes."
+msgstr "اصنع لي تطبيقًا صغيرًا لملاحظاتي."
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go end.
+msgctxt "site_bot_page_skill_go_end"
+msgid "It's ready. You start it, and you choose who may open it."
+msgstr "إنه جاهز. أنت من يشغّله، وأنت من يختار من يمكنه فتحه."
 
 #. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill mail.
 msgctxt "site_bot_page_skill_mail"
@@ -57050,6 +57080,41 @@ msgstr "التجربة المجانية تتطلب بطاقة"
 msgctxt "trial_question_not_now_notice"
 msgid "Nothing was charged. You're on the free plan."
 msgstr "لم يُخصم أي مبلغ. أنت على الخطة المجانية."
+
+#. Second line under trial_refused_pay_title: the yearly plan without the free trial. {price} is the same price as in the title.
+msgctxt "trial_refused_pay_charge"
+msgid "If you pay now, {} is charged today, then every year."
+msgstr "إذا دفعت الآن، فسيُخصم {} اليوم، ثم كل عام."
+
+#. Second line under trial_refused_pay_title, in place of trial_refused_pay_charge while the welcome offer is on: the yearly plan without the free trial. {offer_price} is the first year's price, the same as in the title, and {price} is what each later year costs.
+msgctxt "trial_refused_pay_charge_offer"
+msgid "If you pay now, {0} is charged today for the first year, then {1} every year."
+msgstr "إذا دفعت الآن، فسيُخصم {0} اليوم عن السنة الأولى، ثم {1} كل عام."
+
+#. Button of trial_refused_pay_title that opens the payment. {price} is the same price as in the title.
+msgctxt "trial_refused_pay_now"
+msgid "Pay {} now"
+msgstr "ادفع {} الآن"
+
+#. First line under trial_refused_pay_title. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on the free trial can be started.
+msgctxt "trial_refused_pay_time"
+msgid "You can start the free trial again after {}."
+msgstr "يمكنك بدء التجربة المجانية مرة أخرى بعد {}."
+
+#. Title of the question that plan_skip_trial_pay_now asks after the server refused to start the free trial, before the payment opens. {price} is what is charged today, a formatted price, for example $40.
+msgctxt "trial_refused_pay_title"
+msgid "Pay {} today, without the free trial?"
+msgstr "هل تريد دفع {} اليوم بدون التجربة المجانية؟"
+
+#. On a plan screen, in place of the usual error line: the server refused to start the free trial because it was started too often, and nothing else happened. {time} is a date and time in the reader's own time zone, for example Dec 30, 2026, 8:11 AM; from then on it can be started.
+msgctxt "trial_refused_try_after"
+msgid "The free trial was started too many times in the last 24 hours. You can start it again after {}. Nothing was charged, and you still have your free trial."
+msgstr "بدأت التجربة المجانية مرات كثيرة جدًا خلال آخر 24 ساعة. يمكنك بدؤها مرة أخرى بعد {}. لم يُخصم أي مبلغ، وما زالت تجربتك المجانية متاحة لك."
+
+#. Button of trial_refused_pay_title that closes the question: nothing is paid, and the free trial can be started later.
+msgctxt "trial_refused_wait"
+msgid "Wait for the free trial"
+msgstr "انتظار التجربة المجانية"
 
 #. Body of the trial reminder notification (title: trial_reminder_title, "Your free trial ends {date}"), when the price charged after the trial is not known. Then = when the trial ends (the title has the date). Keep UR Pro (the plan's name) unchanged.
 msgctxt "trial_reminder_body"

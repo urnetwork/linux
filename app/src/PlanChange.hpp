@@ -48,7 +48,7 @@ inline constexpr Copy kYearEnds{"plan_change_year_ends",
 inline constexpr Copy kPay{"plan_change_pay", "Pay {}"};
 inline constexpr Copy kBankConfirm{
     "plan_change_bank_confirm",
-    "Your bank wants to confirm this payment. Finish it in the browser, then come back here."};
+    "Finish this payment in the browser, then come back here."};
 inline constexpr Copy kTryAgain{"try_again", "Try again"};
 
 // What happened to the last try (urnet::PaymentFailedMessage*): the three lines
