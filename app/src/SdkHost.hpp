@@ -2432,6 +2432,15 @@ class SdkHost {
 
   // Exposed so the (full-parity) UI/view models can drive the SDK directly.
   urnet::Api& api() { return *api_; }
+#ifdef UR_DEVELOPER_SHELL
+  // A test's sign-in, with its stand-in for the api (tests/SidecarPressTest.cpp).
+  void SignedInForTests(urnet::Api api) {
+    api_.emplace(std::move(api));
+    events_ = std::make_unique<ClientEventQueue>(0, "test", "en");
+    signedOut_.store(false);
+    hasClientJwt_.store(true);
+  }
+#endif
   // The app-wide client event queue (ClientEvents.hpp): every product event
   // the onboarding optimization loop reads goes through this one facade.
   // Valid after Initialize().

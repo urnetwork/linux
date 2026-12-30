@@ -467,6 +467,20 @@ if developer_shell
     install : false)
   test('sidecar-pages', sidecar_pages_tests, protocol : 'exitcode', timeout : 90)
 
+  # The main things, each on its own screen: the press asks the sdk, whose stand-ins are
+  # the program's own, and the answer is shown.
+  sidecar_press_tests = executable('sidecar-press-tests',
+    sources : ['tests/SidecarPressTest.cpp'],
+    objects : gui.extract_all_objects(recursive : false),
+    include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
+    dependencies : gui_deps,
+    cpp_args : sdk_warn_args + i18n_args + developer_shell_args + webkit_args + zxing_args +
+               exhaustive_switch_args,
+    link_args : '-Wl,--wrap=main',
+    build_rpath : sdk_root,
+    install : false)
+  test('sidecar-press', sidecar_press_tests, protocol : 'exitcode', timeout : 300)
+
   # The compute balance's bar: its states, and each place that has one.
   compute_bar_tests = executable('compute-bar-tests',
     sources : ['tests/ComputeBarTest.cpp'],

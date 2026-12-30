@@ -242,6 +242,9 @@ std::function<urnet::Api()> Host::api() const {
 }
 
 std::function<void(const Host::UseDaemon&)> Host::daemon() const {
+#ifdef UR_DEVELOPER_SHELL
+  if (testDaemon_) return testDaemon_;
+#endif
   return [host = desktop()](const UseDaemon& use) {
     if (!host) return;
     if (const urnet::SidecarDaemon daemon = host->getDaemon()) use(daemon);
@@ -256,6 +259,9 @@ std::function<void(const Host::UseDevice&)> Host::device() const {
 }
 
 std::function<urnet::SidecarSignOutViewController()> Host::SignOutOpener() const {
+#ifdef UR_DEVELOPER_SHELL
+  if (testSignOut_) return testSignOut_;
+#endif
   return [host = desktop()] {
     return host ? host->openSignOutViewController() : urnet::SidecarSignOutViewController();
   };
