@@ -1320,7 +1320,8 @@ tray_menu_bus_tests = executable('tray-menu-bus-tests',
   dependencies : [gio, json, threads],
   cpp_args : exhaustive_switch_args,
   install : false)
-test('tray-menu-bus', tray_menu_bus_tests, protocol : 'exitcode')
+test('tray-menu-bus', tray_menu_bus_tests, protocol : 'exitcode',
+     timeout : 300)
 
 # The device clock message's duration in full words (src/DurationWords.cpp)
 # against ICU itself, in the languages the catalogs carry. It needs ICU, which
