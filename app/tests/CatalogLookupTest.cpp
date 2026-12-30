@@ -594,7 +594,8 @@ const std::map<std::string, std::string>& UnscannedTaggedKeys() {
 // The tables whose rows have a third text for the lookup (RowThird).
 RowThird ThirdOf(const std::string& relative) {
   if (relative == "DeveloperPage.cpp") return RowThird::Detail;
-  if (relative == "ManageDevicesPresentation.hpp" || relative == "sidecar/storage/StorageLines.cpp") {
+  if (relative == "ManageDevicesPresentation.hpp" || relative == "RunCounts.hpp" ||
+      relative == "sidecar/storage/StorageLines.cpp") {
     return RowThird::Plural;
   }
   return RowThird::Nothing;

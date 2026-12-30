@@ -789,6 +789,11 @@ urnet::SidecarAgentSnapshot AgentOf() {
   facts.state = urnet::SidecarAgentStateWaiting;
   facts.task = "Write the release notes from the merged pull requests of the last two weeks";
   facts.activity = "Waiting for an answer";
+  auto& counts = facts.counts.emplace();
+  counts.has_files = true;
+  counts.files_read = 12;
+  counts.files_written = 3;
+  counts.tool_calls = 41;
   facts.parent_name = "lead";
   facts.trusted = true;
   facts.started_at_millis = Now() - 200 * kMinuteMillis;
@@ -940,6 +945,25 @@ void AddBotPreviews(Areas& areas) {
   addressed("bot-agent-address-refused", urnet::SidecarAgentMailAddressRefused, "");
 
   run("bot-run", [] { return Running(ShortThread()); });
+  run("bot-run-no-plan", [] {
+    Sample sample = Running(ShortThread());
+    auto& status = *sample.plan->status;
+    status = {};
+    status.state = urnet::SidecarWorkRun;
+    status.kind = urnet::SidecarWorkKindNoGoal;
+    status.bar = urnet::SidecarWorkBarStriped;
+    status.activity = urnet::SidecarWorkActivityWorking;
+    status.activity_text = "running go test";
+    auto& counts = status.counts.emplace();
+    counts.has_files = true;
+    counts.files_read = 12;
+    counts.files_written = 3;
+    counts.files_open = 1;
+    counts.tool_calls = 41;
+    counts.approvals_waiting = 1;
+    sample.plan->has_plan = false;
+    return sample;
+  });
   run("bot-run-mail", [] { return Running(MailThread()); });
   run("bot-run-calendar", [] { return Running(CalendarThread()); });
   run("bot-new", [] {

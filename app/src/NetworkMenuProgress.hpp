@@ -37,14 +37,22 @@ inline std::string ProgramProgress(const Program& row) {
   } else if (row.progressKind == "open_ended") {
     append(Format(T_("program_status_open_steps", "{} open"), row.open));
     if (row.hasDone24h) append(Format(T_("program_status_recent_steps", "{0} done in {1} h"), row.done24h, 24));
-  } else if (row.progressKind == "none") {
-    append(Format(TN_("program_status_agents_running", "{} agent running", "{} agents running", row.open),
-                  row.open));
   }
   if (row.ended == "done") append(T_("program_status_completed", "Done"));
   else if (row.ended == "failed") append(T_("program_status_failed", "Failed"));
   else if (row.ended == "stopped") append(T_("program_status_stopped", "Stopped"));
   else if (!row.ended.empty()) append(T_("program_status_ended", "Ended"));
+  if (row.progressKind == "none") {
+    // no plan: what the run did so far, after how it ended
+    if (row.counts) {
+      for (const auto& part : RunCountParts(*row.counts))
+        append(Format(CountedText(part.key, part.one, part.other, part.count), part.count));
+    }
+    if (row.open > 0 && row.ended.empty()) {
+      append(Format(TN_("program_status_agents_running", "{} agent running", "{} agents running", row.open),
+                    row.open));
+    }
+  }
   if (line.empty()) {
     if (row.busy == "working") append(T_("program_status_working", "Working"));
     else if (row.busy == "waiting") append(T_("program_status_waiting", "Waiting"));

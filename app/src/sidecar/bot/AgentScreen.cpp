@@ -7,6 +7,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "sidecar/bot/BotWords.hpp"
+#include "sidecar/bot/WorkLine.hpp"
 #include "sidecar/settings/Settings.hpp"
 
 namespace urnw::sidecar::bot {
@@ -167,9 +168,10 @@ void AgentScreen::DrawFacts() {
   const auto add = [&lines](const char* label, const std::string& value) {
     if (value.find_first_not_of(" \t\n") != std::string::npos) lines.emplace_back(label, value);
   };
+  // what its run did so far, where that reports no plan
   add(T_("bot_agent_status", "Status"),
       JoinFacts({AgentStateWords(facts.state, facts.retired, facts.stopped),
-                 UnverifiedWords(facts.trusted)}));
+                 WorkCountsWords(facts.counts), UnverifiedWords(facts.trusted)}));
   add(T_("bot_agent_task", "Task"), JoinFacts({Shown(facts.task), Shown(facts.activity)}));
   add(T_("bot_agent_runs_on", "Runs on"), Shown(facts.host_name));
   add(T_("bot_agent_model", "Model"), NameOfModel(facts.model_name, facts.model));

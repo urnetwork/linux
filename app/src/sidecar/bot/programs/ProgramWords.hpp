@@ -51,8 +51,6 @@ std::string ProgramNextWords(bool paused, int64_t nextRunAtMillis);
 std::string ScheduleOutcomeWords(const urnet::SidecarProgramTimes& times);
 // The line under a program's name in the list.
 std::string ProgramRowWords(const urnet::SidecarProgramRow& row);
-// Whether its run has a bar and a plan to open (T26); else its words stand in the line.
-bool ShowsWork(const urnet::SidecarWorkStatus& status);
 
 // "Waited 4 min for an approval".
 std::string WaitedWords(const urnet::SidecarWorkWait& wait);

@@ -145,10 +145,6 @@ std::string ScheduleOutcomeWords(const urnet::SidecarProgramTimes& times) {
   return {};
 }
 
-bool ShowsWork(const urnet::SidecarWorkStatus& status) {
-  return status.state == urnet::SidecarWorkRun && status.kind != urnet::SidecarWorkKindNoGoal;
-}
-
 std::string RemovedDevice(const std::string& name) {
   return name.empty() ? std::string(T_("programs_removed_device", "A device that was removed"))
                       : InSentence(name);

@@ -54,6 +54,26 @@ inline std::string MaybeText(const nlohmann::json& source, const char* field) {
   return value != source.end() && value->is_string() ? value->get<std::string>() : std::string();
 }
 
+// What the status says its run did so far. None where it says nothing, or counts in a way
+// that this version doesn't know.
+inline std::optional<RunCounts> CountsOf(const nlohmann::json& status) {
+  const auto found = status.find("counts");
+  if (found == status.end() || !found->is_object() || found->value("v", 0) != 1) return std::nullopt;
+  RunCounts counts;
+  counts.toolCalls = found->value("tool_calls", int64_t{0});
+  counts.approvalsWaiting = found->value("approvals_waiting", int64_t{0});
+  counts.approvalsGiven = found->value("approvals_given", int64_t{0});
+  counts.approvalsRefused = found->value("approvals_refused", int64_t{0});
+  const auto files = found->find("files");
+  counts.hasFiles = files != found->end() && files->is_object();
+  if (counts.hasFiles) {
+    counts.filesRead = files->value("read", int64_t{0});
+    counts.filesWritten = files->value("written", int64_t{0});
+    counts.filesOpen = files->value("open", int64_t{0});
+  }
+  return counts;
+}
+
 // Both the app and the tray word a status as the sdk's menu does. The app
 // reads its current goal and what the agents are doing as well.
 inline networkmenu::Program ProgramOf(const std::string& id, const nlohmann::json& status) {
@@ -77,6 +97,7 @@ inline networkmenu::Program ProgramOf(const std::string& id, const nlohmann::jso
   if (row.hasDone24h) row.done24h = progress.at("done_24h").get<int64_t>();
   row.hasTimeLeft = progress.contains("time_left_s") && progress.at("time_left_s").is_number_integer();
   if (row.hasTimeLeft) row.timeLeftSeconds = progress.at("time_left_s").get<int64_t>();
+  row.counts = CountsOf(status);
   return row;
 }
 

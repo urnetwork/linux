@@ -8,6 +8,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "RunCounts.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/bot/BotParts.hpp"
 #include "urnetwork_sdk.hpp"
@@ -61,7 +62,30 @@ std::optional<ProgressBar> WorkBar(const Status& status) {
   return std::nullopt;
 }
 
-std::string WorkProgressWords(const Status& status) {
+std::string WorkCountsWords(const std::optional<urnet::SidecarWorkCounts>& counts, bool page) {
+  std::vector<std::string> facts;
+  if (counts) {
+    for (const RunCountPart& part : RunCountParts(RunCountsOf(*counts), page)) {
+      facts.push_back(Format(CountedText(part.key, part.one, part.other,
+                                         static_cast<unsigned long>(part.count)),
+                             CountText(part.count)));
+    }
+  }
+  return JoinFacts(facts);
+}
+
+bool HasNoPlan(const Status& status) {
+  return status.state == urnet::SidecarWorkRun && status.kind == urnet::SidecarWorkKindNoGoal;
+}
+
+bool ShowsWork(const Status& status) {
+  if (!HasNoPlan(status)) return status.state == urnet::SidecarWorkRun;
+  return status.activity == urnet::SidecarWorkActivityWorking ||
+         status.activity == urnet::SidecarWorkActivityWaiting ||
+         !WorkCountsWords(status.counts).empty();
+}
+
+std::string WorkProgressWords(const Status& status, bool page) {
   if (status.state == urnet::SidecarWorkLoading)
     return T_("program_status_loading", "Loading program status");
   if (status.state == urnet::SidecarWorkNoRuns) return T_("program_status_no_runs", "No runs yet");
@@ -94,6 +118,16 @@ std::string WorkProgressWords(const Status& status) {
                                    WaitText(status.time_left_seconds * 1000))
                           : ""});
   }
+  if (status.kind == urnet::SidecarWorkKindNoGoal) {
+    // how it ended comes first, and no agent of it runs any more
+    return JoinFacts(
+        {outcome, WorkCountsWords(status.counts, page),
+         outcome.empty() && status.has_agents_running && status.agents_running > 0
+             ? Format(TN_("program_status_agents_running", "{} agent running", "{} agents running",
+                          static_cast<unsigned long>(status.agents_running)),
+                      status.agents_running)
+             : ""});
+  }
   if (!outcome.empty()) return outcome;
   if (status.kind == urnet::SidecarWorkKindOpenEnded) {
     const std::string facts = JoinFacts(
@@ -104,15 +138,6 @@ std::string WorkProgressWords(const Status& status) {
                                       CountText(status.done_24h), CountText(24))
                              : ""});
     return facts.empty() ? T_("program_status_no_end", "no end set") : facts;
-  }
-  if (status.kind == urnet::SidecarWorkKindNoGoal) {
-    return JoinFacts(
-        {T_("program_status_no_goal", "No goal"),
-         status.has_agents_running
-             ? Format(TN_("program_status_agents_running", "{} agent running", "{} agents running",
-                          static_cast<unsigned long>(status.agents_running)),
-                      status.agents_running)
-             : ""});
   }
   return T_("program_status_progress_unavailable", "Progress unavailable");
 }
@@ -139,7 +164,7 @@ std::string WorkActivityWords(const Status& status) {
                         : ""});
 }
 
-WorkLine::WorkLine(std::function<void()> open) {
+WorkLine::WorkLine(std::function<void()> open, bool page) : page_(page) {
   add_css_class("ur-bot-line");
   set_tooltip_text(T_("bot_work_open_plan", "Open the plan"));
   words_.add_css_class("ur-sc-detail");
@@ -168,16 +193,20 @@ void WorkLine::SetLow(bool low) {
 
 void WorkLine::Draw() {
   const Status* status = shown_ ? &*shown_ : nullptr;
-  const bool shows = status && status->state == urnet::SidecarWorkRun &&
-                     status->kind != urnet::SidecarWorkKindNoGoal;
+  const bool shows = status && ShowsWork(*status);
   set_visible(shows);
   if (!shows) return;
-  const std::string words = WorkProgressWords(*status);
+  std::string words = WorkProgressWords(*status, page_);
   // how it ended, or an activity that isn't known: no dot says either
   const auto dot = WorkDot(status->activity);
-  const std::string activity = Over(*status) || !dot ? "" : WorkActivityWords(*status);
-  const bool activityAlone = low_ && !activity.empty();
-  const auto bar = WorkBar(*status);
+  std::string activity = Over(*status) || !dot ? "" : WorkActivityWords(*status);
+  // what a run without a plan did stands on its one line, after what it does now
+  const bool planless = HasNoPlan(*status);
+  if (planless && !activity.empty()) {
+    activity = JoinFacts({activity, std::exchange(words, {})});
+  }
+  const bool activityAlone = (low_ || planless) && !activity.empty();
+  const auto bar = planless ? std::nullopt : WorkBar(*status);
   progress_.set_visible(bar.has_value());
   words_.set_visible(!bar && !activityAlone);
   if (bar) {

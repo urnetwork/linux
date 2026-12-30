@@ -1331,6 +1331,25 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     Check(nm::ProgramProgress(ProgramOf("2", status)) ==
               "12 of 20 files · 1 failed · about 10 min left · Needs you (1)",
           "programs: app progress uses the selected program's current count and time");
+    // a run without a plan says what it did so far, and never that it has no goal
+    nlohmann::json planless{{"v", 1}, {"program", "2"}, {"busy", "working"}, {"needs_you", 1},
+        {"progress", {{"kind", "none"}, {"open", 2}}},
+        {"counts", {{"v", 1}, {"files", {{"read", 12}, {"written", 3}, {"open", 1}}},
+                    {"tool_calls", 41}, {"approvals_waiting", 1}, {"approvals_given", 2}}}};
+    Check(nm::ProgramProgress(ProgramOf("2", planless)) ==
+              "12 files read · 3 written · 1 open now · 41 tool calls · 1 approval waiting · "
+              "2 agents running · Needs you (1)",
+          "programs: a run without a plan says what it did");
+    planless["counts"]["files"] = nullptr;
+    planless["progress"]["ended"] = "done";
+    planless["needs_you"] = 0;
+    Check(nm::ProgramProgress(ProgramOf("2", planless)) ==
+              "Done · 41 tool calls · 1 approval waiting",
+          "programs: how it ended comes first, and files that nobody counted are left out");
+    planless["counts"]["v"] = 2;
+    planless["progress"] = {{"kind", "none"}, {"open", 0}};
+    Check(nm::ProgramProgress(ProgramOf("2", planless)) == "Working",
+          "programs: counts of another version, or none, leave its state");
     bool refused = false;
     try {
       ProgramOf("3", status);
@@ -1363,13 +1382,20 @@ void RunChecksOn(PrivateBus* bus, GDBusConnection* watcherConnection,
     tasks.busy = "waiting";
     tasks.progressKind = "open_ended";
     tasks.open = 5;
-    current.programs = {review, tasks};
+    nm::Program planless;
+    planless.name = "Upgrade";
+    planless.id = "upgrade-id";
+    planless.busy = "working";
+    planless.progressKind = "none";
+    planless.counts = urnw::RunCounts{true, 0, 3, 0, 1, 0, 0, 0};
+    current.programs = {review, tasks, planless};
     sdk.Publish(*tray, current);
     const auto menu = host.Layout();
     const auto* programs = menu ? FindItem(*menu, kIdPrograms) : nullptr;
     const std::string name = "● Review — 12 of 20 · about 10 min left · Needs you (2)";
     Check(programs && programs->submenu && programs->label == "Programs" &&
-              Join(Shape(*programs)) == name + " | ◐ Tasks — 5 open" &&
+              Join(Shape(*programs)) ==
+                  name + " | ◐ Tasks — 5 open | ● Upgrade — 3 files written · 1 tool call" &&
               Join(Shape(*menu)).find("Devices | Listeners | Programs | - | Connect") != std::string::npos,
           "programs: order, busy dots, localized progress, remaining time and Needs you",
           programs ? Join(Shape(*programs)) : "no Programs");

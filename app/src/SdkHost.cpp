@@ -1228,6 +1228,7 @@ networkmenu::Snapshot SdkHost::NetworkMenu() {
       row.timeLeftSeconds = program.TimeLeftSeconds;
       row.hasTimeLeft = program.HasTimeLeft;
       row.ended = program.Ended;
+      if (program.Counts) row.counts = RunCountsOf(*program.Counts);
       plain.programs.push_back(std::move(row));
     }
   }

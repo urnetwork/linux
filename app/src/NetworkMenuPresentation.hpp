@@ -19,9 +19,12 @@
 
 #include <cstdint>
 #include <functional>
+#include <optional>
 #include <string>
 #include <utility>
 #include <vector>
+
+#include "RunCounts.hpp"
 
 namespace urnw {
 namespace networkmenu {
@@ -140,6 +143,8 @@ struct Program {
   int64_t timeLeftSeconds = 0;
   bool hasTimeLeft = false;
   std::string ended;
+  // what its run did so far, for the kind "none"; none where its device doesn't say
+  std::optional<RunCounts> counts;
 };
 
 // One NetworkMenuSnapshot in plain values; `active` is false with no

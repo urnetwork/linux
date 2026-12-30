@@ -211,7 +211,7 @@ PlanScreen::PlanScreen(const ScreenContext& context, BotLinkPtr link)
   nowBox_.append(*needs_);
   now_.AddBlock(nowBox_);
   content_.AddCard(now_);
-  noGoal_ = content_.AddNote(T_("bot_work_no_goal_reported", "No goal reported"));
+  noGoal_ = content_.AddNote(T_("bot_work_no_goal_reported", "This run reported no plan"));
   content_.AddBlock(steps_);
   omitted_ = content_.AddNote(
       T_("programs_plan_omitted", "The report was cut to size. Some steps aren’t here."));
@@ -308,7 +308,7 @@ void PlanScreen::DrawNow() {
   SetWords(*goal_, Shown(status.goal));
   goal_->set_visible(!status.goal.empty());
   reported_->set_visible(!status.goal.empty());
-  const std::string words = WorkProgressWords(status);
+  const std::string words = WorkProgressWords(status, true);
   const auto bar = WorkBar(status);
   progress_.set_visible(bar.has_value());
   words_->set_visible(!bar);
@@ -333,6 +333,8 @@ void PlanScreen::DrawNow() {
   const auto say = [&waits](const std::string& line) {
     if (!line.empty()) waits += (waits.empty() ? "" : "\n") + line;
   };
+  // what it did stands beside a plan too
+  if (!HasNoPlan(status)) say(WorkCountsWords(status.counts, true));
   if (shown_ && shown_->end_unknown)
     say(T_("bot_work_final_unknown", "How this run ended isn’t known"));
   for (const auto& wait : ValuesOf(status.waits)) say(WaitedWords(wait));

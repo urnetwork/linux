@@ -109,7 +109,15 @@ void AddProgramPreviews(Areas& areas) {
     none.read = SampleRead<urnet::SidecarReadState>("content");
     none.status.emplace();
     none.status->state = urnet::SidecarWorkRun;
+    none.status->kind = urnet::SidecarWorkKindNoGoal;
+    none.status->bar = urnet::SidecarWorkBarStriped;
     none.status->activity = urnet::SidecarWorkActivityWorking;
+    auto& counts = none.status->counts.emplace();
+    counts.has_files = true;
+    counts.files_read = 12;
+    counts.files_written = 3;
+    counts.tool_calls = 41;
+    counts.approvals_given = 2;
     return none;
   });
 

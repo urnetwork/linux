@@ -53,10 +53,12 @@ ProgramPage::ProgramPage(Column& into, Screen screen)
 
   goal_ = MakeOutside({});
   nowBox_.append(*goal_);
-  work_ = Gtk::make_managed<WorkLine>([this] {
-    if (page() && page()->row)
-      screen_.context.open(ProgramPlanRoute(program_, page()->row->run_id));
-  });
+  work_ = Gtk::make_managed<WorkLine>(
+      [this] {
+        if (page() && page()->row)
+          screen_.context.open(ProgramPlanRoute(program_, page()->row->run_id));
+      },
+      true);
   nowBox_.append(*work_);
   waits_ = MakeWords({}, "ur-sc-detail");
   nowBox_.append(*waits_);
@@ -247,8 +249,10 @@ void ProgramPage::DrawNow() {
   const auto say = [&waits](const std::string& words) {
     if (!words.empty()) waits += (waits.empty() ? "" : "\n") + words;
   };
-  // a run without a goal has no bar and no plan: its words stand alone
-  if (runs && !work) say(JoinFacts({WorkProgressWords(status), WorkActivityWords(status)}));
+  // a run without a plan that did nothing and does nothing has no line: its words stand alone
+  if (runs && !work) say(JoinFacts({WorkProgressWords(status, true), WorkActivityWords(status)}));
+  // what it did stands beside a plan too
+  if (runs && !HasNoPlan(status)) say(WorkCountsWords(status.counts, true));
   for (const auto& wait : ValuesOf(status.waits)) say(WaitedWords(wait));
   if (status.devices_offline > 0) {
     say(Format(TN_("programs_devices_offline", "{} device offline", "{} devices offline",
@@ -349,7 +353,7 @@ void ProgramPage::DrawRunRow(Row& row, const urnet::SidecarProgramRun& run) {
   const auto money = [](int64_t nanoUsd) { return MoneyText(nanoUsd, Money::Balance); };
   row.SetTitle(JoinFacts({Shown(run.entry), AgoText(run.started_at_millis)}));
   row.SetNote(JoinFacts(
-      {WorkProgressWords(status), run.has_spend ? money(run.spend_nano_usd) : std::string(),
+      {WorkProgressWords(status, true), run.has_spend ? money(run.spend_nano_usd) : std::string(),
        run.has_refined ? std::string(T_("programs_refine_runs", "Refine runs")) + " " +
                              money(run.refined_nano_usd)
                        : std::string(),
