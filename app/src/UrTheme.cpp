@@ -168,9 +168,9 @@ textview.ur-input-multi > text { background: none; color: $text; }
    words stand in its dialog. */
 .ur-service-banner {
   background-color: alpha($coral, .1); border: 1px solid alpha($coral, .35);
-  border-radius: 12px; padding: 12px;
+  border-radius: 12px; padding: 16px;
 }
-.ur-service-title { font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: bold; color: $text; }
+.ur-service-title { font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 400; color: $text; }
 .ur-service-body { font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $textMuted; }
 .ur-service-error { font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $coral; }
 .ur-service-banner button.ur-pane-primary { margin: 8px 0 0 0; }
@@ -180,7 +180,7 @@ textview.ur-input-multi > text { background: none; color: $text; }
 .ur-service-round { background-color: alpha($coral, .1); border-radius: 999px; padding: 16px; }
 .ur-service-command {
   font-family: monospace; font-size: 9.75pt; line-height: 15pt; color: $text;
-  background-color: $card; border-radius: 8px; padding: 12px;
+  background-color: $card; border-radius: 8px; padding: 16px;
 }
 
 /* the quiet text affordance (Change Network API): a real button rendering
@@ -226,6 +226,10 @@ scrolledwindow.ur-fade-bottom > undershoot.bottom {
   border-bottom: 1px solid $hairline;
   min-height: 40px; padding: 0 16px;
 }
+button.ur-back-link { background: none; background-image: none; border: none; box-shadow: none;
+  min-height: 32px; padding: 0; color: $blueText;
+  font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; font-weight: 400; }
+button.ur-back-link label, button.ur-back-link image { color: $blueText; }
 .ur-pane-title { font-family: "PP Neue Montreal"; font-size: 11.25pt; line-height: 15pt; font-weight: bold; color: $text; }
 .ur-pane-meta { font-family: "PP Neue Montreal"; font-size: 8.25pt; line-height: 12pt; color: $textMuted; }
 .ur-group-header {
@@ -234,20 +238,22 @@ scrolledwindow.ur-fade-bottom > undershoot.bottom {
   border-bottom: 1px solid $hairline;
   min-height: 32px; padding: 0 16px;
 }
+.ur-group-trailing > *:dir(ltr):first-child { margin-left: 8px; }
+.ur-group-trailing > *:dir(rtl):first-child { margin-right: 8px; }
 .ur-group-title {
   font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; color: $textMuted;
 }
 /* the two halves of a key/value row; the row label of a list pane */
 .ur-key { font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $textMuted; }
-.ur-value { font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $text; }
-.ur-row-title { font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $text; }
+.ur-value { font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 400; color: $text; }
+.ur-row-title { font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 400; color: $text; }
 .ur-row-note { font-family: "PP Neue Montreal"; font-size: 8.25pt; line-height: 12pt; color: $textMuted; }
 /* a pane row's leading icon (the kit's two-line rows): the muted tint android
    and apple give their Account rows' icons; a disabled row dims it with the
    rest of the row */
 .ur-row-icon { color: $textMuted; }
-/* the "Learn more" link inside a note: the pink accent, no underline */
-.ur-learn-more link { color: $pink; text-decoration-line: none; }
+/* the "Learn more" link inside a note: link blue like every link, no underline */
+.ur-learn-more link { color: $blueText; text-decoration-line: none; }
 /* TONE ON TOP OF A ROW CLASS. This provider outranks the one Ui.cpp installs
    (APPLICATION + 1), so a bare `.dim-label` added beside `.ur-value` LOSES and
    the label renders full white — every muted meta/value the kit builds was
@@ -291,7 +297,7 @@ scrolledwindow.ur-fade-bottom > undershoot.bottom {
    words and edge on a faint fill; the referral gold is that panel's alone */
 .ur-earn-gold-tile {
   background-color: alpha($gold, .14); border: 1px solid alpha($gold, .45);
-  border-radius: 12px; padding: 12px;
+  border-radius: 12px; padding: 16px;
 }
 .ur-earn-gold-text { color: $gold; }
 button.ur-earn-gold-button {
@@ -311,7 +317,7 @@ button.ur-earn-gold-button:disabled { opacity: 0.38; }
    error style. */
 .ur-protocol-banner {
   background-color: alpha($blue, .10); border: 1px solid alpha($blue, .35);
-  border-radius: 8px; padding: 8px 12px;
+  border-radius: 8px; padding: 8px 16px;
 }
 .ur-protocol-banner-icon { color: $blueText; }
 .ur-protocol-banner-text { font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $info; }
@@ -328,10 +334,10 @@ button.ur-protocol-row { font-weight: normal; }
 .ur-protocol-dimmed label, .ur-protocol-dimmed .ur-row-title,
 .ur-protocol-dimmed .ur-value { color: $textMuted; }
 .ur-protocol-rule { border-top: 2px dashed $blue; min-height: 0; }
-.ur-protocol-line { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; font-weight: bold; color: $blueText; }
+.ur-protocol-line { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; font-weight: 400; color: $blueText; }
 .ur-protocol-chip {
   border: 1px solid alpha($line, .30); border-radius: 999px; padding: 0 8px;
-  font-family: "PP Neue Montreal"; font-size: 8.25pt; line-height: 12pt; font-weight: bold; color: $text;
+  font-family: "PP Neue Montreal"; font-size: 8.25pt; line-height: 12pt; font-weight: 400; color: $text;
 }
 .ur-protocol-chip.ur-protocol-chip-likely { color: $green; border-color: alpha($green, .45); }
 .ur-protocol-chip.ur-protocol-chip-borderline {
@@ -340,16 +346,16 @@ button.ur-protocol-row { font-weight: normal; }
 .ur-protocol-chip.ur-protocol-chip-muted { color: $textMuted; border-color: alpha($line, .18); }
 .ur-protocol-uid {
   background-color: alpha($blue, .18); border-radius: 8px; padding: 0 8px;
-  font-family: "PP Neue Montreal"; font-size: 8.25pt; line-height: 12pt; font-weight: bold; color: $info;
+  font-family: "PP Neue Montreal"; font-size: 8.25pt; line-height: 12pt; font-weight: 400; color: $info;
 }
-.ur-protocol-you { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; font-weight: bold; color: $blueText; }
+.ur-protocol-you { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; font-weight: 400; color: $blueText; }
 .ur-protocol-arrow { font-size: 8.25pt; line-height: 12pt; color: $textFaint; }
 .ur-protocol-arrow.ur-protocol-trend-up, .ur-key.ur-protocol-trend-up { color: $blueText; }
 .ur-protocol-arrow.ur-protocol-trend-down, .ur-key.ur-protocol-trend-down { color: $amber; }
 .ur-protocol-borderline { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; color: $amber; }
 .ur-protocol-prompt {
   background-color: $raised; border: 1px solid $hairline;
-  border-radius: 8px; padding: 12px;
+  border-radius: 8px; padding: 16px;
 }
 .ur-protocol-prompt button.ur-pane-primary,
 .ur-protocol-prompt button.ur-pane-secondary { margin: 4px 0 0 0; }
@@ -364,7 +370,7 @@ button.ur-pane-row {
   background: none; background-image: none; border: none; box-shadow: none;
   border-bottom: 1px solid $hairline; border-radius: 0;
   padding: 0 16px; min-height: 48px;
-  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $text;
+  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 400; color: $text;
   transition: background-color 150ms ease;
 }
 button.ur-pane-row:hover { background-color: $hover; }
@@ -385,17 +391,21 @@ button.ur-pane-action:hover { background-color: $liftHover; }
 button.ur-pane-primary {
   background-color: $blue; color: $onFill;
   border: none; border-radius: 12px; box-shadow: none; background-image: none;
-  min-height: 36px; margin: 12px; padding: 0 16px;
+  min-height: 36px; margin: 16px; padding: 0 16px;
   font-family: "PP NeueBit"; font-size: 18pt; line-height: 18pt; font-weight: bold;
   transition: background-color 150ms ease;
 }
+/* in a row the row has the pane's inset: a button adds no margin to it, and words that
+   are a button begin where the words above them do */
+.ur-row-inner button.ur-pane-primary, .ur-row-inner button.ur-pane-secondary { margin-left: 0; margin-right: 0; }
+.ur-row-inner button.text-button.flat { padding-left: 0; padding-right: 0; }
 button.ur-pane-primary:hover { background-color: $blueHover; }
 button.ur-pane-primary:active { background-color: $bluePress; }
 button.ur-pane-primary:disabled { opacity: 0.38; }
 button.ur-pane-secondary {
   background-color: transparent; color: $text;
   border: 1px solid $controlLine; border-radius: 12px; box-shadow: none;
-  min-height: 34px; margin: 12px; padding: 0 15px;
+  min-height: 34px; margin: 16px; padding: 0 15px;
   font-family: "PP NeueBit"; font-size: 18pt; line-height: 18pt; font-weight: bold;
   transition: background-color 150ms ease;
 }
@@ -437,7 +447,7 @@ entry.ur-pane-search, entry.ur-pane-search:focus {
 .ur-nav { background-color: $rail; border-right: 1px solid $hairline; }
 button.ur-nav-item {
   background: none; background-image: none; border: none; box-shadow: none;
-  border-radius: 8px; min-height: 48px; padding: 0 12px; margin: 0 8px;
+  border-radius: 8px; min-height: 48px; padding: 0 12px 0 8px; margin: 0 8px;
   font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $textMuted;
   transition: background-color 150ms ease, color 150ms ease;
 }
@@ -446,8 +456,9 @@ button.ur-nav-item:active { background-color: $liftSelect; }
 button.ur-nav-item.selected { background-color: $liftSelect; color: $text; }
 button.ur-nav-item.selected:hover { background-color: $liftPress; }
 button.ur-nav-item image { color: inherit; }
+button.ur-nav-item:dir(rtl) { padding: 0 8px 0 12px; }
 /* the compact rail (48px): the accent bar and the icon alone */
-.ur-nav.compact button.ur-nav-item { padding: 0 8px; margin: 0 4px; }
+.ur-nav.compact button.ur-nav-item { padding: 0 4px; margin: 0 4px; }
 .ur-nav-accent { background-color: $accent; border-radius: 999px; }
 
 /* ---- the window-level mode notice + snackbar surfaces ------------------ */
@@ -506,14 +517,14 @@ button.ur-compute-bar:active { background-color: $liftPress; }
    (6.8:1). The notices are tinted boxes: light blue for information, yellow for
    a warning, coral for a failure, the referral gold for Top 200, and green with
    a green hairline for URnetwork's claim (4d). */
-.ur-key-strong { font-weight: bold; color: $text; }
+.ur-key-strong { font-weight: 400; color: $text; }
 button.ur-key-link {
   background: none; border: none; box-shadow: none; padding: 4px 0; min-height: 0;
-  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: bold; color: $info;
+  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 400; color: $info;
 }
 button.ur-key-link:hover { color: $textBright; }
 button.ur-key-link:disabled { opacity: 0.38; }
-.ur-key-notice { border-radius: 8px; padding: 12px; }
+.ur-key-notice { border-radius: 8px; padding: 16px; }
 .ur-key-notice-info { background-color: alpha($info, .12); }
 .ur-key-notice-warn { background-color: alpha($warn, .12); }
 .ur-key-notice-danger { background-color: alpha($danger, .12); }
@@ -530,7 +541,7 @@ button.ur-key-link:disabled { opacity: 0.38; }
 .ur-key-warn-text { color: $warn; }
 .ur-key-dot-green { color: $green; font-size: 10px; }
 .ur-key-dot-amber { color: $amber; font-size: 10px; }
-.ur-key-disclaimer-boxed { background-color: $card; border-radius: 8px; padding: 12px; }
+.ur-key-disclaimer-boxed { background-color: $card; border-radius: 8px; padding: 16px; }
 .ur-key-disclaimer-text { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; color: $text; }
 /* how many of the picked devices have signed (the Top 200 screen) */
 progressbar.ur-key-progress > trough { min-height: 6px; background-color: $hairline; border-radius: 999px; }
@@ -540,7 +551,7 @@ progressbar.ur-key-progress > trough > progress {
 /* the backup banner that leads Earnings: the card fill, a yellow hairline */
 button.ur-key-banner {
   background-color: $card; background-image: none; box-shadow: none;
-  border: 1px solid alpha($warn, .6); border-radius: 12px; padding: 12px;
+  border: 1px solid alpha($warn, .6); border-radius: 12px; padding: 16px;
 }
 button.ur-key-banner:hover { background-color: $liftPress; }
 /* the cover over the hidden words */
@@ -549,7 +560,7 @@ button.ur-key-cover {
   border: 1px solid alpha($textMuted, .3); border-radius: 8px; min-height: 180px;
 }
 button.ur-key-cover:hover { background-color: $liftPress; }
-.ur-key-words { border: 1px solid alpha($textMuted, .3); border-radius: 8px; padding: 12px; }
+.ur-key-words { border: 1px solid alpha($textMuted, .3); border-radius: 8px; padding: 16px; }
 .ur-key-word-cell { background-color: $card; border-radius: 8px; padding: 8px 8px; }
 .ur-key-word { font-family: monospace; font-size: 9.75pt; line-height: 15pt; color: $text; }
 .ur-key-word-number { font-family: monospace; font-size: 8.25pt; line-height: 12pt; color: $textMuted; }
@@ -608,6 +619,8 @@ flowbox.ur-choice-flow, flowbox.ur-choice-flow > flowboxchild { padding: 0; min-
 .linked > button:checked { background-color: $chosen; color: $text; }
 .linked > button:checked:hover, .linked > button:checked:active { background-color: $chosen; }
 .linked > button:focus-visible { outline-offset: -4px; }
+/* in a header row the control is 32 high, with the same space above and below */
+.ur-pane-header .linked > button { min-height: 24px; padding-top: 0; padding-bottom: 0; }
 
 /* ---- the one focus ring (the light-theme review): 2 px with a 2 px gap, the
    focus blue in light and the light blue in dark, wherever the keyboard's

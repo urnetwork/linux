@@ -3279,6 +3279,11 @@ msgctxt "approval_field_setting"
 msgid "Setting"
 msgstr "Setting"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. import = skills for agents, taken from a repository on the internet into a cloud computer. Before a number of minutes: how long the import’s setup may take.
+msgctxt "approval_field_setup_minutes"
+msgid "Setup may take (minutes)"
+msgstr "Setup may take (minutes)"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. enclave = a computer in the cloud whose memory its host can’t read. import = skills for agents, taken from a repository on the internet into an enclave. Before sites an import reaches only while it is being set up.
 msgctxt "approval_field_setup_sites"
 msgid "Sites it needs for setup"
@@ -3309,6 +3314,11 @@ msgctxt "approval_field_socket_name"
 msgid "Answers as"
 msgstr "Answers as"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before an amount of money: the most that a teammate’s work with one of the person’s agents may cost.
+msgctxt "approval_field_spend_limit"
+msgid "Spending limit"
+msgstr "Spending limit"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. The request is to give a program on a port of the person’s computer a public web address. “Yes” follows. The line is there only where people outside the network may open the address.
 msgctxt "approval_field_strangers"
 msgid "Strangers can reach it"
@@ -3323,6 +3333,16 @@ msgstr "Continues"
 msgctxt "approval_field_support_kind"
 msgid "About"
 msgstr "About"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. A review that is sent to URnetwork’s support. Before a number from 1 to 5.
+msgctxt "approval_field_support_rating"
+msgid "Stars"
+msgstr "Stars"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. An answer to URnetwork’s support, which said that a problem is fixed. Before Yes or No.
+msgctxt "approval_field_support_worked"
+msgid "The fix works"
+msgstr "The fix works"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): the label of a line. Before a git tag’s name, which a push changes. Not a label for sorting.
 msgctxt "approval_field_tag"
@@ -4044,6 +4064,21 @@ msgctxt "approval_note_does_delete_ref"
 msgid "This push deletes a branch or a tag on the git host."
 msgstr "This push deletes a branch or a tag on the git host."
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does. The device and the addresses (such as 192.0.2.0/24) are on lines of their own. policy = the rules about which devices may reach what.
+msgctxt "approval_note_does_expose_addresses"
+msgid "Devices that your network’s policy allows can reach the addresses named here through this device after this."
+msgstr "Devices that your network’s policy allows can reach the addresses named here through this device after this."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does. The device is named on a line of its own. policy = the rules about which devices may reach what.
+msgctxt "approval_note_does_expose_internet"
+msgid "Devices that your network’s policy allows can use the internet through this device after this."
+msgstr "Devices that your network’s policy allows can use the internet through this device after this."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does. The device and the port are on lines of their own. policy = the rules about which devices may reach what.
+msgctxt "approval_note_does_expose_port"
+msgid "Devices that your network’s policy allows can reach the port named here through this device after this."
+msgstr "Devices that your network’s policy allows can reach the port named here through this device after this."
+
 #. Pending approvals, and the card of a request in a run: what approving does, a sentence under the request’s name. The values stand on lines of their own. Open pieces of an agent’s work are merged and pushed; each step stands on the page.
 msgctxt "approval_note_does_finish_work"
 msgid "Approving merges and pushes this work as the plan here says."
@@ -4183,6 +4218,11 @@ msgstr "This session has asked for this same push before."
 msgctxt "approval_note_does_raise_budget"
 msgid "Up to the new budget can be spent after this."
 msgstr "Up to the new budget can be spent after this."
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence under the request’s name: what approving does. The device is named on a line of its own.
+msgctxt "approval_note_does_receive_mail"
+msgid "This device receives your network’s mail after this."
+msgstr "This device receives your network’s mail after this."
 
 #. Pending approvals, the page of a recovery that somebody started with another person’s recovery code, and of the device that it wants to let in: the first sentence. this person = the one whose code it is, named on the page where known. A thief may have the code, so the reader asks the person directly, for example by phone, and not through this network.
 msgctxt "approval_note_does_recover_ask"
@@ -4553,6 +4593,11 @@ msgctxt "approval_note_support_files"
 msgid "The files in this message can’t be shown here."
 msgstr "The files in this message can’t be shown here."
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a caution under a request to send a message with files to URnetwork’s support. One of the files is an image, and what the image file carries beside its picture is sent too, which no page shows.
+msgctxt "approval_note_support_image"
+msgid "A file in this message is an image. What it carries beside its picture, like a comment, is sent too and isn’t shown here."
+msgstr "A file in this message is an image. What it carries beside its picture, like a comment, is sent too and isn’t shown here."
+
 #. Pending approvals, and the card of a request in a run: a warning above the buttons Deny and Approve. An agent asks to send a message to URnetwork’s support. The disclosure is the notice on the Support page, which names the companies that handle support for URnetwork.
 msgctxt "approval_note_support_readers"
 msgid "URnetwork’s support, and the companies its disclosure names, will read this message."
@@ -4883,6 +4928,11 @@ msgctxt "approval_word_may_connect"
 msgid "Connect to it"
 msgstr "Connect to it"
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: a teammate’s device may give one session of the person’s tasks and stop them. A session is one conversation of an AI agent.
+msgctxt "approval_word_may_prompt_agent"
+msgid "Give one session tasks and stop them"
+msgstr "Give one session tasks and stop them"
+
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: the device puts its site or app at a web address.
 msgctxt "approval_word_may_publish"
 msgid "Publish at this address"
@@ -4897,6 +4947,11 @@ msgstr "Carry traffic to these addresses"
 msgctxt "approval_word_may_run_agents"
 msgid "Start and answer agents there"
 msgstr "Start and answer agents there"
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. After Allows: a teammate’s device may see whether one session of the person’s works or waits, and nothing of what it works on. A session is one conversation of an AI agent.
+msgctxt "approval_word_may_see_agent"
+msgid "See whether one session works or waits"
+msgstr "See whether one session works or waits"
 
 #. Pending approvals, one request (T6 in DESIGN-UI.md): a line’s value. program = a saved set of AI agents with a goal and a schedule. After How it finishes.
 msgctxt "approval_word_merge_push"
@@ -9699,6 +9754,118 @@ msgctxt "bot_work_working"
 msgid "Working"
 msgstr "Working"
 
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under the list of who decides: an owner or admin of the Team must say yes as well.
+msgctxt "bridge_access_admin_too"
+msgid "An owner or admin has to approve too"
+msgstr "An owner or admin has to approve too"
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. It was approved, and the port isn’t open yet. It: the port.
+msgctxt "bridge_access_approved"
+msgid "Approved. It opens in a moment."
+msgstr "Approved. It opens in a moment."
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. The button that sends the request.
+msgctxt "bridge_access_ask"
+msgid "Request access"
+msgstr "Request access"
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. The button beside bridge_access_waiting, which takes the request back.
+msgctxt "bridge_access_cancel"
+msgid "Take back"
+msgstr "Take back"
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. After the button, where the people who decide changed since the page showed them. The page shows the new names.
+msgctxt "bridge_access_changed"
+msgid "Not sent. Other people decide now. Look at the names and ask again."
+msgstr "Not sent. Other people decide now. Look at the names and ask again."
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under the list of who decides. {count} is how many of them must say yes, 2 or more.
+msgctxt "bridge_access_count"
+msgid "{} of them has to approve"
+msgid_plural "{} of them have to approve"
+msgstr[0] "{} of them has to approve"
+msgstr[1] "{} of them have to approve"
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Over the names of the people who say yes or no, shown before the person asks.
+msgctxt "bridge_access_deciders"
+msgid "Who decides"
+msgstr "Who decides"
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. After the button.
+msgctxt "bridge_access_failed"
+msgid "Not sent. Try again."
+msgstr "Not sent. Try again."
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Over the choice of how long the access lasts, 1 hour ahead.
+msgctxt "bridge_access_for"
+msgid "How long"
+msgstr "How long"
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. The port is open. {time} is a time or a date.
+msgctxt "bridge_access_granted"
+msgid "You have access until {}."
+msgstr "You have access until {}."
+
+#. ur.io, Bridge, the page of a blocked port, where the apps let a person ask for access. Access is for the device that asks, and a browser opens no port, so ur.io says where to ask
+msgctxt "bridge_access_in_app"
+msgid "To ask for access, open the URnetwork app on the device that will use this port."
+msgstr "To ask for access, open the URnetwork app on the device that will use this port."
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under the list of who decides, which shows the first of them only.
+msgctxt "bridge_access_more"
+msgid "{} more"
+msgstr "{} more"
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. In place of the button. Them: the rules.
+msgctxt "bridge_access_no_rule"
+msgid "Your Team’s rules let nobody ask for this port. Ask an owner or admin to change them."
+msgstr "Your Team’s rules let nobody ask for this port. Ask an owner or admin to change them."
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under a name: why this person decides.
+msgctxt "bridge_access_owner"
+msgid "Owns the device"
+msgstr "Owns the device"
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. An optional field. They: the people who decide.
+msgctxt "bridge_access_reason"
+msgid "Why you need it (they read it)"
+msgstr "Why you need it (they read it)"
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Somebody who decides said no. {time} is when the person can ask again, such as at 15:40.
+msgctxt "bridge_access_refused"
+msgid "Refused. You can ask again {}."
+msgstr "Refused. You can ask again {}."
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. In place of bridge_access_refused, where that time isn’t known.
+msgctxt "bridge_access_refused_plain"
+msgid "Refused."
+msgstr "Refused."
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. In the list of who decides: anybody with this role in the Team, such as Admin. {role} is the role’s name.
+msgctxt "bridge_access_role"
+msgid "Any {}"
+msgstr "Any {}"
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. Under a name: why this person decides. The device belongs to nobody, and this person answers for it.
+msgctxt "bridge_access_sponsor"
+msgid "Answers for the device"
+msgstr "Answers for the device"
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. The title of that part of the page.
+msgctxt "bridge_access_title"
+msgid "Request access"
+msgstr "Request access"
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. After the button.
+msgctxt "bridge_access_too_many"
+msgid "Not sent. Too many of your requests wait already."
+msgstr "Not sent. Too many of your requests wait already."
+
+#. Bridge, the page of one port of another device that the access rules keep this device from (BR4 in DESIGN-UI.md). The person can’t change the rules and asks for access instead. After it was sent. {time} is a time or a date. Their: of the people who decide.
+msgctxt "bridge_access_waiting"
+msgid "Asked {}. It waits for their answer."
+msgstr "Asked {}. It waits for their answer."
+
 #. Bridge (BR2 in DESIGN-UI.md), one endpoint. Two devices may hold the same address.
 msgctxt "bridge_address_uncertain"
 msgid "This address may belong to another device."
@@ -14225,6 +14392,11 @@ msgctxt "calendar_add_error_gone"
 msgid "This calendar isn’t there anymore."
 msgstr "This calendar isn’t there anymore."
 
+#. Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). ur.io in a browser, where a calendar that an app added over calendar_add_over_device is set up again.
+msgctxt "calendar_add_error_needs_app"
+msgid "This calendar goes over a device’s own connection, which a browser doesn’t have. Set it up again in one of your apps."
+msgstr "This calendar goes over a device’s own connection, which a browser doesn’t have. Set it up again in one of your apps."
+
 #. Adding a calendar for the person’s AI agents to use (calendar_add). An error, also for changing or removing a calendar.
 msgctxt "calendar_add_error_not_allowed"
 msgid "This device can’t change your calendars. Use another of your devices."
@@ -14334,6 +14506,56 @@ msgstr "Your agents see this name. It can have the letters a to z, digits and da
 msgctxt "calendar_add_name_taken"
 msgid "Another calendar has this name."
 msgstr "Another calendar has this name."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). ur.io in a browser, where the apps offer calendar_add_over_device.
+msgctxt "calendar_add_over_browser"
+msgid "A browser always goes through URnetwork. To use a device’s own connection, add the calendar in one of your apps."
+msgstr "A browser always goes through URnetwork. To use a device’s own connection, add the calendar in one of your apps."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). The second choice: the calendar’s server is reached without URnetwork.
+msgctxt "calendar_add_over_device"
+msgid "Use this device’s own connection"
+msgstr "Use this device’s own connection"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). Under calendar_add_over_device.
+msgctxt "calendar_add_over_device_note"
+msgid "The calendar’s server then sees this device’s IP address."
+msgstr "The calendar’s server then sees this device’s IP address."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). After the calendar was found, before it is saved. Its: this device’s.
+msgctxt "calendar_add_over_is_device"
+msgid "Reached over this device’s own connection. The calendar’s server sees its IP address."
+msgstr "Reached over this device’s own connection. The calendar’s server sees its IP address."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). The first choice, chosen ahead: the calendar’s server is reached through URnetwork.
+msgctxt "calendar_add_over_network"
+msgid "Through URnetwork"
+msgstr "Through URnetwork"
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). Under calendar_add_over_network. An exit: a device in URnetwork through which traffic leaves.
+msgctxt "calendar_add_over_network_note"
+msgid "The calendar’s server sees an exit’s IP address, not yours."
+msgstr "The calendar’s server sees an exit’s IP address, not yours."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). The person chose calendar_add_over_device, and the server is one of the network’s own devices.
+msgctxt "calendar_add_over_private"
+msgid "This server is in your own network, and is reached there."
+msgstr "This server is in your own network, and is reached there."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). The same as calendar_add_over_is_device, where the network’s rules and not the person chose it. It: the calendar’s traffic.
+msgctxt "calendar_add_over_rule_device"
+msgid "Your network’s rules send it over this device’s own connection. The calendar’s server sees its IP address."
+msgstr "Your network’s rules send it over this device’s own connection. The calendar’s server sees its IP address."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). The person chose calendar_add_over_device, and the network’s rules don’t allow that. It: the calendar’s traffic.
+msgctxt "calendar_add_over_rule_network"
+msgid "Your network’s rules send it through URnetwork, so this device’s own connection isn’t used."
+msgstr "Your network’s rules send it through URnetwork, so this device’s own connection isn’t used."
+
+#. Adding a calendar for the person’s AI agents to use (calendar_add; B18 in DESIGN-UI.md). Over the choice of calendar_add_over_network and calendar_add_over_device.
+msgctxt "calendar_add_over_title"
+msgid "How to reach it"
+msgstr "How to reach it"
 
 #. Adding a calendar for the person’s AI agents to use (calendar_add). Label of the field for an app password, one that a provider makes for a single app.
 msgctxt "calendar_add_password"
@@ -14564,6 +14786,16 @@ msgstr "Remove {}?"
 msgctxt "calendar_row_connection"
 msgid "The connection doesn’t work on this device"
 msgstr "The connection doesn’t work on this device"
+
+#. The person’s calendars that their AI agents may use (calendar_links_title), on ur.io in a browser. In the row of a calendar that was added with calendar_add_over_device in an app.
+msgctxt "calendar_row_needs_app"
+msgid "Only your apps can reach it"
+msgstr "Only your apps can reach it"
+
+#. The person’s calendars that their AI agents may use (calendar_links_title). In a calendar’s row: it was added with calendar_add_over_device, which holds for each of the person’s devices.
+msgctxt "calendar_row_own_connection"
+msgid "Over each device’s own connection"
+msgstr "Over each device’s own connection"
 
 #. A page of the person’s calendars that their AI agents may use (calendar_links_title). Under a calendar whose events can’t be read.
 msgctxt "calendar_row_rejected"
@@ -17197,10 +17429,20 @@ msgctxt "confirm_save_policy"
 msgid "Every agent in your network will follow this, not only yours."
 msgstr "Every agent in your network will follow this, not only yours."
 
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over the lines that name the service, the address and the name of a password, key or token that the person saves for later.
+msgctxt "confirm_save_private_value"
+msgid "Your agents can ask to send this secret to the address below. You’re asked in each run."
+msgstr "Your agents can ask to send this secret to the address below. You’re asked in each run."
+
 #. On ur.io in a browser, above the buttons Cancel and Confirm with your passkey. It says what the passkey confirms, on a program's page: the person saved a new version of a program, which is a written task that their agents run again and again.
 msgctxt "confirm_save_program"
 msgid "Every later run of this program will follow this version."
 msgstr "Every later run of this program will follow this version."
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over the lines that say whether each run of a program, a written task that the person's agents run again and again, is refined from now on, with which model and what its provider can see.
+msgctxt "confirm_save_program_refine"
+msgid "Every later run of this program will work this way."
+msgstr "Every later run of this program will work this way."
 
 #. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over the lines that say whose key it is, its models and its monthly limit. The key is the person's own at a company that runs AI models, which bills them.
 msgctxt "confirm_save_provider_key"
@@ -17216,6 +17458,11 @@ msgstr "This changes who checks your agents’ results before they go out."
 msgctxt "confirm_save_settings_kept"
 msgid "This keeps the settings below as yours. All of your agents will follow them."
 msgstr "This keeps the settings below as yours. All of your agents will follow them."
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over the lines that say what is turned on: whether the person's AI agents may write to URnetwork's support, may add logs to it, or whether reports of failures go there by themselves. The person turned it on on the Support tab of ur.io.
+msgctxt "confirm_save_support"
+msgid "From now on this goes to URnetwork’s support without asking you."
+msgstr "From now on this goes to URnetwork’s support without asking you."
 
 #. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the sentence over an auth key's role, how many devices, how many days and its name, before it is made (TM4 in DESIGN-UI.md).
 msgctxt "confirm_save_team_auth_key"
@@ -24291,6 +24538,11 @@ msgctxt "google_auth_btn_text"
 msgid "Log in with Google"
 msgstr "Log in with Google"
 
+#. Shown on the sign-in, where a person comes back to who signed in with Google and was at the step that names their new network: that sign-in can't be used any more, because it took too long or was used before. They sign in with Google again. The same words as the server's, which every app shows at the sign-in.
+msgctxt "google_sign_in_expired"
+msgid "Your sign-in with Google has expired. Please sign in with Google again."
+msgstr "Your sign-in with Google has expired. Please sign in with Google again."
+
 #. Snackbar message displayed when a Google sign-in method is successfully added.
 msgctxt "google_sign_in_method_added"
 msgid "Google sign-in method added"
@@ -24395,6 +24647,98 @@ msgstr "Providing shares some of your internet with other URnetwork members: the
 msgctxt "help_provide_title"
 msgid "What is providing?"
 msgstr "What is providing?"
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. More or less is hidden than the person was shown, so nothing was done.
+msgctxt "hidden_texts_changed"
+msgid "This changed, and nothing was done. Check it again."
+msgstr "This changed, and nothing was done. Check it again."
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. Under the name of a removed device: in how many conversations it hides something.
+msgctxt "hidden_texts_conversations"
+msgid "Hidden parts of {} conversation"
+msgid_plural "Hidden parts of {} conversations"
+msgstr[0] "Hidden parts of {} conversation"
+msgstr[1] "Hidden parts of {} conversations"
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. The button that says yes to hidden_texts_erase_title.
+msgctxt "hidden_texts_erase"
+msgid "Erase"
+msgstr "Erase"
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. Under hidden_texts_erase_title.
+msgctxt "hidden_texts_erase_body"
+msgid "What’s hidden here is erased on all your devices. This can’t be undone."
+msgstr "What’s hidden here is erased on all your devices. This can’t be undone."
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. The question after hidden_texts_keep_erased.
+msgctxt "hidden_texts_erase_title"
+msgid "Erase this for good?"
+msgstr "Erase this for good?"
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. After it was erased for good.
+msgctxt "hidden_texts_erased"
+msgid "Erased for good."
+msgstr "Erased for good."
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. In place of the page, when it could not be read.
+msgctxt "hidden_texts_failed"
+msgid "Couldn’t check what removed devices had erased."
+msgstr "Couldn’t check what removed devices had erased."
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. ur.io alone, in place of the button that shows them again: a web page cannot do it.
+msgctxt "hidden_texts_in_app"
+msgid "To show them again, use the app on one of your devices."
+msgstr "To show them again, use the app on one of your devices."
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. Under the title.
+msgctxt "hidden_texts_intro"
+msgid "Devices you removed erased parts of your conversations with agents. URnetwork can’t tell whether you wanted that, so they’re hidden, not deleted."
+msgstr "Devices you removed erased parts of your conversations with agents. URnetwork can’t tell whether you wanted that, so they’re hidden, not deleted."
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. One of the two answers, a button. It then asks once more (hidden_texts_erase_title) and erases for good.
+msgctxt "hidden_texts_keep_erased"
+msgid "Keep them erased"
+msgstr "Keep them erased"
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. hidden_texts_keep_erased on the sheet over one message.
+msgctxt "hidden_texts_keep_erased_one"
+msgid "Keep it erased"
+msgstr "Keep it erased"
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. In place of hidden_texts_conversations where what is hidden belongs to no conversation: notes that the agents left each other.
+msgctxt "hidden_texts_notes"
+msgid "Hidden notes of your agents"
+msgstr "Hidden notes of your agents"
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. In place of the button that shows them again, and when that was refused: this device does not approve requests for the person.
+msgctxt "hidden_texts_other_device"
+msgid "This device can’t bring them back. Use one that you approve requests on."
+msgstr "This device can’t bring them back. Use one that you approve requests on."
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. The other of the two answers, a button: the texts come back.
+msgctxt "hidden_texts_show"
+msgid "Show them again"
+msgstr "Show them again"
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. hidden_texts_show on the sheet over one message.
+msgctxt "hidden_texts_show_one"
+msgid "Show it again"
+msgstr "Show it again"
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. After it was shown again, one message or many.
+msgctxt "hidden_texts_shown"
+msgid "Shown again, on all your devices."
+msgstr "Shown again, on all your devices."
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. After the person chose to show it again on a device that is offline.
+msgctxt "hidden_texts_shown_later"
+msgid "Saved. What was hidden comes back once this device is online."
+msgstr "Saved. What was hidden comes back once this device is online."
+
+#. What a removed device erased of the person’s conversations with their AI agents (DESIGN-UI.md D-UI-102): a page like "Deletions to check", and a sheet over one message. No device can tell whether the person erased it or whoever had the device, so it is hidden and not deleted, and the person answers. The title of the page, and of the row that opens it.
+msgctxt "hidden_texts_title"
+msgid "Erased conversations to check"
+msgstr "Erased conversations to check"
 
 #. Used in Main/Connect/ConnectView-macOS.swift.
 msgctxt "hide_provider_list"
@@ -26224,6 +26568,16 @@ msgctxt "low_user_ip_ratio"
 msgid "Lowest user/IP ratio to access content"
 msgstr "Lowest user/IP ratio to access content"
 
+#. Writing a mail. The button under mail_sent_before, which sends the same message once more.
+msgctxt "mail_send_again_anyway"
+msgid "Send again"
+msgstr "Send again"
+
+#. Writing a mail. Send was pressed, and the same message went out before. {date} is a date and time.
+msgctxt "mail_sent_before"
+msgid "Not sent now. This same message was sent on {}."
+msgstr "Not sent now. This same message was sent on {}."
+
 #. Split tunnel settings: button opening the app split rules sheet.
 msgctxt "manage_apps"
 msgid "Manage apps"
@@ -26900,6 +27254,21 @@ msgstr "Where calls leave from"
 msgctxt "models_exits_unknown"
 msgid "A way this app can’t show yet"
 msgstr "A way this app can’t show yet"
+
+#. Beside a model that runs in a TEE, in the model picker and under an answer. The shared core (sidecar attest_gpu_notes.go) decides when and shows this English in every app and ur; the apps have no rule of their own. Before a run, while its machine isn’t chosen yet: some of the company’s machines have several GPUs that talk to each other unencrypted.
+msgctxt "models_gpu_may_be_unencrypted"
+msgid "Where the model runs on several GPUs, they may talk to each other unencrypted."
+msgstr "Where the model runs on several GPUs, they may talk to each other unencrypted."
+
+#. Beside a model that runs in a TEE, in the model picker and under an answer. The shared core (sidecar attest_gpu_notes.go) decides when and shows this English in every app and ur; the apps have no rule of their own. GPU: the graphics chip. The processor is the CPU whose signed report the device checked. {provider} is the company that runs the machines, such as Chutes.
+msgctxt "models_gpu_placement"
+msgid "We can’t prove that the GPU is in the same machine as the processor we checked. For that we rely on {}."
+msgstr "We can’t prove that the GPU is in the same machine as the processor we checked. For that we rely on {}."
+
+#. Beside a model that runs in a TEE, in the model picker and under an answer. The shared core (sidecar attest_gpu_notes.go) decides when and shows this English in every app and ur; the apps have no rule of their own. Of the machine that gave the answer, which has several GPUs.
+msgctxt "models_gpu_unencrypted"
+msgid "This machine’s GPUs talk to each other unencrypted."
+msgstr "This machine’s GPUs talk to each other unencrypted."
 
 #. The Bot tab's Models screen (T4 in DESIGN-UI.md): the AI models the network's agents may use. Local models run on this phone and cost nothing; TEE models run on a provider's hardware inside a trusted execution environment; direct models run at a provider without one. An Owner or an Admin picks which models are allowed. A row's title: the models the person's coding harnesses (such as Claude Code or Codex) use.
 msgctxt "models_harnesses"
@@ -29706,8 +30075,8 @@ msgstr "Your full copies still have this content until they catch up."
 
 #. Old versions of files (old_versions_title, Account > Storage): under old_versions_stays, where this device can’t tell whether there is such a device.
 msgctxt "old_versions_stays_may_full_copies"
-msgid "If one of your devices keeps full copies, it keeps this content for now."
-msgstr "If one of your devices keeps full copies, it keeps this content for now."
+msgid "If one of your devices keeps full copies, it still has this content until it catches up."
+msgstr "If one of your devices keeps full copies, it still has this content until it catches up."
 
 #. Old versions of files (old_versions_title, Account > Storage): under old_versions_stays.
 msgctxt "old_versions_stays_offline_devices"
@@ -33000,6 +33369,31 @@ msgctxt "programs_inputs"
 msgid "Inputs"
 msgstr "Inputs"
 
+#. A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. The button of such a row.
+msgctxt "programs_keep"
+msgid "Keep this text"
+msgstr "Keep this text"
+
+#. A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. Under the question. It: the text.
+msgctxt "programs_keep_body"
+msgid "It becomes yours, on all your devices. Its schedule stays off until you approve it again."
+msgstr "It becomes yours, on all your devices. Its schedule stays off until you approve it again."
+
+#. A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. After the person said yes.
+msgctxt "programs_keep_failed"
+msgid "Not kept. Try again."
+msgstr "Not kept. Try again."
+
+#. A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. Under the question, a line for each of the program’s agents whose model is paid by the person’s own plan at a provider. {agent} is the agent’s name in the program, {model} a model’s name.
+msgctxt "programs_keep_plan"
+msgid "{0} uses {1}, on your own plan"
+msgstr "{0} uses {1}, on your own plan"
+
+#. A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. The question after that button.
+msgctxt "programs_keep_title"
+msgid "Go on with this text?"
+msgstr "Go on with this text?"
+
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The heading over what was not put into a program file that is being saved or shared, such as passwords.
 msgctxt "programs_left_out"
 msgid "Left out"
@@ -33089,6 +33483,26 @@ msgstr "messages {}"
 msgctxt "programs_none_found"
 msgid "No programs match “{}”."
 msgstr "No programs match “{}”."
+
+#. A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. In the list of programs, in place of what the program does now.
+msgctxt "programs_not_checked"
+msgid "Off until you keep a text"
+msgstr "Off until you keep a text"
+
+#. A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. Under that title. {device} is the removed device’s name, or programs_removed_device.
+msgctxt "programs_not_checked_body"
+msgid "{} wrote its newest text and was removed since. Choose the text it goes on with."
+msgstr "{} wrote its newest text and was removed since. Choose the text it goes on with."
+
+#. A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. In place of the texts, on a device that can’t keep one.
+msgctxt "programs_not_checked_elsewhere"
+msgid "Choose the text on another of your devices."
+msgstr "Choose the text on another of your devices."
+
+#. A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. The title of a card at the top of its page.
+msgctxt "programs_not_checked_title"
+msgid "This program is off"
+msgstr "This program is off"
 
 #. A program's page. A switch: tell this person, with a notification, when the program's goal is done or its run stops or fails.
 msgctxt "programs_notify_finish"
@@ -33279,6 +33693,11 @@ msgstr "Remote"
 msgctxt "programs_removed"
 msgid "Secrets removed"
 msgstr "Secrets removed"
+
+#. In place of a removed device’s name, in a sentence, where no name is known: programs_not_checked_body, programs_schedule_off_removed, programs_share_off_removed, sessions_not_checked_body, thread_not_checked.
+msgctxt "programs_removed_device"
+msgid "A device that was removed"
+msgstr "A device that was removed"
 
 #. Android Programs T18, standing thread approval. Repository
 msgctxt "programs_repository"
@@ -33542,6 +33961,11 @@ msgctxt "programs_schedule_notice_paused"
 msgid "The schedule is paused. Open the program to see what to do."
 msgstr "The schedule is paused. Open the program to see what to do."
 
+#. The schedule of a program, a written task that AI agents run again and again (T18 in DESIGN-UI.md), in place of its next run. {device} is a device’s name, or programs_removed_device.
+msgctxt "programs_schedule_off_removed"
+msgid "Off. {} set it up and was removed since. Approve the schedule again to turn it on."
+msgstr "Off. {} set it up and was removed since. Approve the schedule again to turn it on."
+
 #. A program is a set of AI agents that work on a goal; its schedule starts it by itself at set times. On the program's page, in place of its next run: the schedule stopped, because the program is no longer what the person allowed. Says what to do; confirm as in the schedule's own form.
 msgctxt "programs_schedule_paused_approval"
 msgid "Paused: your approval no longer covers this program, for example because the program has changed. Open the schedule and confirm it again."
@@ -33667,6 +34091,11 @@ msgctxt "programs_share_not_always"
 msgid "The link answers only while one of these devices is online."
 msgstr "The link answers only while one of these devices is online."
 
+#. A program’s page, in its list of the links it is shared at (T14 in DESIGN-UI.md), in place of programs_share_closed. {device} is a device’s name, or programs_removed_device.
+msgctxt "programs_share_off_removed"
+msgid "Closed to everyone since {} changed it, which was removed. Share the program again for a new link."
+msgstr "Closed to everyone since {} changed it, which was removed. Share the program again for a new link."
+
 #. The page that makes a link to a program (T16 in DESIGN-UI.md), on ur.io, under the title Approval needed. The person pressed Share, and the act waits until they approve it on another device, with a presence key (a passkey or security key), or with the command ur approve, which stays as it is. No link exists before that. Keep the first sentence as in bot_run_approval_elsewhere.
 msgctxt "programs_share_pending"
 msgid "Decide on another of your devices, with a presence key, or with ur approve. The link is made once you approve."
@@ -33736,6 +34165,16 @@ msgstr "Each pull request needs a tap. No direct push to main."
 msgctxt "programs_template_name"
 msgid "Template"
 msgstr "Template"
+
+#. A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. In such a row, for the text of the removed device.
+msgctxt "programs_text_not_checked"
+msgid "Not checked: you read and trust it again before it runs"
+msgstr "Not checked: you read and trust it again before it runs"
+
+#. A program is a written task that the person’s AI agents run again and again (T13, T14 in DESIGN-UI.md). A device that was removed since wrote its newest text, so the program is off until the person chooses a text. A row for each text it can go on with. {time} is a date and time, {device} the device that saved it.
+msgctxt "programs_text_saved"
+msgid "Saved {0} on {1}"
+msgstr "Saved {0} on {1}"
 
 #. The Bot tab's programs screens (T13 to T18, T25 and T27 in DESIGN-UI.md): saved sets of AI agents, tools and limits that the member starts, schedules, reviews and shares. The label of the field for the time of day a program starts.
 msgctxt "programs_time"
@@ -35347,6 +35786,36 @@ msgctxt "ranked_networks_count"
 msgid "{} ranked networks"
 msgstr "{} ranked networks"
 
+#. A warning line above every page of the desktop app. An older URnetwork app beside this one keeps the account’s sign-in in a file. It: that app.
+msgctxt "readable_sign_in_app"
+msgid "A URnetwork app on this computer keeps your account’s sign-in where other programs can read it. Update it and open it once while online, or remove it."
+msgstr "A URnetwork app on this computer keeps your account’s sign-in where other programs can read it. Update it and open it once while online, or remove it."
+
+#. A warning line above every page of the desktop app. In place of {browser} in those sentences, where it isn’t known which one it is.
+msgctxt "readable_sign_in_browser"
+msgid "a browser"
+msgstr "a browser"
+
+#. A warning line above every page of the desktop app. The button that looks again.
+msgctxt "readable_sign_in_check"
+msgid "Check again"
+msgstr "Check again"
+
+#. A warning line above every page of the desktop app. It: the browser extension. {browser} is a browser’s name, or readable_sign_in_browser.
+msgctxt "readable_sign_in_extension"
+msgid "The URnetwork extension in {} keeps your account’s sign-in where other programs can read it. Update it and restart the browser, or remove it."
+msgstr "The URnetwork extension in {} keeps your account’s sign-in where other programs can read it. Update it and restart the browser, or remove it."
+
+#. A warning line above every page of the desktop app. The browser extension kept the sign-in and can’t erase it while it is turned off. {browser} is a browser’s name, or readable_sign_in_browser.
+msgctxt "readable_sign_in_extension_off"
+msgid "The URnetwork extension in {} is turned off, so it hasn’t erased your account’s sign-in, which other programs can read. Turn it on, or remove it."
+msgstr "The URnetwork extension in {} is turned off, so it hasn’t erased your account’s sign-in, which other programs can read. Turn it on, or remove it."
+
+#. A warning line above every page of the desktop app. The same as readable_sign_in_extension, with the first {version} of the extension that keeps no sign-in.
+msgctxt "readable_sign_in_extension_version"
+msgid "The URnetwork extension in {0} keeps your account’s sign-in where other programs can read it. Update it to version {1} or later and restart the browser, or remove it."
+msgstr "The URnetwork extension in {0} keeps your account’s sign-in where other programs can read it. Update it to version {1} or later and restart the browser, or remove it."
+
 #. Unit the extender chart labels its rates with, where the provider chart says pkt/s. The compact count is prepended by the app, as it is for pkt/s.
 msgctxt "reads_per_second"
 msgid "reads/s"
@@ -36444,11 +36913,6 @@ msgstr "Not everything could be deleted yet. What’s left is still listed."
 msgctxt "removed_deletions_failed"
 msgid "Couldn’t check what removed devices had deleted."
 msgstr "Couldn’t check what removed devices had deleted."
-
-#. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. On ur.io, in place of the two buttons: a web page can’t answer this.
-msgctxt "removed_deletions_in_app"
-msgid "Answer this in the app on one of your devices."
-msgstr "Answer this in the app on one of your devices."
 
 #. The list of what devices had deleted that the person removed from their network later: saved logins and mail, one entry for each removed device. Nobody can check whether the person or somebody else deleted them, so all of it is still there and the person is asked once. It is opened from Settings › Other devices, Logins and Mail. The line under the title. “These” are saved logins and mail messages.
 msgctxt "removed_deletions_intro"
@@ -37977,6 +38441,36 @@ msgctxt "sessions_load_failed"
 msgid "Couldn't load sessions."
 msgstr "Couldn't load sessions."
 
+#. The person’s sessions with their AI agents (T9, T10 in DESIGN-UI.md). A quiet mark in a session’s row: a device that was removed since wrote its last part, and no device of the person’s had checked that part before.
+msgctxt "sessions_not_checked"
+msgid "Not checked"
+msgstr "Not checked"
+
+#. The person’s sessions with their AI agents (T9, T10 in DESIGN-UI.md). Why a session can’t be continued. {device} is a device’s name, or programs_removed_device.
+msgctxt "sessions_not_checked_body"
+msgid "{} wrote its last part and was removed before any of your devices had checked it. You can read and copy it."
+msgstr "{} wrote its last part and was removed before any of your devices had checked it. You can read and copy it."
+
+#. The person’s sessions with their AI agents (T9, T10 in DESIGN-UI.md). Under sessions_not_checked_body: where a new session can start instead. {time} is a date and time.
+msgctxt "sessions_not_checked_last"
+msgid "The last part that was checked is from {}. A new session can start there. What came after it stays here to read."
+msgstr "The last part that was checked is from {}. A new session can start there. What came after it stays here to read."
+
+#. The person’s sessions with their AI agents (T9, T10 in DESIGN-UI.md). In place of sessions_not_checked_last, where no part of the session was checked.
+msgctxt "sessions_not_checked_none"
+msgid "No part of it was checked, so nothing of it can go on."
+msgstr "No part of it was checked, so nothing of it can go on."
+
+#. The person’s sessions with their AI agents (T9, T10 in DESIGN-UI.md). The button under sessions_not_checked_last. {time} is the same date and time.
+msgctxt "sessions_not_checked_start"
+msgid "Continue from {}"
+msgstr "Continue from {}"
+
+#. The person’s sessions with their AI agents (T9, T10 in DESIGN-UI.md). The title over sessions_not_checked_body, after the person asked to continue such a session.
+msgctxt "sessions_not_checked_title"
+msgid "This session can’t go on from here"
+msgstr "This session can’t go on from here"
+
 #. Button next to sessions_limit_reached: opens Account > Sessions, where the user signs out sessions they no longer use. 'Sessions' is that screen's name (sessions_title).
 msgctxt "sessions_open"
 msgid "Open Sessions"
@@ -39224,6 +39718,11 @@ msgctxt "sheet_word_policy_changed"
 msgid "Changes your access rules"
 msgstr "Changes your access rules"
 
+#. ur.io, the sheet that asks for the passkey, what happens: a password, key or token is saved for one service. The service, its address and the name stand below.
+msgctxt "sheet_word_private_value"
+msgid "Saves a secret for a service"
+msgstr "Saves a secret for a service"
+
 #. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): the heading over a provider's name (a company that runs AI models or web search): what happens for the whole network.
 msgctxt "sheet_word_provider_resumed"
 msgid "Your whole network may use this provider again"
@@ -39233,6 +39732,16 @@ msgstr "Your whole network may use this provider again"
 msgctxt "sheet_word_provider_stopped"
 msgid "Your whole network stops using this provider"
 msgstr "Your whole network stops using this provider"
+
+#. ur.io, the sheet that asks for the passkey, what happens: runs of one program are no longer tried in copies first and no longer ask before every action outside. The program stands below.
+msgctxt "sheet_word_refine_off"
+msgid "Stops refining the runs of a program"
+msgstr "Stops refining the runs of a program"
+
+#. ur.io, the sheet that asks for the passkey, what happens: from now on each run of one program is refined, which means that a model tries it in copies first. The program and the model stand below.
+msgctxt "sheet_word_refine_on"
+msgid "Refines each run of a program"
+msgstr "Refines each run of a program"
 
 #. ur.io, the key origin's own sheet that asks the person to confirm (sidecar.ur.io): the heading over which repository it is and which Team sees it: what happens.
 msgctxt "sheet_word_repository_shown"
@@ -39328,6 +39837,21 @@ msgstr "Lets this browser use what another network shares"
 msgctxt "sheet_word_ssh_key_revoked"
 msgid "Removes an SSH key"
 msgstr "Removes an SSH key"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what happens. Below it stands whose agents.
+msgctxt "sheet_word_support_agents_on"
+msgid "Lets agents write to support"
+msgstr "Lets agents write to support"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what happens. Below it stands whose agents.
+msgctxt "sheet_word_support_logs_on"
+msgid "Lets agents send logs to support"
+msgstr "Lets agents send logs to support"
+
+#. ur.io, the key origin's own sheet that asks for the passkey (sidecar.ur.io): what happens. Until when stands below it.
+msgctxt "sheet_word_support_reports_on"
+msgid "Sends failure reports to support"
+msgstr "Sends failure reports to support"
 
 #. A line of what the person’s passkey confirms, in ur.io’s own window in a browser, before old versions of files are deleted (old_versions_title) or before such a deletion is stopped: the heading above its lines, which says what happens.
 msgctxt "sheet_word_versions_deleted"
@@ -39872,6 +40396,16 @@ msgctxt "sign_out_browser_storage_own"
 msgid "Only this browser uses this network’s storage. Removing this browser deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy."
 msgstr "Only this browser uses this network’s storage. Removing this browser deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy."
 
+#. ur.io, in place of sign_out_browser_storage_own in a browser that was removed from its network and still has the storage that it kept. storage_export stands beside the buttons, and opens Account > Storage, where the export is
+msgctxt "sign_out_browser_storage_removed"
+msgid "This browser was removed from your network and still has the storage it kept. If you go on, it’s deleted for good: files, mail, saved logins and sessions. URnetwork has no copy. To keep what was saved only here, export it first."
+msgstr "This browser was removed from your network and still has the storage it kept. If you go on, it’s deleted for good: files, mail, saved logins and sessions. URnetwork has no copy. To keep what was saved only here, export it first."
+
+#. As sign_out_browser_storage_removed, where only URnetwork's servers say that the browser was removed, by refusing its sign-in, and the network's own records in the browser don't. They may be wrong, so the sentence says whose word it is
+msgctxt "sign_out_browser_storage_removed_servers"
+msgid "URnetwork says that this browser was removed from your network. Its own records don’t say so. If you go on, the storage in it is deleted for good: files, mail, saved logins and sessions. URnetwork has no copy. To keep what was saved only here, export it first."
+msgstr "URnetwork says that this browser was removed from your network. Its own records don’t say so. If you go on, the storage in it is deleted for good: files, mail, saved logins and sessions. URnetwork has no copy. To keep what was saved only here, export it first."
+
 #. ur.io/app, the dialog that Sign out opens: removing this browser is refused, because its storage serves others too. {others} is a list: device names, then "1 more device" or "1 more person". The button Devices is under it
 msgctxt "sign_out_browser_storage_shared"
 msgid "Others use this network’s storage in this browser: {}. You can’t remove this browser while they use it. If a device is gone for good, remove it. You can still sign out and leave everything here."
@@ -40000,6 +40534,21 @@ msgctxt "sign_out_storage_own"
 msgid "Only this device uses this network’s storage. Signing out deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy."
 msgstr "Only this device uses this network’s storage. Signing out deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy."
 
+#. Under "Delete this network's storage?", in place of sign_out_storage_own on a device that was removed from its network and still has the storage that it kept. storage_export stands beside the buttons "Delete storage and sign out" and Cancel, and opens Account > Storage, where the export is
+msgctxt "sign_out_storage_removed"
+msgid "This device was removed from your network and still has the storage it kept. Signing out deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy. To keep what was saved only here, export it first."
+msgstr "This device was removed from your network and still has the storage it kept. Signing out deletes it for good: files, mail, saved logins and sessions. URnetwork has no copy. To keep what was saved only here, export it first."
+
+#. A paragraph of its own under sign_out_storage_removed, sign_out_storage_removed_servers and their two for a browser, where the storage's records name others who used it. {others} is a list: device names, then "1 more device" or "1 more person"
+msgctxt "sign_out_storage_removed_others"
+msgid "Others used this storage too: {}. What they saved only here is deleted with it."
+msgstr "Others used this storage too: {}. What they saved only here is deleted with it."
+
+#. As sign_out_storage_removed, where only URnetwork's servers say that the device was removed, by refusing its sign-in, and the network's own records on the device don't. They may be wrong, so the sentence says whose word it is
+msgctxt "sign_out_storage_removed_servers"
+msgid "URnetwork says that this device was removed from your network. Its own records don’t say so. Signing out deletes the storage on it for good: files, mail, saved logins and sessions. URnetwork has no copy. To keep what was saved only here, export it first."
+msgstr "URnetwork says that this device was removed from your network. Its own records don’t say so. Signing out deletes the storage on it for good: files, mail, saved logins and sessions. URnetwork has no copy. To keep what was saved only here, export it first."
+
 #. In place of "Sign out?" where this device holds the storage of a network that others use too. {others} is a list: device names, then "1 more device" or "1 more person". The buttons are "Sign out and leave it here", Devices and Cancel.
 msgctxt "sign_out_storage_shared"
 msgid "Others use your network’s storage on this device: {}. So this device has to stay in your network. You can still sign out and leave everything here."
@@ -40060,6 +40609,11 @@ msgstr "Changes that aren’t in your storage yet couldn’t be counted. Signing
 msgctxt "sign_out_unsaved_unknown"
 msgid "Some sessions couldn’t be checked. They may have work that isn’t saved."
 msgstr "Some sessions couldn’t be checked. They may have work that isn’t saved."
+
+#. Shown once after a sign-up by email or phone, when the person is signed in: the server ended the password that was chosen at the sign-up, because the verification code was entered on another network than the sign-up (Wi-Fi, then mobile data) and the app no longer had the password to send with it, or somebody else had signed up with this address. They set a new password in the account's settings or with Forgot your password.
+msgctxt "sign_up_password_retired"
+msgid "The password from the sign-up no longer works, because the code was entered on another network. Set a new one for your next sign-in."
+msgstr "The password from the sign-up no longer works, because the code was entered on another network. Set a new one for your next sign-in."
 
 #. Button text for signing in with a wallet.
 msgctxt "sign_with_wallet"
@@ -44621,6 +45175,11 @@ msgctxt "storage_act_refused"
 msgid "That change didn’t go through."
 msgstr "That change didn’t go through."
 
+#. Account > Storage, under where the network’s data lives: a full copy took the lost device’s place, and this device has read later changes than that copy has, so it doesn’t follow it by itself
+msgctxt "storage_apart_further"
+msgid "Another device keeps your network’s storage now. It doesn’t have everything this one has read, so this device stays with what it has. To use the storage there, first save elsewhere what only this device has, then sign out and sign in again."
+msgstr "Another device keeps your network’s storage now. It doesn’t have everything this one has read, so this device stays with what it has. To use the storage there, first save elsewhere what only this device has, then sign out and sign in again."
+
 #. Account > Storage, under where the network’s data lives: this device had a storage of its own before its network had one, and nothing is lost. There is nothing to press.
 msgctxt "storage_apart_keeps_own"
 msgid "This device keeps its own storage. Its files can’t move to your network’s storage yet, so your other devices don’t show them."
@@ -44630,6 +45189,16 @@ msgstr "This device keeps its own storage. Its files can’t move to your networ
 msgctxt "storage_apart_outside"
 msgid "This device keeps its own storage. It can’t join your network’s storage yet, so your other devices don’t show what you save here."
 msgstr "This device keeps its own storage. It can’t join your network’s storage yet, so your other devices don’t show what you save here."
+
+#. Account > Storage, under where the network’s data lives: this device keeps the network’s storage and was removed from the network, perhaps so that a full copy on another device takes its place. Export is on the same page and works
+msgctxt "storage_apart_signed_out"
+msgid "This device was signed out of your network. If another device went on with your storage, it doesn’t have what was saved only here. That is still on this device, and you can export it."
+msgstr "This device was signed out of your network. If another device went on with your storage, it doesn’t have what was saved only here. That is still on this device, and you can export it."
+
+#. Account > Storage, under where the network’s data lives, above a list of repositories by name: another device keeps the network’s storage now, and it didn’t take some changes that this device sent it
+msgctxt "storage_apart_some_left"
+msgid "Not everything from this device could be added to your network’s storage. It’s still on this device:"
+msgstr "Not everything from this device could be added to your network’s storage. It’s still on this device:"
 
 #. Under "Delete this storage for good?". The storage is this device's own, from before its person went back to an older one. {date} is a day.
 msgctxt "storage_aside_delete_body"
@@ -44648,8 +45217,8 @@ msgstr "Storage this device used before"
 
 #. Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. The first line
 msgctxt "storage_back_about"
-msgid "Choose an export or a takeout. Nothing in your storage is overwritten."
-msgstr "Choose an export or a takeout. Nothing in your storage is overwritten."
+msgid "Choose an export, or a copy made with “Take everything out”. Nothing in your storage is overwritten."
+msgstr "Choose an export, or a copy made with “Take everything out”. Nothing in your storage is overwritten."
 
 #. Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts. Under a name that is there already
 msgctxt "storage_back_as"
@@ -44710,8 +45279,8 @@ msgstr "Deleted for good since then"
 
 #. Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts.
 msgctxt "storage_back_error_files"
-msgid "This isn’t an export or a takeout, or files are missing."
-msgstr "This isn’t an export or a takeout, or files are missing."
+msgid "This isn’t an export or a copy made with “Take everything out”, or files are missing."
+msgstr "This isn’t an export or a copy made with “Take everything out”, or files are missing."
 
 #. Account > Storage > Bring files back: an export or a takeout comes back into the storage in use, whole or in parts.
 msgctxt "storage_back_error_folder"
@@ -45054,13 +45623,13 @@ msgstr "Your network keeps only one of these"
 
 #. Moving storage, under "Skip": {place} is the device or storage it stays on
 msgctxt "storage_clash_skip_means"
-msgid "It stays only on {} until you move or delete it there"
-msgstr "It stays only on {} until you move or delete it there"
+msgid "It stays only on {} until you move or delete it there, or until a member who also manages it brings it along"
+msgstr "It stays only on {} until you move or delete it there, or until a member who also manages it brings it along"
 
 #. Moving storage, under "Skip", when it stays on the device the app runs on; storage_clash_skip_means is the same with a name
 msgctxt "storage_clash_skip_means_here"
-msgid "It stays only on this device until you move or delete it here"
-msgstr "It stays only on this device until you move or delete it here"
+msgid "It stays only on this device until you move or delete it here, or until a member who also manages it brings it along"
+msgstr "It stays only on this device until you move or delete it here, or until a member who also manages it brings it along"
 
 #. Account › Storage (ST3 in DESIGN-UI.md), under the line naming the person's AWS VM that holds their data: what AWS can and cannot see. AWS is a product name.
 msgctxt "storage_cloud_vm_memory_aws"
@@ -45209,12 +45778,12 @@ msgctxt "storage_copy_take_over_checking"
 msgid "Checking what this copy doesn’t have"
 msgstr "Checking what this copy doesn’t have"
 
-#. Account > Storage > Full copies: further devices that keep everything the network stores. The question, above the names of the repositories that this copy doesn't have
+#. Account > Storage > Full copies: further devices that keep everything the network stores. The question, above the names of the repositories that this copy doesn't have whole
 msgctxt "storage_copy_take_over_missing"
-msgid "{} repository isn’t in this copy. If you use the copy, it’s gone."
-msgid_plural "{} repositories aren’t in this copy. If you use the copy, they’re gone."
-msgstr[0] "{} repository isn’t in this copy. If you use the copy, it’s gone."
-msgstr[1] "{} repositories aren’t in this copy. If you use the copy, they’re gone."
+msgid "{} repository isn’t whole in this copy. What’s missing stays on the lost device."
+msgid_plural "{} repositories aren’t whole in this copy. What’s missing stays on the lost device."
+msgstr[0] "{} repository isn’t whole in this copy. What’s missing stays on the lost device."
+msgstr[1] "{} repositories aren’t whole in this copy. What’s missing stays on the lost device."
 
 #. Account > Storage > Full copies: further devices that keep everything the network stores. The question, under the names of the repositories that this copy doesn't have: further ones without a name here
 msgctxt "storage_copy_take_over_missing_more"
@@ -45225,8 +45794,8 @@ msgstr[1] "{} more repositories"
 
 #. Account > Storage > Full copies: further devices that keep everything the network stores. The question's second line. {old} is the lost device. {time}: a time today, or a date with its time
 msgctxt "storage_copy_take_over_time"
-msgid "The copy is from {0}. What was saved only on {1} after that is gone."
-msgstr "The copy is from {0}. What was saved only on {1} after that is gone."
+msgid "The copy is from {0}. What was saved only on {1} after that isn’t in it and stays on that device."
+msgstr "The copy is from {0}. What was saved only on {1} after that isn’t in it and stays on that device."
 
 #. Account > Storage > Full copies: further devices that keep everything the network stores.
 msgctxt "storage_copy_take_over_title"
@@ -45235,8 +45804,8 @@ msgstr "Use the copy on {}?"
 
 #. Account > Storage > Full copies: further devices that keep everything the network stores. The question's second line in place of storage_copy_take_over_time, for a copy that never got to its end
 msgctxt "storage_copy_take_over_unfinished"
-msgid "This copy was never finished. What it doesn’t have is gone."
-msgstr "This copy was never finished. What it doesn’t have is gone."
+msgid "This copy was never finished. What it doesn’t have stays on the lost device."
+msgstr "This copy was never finished. What it doesn’t have stays on the lost device."
 
 #. Account > Storage > Full copies: further devices that keep everything the network stores. Above a bar
 msgctxt "storage_copy_taking_over"
@@ -45432,7 +46001,7 @@ msgctxt "storage_ends_on"
 msgid "This storage ends on {} unless you move it."
 msgstr "This storage ends on {} unless you move it."
 
-#. Account > Storage on ur.io/app: the title over the export of the storage this browser holds, a noun
+#. Account > Storage: the title over the export of the storage that this device or browser holds, a noun; and the row or button that opens it where a removed device signs out
 msgctxt "storage_export"
 msgid "Export"
 msgstr "Export"
@@ -45833,6 +46402,11 @@ msgstr "It’s from an earlier sign-in and may belong to someone else who used t
 msgctxt "storage_left_delete_title"
 msgid "Delete this storage for good?"
 msgstr "Delete this storage for good?"
+
+#. Account > Storage: the disk of the device that keeps the storage gives some of it no more. Under an export that is done, a full copy in the list, the question whether a copy takes the lost device’s place, and an export that was picked to bring back. 'Here' is that export or copy
+msgctxt "storage_left_out"
+msgid "Part of your storage can’t be read any more where it was kept, so it’s missing here."
+msgstr "Part of your storage can’t be read any more where it was kept, so it’s missing here."
 
 #. Account > Storage on ur.io/app: under the storage that other people left in this browser (storage_left_row), when some of it could not be read, so that the list may not be whole
 msgctxt "storage_left_partial"
@@ -46670,6 +47244,46 @@ msgstr "On {}, your store indexer"
 msgctxt "storage_on_this_device"
 msgid "On this device"
 msgstr "On this device"
+
+#. The question about a device that URnetwork's servers have as the one with the network's storage, which this device didn't know. A restore asks it also about a device that the export lists, whose storage is newer than the export then. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. Its first paragraph. {name} is that device's name, or storage_other_holder_unnamed. {date} is the day it joined
+msgctxt "storage_other_holder_body"
+msgid "URnetwork’s servers know another device as the one with your network’s storage: {0}, in your network since {1}. This device didn’t know that, so your storage probably moved there later."
+msgstr "URnetwork’s servers know another device as the one with your network’s storage: {0}, in your network since {1}. This device didn’t know that, so your storage probably moved there later."
+
+#. The question about a device that URnetwork's servers have as the one with the network's storage, which this device didn't know. A restore asks it also about a device that the export lists, whose storage is newer than the export then. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. Its first paragraph where the day that the device joined isn't known. {name} is that device's name, or storage_other_holder_unnamed
+msgctxt "storage_other_holder_body_undated"
+msgid "URnetwork’s servers know another device as the one with your network’s storage: {}. This device didn’t know that, so your storage probably moved there later."
+msgstr "URnetwork’s servers know another device as the one with your network’s storage: {}. This device didn’t know that, so your storage probably moved there later."
+
+#. The question about a device that URnetwork's servers have as the one with the network's storage, and that this device never heard of. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. The button that signs that device out for good and then does what the person first said yes to
+msgctxt "storage_other_holder_confirm"
+msgid "Sign it out and go on"
+msgstr "Sign it out and go on"
+
+#. The question about a device that URnetwork's servers have as the one with the network's storage, and that this device never heard of. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. The button that changes nothing, and the default
+msgctxt "storage_other_holder_keep"
+msgid "I still have it"
+msgstr "I still have it"
+
+#. The question about a device that URnetwork's servers have as the one with the network's storage, and that this device never heard of. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. What the page says after 'I still have it'
+msgctxt "storage_other_holder_kept"
+msgid "Nothing changed. URnetwork’s servers know another device as the one with your network’s storage. Open URnetwork on that device."
+msgstr "Nothing changed. URnetwork’s servers know another device as the one with your network’s storage. Open URnetwork on that device."
+
+#. The question about a device that URnetwork's servers have as the one with the network's storage, and that this device never heard of. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. Its second paragraph. 'Here' is the device in front of the person
+msgctxt "storage_other_holder_loss"
+msgid "If you still have it, use it instead: your storage is there, with everything newer. If it’s lost, or you don’t know it, you can sign it out for good and go on here. What was saved only there stays on it."
+msgstr "If you still have it, use it instead: your storage is there, with everything newer. If it’s lost, or you don’t know it, you can sign it out for good and go on here. What was saved only there stays on it."
+
+#. The question about a device that URnetwork's servers have as the one with the network's storage, and that this device never heard of. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. Its title. {name} is that device's name, or storage_other_holder_unnamed
+msgctxt "storage_other_holder_title"
+msgid "Do you still have {}?"
+msgstr "Do you still have {}?"
+
+#. The question about a device that URnetwork's servers have as the one with the network's storage, and that this device never heard of. It comes after the person's yes to a full copy that takes a lost device's place, at the end of a restore from an export, and after Unlock for a cloud computer that keeps the storage. Stands for the name of a device without one, within a sentence. {short_id} is the beginning of its id, as in the list of devices at ur.io
+msgctxt "storage_other_holder_unnamed"
+msgid "a device without a name ({})"
+msgstr "a device without a name ({})"
 
 #. Account > Storage on ur.io/app: only the tab that opened the storage first can export it
 msgctxt "storage_other_tab"
@@ -48719,6 +49333,11 @@ msgctxt "team_ask_waits"
 msgid "Waiting for somebody to let this device in"
 msgstr "Waiting for somebody to let this device in"
 
+#. Team, the audit log. What an event was, as the title of its row: an Owner or Admin stopped a device or a person from connecting for now, by a signed change.
+msgctxt "team_audit_access_suspended"
+msgid "Device or person suspended"
+msgstr "Device or person suspended"
+
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_api_key_created"
 msgid "API key created"
@@ -48784,6 +49403,71 @@ msgctxt "team_audit_charges_on"
 msgid "Paying for data on other sites turned on"
 msgstr "Paying for data on other sites turned on"
 
+#. Team, the audit log. What an event was, as the title of its row: somebody opened the payment page for the plan. Nothing says yet that they paid.
+msgctxt "team_audit_checkout_opened"
+msgid "Payment page for the plan opened"
+msgstr "Payment page for the plan opened"
+
+#. A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. A row: what was signed. {device} is a device’s name.
+msgctxt "team_audit_decided_add_device"
+msgid "Add {}"
+msgstr "Add {}"
+
+#. A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. A row: what was signed, a person’s own word that a new device is theirs. {device} is its name.
+msgctxt "team_audit_decided_confirm_device"
+msgid "Confirm {}"
+msgstr "Confirm {}"
+
+#. A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. Under the title.
+msgctxt "team_audit_decided_line"
+msgid "This device joined a log that had been shortened. For these signed changes it can’t check whether they took effect, so the log’s own list decides. None of them gives anybody a role."
+msgstr "This device joined a log that had been shortened. For these signed changes it can’t check whether they took effect, so the log’s own list decides. None of them gives anybody a role."
+
+#. A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. In a row: whose signed list decides, and when it was signed. {name} is a person or a device, {date} a day.
+msgctxt "team_audit_decided_list"
+msgid "The list: {0}, {1}"
+msgstr "The list: {0}, {1}"
+
+#. A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. In a row: the change doesn’t count.
+msgctxt "team_audit_decided_not"
+msgid "Didn’t take effect"
+msgstr "Didn’t take effect"
+
+#. A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. A row: what was signed, of a kind that this app has no word for.
+msgctxt "team_audit_decided_other"
+msgid "Another change"
+msgstr "Another change"
+
+#. A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. In a row, in place of team_audit_decided_signed: with the key that a network is recovered with.
+msgctxt "team_audit_decided_recovery"
+msgid "Signed with a recovery key"
+msgstr "Signed with a recovery key"
+
+#. A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. A row: what was signed. {device} is a device’s name.
+msgctxt "team_audit_decided_remove_device"
+msgid "Remove {}"
+msgstr "Remove {}"
+
+#. A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. A row: what was signed. {person} is a person’s name.
+msgctxt "team_audit_decided_remove_person"
+msgid "Remove {}"
+msgstr "Remove {}"
+
+#. A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. In a row. {name} is a person or a device.
+msgctxt "team_audit_decided_signed"
+msgid "Signed by {}"
+msgstr "Signed by {}"
+
+#. A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. The section’s title, after the log.
+msgctxt "team_audit_decided_title"
+msgid "Decided by the shortened log"
+msgstr "Decided by the shortened log"
+
+#. A Team’s audit log, for its owners (TM1 in DESIGN-UI.md). The network’s log was shortened, and of a few old signed changes nothing shows any more whether they took effect; the shortened log’s own list decides those. In a row: the change counts.
+msgctxt "team_audit_decided_took"
+msgid "Took effect"
+msgstr "Took effect"
+
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_device_access_ended"
 msgid "Device’s access ended"
@@ -48829,6 +49513,11 @@ msgctxt "team_audit_group_changed"
 msgid "Directory group changed"
 msgstr "Directory group changed"
 
+#. Team, the audit log. What an event was, as the title of its row: a device started the network’s indexer again by itself, on a new cloud computer. The indexer receives the network’s mail and answers its search.
+msgctxt "team_audit_indexer_restarted"
+msgid "Indexer started again on a new computer"
+msgstr "Indexer started again on a new computer"
+
 #. Team, the audit log. What an event was, as the title of its row: an open invite was taken back, so its link lets nobody in any more.
 msgctxt "team_audit_invite_revoked"
 msgid "Invite taken back"
@@ -48868,6 +49557,36 @@ msgstr "Mail records need a fix"
 msgctxt "team_audit_mail_records_fixed"
 msgid "Mail records fixed"
 msgstr "Mail records fixed"
+
+#. Team, the audit log. What an event was, as the title of its row: somebody sent this network’s answer in a case about its name.
+msgctxt "team_audit_name_case_answered"
+msgid "Answered a claim to the name"
+msgstr "Answered a claim to the name"
+
+#. Team, the audit log. What an event was, as the title of its row: somebody appealed what was decided in a case about a name.
+msgctxt "team_audit_name_case_appealed"
+msgid "Appealed a decision about a name"
+msgstr "Appealed a decision about a name"
+
+#. Team, the audit log. What an event was, as the title of its row: another network claims this network’s name, and somebody here objected.
+msgctxt "team_audit_name_claim_objected"
+msgid "Objected to a claim to the name"
+msgstr "Objected to a claim to the name"
+
+#. Team, the audit log. What an event was, as the title of its row: this network took back its claim to another network’s name.
+msgctxt "team_audit_name_claim_withdrawn"
+msgid "Claim to a name taken back"
+msgstr "Claim to a name taken back"
+
+#. Team, the audit log. What an event was, as the title of its row: this network claimed a name that another network has.
+msgctxt "team_audit_name_claimed"
+msgid "Name of another network claimed"
+msgstr "Name of another network claimed"
+
+#. Team, the audit log. What an event was, as the title of its row: a network’s name went to another network, by a claim, a decision or a hand-over. It stands in the list of both networks.
+msgctxt "team_audit_name_moved"
+msgid "Name moved from one network to another"
+msgstr "Name moved from one network to another"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_network_alias_changed"
@@ -48953,6 +49672,11 @@ msgstr "Person request withdrawn"
 msgctxt "team_audit_preapproval_added"
 msgid "Pre-approval added"
 msgstr "Pre-approval added"
+
+#. Team, the audit log. What an event was, as the title of its row: a pre-approval ended by a signed change, by which a key or a client could approve devices.
+msgctxt "team_audit_preapproval_removed"
+msgid "Pre-approval removed"
+msgstr "Pre-approval removed"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_project_not_restored"
@@ -49043,6 +49767,21 @@ msgstr "Took a role from somebody who left its group"
 msgctxt "team_audit_roles_changed"
 msgid "Roles changed"
 msgstr "Roles changed"
+
+#. Team, the audit log. What an event was, as the title of its row: seats were bought for the team’s plan.
+msgctxt "team_audit_seats_added"
+msgid "Seats added"
+msgstr "Seats added"
+
+#. Team, the audit log. What an event was, as the title of its row: seats go from the team’s plan with its next period.
+msgctxt "team_audit_seats_removed"
+msgid "Seats removed"
+msgstr "Seats removed"
+
+#. Team, the audit log. What an event was, as the title of its row: a person had to sign in at the team’s identity provider again by a day, and no longer has to.
+msgctxt "team_audit_sign_in_deadline_lifted"
+msgid "Deadline to sign in again lifted"
+msgstr "Deadline to sign in again lifted"
 
 #. Team, the audit log. What an event was, as the title of its row.
 msgctxt "team_audit_sign_in_not_required"
@@ -50740,6 +51479,11 @@ msgctxt "team_provider_remove_effect"
 msgid "People then sign in their own way. Those whose access has already ended stay out until you let them back in."
 msgstr "People then sign in their own way. Those whose access has already ended stay out until you let them back in."
 
+#. Team, identity provider (TM8). Under the question, before the yes to a removal whose effect can't be read, as in a repair of the Team's sign-in by an Owner who isn't signed in: it warns that some people keep their access. "It" is the provider.
+msgctxt "team_provider_remove_effect_unknown"
+msgid "Some people keep their access without the provider, maybe also someone it had already shut out. This page can't say who. Once you're signed in, the Team's log names them."
+msgstr "Some people keep their access without the provider, maybe also someone it had already shut out. This page can't say who. Once you're signed in, the Team's log names them."
+
 #. Team, identity provider (TM8). Under the question, for the Team’s only provider while its sign-in is required.
 msgctxt "team_provider_remove_ends_required"
 msgid "Signing in through a provider is no longer required."
@@ -51154,11 +51898,6 @@ msgstr "Kept by the identity provider"
 msgctxt "team_role_empty"
 msgid "Nobody has this role."
 msgstr "Nobody has this role."
-
-#. Android Account, Team, a team’s own roles (TM5, TM6): an SSH rule whose check this release cannot make.
-msgctxt "team_role_enclave"
-msgid "The SSH rule to {} lets nobody into an enclave yet."
-msgstr "The SSH rule to {} lets nobody into an enclave yet."
 
 #. One role of a team (TM6 in DESIGN-UI.md), a page that only shows. A group (people) and a tag (devices) of the policy have a page like it, but are never called a role. In the page’s place: the role, group or tag was taken out of the policy while the page was open.
 msgctxt "team_role_gone"
@@ -52083,6 +52822,51 @@ msgstr "Give the team its own policy"
 msgctxt "team_rules_start_about"
 msgid "The rules stay the same. After that they can be changed."
 msgstr "The rules stay the same. After that they can be changed."
+
+#. A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. It: this device. {date} is the last day up to which it had checked every change.
+msgctxt "team_rules_taken_body"
+msgid "It was offline for long, so it couldn’t check every change since {}."
+msgstr "It was offline for long, so it couldn’t check every change since {}."
+
+#. A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. In place of team_rules_taken_body, where that day isn’t known.
+msgctxt "team_rules_taken_body_unknown"
+msgid "It was offline for long, so it couldn’t check every change."
+msgstr "It was offline for long, so it couldn’t check every change."
+
+#. A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. After that button, where it wasn’t kept.
+msgctxt "team_rules_taken_failed"
+msgid "Not saved. Try again."
+msgstr "Not saved. Try again."
+
+#. A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. They: the rules it took. Over a list of who reaches what now and didn’t before.
+msgctxt "team_rules_taken_more"
+msgid "They allow more than the rules it had before:"
+msgstr "They allow more than the rules it had before:"
+
+#. A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. In place of that list, where there is nothing in it.
+msgctxt "team_rules_taken_same"
+msgid "They allow nothing more than the rules it had before."
+msgstr "They allow nothing more than the rules it had before."
+
+#. A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. The button that puts the card away. It changes no rule.
+msgctxt "team_rules_taken_seen"
+msgid "I’ve looked at it"
+msgstr "I’ve looked at it"
+
+#. A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. Who signed the rules that it took. {name} is a person or a device, {date} a day.
+msgctxt "team_rules_taken_signed"
+msgid "Signed by {0}, {1}"
+msgstr "Signed by {0}, {1}"
+
+#. A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. The card’s title.
+msgctxt "team_rules_taken_title"
+msgid "This device took over the access rules"
+msgstr "This device took over the access rules"
+
+#. A Team’s access rules (TM7 in DESIGN-UI.md): which roles reach which devices and ports. A card above the rules, on a device that was offline so long that it started again from a saved state. In place of that list, where this device no longer has the rules it had before. It: this device; they: the rules it took.
+msgctxt "team_rules_taken_unknown"
+msgid "It can’t tell whether they allow more than before. Read the rules below."
+msgstr "It can’t tell whether they allow more than before. Read the rules below."
 
 #. Editing a team’s access rules in the apps (TM7 and a group’s people, TM6, in DESIGN-UI.md). A test in the policy that would fail. {check} is the policy’s own text.
 msgctxt "team_rules_test_allow"
@@ -53296,6 +54080,16 @@ msgctxt "templates_teach_tasks"
 msgid "{0} tasks from merged pull requests that use it, {1} of your own"
 msgstr "{0} tasks from merged pull requests that use it, {1} of your own"
 
+#. Templates of programs, the plan of a new skill (T51 in DESIGN-UI.md). The person’s own task files teach it. Over the names of files that no task could be read from.
+msgctxt "templates_teach_unread"
+msgid "Not counted, because they can’t be read as a task:"
+msgstr "Not counted, because they can’t be read as a task:"
+
+#. Templates of programs, the plan of a new skill (T51 in DESIGN-UI.md). The person’s own task files teach it. Under those names. YAML is a file format; task and check are what such a file must have.
+msgctxt "templates_teach_unread_how"
+msgid "A task is a YAML file with a task and a check."
+msgstr "A task is a YAML file with a task and a check."
+
 #. Android Programs gallery and install review. Unavailable.
 msgctxt "templates_unavailable"
 msgid "Unavailable"
@@ -53400,6 +54194,26 @@ msgstr "This purchase couldn't be verified with the App Store, so it can't be ap
 msgctxt "this_region"
 msgid "this region"
 msgstr "this region"
+
+#. The thread of a session with an AI agent (T1 in DESIGN-UI.md). In place of a message’s text. {device}, a device that was removed since, erased it, and nobody can check that erasure. Beside it stands thread_gone_hidden_review.
+msgctxt "thread_gone_hidden"
+msgid "Erased by {}, not checked. The text is hidden, not deleted."
+msgstr "Erased by {}, not checked. The text is hidden, not deleted."
+
+#. The thread of a session with an AI agent (T1 in DESIGN-UI.md). The button beside thread_gone_hidden: it opens a sheet with two answers, to keep the message erased or to show it again.
+msgctxt "thread_gone_hidden_review"
+msgid "Review"
+msgstr "Review"
+
+#. The thread of a session with an AI agent (T1 in DESIGN-UI.md). One line above the thread for each removed device that wrote a part of it that nobody had checked. {device} is its name.
+msgctxt "thread_not_checked"
+msgid "Not checked: {} was removed before any of your devices had read this. You can read and copy it, and it can’t go on from here."
+msgstr "Not checked: {} was removed before any of your devices had read this. You can read and copy it, and it can’t go on from here."
+
+#. The thread of a session with an AI agent (T1 in DESIGN-UI.md). For a screen reader alone: the label of one message that thread_not_checked is about.
+msgctxt "thread_not_checked_part"
+msgid "Not checked"
+msgstr "Not checked"
 
 #. A thread, under a web search that one company passed on to the next. {first} and {next} are the companies' names. The first had too many at once.
 msgctxt "thread_search_passed_busy"
@@ -54631,7 +55445,7 @@ msgctxt "tuning_title"
 msgid "Tuning"
 msgstr "Tuning"
 
-#. The Tuning page under Settings > Models on ur.io/app (DESIGN-COMPUTE.md, 55.17): a tuning can’t be finished, or waits after an update. A button under this line sends what it measured to URnetwork support.
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.17): a tuning can’t be finished, or waits after an update. A button under this line sends what it measured to URnetwork support.
 msgctxt "tuning_unfinished"
 msgid "What it measured until then is kept, and you can send it."
 msgstr "What it measured until then is kept, and you can send it."
@@ -54640,6 +55454,11 @@ msgstr "What it measured until then is kept, and you can send it."
 msgctxt "tuning_updated"
 msgid "ur.io was updated since. The runs already done still count."
 msgstr "ur.io was updated since. The runs already done still count."
+
+#. The Tuning page under Settings > Models (DESIGN-COMPUTE.md, 55.17): a tuning, which measures the person’s models on their own tasks, waits to go on. Runs: its runs. The same as tuning_updated, which names ur.io.
+msgctxt "tuning_updated_app"
+msgid "The app was updated since. The runs already done still count."
+msgstr "The app was updated since. The runs already done still count."
 
 #. The Tuning page under Settings > Models (DESIGN-THIRD-PASS.md, 55.9): a button: use the settings that the tuning found.
 msgctxt "tuning_use"

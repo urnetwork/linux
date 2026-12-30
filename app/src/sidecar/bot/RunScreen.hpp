@@ -31,6 +31,7 @@
 #include "sidecar/bot/compute/NoModel.hpp"
 #include "sidecar/bot/compute/PlanParts.hpp"
 #include "sidecar/bot/compute/TiersPage.hpp"
+#include "sidecar/settings/HiddenTexts.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -209,6 +210,7 @@ class RunScreen final : public Screen, private BotLink::Run {
   RunDetails* details_ = nullptr;
   std::unique_ptr<NextSessionSheet> nextSheet_;
   std::unique_ptr<LiveSheet> deliverySheet_;
+  settings::HiddenTextsReview review_;  // of a message that a removed device erased
 
   ControllerHolder<urnet::SidecarBotRunViewController, urnet::SidecarBotRunSnapshot>* runHolder_ =
       nullptr;

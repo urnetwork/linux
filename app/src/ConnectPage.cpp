@@ -1,5 +1,8 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "ConnectPage.hpp"
+#include "sidecar/Measure.hpp"
+#include "sidecar/Navigation.hpp"
+#include "PaneKit.hpp"
 #include "ConnectFold.hpp"
 #include "DataInfo.hpp"
 
@@ -574,8 +577,8 @@ void ConnectPage::BuildPaneA() {
   // 2.1 status row: a 10px dot pinned to the first line + the 20sp status
   // line, with three collapsible supporting lines under it.
   auto* statusRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-  statusRow->set_margin_start(12);
-  statusRow->set_margin_end(12);
+  statusRow->set_margin_start(kit::kPaneInset);
+  statusRow->set_margin_end(kit::kPaneInset);
   statusRow->set_margin_top(16);
   statusRow->set_margin_bottom(16);
   statusDot_ = Gtk::make_managed<Gtk::Label>();
@@ -1211,8 +1214,8 @@ void ConnectPage::BuildPaneA() {
   moreOptionsHost_->append(*provideHeader.root);
   {
     auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-    row->set_margin_start(12);
-    row->set_margin_end(12);
+    row->set_margin_start(kit::kPaneInset);
+    row->set_margin_end(kit::kPaneInset);
     row->set_margin_top(8);
     row->set_margin_bottom(8);
     provideDot_ = Gtk::make_managed<Gtk::Label>();
@@ -1243,8 +1246,8 @@ void ConnectPage::BuildPaneA() {
   discoverableText_ = Gtk::make_managed<Gtk::Label>();
   discoverableText_->add_css_class("ur-caption");
   discoverableText_->set_xalign(0);
-  discoverableText_->set_margin_start(12);
-  discoverableText_->set_margin_end(12);
+  discoverableText_->set_margin_start(kit::kPaneInset);
+  discoverableText_->set_margin_end(kit::kPaneInset);
   discoverableText_->set_margin_bottom(8);
   discoverableText_->set_wrap(true);
   CapNatural(discoverableText_, 32);
@@ -1254,8 +1257,8 @@ void ConnectPage::BuildPaneA() {
   provideStatsText_ = Gtk::make_managed<Gtk::Label>();
   provideStatsText_->add_css_class("ur-caption");
   provideStatsText_->set_xalign(0);
-  provideStatsText_->set_margin_start(12);
-  provideStatsText_->set_margin_end(12);
+  provideStatsText_->set_margin_start(kit::kPaneInset);
+  provideStatsText_->set_margin_end(kit::kPaneInset);
   provideStatsText_->set_margin_bottom(8);
   provideStatsText_->set_wrap(true);
   CapNatural(provideStatsText_, 32);
@@ -1311,8 +1314,8 @@ void ConnectPage::BuildPaneA() {
          "network is blocked, on TCP and UDP 443 and UDP 4053."));
   extenderDescription_->add_css_class("ur-caption");
   extenderDescription_->set_xalign(0);
-  extenderDescription_->set_margin_start(12);
-  extenderDescription_->set_margin_end(12);
+  extenderDescription_->set_margin_start(kit::kPaneInset);
+  extenderDescription_->set_margin_end(kit::kPaneInset);
   extenderDescription_->set_margin_bottom(8);
   extenderDescription_->set_wrap(true);
   CapNatural(extenderDescription_, 32);
@@ -1489,8 +1492,8 @@ void ConnectPage::BuildPaneA() {
   shareStatusText_ = Gtk::make_managed<Gtk::Label>();
   shareStatusText_->add_css_class("ur-caption");
   shareStatusText_->set_xalign(0);
-  shareStatusText_->set_margin_start(12);
-  shareStatusText_->set_margin_end(12);
+  shareStatusText_->set_margin_start(kit::kPaneInset);
+  shareStatusText_->set_margin_end(kit::kPaneInset);
   shareStatusText_->set_margin_top(8);
   shareStatusText_->set_margin_bottom(8);
   shareStatusText_->set_wrap(true);
@@ -1503,8 +1506,8 @@ void ConnectPage::BuildPaneA() {
          "and its earnings."));
   shareLimitsHelp_->add_css_class("ur-caption");
   shareLimitsHelp_->set_xalign(0);
-  shareLimitsHelp_->set_margin_start(12);
-  shareLimitsHelp_->set_margin_end(12);
+  shareLimitsHelp_->set_margin_start(kit::kPaneInset);
+  shareLimitsHelp_->set_margin_end(kit::kPaneInset);
   shareLimitsHelp_->set_margin_bottom(8);
   shareLimitsHelp_->set_wrap(true);
   CapNatural(shareLimitsHelp_, 32);
@@ -1768,14 +1771,14 @@ void ConnectPage::BuildPaneB() {
   // rows on the pane's 12px inset with no rule of their own: they are not
   // tappable, and the connections group header below draws the separation.
   ipFamilyStatusRow_ = Gtk::make_managed<IpFamilyStatusRow>();
-  ipFamilyStatusRow_->set_margin_start(12);
-  ipFamilyStatusRow_->set_margin_end(12);
+  ipFamilyStatusRow_->set_margin_start(kit::kPaneInset);
+  ipFamilyStatusRow_->set_margin_end(kit::kPaneInset);
   ipFamilyStatusRow_->set_margin_top(8);
   ipFamilyStatusRow_->set_margin_bottom(8);
   paneB_.content->append(*ipFamilyStatusRow_);
   extenderPanel_ = Gtk::make_managed<ExtenderPanel>();
-  extenderPanel_->set_margin_start(12);
-  extenderPanel_->set_margin_end(12);
+  extenderPanel_->set_margin_start(kit::kPaneInset);
+  extenderPanel_->set_margin_end(kit::kPaneInset);
   extenderPanel_->set_margin_top(8);
   extenderPanel_->set_margin_bottom(8);
   // its always use extenders switch (sdk EXTENDER-ALWAYS.md) writes through
@@ -1985,10 +1988,10 @@ void ConnectPage::BuildInspectorGroup() {
 
   // the headline: what it is, then the verdict with its dot
   auto* headline = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
-  headline->set_margin_start(12);
-  headline->set_margin_end(12);
-  headline->set_margin_top(12);
-  headline->set_margin_bottom(12);
+  headline->set_margin_start(kit::kPaneInset);
+  headline->set_margin_end(kit::kPaneInset);
+  headline->set_margin_top(kit::kPaneInset);
+  headline->set_margin_bottom(kit::kPaneInset);
   inspectorTitle_ = Gtk::make_managed<Gtk::Label>();
   inspectorTitle_->add_css_class("ur-row-title");
   inspectorTitle_->set_xalign(0);
@@ -2031,9 +2034,9 @@ void ConnectPage::BuildInspectorGroup() {
     actions->set_max_children_per_line(3);
     actions->set_column_spacing(8);
     actions->set_row_spacing(8);
-    actions->set_margin_start(12);
-    actions->set_margin_end(12);
-    actions->set_margin_bottom(12);
+    actions->set_margin_start(kit::kPaneInset);
+    actions->set_margin_end(kit::kPaneInset);
+    actions->set_margin_bottom(kit::kPaneInset);
     auto add = [actions](Gtk::Button*& slot, const Glib::ustring& text) {
       slot = Gtk::make_managed<Gtk::Button>(text);
       slot->add_css_class("ur-pane-secondary");
@@ -2272,8 +2275,8 @@ void ConnectPage::BuildDnsGroup() {
   dnsNoticeLine_ = Gtk::make_managed<Gtk::Label>();
   dnsNoticeLine_->set_xalign(0);
   dnsNoticeLine_->set_wrap(true);
-  dnsNoticeLine_->set_margin_start(12);
-  dnsNoticeLine_->set_margin_end(12);
+  dnsNoticeLine_->set_margin_start(kit::kPaneInset);
+  dnsNoticeLine_->set_margin_end(kit::kPaneInset);
   dnsNoticeLine_->set_margin_top(4);
   dnsNoticeLine_->set_margin_bottom(4);
   dnsNoticeLine_->set_visible(false);
@@ -2734,7 +2737,7 @@ void ConnectPage::SetDaemonNotice(const Glib::ustring& notice) {
 
 void ConnectPage::SetServiceBanner(Gtk::Widget& banner) {
   serviceBanner_ = &banner;
-  banner.set_margin(12);
+  banner.set_margin(kit::kPaneInset);
   paneAContent_->prepend(banner);
   banner.property_visible().signal_changed().connect(
       sigc::mem_fun(*this, &ConnectPage::ApplyConnectStatus));
@@ -5234,7 +5237,9 @@ void ConnectPage::ApplyFold(bool force) {
   // report the toplevel's, and this page sits behind HomeShell's 220dip nav
   // rail: folding on the window width turns the third pane on while the panes
   // have 780dip to share, which is less than pane A + pane C + the two rules.
-  const int allocated = get_width();
+  // in sp, as the window's width arrives: larger text leaves the panes less room
+  const int allocated =
+      static_cast<int>(get_width() / sidecar::ScaleOfSizes(sidecar::TextScale()));
   const int paneWidth = allocated > 0 ? allocated : std::max(0, widthDip_ - kShellChromeDip);
   const bool changed = (paneWidth != foldWidth_);
   foldWidth_ = paneWidth;

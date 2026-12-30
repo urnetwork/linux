@@ -36,6 +36,18 @@ const std::vector<EventWord>& EventWords() {
        "Network name restored"},
       {urnet::SidecarTeamAuditNetworkAliasChanged, "team_audit_network_alias_changed",
        "Network alias changed"},
+      {urnet::SidecarTeamAuditNameClaimed, "team_audit_name_claimed",
+       "Name of another network claimed"},
+      {urnet::SidecarTeamAuditNameClaimWithdrawn, "team_audit_name_claim_withdrawn",
+       "Claim to a name taken back"},
+      {urnet::SidecarTeamAuditNameClaimObjected, "team_audit_name_claim_objected",
+       "Objected to a claim to the name"},
+      {urnet::SidecarTeamAuditNameMoved, "team_audit_name_moved",
+       "Name moved from one network to another"},
+      {urnet::SidecarTeamAuditNameCaseAnswered, "team_audit_name_case_answered",
+       "Answered a claim to the name"},
+      {urnet::SidecarTeamAuditNameCaseAppealed, "team_audit_name_case_appealed",
+       "Appealed a decision about a name"},
       {urnet::SidecarTeamAuditPersonInvited, "team_audit_person_invited", "Person invited"},
       {urnet::SidecarTeamAuditInviteRevoked, "team_audit_invite_revoked", "Invite taken back"},
       {urnet::SidecarTeamAuditDeviceRefused, "team_audit_device_refused",
@@ -62,13 +74,21 @@ const std::vector<EventWord>& EventWords() {
        "Person’s access ended"},
       {urnet::SidecarTeamAuditDeviceAccessEnded, "team_audit_device_access_ended",
        "Device’s access ended"},
+      {urnet::SidecarTeamAuditAccessSuspended, "team_audit_access_suspended",
+       "Device or person suspended"},
       {urnet::SidecarTeamAuditDeviceOwnerChanged, "team_audit_device_owner_changed",
        "Device’s owner changed"},
       {urnet::SidecarTeamAuditPreapprovalAdded, "team_audit_preapproval_added",
        "Pre-approval added"},
+      {urnet::SidecarTeamAuditPreapprovalRemoved, "team_audit_preapproval_removed",
+       "Pre-approval removed"},
       {urnet::SidecarTeamAuditChangeProposed, "team_audit_change_proposed", "Change proposed"},
       {urnet::SidecarTeamAuditChangeSigned, "team_audit_change_signed", "Change signed"},
       {urnet::SidecarTeamAuditChangeDue, "team_audit_change_due", "Planned change made"},
+      {urnet::SidecarTeamAuditCheckoutOpened, "team_audit_checkout_opened",
+       "Payment page for the plan opened"},
+      {urnet::SidecarTeamAuditSeatsAdded, "team_audit_seats_added", "Seats added"},
+      {urnet::SidecarTeamAuditSeatsRemoved, "team_audit_seats_removed", "Seats removed"},
       {urnet::SidecarTeamAuditChargesOn, "team_audit_charges_on",
        "Paying for data on other sites turned on"},
       {urnet::SidecarTeamAuditChargesOff, "team_audit_charges_off",
@@ -95,6 +115,8 @@ const std::vector<EventWord>& EventWords() {
        "Provider’s sign-in required"},
       {urnet::SidecarTeamAuditSignInNotRequired, "team_audit_sign_in_not_required",
        "Other ways to sign in allowed"},
+      {urnet::SidecarTeamAuditSignInDeadlineLifted, "team_audit_sign_in_deadline_lifted",
+       "Deadline to sign in again lifted"},
       {urnet::SidecarTeamAuditSignInRepaired, "team_audit_sign_in_repaired",
        "Owner opened the repair of the sign-in"},
       {urnet::SidecarTeamAuditPersonLetBackIn, "team_audit_person_let_back_in",
@@ -139,6 +161,8 @@ const std::vector<EventWord>& EventWords() {
        "Project not restored"},
       {urnet::SidecarTeamAuditProjectPartlyRestored, "team_audit_project_partly_restored",
        "Project partly restored"},
+      {urnet::SidecarTeamAuditIndexerRestarted, "team_audit_indexer_restarted",
+       "Indexer started again on a new computer"},
       {urnet::SidecarTeamAuditRestrictionAdded, "team_audit_restriction_added",
        "Restriction added"},
       {urnet::SidecarTeamAuditRestrictionLifted, "team_audit_restriction_lifted",
@@ -202,11 +226,82 @@ std::string TimeUnder(const std::string& day, int64_t atMillis) {
   return at ? InOwnDigits(at.format(clock ? "%R" : "%a %R")) : std::string();
 }
 
+using Decided = urnet::SidecarTeamAuditDecidedRow;
+
+// One signed change that the shortened log's own list decided.
+std::string DecidedTitle(const Decided& row) {
+  const std::string device = InSentence(Party(row.device_name, row.device_id));
+  if (row.kind_id == urnet::SidecarTeamDecidedAddDevice)
+    return Format(T_("team_audit_decided_add_device", "Add {}"), device);
+  if (row.kind_id == urnet::SidecarTeamDecidedConfirmDevice)
+    return Format(T_("team_audit_decided_confirm_device", "Confirm {}"), device);
+  if (row.kind_id == urnet::SidecarTeamDecidedRemoveDevice)
+    return Format(T_("team_audit_decided_remove_device", "Remove {}"), device);
+  if (row.kind_id == urnet::SidecarTeamDecidedRemovePerson)
+    return Format(T_("team_audit_decided_remove_person", "Remove {}"),
+                  InSentence(Party(row.person_name, row.person_id)));
+  return T_("team_audit_decided_other", "Another change");
+}
+
+// The person, else the device, else the start of an id.
+std::string Signer(const std::string& person, const std::string& device,
+                   const std::string& personId, const std::string& deviceId) {
+  if (!person.empty()) return Outside(person);
+  if (!device.empty()) return Outside(device);
+  return ShortId(personId.empty() ? deviceId : personId);
+}
+
+std::string DecidedNote(const Decided& row) {
+  std::string note = row.took ? T_("team_audit_decided_took", "Took effect")
+                              : T_("team_audit_decided_not", "Didn’t take effect");
+  note += "\n";
+  note += row.signer_person_id.empty() && row.signer_device_id.empty()
+              ? std::string(T_("team_audit_decided_recovery", "Signed with a recovery key"))
+              : Format(T_("team_audit_decided_signed", "Signed by {}"),
+                       InSentence(Signer(row.signer_person_name, row.signer_device_name,
+                                         row.signer_person_id, row.signer_device_id)));
+  note += "\n";
+  note += Format(T_("team_audit_decided_list", "The list: {0}, {1}"),
+                 InSentence(Signer(row.list_person_name, row.list_device_name, row.list_person_id,
+                                   row.list_device_id)),
+                 DayAndTime(row.list_millis));
+  return note;
+}
+
+// What this device took from a log that had been shortened, for an Owner, after the log.
+class DecidedPart : public Column {
+ public:
+  DecidedPart() {
+    set_visible(false);
+    AddTitle(T_("team_audit_decided_title", "Decided by the shortened log"));
+    AddNote(T_("team_audit_decided_line",
+               "This device joined a log that had been shortened. For these signed changes it "
+               "can’t check whether they took effect, so the log’s own list decides. None of them "
+               "gives anybody a role."));
+    AddCard(rows_);
+  }
+  void Show(bool shown, const std::vector<Decided>& decided) {
+    set_visible(shown && !decided.empty());
+    std::vector<std::string> keys;
+    for (const Decided& row : decided) keys.push_back(row.key);
+    rows_.Show(keys, [&decided](Row& row, size_t i) {
+      row.SetTitle(DecidedTitle(decided[i]));
+      row.ShowWhole();
+      row.SetNoteLines(-1);
+      row.SetNote(DecidedNote(decided[i]));
+    });
+  }
+
+ private:
+  KeyedGroup rows_;
+};
+
 class TeamAuditScreen : public ListScreen<Controller, Snapshot, Event> {
  public:
   explicit TeamAuditScreen(const ScreenContext& context)
       : ListScreen(context, T_("team_audit_log", "Audit log")) {
     head().AddBlock(read());
+    list().SetTail(decided_);
     list().onAtNewest = [this](bool at) { Act([at](const Controller& c) { c.setAtNewest(at); }); };
     list().MakeCards([this](Row& row, const Event& event) { DrawEvent(row, event); },
                      [this](const Event& event) { return DayTitle(DayOf(event.key)); });
@@ -228,6 +323,8 @@ class TeamAuditScreen : public ListScreen<Controller, Snapshot, Event> {
       list().NameGroups();
       list().RedrawRows();  // each time says what its day doesn't
     }
+    decided_.Show(snapshot && snapshot->show_decided,
+                  snapshot ? ValuesOf(snapshot->decided) : std::vector<Decided>{});
     const bool webhooks = snapshot && snapshot->show_webhooks;
     if (webhooks == hasMenu_) return;
     hasMenu_ = webhooks;
@@ -310,6 +407,7 @@ class TeamAuditScreen : public ListScreen<Controller, Snapshot, Event> {
   std::map<std::string, std::string> days_;
   bool hasMenu_ = false;
   std::unique_ptr<LiveSheet> event_;
+  DecidedPart decided_;
 };
 
 // Where the log is sent, for an Owner.

@@ -73,8 +73,8 @@ void EmojiTagSheet::BuildUi() {
   field->set_size_request(-1, 52);
   draftLabel_ = Gtk::make_managed<Gtk::Label>();
   draftLabel_->set_xalign(0);
-  draftLabel_->set_margin_start(12);
-  draftLabel_->set_margin_end(12);
+  draftLabel_->set_margin_start(kit::kPaneInset);
+  draftLabel_->set_margin_end(kit::kPaneInset);
   draftLabel_->set_valign(Gtk::Align::CENTER);
   draftLabel_->set_ellipsize(Pango::EllipsizeMode::END);
   SetLabelSize(*draftLabel_, 28);

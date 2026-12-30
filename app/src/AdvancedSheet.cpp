@@ -22,7 +22,7 @@ namespace {
 
 // The editor's own pieces (design1207 AdvancedEditor.dc.html), in both
 // schemes: the stepper's pill and its buttons, the Pro badge (the Pro gold
-// with its dark ink in both), the pink text actions, the footer's rule, and
+// with its dark ink in both), the link-blue text actions, the footer's rule, and
 // the speed check's rows: the metrics line in tabular figures (its tone a
 // role class: dim-label, ur-label-faint or ur-danger-text) and the spinner in
 // the action blue at the progress ring's size (the ring draws its own,
@@ -43,7 +43,7 @@ button.ur-advanced-step:disabled { opacity: 0.38; }
 }
 button.ur-advanced-link {
   background: none; background-image: none; border: none; box-shadow: none;
-  padding: 0; min-height: 0; font-weight: bold; color: $pink;
+  padding: 0; min-height: 0; font-weight: bold; color: $blueText;
 }
 button.ur-advanced-link:disabled { opacity: 0.38; }
 button.ur-advanced-open {

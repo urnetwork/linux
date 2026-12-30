@@ -288,6 +288,7 @@ src/sidecar/support/SupportWords.cpp
 src/sidecar/account/AccountParts.cpp
 src/sidecar/account/AgentAccessWords.cpp
 src/sidecar/account/ApplicationsScreen.cpp
+src/sidecar/account/BridgeAccess.cpp
 src/sidecar/account/BridgeNetwork.cpp
 src/sidecar/account/BridgeScreen.cpp
 src/sidecar/account/BridgeSignInScreen.cpp
@@ -296,6 +297,7 @@ src/sidecar/account/DeleteSignIns.cpp
 src/sidecar/account/DeletedNetwork.cpp
 src/sidecar/account/FileLinks.cpp
 src/sidecar/account/InboxLoss.cpp
+src/sidecar/account/InboxLossWords.cpp
 src/sidecar/account/LeftData.cpp
 src/sidecar/account/LetIn.hpp
 src/sidecar/account/LostKeysScreen.cpp
@@ -349,6 +351,7 @@ src/sidecar/account/WaitingScreen.cpp
 src/sidecar/storage/EnclaveCard.cpp
 src/sidecar/storage/GoCompiler.cpp
 src/sidecar/storage/LeftStorage.cpp
+src/sidecar/storage/OtherHolderAsk.hpp
 src/sidecar/storage/OldVersionsScreen.cpp
 src/sidecar/storage/Repositories.cpp
 src/sidecar/storage/RepositoryAccess.cpp
@@ -368,6 +371,7 @@ src/sidecar/storage/TakeoutScreen.cpp
 src/sidecar/settings/ApprovalFiles.cpp
 src/sidecar/settings/ApprovalKey.cpp
 src/sidecar/settings/ApprovalLines.cpp
+src/sidecar/settings/CalendarTimes.hpp
 src/sidecar/settings/ApprovalWords.cpp
 src/sidecar/settings/ApprovalsScreen.cpp
 src/sidecar/settings/AssistantsScreen.cpp
@@ -387,6 +391,7 @@ src/sidecar/settings/RecordEraseScreen.cpp
 src/sidecar/settings/RecordEraseWords.cpp
 src/sidecar/settings/RemovedAccess.cpp
 src/sidecar/settings/RemovedDeletionsScreen.cpp
+src/sidecar/settings/HiddenTextsScreen.cpp
 src/sidecar/settings/SettingsRows.cpp
 src/sidecar/settings/SkillLibraryScreen.cpp
 src/sidecar/settings/ToConfirm.cpp

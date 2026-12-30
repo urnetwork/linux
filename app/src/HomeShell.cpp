@@ -13,7 +13,7 @@ constexpr int kNavExpandedWidth = 220;  // windows OpenPaneLength
 constexpr int kNavCompactWidth = 48;    // the compact rail
 // accent bar to icon to label, and accent bar to icon in the compact rail
 constexpr int kNavExpandedGap = 12;
-constexpr int kNavCompactGap = 8;
+constexpr int kNavCompactGap = 4;
 // the Advanced fields' fade on a mode flip (Windows' 180 in, 120 out)
 constexpr int kAdvancedFadeInMs = 180;
 constexpr int kAdvancedFadeOutMs = 120;
@@ -155,7 +155,7 @@ HomeShell::NavItem* HomeShell::MakeNavItem(Gtk::Box& parent, const std::string& 
   row->append(*item.accent);
   // drawn, not themed: two of the windows glyphs (globe, wallet) do not exist
   // in Adwaita, and a missing themed icon renders BLANK
-  auto* image = Gtk::make_managed<NavIcon>(icon, 16);
+  auto* image = Gtk::make_managed<NavIcon>(icon, 24);
   kit::MarkDecorative(*image);
   row->append(*image);
   item.label = Gtk::make_managed<Gtk::Label>(label);

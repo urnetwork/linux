@@ -23,7 +23,7 @@
 // Three panes, folded by the window's ApplyBreakpoint:
 //   >= 1500  earnings(360) | history(*) | network(380)
 //   >=  900  earnings(360) | history(*)
-//   <   900  history(*) only — the HISTORY survives to the smallest width.
+//   <   900  one column: pane A, then the history, on one scroller.
 //
 // Pane A (earnings): the points headline with its Providing / Referral /
 // Reliability breakdown (and the Seeker multiplier, points-only), the protocol
@@ -327,7 +327,7 @@ class EarningsPage : public Gtk::Box {
 
   // ---- the Protocol board (apple/LEADERTOP.md) ------------------------------
   // "Claim on Earnings": pane A's Top 200 tile, scrolled to and focused; with
-  // pane A folded away, the tile's own claim link.
+  // the tile hidden, the Top 200 screen.
   void OnProtocolClaim();
   // The Top 200 tile's "See the Protocol leaderboard": the Leaderboard tab on
   // its Protocol board, at the top.
@@ -592,6 +592,8 @@ class EarningsPage : public Gtk::Box {
   // Set up payouts, from the screen: the payout card.
   void ShowPayoutCard();
   void ScrollPaneATo(Gtk::Widget& widget);
+  void PlaceEarningsPane(bool oneColumn);
+  double LedgerTop() const;
   // The approval of the spot's key by a wallet: the shared chooser, then the
   // consent's own bridge (SdkHost::SignFleetAuthorization). How it goes shows on
   // the screen.

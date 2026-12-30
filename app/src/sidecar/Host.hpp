@@ -229,6 +229,8 @@ class Host {
   void SetComputeBar(ComputeBarSource* bar) { computeBar_ = bar; }
   ComputeBarSource* computeBar() const { return computeBar_; }
 
+  // The daemon looks again for what keeps a readable sign-in.
+  void CheckReadableSignIns();
   // The state changed.
   sigc::signal<void()>& signal_state() { return stateChanged_; }
   // Another sidecar is attached, or none: a controller belongs to the one before.

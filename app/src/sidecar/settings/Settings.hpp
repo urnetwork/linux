@@ -17,6 +17,7 @@ void AddDisclosures(Areas& areas);
 void AddOtherDevices(Areas& areas);
 void AddToConfirm(Areas& areas);
 void AddRemovedDeletions(Areas& areas);
+void AddHiddenTexts(Areas& areas);
 void AddConnections(Areas& areas);
 // The connected services with what an agent asks for: a service with those features chosen, or
 // the connection of that name. Nothing is connected without the person's own press there.

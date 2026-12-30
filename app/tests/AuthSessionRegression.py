@@ -17,7 +17,7 @@ for name in ('CaptureAuthEpoch', 'NoteApiError', 'StartLogin', 'LoginWithPasswor
              'LoginWithSeedphrase', 'VerifyCode', 'CreateNetwork', 'CreateNetworkWithPendingSso',
              'FinishCreateNetworkWithWallet', 'CreateInstantAccount',
              'ConfirmInstantAccount', 'HandleNetworkCreateResult', 'AuthLoginWithSso',
-             'AuthLoginWithWallet', 'RegisterNetworkClient', 'FinishNetworkClientRegistration',
+             'AuthLoginWithWallet', 'TeamRequired', 'RegisterOwnSignIn', 'RegisterNetworkClient', 'FinishNetworkClientRegistration',
              'NoteAbandonedClient', 'RemoveAbandonedClientLocked', 'ServerSignOutLocked',
              'HasRefusedSignIn', 'RetryRefusedSignIn', 'HasPendingClientStep', 'RetryClientStep',
              'HasPendingSignUp', 'RetryPendingSignUp', 'SaveSignIn', 'CanFinishSigningIn',
@@ -25,7 +25,7 @@ for name in ('CaptureAuthEpoch', 'NoteApiError', 'StartLogin', 'LoginWithPasswor
              'DropPendingSignUp', 'DiscoverPendingSignUp', 'WaitingInstantSignUp',
              'Logout', 'LogoutNow', 'NetworkServerChangeAllowed'):
     result_type = {
-        'CaptureAuthEpoch': 'uint64_t',
+        'CaptureAuthEpoch': 'uint64_t', 'TeamRequired': 'AuthResult',
         'NetworkServerChangeAllowed': 'bool', 'HasRefusedSignIn': 'bool', 'HasPendingClientStep': 'bool',
         'HasPendingSignUp': 'bool', 'CanFinishSigningIn': 'bool',
         'SignUpSettings': 'signup::Settings', 'PendingSignUpDecision': 'signup::Decision',
@@ -71,6 +71,8 @@ window = (root / 'src/MainWindow.cpp').read_text()
 start = window.index('  host_.SetAuthStateHandler(')
 end = window.index('\n  });', start) + len('\n  });')
 methods.append('void MainWindow::InstallAuthHandler() {\n' + window[start:end] + '\n}\n')
+start = window.index('void MainWindow::TellSidecarSignIn(')
+methods.append(window[start:window.index('\n}\n', start) + 3])
 actual = '\n'.join(methods)
 if args.negative_control == 'epoch':
     actual = actual.replace('!AuthEpochCurrent(authEpoch)', 'false && !AuthEpochCurrent(authEpoch)')

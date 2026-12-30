@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "ProvideModeGlyph.hpp"
+#include "PaneKit.hpp"
 #include "ExternalLaunch.hpp"
 #include "LogText.hpp"
 #include "EarningsPage.hpp"
@@ -61,7 +62,6 @@ constexpr int kPaneAWidth = 360;
 constexpr int kPaneCWidth = 380;
 constexpr int kThreePaneDip = 1500;  // earnings | history | network
 constexpr int kTwoPaneDip = 900;     // earnings | history
-constexpr int kPaneShownMs = 150;    // a pane that was folded away is laid out by then
 constexpr int kApiTimeoutMs = 20000;      // plain api calls; a keyed call has none (KeyedFlow.hpp)
 constexpr int kValidateDebounceMs = 300;
 constexpr int kSheetMinWidth = 560;
@@ -2688,7 +2688,9 @@ void EarningsPage::ApplyBreakpoint(int widthDip) {
   const int lanes = widthDip >= kThreePaneDip ? 3 : (widthDip >= kTwoPaneDip ? 2 : 1);
   if (lanes_ == lanes) return;
   lanes_ = lanes;
-  // the HISTORY survives to the smallest width
+  // the HISTORY survives to the smallest width; in one column pane A stands
+  // above it, on the same scroller
+  PlaceEarningsPane(lanes < 2);
   paneA_.root->set_visible(lanes >= 2);
   ruleB_->set_visible(lanes >= 2);
   paneC_.root->set_visible(lanes >= 3);
@@ -2698,6 +2700,42 @@ void EarningsPage::ApplyBreakpoint(int widthDip) {
   // is the primary button only while pane A's Top 200 tile is off screen
   protocol_->SetCompact(lanes < 3);
   protocol_->SetClaimPrimary(lanes < 2);
+}
+
+// One column: pane A's content and then the ledger's tabs stand at the top of
+// pane B's scrolled content, so points, coldkey and wallet are reached and the
+// whole page scrolls. Inside that content, the list's own scroll positions
+// (PointsRowsTop, ProtocolBoard) count them in. Wider, each goes back.
+void EarningsPage::PlaceEarningsPane(bool oneColumn) {
+  if (oneColumn == (paneAContent_->get_parent() == paneB_.content)) return;
+  // between their two places nobody else holds them
+  paneAContent_->reference();
+  paneB_.header->reference();
+  if (oneColumn) {
+    paneA_.scroller->unset_child();
+    paneB_.root->remove(*paneB_.header);
+    paneB_.content->prepend(*paneB_.header);
+    paneB_.content->prepend(*paneAContent_);
+  } else {
+    paneB_.content->remove(*paneAContent_);
+    paneB_.content->remove(*paneB_.header);
+    paneA_.scroller->set_child(*paneAContent_);
+    paneB_.root->prepend(*paneB_.header);
+  }
+  paneAContent_->unreference();
+  paneB_.header->unreference();
+}
+
+// Where the ledger begins in pane B's scrolled content: under pane A in one
+// column, at the top otherwise.
+double EarningsPage::LedgerTop() const {
+  graphene_rect_t bounds;
+  if (paneB_.header->get_parent() != paneB_.content ||
+      !gtk_widget_compute_bounds(GTK_WIDGET(paneB_.header->gobj()),
+                                 GTK_WIDGET(paneB_.content->gobj()), &bounds)) {
+    return 0.0;
+  }
+  return bounds.origin.y;
 }
 
 void EarningsPage::SetBalanceState(bool isPro, bool guest) {
@@ -2772,9 +2810,9 @@ void EarningsPage::BuildEarningsPane() {
   {
     keyBanner_ = Gtk::make_managed<Gtk::Button>();
     keyBanner_->add_css_class("ur-key-banner");
-    keyBanner_->set_margin_start(12);
-    keyBanner_->set_margin_end(12);
-    keyBanner_->set_margin_top(12);
+    keyBanner_->set_margin_start(kit::kPaneInset);
+    keyBanner_->set_margin_end(kit::kPaneInset);
+    keyBanner_->set_margin_top(kit::kPaneInset);
     auto* inside = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     auto* warning = Gtk::make_managed<Gtk::Image>();
     warning->set_from_icon_name("dialog-warning-symbolic");
@@ -3170,8 +3208,8 @@ void EarningsPage::BuildLedgerPane() {
     auto* boards = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
     boards->add_css_class("linked");
     boards->set_halign(Gtk::Align::START);
-    boards->set_margin_start(12);
-    boards->set_margin_end(12);
+    boards->set_margin_start(kit::kPaneInset);
+    boards->set_margin_end(kit::kPaneInset);
     boards->set_margin_top(8);
     boards->set_margin_bottom(8);
     protocolBoardTab_ =
@@ -3358,8 +3396,8 @@ void EarningsPage::BuildNetworkPane() {
   // navigates; the mode is changed there. Hidden while there is no reason.
   {
     statusLineRow_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-    statusLineRow_->set_margin_start(12);
-    statusLineRow_->set_margin_end(12);
+    statusLineRow_->set_margin_start(kit::kPaneInset);
+    statusLineRow_->set_margin_end(kit::kPaneInset);
     statusLineRow_->set_margin_bottom(8);
     statusLineText_ = MakeWrappedNote({}, "ur-row-note");
     statusLineText_->set_hexpand(true);
@@ -6194,22 +6232,7 @@ bool EarningsPage::OpenTop200Screen() {
 }
 
 void EarningsPage::ShowPayoutCard() {
-  if (consentCard_ == nullptr || paneA_.root == nullptr) return;
-  if (paneA_.root->get_visible()) {
-    ScrollPaneATo(*consentCard_);
-    return;
-  }
-  // the card's pane is folded away: the window grows to the width that shows it
-  auto* window = dynamic_cast<Gtk::Window*>(get_root());
-  const int missing = kTwoPaneDip - get_width();
-  if (window == nullptr || missing <= 0) return;
-  window->set_default_size(window->get_width() + missing, window->get_height());
-  auto alive = alive_;
-  Glib::signal_timeout().connect_once(
-      [this, alive] {
-        if (*alive) ScrollPaneATo(*consentCard_);
-      },
-      kPaneShownMs);
+  if (consentCard_ != nullptr) ScrollPaneATo(*consentCard_);
 }
 
 // ---- the spot's key approval by a wallet
@@ -7232,8 +7255,8 @@ void EarningsPage::BuildPointsBoard() {
   auto* sorts = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
   sorts->add_css_class("linked");
   sorts->set_halign(Gtk::Align::START);
-  sorts->set_margin_start(12);
-  sorts->set_margin_end(12);
+  sorts->set_margin_start(kit::kPaneInset);
+  sorts->set_margin_end(kit::kPaneInset);
   sorts->set_margin_bottom(8);
   const char* const sortIds[3] = {urnet::PointsLeaderboardSortPoints,
                                   urnet::PointsLeaderboardSortBlocks,
@@ -7258,7 +7281,7 @@ void EarningsPage::BuildPointsBoard() {
 
   // the footer: the page spinner, or the error with its retry
   pointsFooter_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
-  pointsFooter_->set_margin(12);
+  pointsFooter_->set_margin(kit::kPaneInset);
   pointsFooter_->set_halign(Gtk::Align::CENTER);
   pointsFooterSpinner_ = Gtk::make_managed<Gtk::Spinner>();
   pointsFooterSpinner_->set_visible(false);
@@ -7435,13 +7458,10 @@ void EarningsPage::OnBoardTabChanged() {
 }
 
 // "Claim on Earnings" (binding open): the Top 200 tile in pane A, scrolled to
-// and its claim button focused. With pane A folded away (a narrow window) the
-// tile cannot show, and the Top 200 screen, with the tile's texts and its button,
-// is the same next step.
+// and its claim button focused. While the tile isn't showing, the Top 200
+// screen, with the tile's texts and its button, is the same next step.
 void EarningsPage::OnProtocolClaim() {
-  const bool tileShowing = paneA_.root != nullptr && paneA_.root->get_visible() &&
-                           top200Card_ != nullptr && top200Card_->get_visible();
-  if (!tileShowing || paneA_.scroller == nullptr || paneA_.content == nullptr) {
+  if (top200Card_ == nullptr || !top200Card_->get_visible()) {
     OpenTop200Screen();
     return;
   }
@@ -7450,11 +7470,13 @@ void EarningsPage::OnProtocolClaim() {
 }
 
 void EarningsPage::ScrollPaneATo(Gtk::Widget& widget) {
-  if (paneA_.scroller == nullptr || paneA_.content == nullptr) return;
+  // pane B's scroller while pane A stands in it
+  Gtk::ScrolledWindow* scroller = PaneScroller(paneA_.content);
+  if (scroller == nullptr) return;
   graphene_rect_t bounds;
   if (gtk_widget_compute_bounds(GTK_WIDGET(widget.gobj()), GTK_WIDGET(paneA_.content->gobj()),
                                 &bounds)) {
-    auto adjustment = paneA_.scroller->get_vadjustment();
+    auto adjustment = scroller->get_vadjustment();
     adjustment->set_value(std::max(adjustment->get_lower(),
                                    static_cast<double>(bounds.origin.y) - 12.0));
   }
@@ -8253,7 +8275,9 @@ void EarningsPage::ResetBoardList(bool pointsBoard) {
   if (reset.scrollToTop) {
     if (Gtk::ScrolledWindow* scroller = PaneScroller(paneB_.content)) {
       auto adjustment = scroller->get_vadjustment();
-      adjustment->set_value(adjustment->get_lower());
+      // the list to its top; in one column a view still above it stays
+      adjustment->set_value(std::min(adjustment->get_value(),
+                                     std::max(adjustment->get_lower(), LedgerTop())));
     }
   }
   if (reset.reloadFromTop && pointsVc_) {

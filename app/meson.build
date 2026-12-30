@@ -402,6 +402,19 @@ sidecar_thread_tests = executable('sidecar-thread-tests',
   install : false)
 test('sidecar-thread', sidecar_thread_tests, protocol : 'exitcode', timeout : 90)
 
+# One inset, regular titles and the app's faces on the older pages, measured as laid out.
+app_inset_tests = executable('app-inset-tests',
+  sources : ['tests/AppInsetTest.cpp'],
+  objects : gui.extract_all_objects(recursive : false),
+  include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
+  dependencies : gui_deps,
+  cpp_args : sdk_warn_args + i18n_args + exhaustive_switch_args,
+  link_args : '-Wl,--wrap=main',
+  build_rpath : sdk_root,
+  install : false)
+test('app-inset', app_inset_tests, protocol : 'exitcode', timeout : 90,
+     workdir : meson.current_source_dir())
+
 # Parts of the sidecar's pages that only a display can show, the same way.
 sidecar_parts_tests = executable('sidecar-parts-tests',
   sources : ['tests/SidecarPartsTest.cpp'],
@@ -1076,6 +1089,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/NetworkQuickPickTest.cpp',
     'tests/ProvideModeGlyphTest.cpp',
     'tests/EarningsRankingWiringTest.cpp',
+    'tests/EarningsOneColumnWiringTest.cpp',
     'tests/DeveloperActionsWiringTest.cpp',
     'tests/RevealBreadcrumbsWiringTest.cpp',
     'tests/HomeEntranceWiringTest.cpp',
@@ -1427,6 +1441,15 @@ sidecar_notice_target_tests = executable('sidecar-notice-target-tests',
   install : false)
 test('sidecar-notice-target', sidecar_notice_target_tests, protocol : 'exitcode')
 
+# The file that another program gets; it needs glib, too.
+sidecar_handed_file_tests = executable('sidecar-handed-file-tests',
+  sources : ['tests/main.cpp', 'tests/SidecarHandedFileTest.cpp', 'src/sidecar/HandedFile.cpp'],
+  include_directories : include_directories('src', 'tests'),
+  dependencies : [gio],
+  cpp_args : exhaustive_switch_args,
+  install : false)
+test('sidecar-handed-file', sidecar_handed_file_tests, protocol : 'exitcode')
+
 # The device clock message's duration in full words (src/DurationWords.cpp)
 # against ICU itself, in the languages the catalogs carry. It needs ICU, which
 # the unit binary above leaves out, so it is a binary of its own, built
@@ -1457,6 +1480,22 @@ service_words_tests = executable('service-words-tests',
   build_rpath : sdk_root,
   install : false)
 test('service-words', service_words_tests, protocol : 'exitcode')
+
+# The words of what may be lost for good, by the sdk's ids; the same header, and glib's
+# lookup of the words.
+sidecar_inbox_loss_tests = executable('sidecar-inbox-loss-tests',
+  sources : [
+    'tests/main.cpp',
+    'tests/SidecarInboxLossTest.cpp',
+    'src/sidecar/account/InboxLossWords.cpp',
+  ],
+  include_directories : [include_directories('src', 'tests'), sdk_inc],
+  dependencies : [gio, sdk_lib],
+  cpp_args : ['-DUR_SRC_DIR="' + meson.project_source_root() / 'src' + '"'] + i18n_args +
+             sdk_warn_args + exhaustive_switch_args,
+  build_rpath : sdk_root,
+  install : false)
+test('sidecar-inbox-loss', sidecar_inbox_loss_tests, protocol : 'exitcode')
 
 # Execute the real auth/logout methods with controllable SDK, storage and GTK
 # boundaries; mutation controls prove the tests reject the original races.

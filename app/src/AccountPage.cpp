@@ -103,7 +103,7 @@ namespace {
 constexpr int kPaneAWidth = 360;
 constexpr int kPaneCWidth = 380;
 constexpr int kThreePaneDip = 1500;  // plan | account | codes
-constexpr int kTwoPaneDip = 900;     // plan | account
+constexpr int kTwoPaneDip = 1100;    // plan | account: the two and the rail fit from here
 // CONTRACT rule 3: a plain api call gets 20 s and then a verdict. There is no
 // browser-bridge flow on this destination — the customer portal hands off to
 // the system browser and never reports back — so 20 s is the only budget here.
@@ -2948,7 +2948,7 @@ void AccountPage::ApplyBreakpoint(int widthDip) {
   const int lanes = widthDip >= kThreePaneDip ? 3 : (widthDip >= kTwoPaneDip ? 2 : 1);
   if (lanes_ == lanes) return;  // no-op unless the fold actually changes
   lanes_ = lanes;
-  // The CODES pane folds first (a record, nothing in it actionable); below 900
+  // The CODES pane folds first (a record, nothing in it actionable); below 1100
   // the PLAN pane folds, not the account pane — 360 beside ~340 is two
   // unreadable half-columns. A folded pane hides WITH its rule. The plan, and the
   // balances' bars under it, stand nowhere else: they go to the top of the account.
@@ -3916,7 +3916,7 @@ void AccountPage::BuildAccountPane() {
 
 // EXTENDER.md K6: "under account, a section named Extenders". It goes in the
 // ACCOUNT pane rather than in a fourth column of its own -- the fold table
-// above hides the codes pane below 1500 dip and the plan pane below 900, so a
+// above hides the codes pane below 1500 dip and the plan pane below 1100, so a
 // fourth pane would put these settings out of reach on an ordinary laptop,
 // and the account pane is the one that is always on screen.
 //

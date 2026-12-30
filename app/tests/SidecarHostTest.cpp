@@ -80,3 +80,21 @@ UR_TEST(SidecarHost_EachNoticeHasItsWords) {
   UR_EXPECT_TRUE(Contains(said, "urnet::SidecarAccountNoticeRemote"));
   UR_EXPECT_TRUE(Contains(said, "sidecar_->DismissAccountNotice();"));
 }
+
+// A readable sign-in beside the app: a line each over every page, with Check again, from the
+// daemon's snapshot.
+UR_TEST(SidecarHost_AReadableSignInStandsOverEveryPage) {
+  const std::string host = wiring::ReadCode("sidecar/Host.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(host, "ValuesOf(daemon.readable_sign_ins)"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(host, "void Host::CheckReadableSignIns("),
+                                  "daemon.retry();"));
+  const std::string shell = wiring::ReadCode("sidecar/ShellFrame.cpp");
+  UR_EXPECT_TRUE(wiring::Before(shell, "content_.append(*signIns_);",
+                                "content_.append(*warning_);"));
+  UR_EXPECT_TRUE(wiring::Contains(shell, "signIns_->Show(state.readableSignIns);"));
+  for (const char* key :
+       {"readable_sign_in_app", "readable_sign_in_extension_off", "readable_sign_in_extension",
+        "readable_sign_in_extension_version", "readable_sign_in_browser",
+        "readable_sign_in_check"})
+    UR_EXPECT_TRUE(wiring::Contains(shell, std::string("\"") + key + "\""));
+}

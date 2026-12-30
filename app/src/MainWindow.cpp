@@ -51,6 +51,8 @@
 #include "Ui.hpp"
 #include "WindowGeometry.hpp"
 #include "sidecar/ComputeBarSamples.hpp"
+#include "sidecar/Measure.hpp"
+#include "sidecar/Navigation.hpp"
 #include "sidecar/NoticeTarget.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/JoinedInvite.hpp"
@@ -1762,7 +1764,7 @@ void MainWindow::LiftKillSwitch() {
 
 void MainWindow::ApplyPageBreakpoint(int widthDip) {
   // the shell first: its rail takes its width out of the room the pages get
-  if (shell_) shell_->ApplyBreakpoint(widthDip);
+  if (shell_) shell_->ApplyBreakpoint(ScaledWidth(widthDip));
   if (sections_) {
     sections_->ApplyBreakpoint(widthDip);  // it folds the pages in the room it leaves
   } else {
@@ -1770,7 +1772,14 @@ void MainWindow::ApplyPageBreakpoint(int widthDip) {
   }
 }
 
-void MainWindow::FoldPages(int widthDip) {
+// A width as AdwBreakpoint reckons it in sp: larger text leaves less room, so
+// the layouts' widths grow with it.
+int MainWindow::ScaledWidth(int widthDip) {
+  return static_cast<int>(widthDip / sidecar::ScaleOfSizes(sidecar::TextScale()));
+}
+
+void MainWindow::FoldPages(int width) {
+  const int widthDip = ScaledWidth(width);
   if (connectPage_) connectPage_->ApplyBreakpoint(widthDip);
   if (networkPage_) networkPage_->ApplyBreakpoint(widthDip);
   if (settingsPage_) settingsPage_->ApplyBreakpoint(widthDip);
@@ -1932,6 +1941,7 @@ void MainWindow::AddDeveloperShellSwitch() {
 // screen — a tray app spends most of its life hidden, and a slideshow nobody
 // can see is pure wakeups.
 MainWindow::~MainWindow() {
+  textScaleConnection_.disconnect();
   // hidden while all it tells of that is still here: Gtk would hide it after the members
   set_visible(false);
   ext_launch::SetFailureHandler(nullptr);
@@ -3544,7 +3554,25 @@ void MainWindow::BuildHome() {
   });
   host_.RefreshAppearance();
 
-  stack_.add(*shell_, "home");
+  // The window may be narrower than the layout of the moment (a tile, a restore,
+  // larger text): the pages then fold to the width they are given, so the home
+  // shell does not hold the window at its own minimum.
+  GtkWidget* homeBin = adw_breakpoint_bin_new();
+  gtk_widget_set_size_request(homeBin, window_geometry::kMinWidth, 300);
+  adw_breakpoint_bin_set_child(ADW_BREAKPOINT_BIN(homeBin), GTK_WIDGET(shell_->gobj()));
+  // the bin lets its child go under its own minimum only when it has a
+  // breakpoint; the folding itself is the pages', so this one never applies
+  adw_breakpoint_bin_add_breakpoint(
+      ADW_BREAKPOINT_BIN(homeBin),
+      adw_breakpoint_new(adw_breakpoint_condition_new_length(ADW_BREAKPOINT_CONDITION_MAX_WIDTH,
+                                                             1, ADW_LENGTH_UNIT_PX)));
+  stack_.add(*Glib::wrap(homeBin), "home");
+  // a change of the desktop's text size folds the pages as another width does
+  if (const auto settings = Gtk::Settings::get_default()) {
+    textScaleConnection_ = settings->property_gtk_xft_dpi().signal_changed().connect([this] {
+      if (pageWidthDip_ > 0) ApplyPageBreakpoint(pageWidthDip_);
+    });
+  }
 }
 
 // The sign-up / verify / password-reset pages (AuthViews.cpp) as stack
@@ -4087,6 +4115,7 @@ void MainWindow::ShowTeamNotice() {
                      PostToMain([host = &self->host_] { host->teamSignIn().CloseNotice(); });
                    }),
                    this);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
 }
 

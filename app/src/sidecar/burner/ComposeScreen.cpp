@@ -713,6 +713,7 @@ class ComposeScreen : public Screen {
       Said said;
       std::string more;
       bool again = false;
+      bool anyway = false;  // sent before: the message can go a second time
     };
     std::vector<Told> told;
     if (snapshot.on_approval) {
@@ -723,6 +724,14 @@ class ComposeScreen : public Screen {
           {{T_("burner_waiting", "Waiting for approval on another device"), Tone::Caution},
            T_("burner_waiting_line",
               "Nothing was sent yet. After you approve it there, send it again.")});
+    } else if (snapshot.refused && snapshot.sent_before_ms != 0) {
+      told.push_back({{Format(T_("mail_sent_before",
+                                 "Not sent now. This same message was sent on {}."),
+                              InOwnDigits(LocalDateTime(snapshot.sent_before_ms / 1000))),
+                       Tone::Danger},
+                      {},
+                      false,
+                      true});
     } else if (snapshot.again) {
       // that this try sent nothing is sure here
       if (snapshot.refused && snapshot.error_id == kMailBusy)
@@ -796,6 +805,15 @@ class ComposeScreen : public Screen {
                                   }});
         Flush(*again);
         box->append(*again);
+      }
+      if (line.anyway) {
+        auto* anyway = MakeButton(ButtonKind::Text,
+                                  {T_("mail_send_again_anyway", "Send again"), [this] {
+                                     Act([](const Compose& compose) { compose.sendAnyway(); });
+                                   }});
+        Flush(*anyway);
+        anyway->set_halign(Gtk::Align::START);
+        box->append(*anyway);
       }
       lines_->append(*box);
     }

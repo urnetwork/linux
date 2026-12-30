@@ -77,6 +77,7 @@ class ShellFrame {
   class LimitLine;
   class MigrationLine;
   class WarningLine;
+  class SignInLines;
   class EnclaveLine;
 
   // One section's part of the content.
@@ -125,6 +126,7 @@ class ShellFrame {
   std::unique_ptr<UpdateLine> update_;
   std::unique_ptr<LimitLine> limit_;
   std::unique_ptr<MigrationLine> migration_;
+  std::unique_ptr<SignInLines> signIns_;
   std::unique_ptr<WarningLine> warning_;
   std::unique_ptr<EnclaveLine> enclave_;
   UnlockAsk unlock_{host_};

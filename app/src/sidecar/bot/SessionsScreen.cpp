@@ -7,6 +7,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "sidecar/bot/BotWords.hpp"
+#include "sidecar/settings/HiddenTexts.hpp"
 #include "sidecar/settings/RecordErase.hpp"
 
 namespace urnw::sidecar::bot {
@@ -83,6 +84,8 @@ SessionsScreen::SessionsScreen(const ScreenContext& context, BotLinkPtr link)
   head_.AddBlock(*devices_);
   head_.AddCard(denied_);
   head_.AddCard(line_);
+  hidden_ = Gtk::make_managed<settings::HiddenTextsDoor>();
+  head_.AddBlock(*hidden_);
   head_.AddBlock(read_);
   head_.SetUnder(12);
   read_.OnRetry([this] { Act([](const Controller& c) { c.retry(); }); });
@@ -140,6 +143,15 @@ SessionsScreen::SessionsScreen(const ScreenContext& context, BotLinkPtr link)
         },
         [](const urnet::SidecarBotRunSnapshot*) {});
   }
+  Hold<settings::HiddenTextsController, settings::HiddenTextsSnapshot>(
+      [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+        return sidecar.openHiddenTextsViewController(api, "");
+      },
+      [this](const settings::HiddenTextsSnapshot* snapshot) {
+        // that it couldn't be read is said on Other devices alone
+        hidden_->Show(snapshot, false,
+                      [this] { context().open(Route{settings::kHiddenTexts}); });
+      });
   Open([](const urnet::Sidecar& sidecar,
           const urnet::Api& api) { return sidecar.openSessionsViewController(api); },
        [told = told_](const Controller& controller) {
@@ -306,6 +318,7 @@ void SessionsScreen::DrawRow(Gtk::Widget& card, const RowT& value) {
   std::string note = JoinFacts(
       {AgoText(value.last_millis), value.current ? T_("bot_sessions_current", "Current") : "",
        unknown ? T_("remote_harnesses_state_unknown", "Status unknown") : "", where,
+       value.not_checked ? T_("sessions_not_checked", "Not checked") : "",
        // how full its context is shows only once it is a reason to compact
        value.context_near_full ? Format(T_("bot_sessions_context_used", "{} of its context used"),
                                         PercentText(value.context_percent))
@@ -482,6 +495,9 @@ void SessionsScreen::DrawSwitch(const Snapshot* snapshot) {
     };
     actions.confirm = [this](int64_t plan) {
       Act([plan](const Controller& c) { c.confirmSwitch(plan); });
+    };
+    actions.fromLastChecked = [this] {
+      Act([](const Controller& c) { c.planFromLastChecked(); });
     };
     switchSheet_ = std::make_unique<SwitchSheet>(
         *this, *snapshot->switching, std::move(actions),

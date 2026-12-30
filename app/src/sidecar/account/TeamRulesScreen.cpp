@@ -188,6 +188,79 @@ class ChangePart : public Column {
   KeyedGroup signers_;
 };
 
+// That this device took the rules over after a long time offline, and what they allow more than
+// before (D-UI-101). "I've looked at it" changes no rule.
+class TakenCard : public Group {
+ public:
+  explicit TakenCard(std::function<void(const std::string& key)> seen) : seen_(std::move(seen)) {
+    set_visible(false);
+  }
+  void Show(const std::optional<urnet::SidecarTeamRulesTaken>& taken) {
+    set_visible(taken.has_value());
+    const std::string digest = taken ? nlohmann::json(*taken).dump(
+                                           -1, ' ', false, nlohmann::json::error_handler_t::replace)
+                                     : std::string();
+    if (digest == digest_) return;
+    digest_ = digest;
+    Clear();
+    if (!taken) return;
+    auto* words = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+    auto* title = MakeParagraph(
+        T_("team_rules_taken_title", "This device took over the access rules"));
+    title->add_css_class("ur-sc-title");
+    words->append(*title);
+    words->append(*MakeParagraph(
+        taken->before_millis == 0
+            ? std::string(T_("team_rules_taken_body_unknown",
+                             "It was offline for long, so it couldn’t check every change."))
+            : Format(T_("team_rules_taken_body",
+                        "It was offline for long, so it couldn’t check every change since {}."),
+                     DayText(taken->before_millis))));
+    if (const auto& by = taken->signed_by) {
+      const std::string day = DayText(taken->taken_millis);
+      words->append(*MakeNote(
+          by->recovery
+              ? JoinFacts({T_("team_change_recovery", "With a recovery key"), day})
+              : Format(T_("team_rules_taken_signed", "Signed by {0}, {1}"), SignerTitle(*by),
+                       day)));
+    }
+    const bool gains = taken->compared && !ValuesOf(taken->gains).empty();
+    words->append(*MakeParagraph(
+        !taken->compared
+            ? T_("team_rules_taken_unknown",
+                 "It can’t tell whether they allow more than before. Read the rules below.")
+        : gains ? T_("team_rules_taken_more",
+                     "They allow more than the rules it had before:")
+                : T_("team_rules_taken_same",
+                     "They allow nothing more than the rules it had before.")));
+    AddBlock(*words);
+    if (gains) AddEffectRows(*this, taken->gains);
+    auto* end = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+    if (gains && 0 < taken->more_gain_count)
+      end->append(*MakeNote(
+          Format(T_("team_rules_effects_more", "Not all of them are listed. {} more"),
+                 CountText(taken->more_gain_count))));
+    if (taken->step_id == urnet::SidecarTeamRulesTakenFailed) {
+      auto* failed = MakeParagraph(T_("team_rules_taken_failed", "Not saved. Try again."));
+      failed->add_css_class("ur-sc-error");
+      end->append(*failed);
+    }
+    Action seen{T_("team_rules_taken_seen", "I’ve looked at it"),
+                [this, key = taken->key] { seen_(key); }};
+    seen.enabled = taken->step_id != urnet::SidecarTeamRulesTakenWorking;
+    auto* button = MakeButton(ButtonKind::Secondary, seen);
+    button->set_sensitive(seen.enabled);
+    WrapButton(*button);
+    button->set_halign(Gtk::Align::START);
+    end->append(*button);
+    AddBlock(*end);
+  }
+
+ private:
+  const std::function<void(const std::string&)> seen_;
+  std::string digest_;
+};
+
 class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
  public:
   explicit TeamRulesScreen(const ScreenContext& context)
@@ -197,6 +270,9 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
         rule_([this](const std::string& key) {
           Act([key](const Controller& c) { c.undoRule(key); });
           LeaveDraftRow();
+        }),
+        taken_([this](const std::string& key) {
+          Act([key](const Controller& c) { c.seeRulesTaken(key); });
         }),
         roles_(*this),
         change_(*this,
@@ -209,6 +285,7 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
                       return rule ? RuleTitle(*rule) : std::string();
                     })) {
     head().AddBlock(read());
+    head().AddCard(taken_);
     head().AddBlock(notes_);
     waitingTitle_ = head().AddTitle(T_("other_device_pending", "Waiting for another admin"));
     head().AddCard(waiting_);
@@ -270,6 +347,7 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
     const bool shown = snapshot && ReadViewFor(snapshot, words).body == ReadBody::Content;
     now_ = shown ? *snapshot : Snapshot{};
     now_.rows.reset();  // the list has them
+    taken_.Show(now_.taken);
     ShowNotes(shown);
     ShowWaiting();
     ShowCheckRow();
@@ -783,6 +861,7 @@ class TeamRulesScreen : public ListScreen<Controller, Snapshot, Rule> {
   RuleEditorPart editor_;
   RulePart rule_;
   ChangePart changePart_;
+  TakenCard taken_;
   AccessChoiceSheet roles_;
   RulesChangeSheet change_;
 

@@ -669,8 +669,8 @@ Gtk::Widget* OnboardingWindow::WrapPage(Gtk::Widget& page) {
 void OnboardingWindow::BuildTopBar(Gtk::Box& column) {
   auto* bar = Gtk::make_managed<Gtk::CenterBox>();
   bar->set_margin(8);
-  bar->set_margin_start(12);
-  bar->set_margin_end(12);
+  bar->set_margin_start(kit::kPaneInset);
+  bar->set_margin_end(kit::kPaneInset);
   back_ = Gtk::make_managed<Gtk::Button>();
   back_->set_icon_name("go-previous-symbolic");
   back_->add_css_class("flat");

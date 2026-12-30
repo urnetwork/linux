@@ -9,6 +9,11 @@
 namespace urnw::kit {
 namespace {
 
+void WrapWords(Gtk::Label& label) {
+  label.set_wrap(true);
+  label.set_wrap_mode(Pango::WrapMode::WORD_CHAR);
+}
+
 Gtk::Label* MakeStyledLabel(const Glib::ustring& text, const char* cssClass,
                             float xalign = 0.f, bool trim = true) {
   auto* label = Gtk::make_managed<Gtk::Label>(text);
@@ -180,7 +185,10 @@ Gtk::Widget* MakeEmptyState(const char* iconName, const Glib::ustring& text) {
 Gtk::Widget* MakeEmptyStateCard(const char* iconName, const Glib::ustring& text) {
   auto* card = Gtk::make_managed<Gtk::Box>();
   card->add_css_class("ur-card");
-  card->append(*MakeEmptyState(iconName, text));
+  auto* words = MakeEmptyState(iconName, text);
+  words->set_margin(0);  // the card's padding is the one inset
+  if (iconName == nullptr || *iconName == '\0') words->get_first_child()->set_visible(false);
+  card->append(*words);
   return card;
 }
 
@@ -363,8 +371,8 @@ Gtk::Widget* MakeStatusSeparator() {
   rule->add_css_class("ur-vrule");
   rule->set_size_request(1, 14);
   rule->set_valign(Gtk::Align::CENTER);
-  rule->set_margin_start(16);
-  rule->set_margin_end(16);
+  rule->set_margin_start(kPaneInset);
+  rule->set_margin_end(kPaneInset);
   return rule;
 }
 
@@ -397,9 +405,26 @@ Pane MakePane(const Glib::ustring& title, const Glib::ustring& meta) {
   return pane;
 }
 
+Gtk::Button* MakeBackLink(const Glib::ustring& page) {
+  auto* back = Gtk::make_managed<Gtk::Button>();
+  back->add_css_class("ur-back-link");
+  back->set_valign(Gtk::Align::CENTER);
+  auto* words = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
+  auto* chevron = Gtk::make_managed<Gtk::Image>();
+  // the theme turns it round in a right-to-left language
+  chevron->set_from_icon_name("go-previous-symbolic");
+  chevron->set_pixel_size(12);
+  MarkDecorative(*chevron);
+  words->append(*chevron);
+  words->append(*Gtk::make_managed<Gtk::Label>(page));
+  back->set_child(*words);
+  SetAccessibleLabel(*back, page);
+  return back;
+}
+
 PaneGroupHeader MakePaneGroupHeader(const Glib::ustring& title, const Glib::ustring& meta) {
   PaneGroupHeader out;
-  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
   row->add_css_class("ur-group-header");
   out.title = MakeStyledLabel(title, "ur-group-title");
   out.title->set_hexpand(true);
@@ -410,9 +435,11 @@ PaneGroupHeader MakePaneGroupHeader(const Glib::ustring& title, const Glib::ustr
   row->append(*out.title);
   out.meta = MakeStyledLabel({}, "ur-pane-meta", 1.f);
   SetTextOrCollapse(*out.meta, meta);
+  out.meta->set_margin_start(8);
   row->append(*out.meta);
   out.trailing = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
   out.trailing->set_valign(Gtk::Align::CENTER);
+  out.trailing->add_css_class("ur-group-trailing");
   row->append(*out.trailing);
   out.root = row;
   return out;
@@ -439,7 +466,8 @@ ListRowParts BuildListRowParts() {
   out.grid->append(*out.marker);
   out.dot = MakeDot(7);
   out.grid->append(*out.dot);
-  out.title = MakeStyledLabel({}, "ur-row-title");
+  out.title = MakeStyledLabel({}, "ur-row-title", 0.f, false);
+  WrapWords(*out.title);
   out.title->set_hexpand(true);
   out.grid->append(*out.title);
   out.meta = MakeStyledLabel({}, "ur-value", 1.f);
@@ -448,7 +476,7 @@ ListRowParts BuildListRowParts() {
   return out;
 }
 
-// a bordered fixed-height host carrying the pane inset + bottom hairline
+// a bordered fixed-height host carrying the pane inset (kPaneInset) + bottom hairline
 Gtk::Box* MakeRowHost(int height) {
   auto* host = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   host->set_size_request(-1, height);
@@ -460,8 +488,9 @@ Gtk::Box* MakeRowHost(int height) {
   host->set_vexpand(false);
   host->set_valign(Gtk::Align::START);
   auto* inner = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
-  inner->set_margin_start(12);
-  inner->set_margin_end(12);
+  inner->add_css_class("ur-row-inner");  // it has the inset: what is in it adds none
+  inner->set_margin_start(kPaneInset);
+  inner->set_margin_end(kPaneInset);
   inner->set_vexpand(true);
   host->append(*inner);
   auto* rule = Gtk::make_managed<Gtk::Box>();
@@ -476,7 +505,7 @@ Gtk::Box* RowHostInner(Gtk::Box* host) {
 }
 }  // namespace
 
-// The row itself: fixed height, bottom hairline, the pane's 12px inset.
+// The row itself: fixed height, bottom hairline, the pane's inset.
 // Append content to the returned box's first child (the inset inner row).
 Gtk::Box* MakePaneRow(int height) { return MakeRowHost(height); }
 
@@ -485,11 +514,15 @@ PaneKeyValueRow MakePaneKeyValueRow(const Glib::ustring& key, const Glib::ustrin
   PaneKeyValueRow out;
   auto* host = MakeRowHost(height);
   auto* inner = RowHostInner(host);
-  out.key = MakeStyledLabel(key, "ur-key");
+  out.key = MakeStyledLabel(key, "ur-key", 0.f, false);
+  WrapWords(*out.key);
   out.key->set_hexpand(true);
   MarkDecorative(*out.key);  // the key names the value; one fact, one node
   inner->append(*out.key);
-  out.value = MakeStyledLabel(value, "ur-value", 1.f);
+  out.value = MakeStyledLabel(value, "ur-value", 1.f, false);
+  WrapWords(*out.value);
+  out.value->set_justify(Gtk::Justification::RIGHT);
+  out.value->set_margin_start(12);
   SetAccessibleLabel(*out.value, key + ", " + value);
   inner->append(*out.value);
   out.root = host;
@@ -557,9 +590,14 @@ Gtk::Box* MakeTwoLineText(Gtk::Label*& title, Gtk::Label*& note,
   auto* text = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   text->set_valign(Gtk::Align::CENTER);
   text->set_hexpand(true);
-  title = MakeStyledLabel(titleText, "ur-row-title");
+  title = MakeStyledLabel(titleText, "ur-row-title", 0.f, false);
+  WrapWords(*title);
   text->append(*title);
-  note = MakeStyledLabel({}, "ur-row-note");
+  // what a switch does is said whole: it wraps, and the row grows
+  note = MakeStyledLabel({}, "ur-row-note", 0.f, false);
+  WrapWords(*note);
+  text->set_margin_top(4);
+  text->set_margin_bottom(4);
   SetTextOrCollapse(*note, noteText);
   text->append(*note);
   return text;
@@ -572,8 +610,9 @@ PaneTwoLineRow MakePaneTwoLineRow(const Glib::ustring& title, const Glib::ustrin
   auto* host = MakeRowHost(height);
   auto* inner = RowHostInner(host);
   inner->append(*MakeTwoLineText(out.title, out.note, title, note));
-  out.trailing = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
+  out.trailing = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
   out.trailing->set_halign(Gtk::Align::END);
+  out.trailing->set_margin_start(12);  // wrapped words stop short of the switch
   out.trailing->set_valign(Gtk::Align::CENTER);
   inner->append(*out.trailing);
   // the inner row has no spacing of its own: the icon brings the gap

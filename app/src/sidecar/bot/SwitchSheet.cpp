@@ -67,8 +67,15 @@ std::string Comes(const urnet::SidecarSessionSwitch& switching) {
   }
   return nlohmann::json{switching.key,           switching.here,    switching.device_name,
                         switching.old_model_here, switching.tainted, switching.private_,
-                        switching.limited_use,   switching.cut}
+                        switching.limited_use,   switching.cut,
+                        switching.from_last_checked}
       .dump(-1, ' ', false, nlohmann::json::error_handler_t::replace);
+}
+std::string LastCheckedWords(int64_t atMillis) {
+  return Format(T_("sessions_not_checked_last",
+                   "The last part that was checked is from {}. A new session can start there. "
+                   "What came after it stays here to read."),
+                ClockText(atMillis));
 }
 }  // namespace
 
@@ -115,6 +122,11 @@ void SwitchSheet::Build(const urnet::SidecarSessionSwitch& switching) {
           InSentence(Shown(switching.device_name)));
     return SessionErrorWords(switching.error_id, other);
   };
+  if (switching.state == urnet::SidecarSessionSwitchRefused &&
+      switching.error_id == urnet::SidecarSessionErrorNotChecked) {
+    BuildNotChecked(switching);
+    return;
+  }
   if (switching.state == urnet::SidecarSessionSwitchRefused) {
     parts_.append(*MakeWords(said(T_("bot_sessions_switch_failed",
                                      "This session can’t be switched "
@@ -124,6 +136,10 @@ void SwitchSheet::Build(const urnet::SidecarSessionSwitch& switching) {
   if (switching.state == urnet::SidecarSessionSwitchFailed) {
     parts_.append(
         *MakeWords(said(T_("bot_run_start_failed", "The session didn’t start")), "ur-sc-error"));
+  }
+  // the plan of a new session, from where the old one was last checked
+  if (switching.from_last_checked && switching.last_checked) {
+    parts_.append(*MakeWords(LastCheckedWords(switching.last_checked->time_millis)));
   }
   const std::string here = T_("bot_run_this_device", "This device");
   const std::string from = switching.here ? here
@@ -164,6 +180,31 @@ void SwitchSheet::Build(const urnet::SidecarSessionSwitch& switching) {
     note(T_("bot_sessions_switch_cut",
             "Part of its history isn’t held on this device, so it goes on "
             "without that part."));
+}
+
+// Why it can't go on from where it ends, and the one way on there is, which the person takes.
+void SwitchSheet::BuildNotChecked(const urnet::SidecarSessionSwitch& switching) {
+  parts_.append(*MakeWords(
+      T_("sessions_not_checked_title", "This session can’t go on from here"), "ur-sc-title"));
+  parts_.append(*MakeWords(Format(
+      T_("sessions_not_checked_body",
+         "{} wrote its last part and was removed before any of your devices had checked it. You "
+         "can read and copy it."),
+      Shown(switching.not_checked_device_name))));
+  if (!switching.last_checked) {
+    parts_.append(*MakeWords(T_("sessions_not_checked_none",
+                                "No part of it was checked, so nothing of it can go on.")));
+    return;
+  }
+  const int64_t at = switching.last_checked->time_millis;
+  parts_.append(*MakeWords(LastCheckedWords(at)));
+  auto* from = MakeButton(
+      ButtonKind::Secondary,
+      {Format(T_("sessions_not_checked_start", "Continue from {}"), ClockText(at)),
+       [this] { actions_.fromLastChecked(); }});
+  WrapButton(*from);
+  from->set_halign(Gtk::Align::START);
+  parts_.append(*from);
 }
 
 }  // namespace urnw::sidecar::bot

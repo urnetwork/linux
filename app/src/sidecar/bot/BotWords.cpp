@@ -101,6 +101,10 @@ std::string ThreadFailedWords(const std::string& failedId) {
     return T_("bot_run_failed_engine", "The model stopped or couldn’t be reached. Try again.");
   if (failedId == urnet::SidecarThreadFailedDisclosureRequired)
     return T_("bot_run_failed_disclosure", "First accept who sees what is sent to this model.");
+  if (failedId == urnet::SidecarThreadFailedServiceModel)
+    return T_("bot_run_failed_limited",
+              "This session read a Google calendar, which this model may not get. Use a model on "
+              "this device, or one that may get it: with your own API key, or from a seller.");
   if (failedId == urnet::SidecarThreadFailedTeeUnverified)
     return T_("bot_run_failed_unproved",
               "The model’s machine couldn’t prove what it runs, so nothing was sent.");

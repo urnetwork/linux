@@ -384,6 +384,9 @@ void ModelTuningScreen::MakePage() {
   keepOpen_ = page_.AddNote({});
   page_.AddCard(terms_);
   page_.AddBlock(limitBox_);
+  // over Continue, which is at the foot
+  updated_ = page_.AddNote(T_("tuning_updated_app",
+                              "The app was updated since. The runs already done still count."));
   busy_ = page_.AddNote({});
 
   page_.AddCard(facts_);
@@ -394,6 +397,8 @@ void ModelTuningScreen::MakePage() {
   carefulRough_ = page_.AddNote(
       T_("tuning_careful_rough", "A small difference doesn’t show in so few runs."));
   covers_ = page_.AddNote(CoversLine());
+  unfinished_ = page_.AddNote(T_("tuning_unfinished",
+                                 "What it measured until then is kept, and you can send it."));
   send_ = Gtk::make_managed<Row>(T_("tuning_send_title", "Send the result to support"));
   send_->SetGo();
   sendCard_.Add(*send_);
@@ -468,6 +473,7 @@ void ModelTuningScreen::DrawState(const Snapshot& now) {
                   : Format(T_("tuning_busy", "{} is being tuned. Only one runs at a time."),
                            InSentence(Shown(now.busy_name))));
 
+  updated_->set_visible(now.updated);
   DrawTerms(now);
 
   // it goes on under a higher limit where it reached the one it had
@@ -540,15 +546,18 @@ void ModelTuningScreen::DrawResult(const Snapshot& now) {
   carefulRough_->set_visible(compared && result->careful && result->careful_is_rough);
   covers_->set_visible(over && result);
 
-  const bool isSent = result && !result->sent_day.empty();
-  sendCard_.set_visible(result && !isSent && result->can_send);
-  if (result)
-    send_->OnPress([this, tuning = result->tuning_id] {
+  // one without a result sends what it measured
+  const auto* left = now.unfinished ? &*now.unfinished : nullptr;
+  unfinished_->set_visible(left != nullptr);
+  const std::string day = left ? left->sent_day : result ? result->sent_day : std::string();
+  const bool sends = left ? left->can_send : result && day.empty() && result->can_send;
+  sendCard_.set_visible(sends);
+  if (sends)
+    send_->OnPress([this, tuning = left ? now.tuning_id : result->tuning_id] {
       Act([tuning](const Controller& c) { c.openSend(tuning); });
     });
-  Say(*sent_, isSent ? Format(T_("tuning_sent", "Sent {}"),
-                              InSentence(TuningDayText(result->sent_day)))
-                     : std::string());
+  Say(*sent_, day.empty() ? std::string()
+                          : Format(T_("tuning_sent", "Sent {}"), InSentence(TuningDayText(day))));
 }
 
 // The settings that count for the model now, and the way back to the release's.

@@ -360,13 +360,20 @@ constexpr LineWords kWords[] = {
     {"storage_move_offer_files",
      "Your mail, sessions and files follow after you’ve paid. You can use everything meanwhile.",
      nullptr, ""},
+    {"storage_move_offer_files_pro",
+     "Your mail, sessions and files follow right after. You can use everything meanwhile.",
+     nullptr, ""},
     {"storage_move_offer_files_time",
      "Your mail, sessions and files follow after you’ve paid. It takes about {}, and you can use "
      "everything meanwhile.",
      nullptr, "D"},
+    {"storage_move_offer_files_time_pro",
+     "Your mail, sessions and files follow right after. It takes about {}, and you can use "
+     "everything meanwhile.",
+     nullptr, "D"},
     {"storage_move_offer_follows",
-     "What’s on {} follows once you open URnetwork there and agree. Until then, everything on it "
-     "goes on working as before. What was deleted on {} in the last 7 days can’t be restored "
+     "What’s on {0} follows once you open URnetwork there and agree. Until then, everything on it "
+     "goes on working as before. What was deleted on {0} in the last 7 days can’t be restored "
      "after that.",
      nullptr, "N"},
     {"storage_move_offer_here",
@@ -374,6 +381,10 @@ constexpr LineWords kWords[] = {
      "and files are encrypted so that only your devices can read them. They’re on this device "
      "now ({}).",
      nullptr, "B"},
+    {"storage_move_offer_here_pro",
+     "Pro includes {0} with URnetwork. Your mail, sessions and files are encrypted so that only "
+     "your devices can read them. They’re on this device now ({1}).",
+     nullptr, "TB"},
     {"storage_move_offer_included",
      "{} of storage with URnetwork is included in your plan.",
      nullptr, "T"},
@@ -415,8 +426,15 @@ constexpr LineWords kWords[] = {
      "A Team’s settings, mail, sessions and files are kept with URnetwork. Your mail, sessions "
      "and files are encrypted so that only your devices can read them. They’re on {} now.",
      nullptr, "N"},
+    {"storage_move_offer_there_pro",
+     "Pro includes {0} with URnetwork. Your mail, sessions and files are encrypted so that only "
+     "your devices can read them. They’re on {1} now.",
+     nullptr, "TN"},
     {"storage_move_offer_title",
      "Your storage moves to URnetwork first",
+     nullptr, ""},
+    {"storage_move_offer_title_pro",
+     "Move your storage to URnetwork",
      nullptr, ""},
     {"storage_move_offer_way_back",
      "Once your plan has ended, you can move it back to a device of yours.",
@@ -581,8 +599,8 @@ constexpr LineWords kWords[] = {
      "Some folders of {} stay with URnetwork. No device that’s left can open or move them.",
      nullptr, "S"},
     {"storage_stays_lost_device",
-     "Some folders of {0} stay on {1}. No device that’s left can open or move them.",
-     nullptr, "SN"},
+     "Some folders of {1} stay on {0}. No device that’s left can open or move them.",
+     nullptr, "NS"},
     {"storage_stays_lost_unnamed",
      "No person’s device can open or move some folders any more. They stay with URnetwork.",
      nullptr, ""},

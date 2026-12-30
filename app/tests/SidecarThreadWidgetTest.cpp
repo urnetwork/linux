@@ -670,7 +670,8 @@ void ALongRequestScrollsOverItsAnswers() {
   approval.detail->text = "git push";
   cards.Show(approval);
   cards.End();
-  constexpr int kRoom = 240;
+  // over what a card takes at twice the text size: 256, on lines of 20 (Kit.cpp)
+  constexpr int kRoom = 280;
   cards.SetRoom(kRoom);
   NarrowPage page(cards);
   Gtk::Widget* first = cards.get_first_child();

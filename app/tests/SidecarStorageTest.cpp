@@ -73,6 +73,18 @@ UR_TEST(TheMovesPageDrawsTheSdksLinesAndButtons) {
   UR_EXPECT_TRUE(wiring::Before(page, "if (button.primary && asks) {", "action.approves = true;"));
 }
 
+// The sdk has sentences of their own for a person on Pro, and a line whose id the table
+// doesn't have is left out: the page would have no title and wouldn't say what moves.
+UR_TEST(AMoveOnProHasItsOwnSentences) {
+  const std::string lines = wiring::ReadCode("sidecar/storage/StorageLines.cpp");
+  for (const char* word :
+       {"storage_move_offer_title", "storage_move_offer_here", "storage_move_offer_there",
+        "storage_move_offer_files", "storage_move_offer_files_time"}) {
+    UR_EXPECT_EQ(size_t{1}, wiring::CountOf(lines, std::string("{\"") + word + "\""));
+    UR_EXPECT_EQ(size_t{1}, wiring::CountOf(lines, std::string("{\"") + word + "_pro\""));
+  }
+}
+
 // Whatever a line needs has its place, and each tone its way.
 UR_TEST(EachLineOfAMoveIsDrawnByItsTone) {
   const std::string lines = wiring::ReadCode("sidecar/storage/StorageLines.cpp");

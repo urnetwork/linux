@@ -34,6 +34,13 @@ struct Text {
   const char* english;
 };
 
+// A count's words, in the plural forms of each language.
+struct CountedText {
+  const char* key;
+  const char* one;
+  const char* other;
+};
+
 inline constexpr Text kTitleText{"manage_devices", "Manage devices"};
 inline constexpr Text kHelpText{
     "manage_devices_help",
@@ -62,9 +69,11 @@ inline constexpr Text kFilterAllMoreText{"manage_devices_filter_all_more", "All 
 inline constexpr Text kFilterConnectedText{"manage_devices_filter_connected", "Connected ({})"};
 inline constexpr Text kFilterConnectedMoreText{"manage_devices_filter_connected_more",
                                                "Connected (over {})"};
-inline constexpr Text kMatchCountText{"manage_devices_match_count", "{} devices match"};
-inline constexpr Text kMatchCountMoreText{"manage_devices_match_count_more",
-                                          "Over {} devices match"};
+inline constexpr CountedText kMatchCountText{"manage_devices_match_count", "{} device matches",
+                                             "{} devices match"};
+inline constexpr CountedText kMatchCountMoreText{"manage_devices_match_count_more",
+                                                 "Over {} device matches",
+                                                 "Over {} devices match"};
 // in the rows' place; {} is the search
 inline constexpr Text kNoMatchText{"manage_devices_no_match", "No device matches “{}”."};
 inline constexpr Text kNoneConnectedText{"manage_devices_none_connected",
@@ -161,6 +170,7 @@ struct Snapshot {
 // RelativeTime, against the time the sheet renders at).
 struct Words {
   std::function<std::string(const Text&)> lookup;
+  std::function<std::string(const CountedText&, int64_t count)> lookupCounted;
   std::function<std::string(const std::string& pattern, const std::string& arg)> format;
   std::function<std::string(int64_t unixMillis)> relative;
 };
@@ -213,8 +223,10 @@ struct Status {
 // "3 devices match", over the rows of a search; "" for none.
 inline std::string MatchOf(const Snapshot& snapshot, const Words& words) {
   if (snapshot.search.empty() || snapshot.empty != Empty::None) return {};
-  return words.format(words.lookup(snapshot.countsMore ? kMatchCountMoreText : kMatchCountText),
-                      std::to_string(snapshot.matchCount));
+  return words.format(
+      words.lookupCounted(snapshot.countsMore ? kMatchCountMoreText : kMatchCountText,
+                          snapshot.matchCount),
+      std::to_string(snapshot.matchCount));
 }
 
 // What stands in the rows' place; "" where there are rows, or none to tell of.

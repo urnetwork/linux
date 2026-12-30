@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "TransportSheet.hpp"
+#include "PaneKit.hpp"
 
 #include <algorithm>
 
@@ -188,7 +189,7 @@ void TransportSheet::BuildUi() {
 
   // apply bar
   auto* actionBar = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL);
-  actionBar->set_margin(12);
+  actionBar->set_margin(kit::kPaneInset);
   updateBtn_ = Gtk::make_managed<Gtk::Button>(T_("update", "Update"));
   updateBtn_->add_css_class("suggested-action");
   updateBtn_->add_css_class("pill");
