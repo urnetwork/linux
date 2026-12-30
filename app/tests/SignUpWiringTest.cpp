@@ -13,6 +13,7 @@
 
 using urnw::testing::wiring::Before;
 using urnw::testing::wiring::Contains;
+using urnw::testing::wiring::CountOf;
 using urnw::testing::wiring::FunctionBody;
 using urnw::testing::wiring::ReadCode;
 
@@ -111,6 +112,20 @@ UR_TEST(SignUpWiring_NoCallTextReachesAScreen) {
     UR_EXPECT_TRUE_MSG(file, !body.empty());
     UR_EXPECT_TRUE_MSG(file, !Contains(body, "return *err;"));
   }
+}
+
+// A network name that couldn't be saved says why by the kind of the call's
+// error, as Windows does: busy, or sign in again. It said that something went
+// wrong for each of them. The server's own refusal ("already taken") stays as
+// it is written.
+UR_TEST(SignUpWiring_ANetworkNameNotSavedIsWordedByItsKind) {
+  const std::string account = ReadCode("AccountPage.cpp");
+  const std::string save = FunctionBody(account, "void AccountPage::OnSaveNetworkName() {");
+  UR_EXPECT_EQ(size_t{2}, CountOf(save, "const std::string callKind = ApiFailureOf(err).kind;"));
+  UR_EXPECT_EQ(size_t{2}, CountOf(save, "FinishNameSave(ok, accepted, message, callKind);"));
+  const std::string finish = FunctionBody(account, "void AccountPage::FinishNameSave(");
+  UR_EXPECT_TRUE(Before(finish, "ApiFailureLine(failure, kNotSaved, kNotSaved)",
+                        "refusal.empty() ? Glib::ustring(T_(line.key, line.english))"));
 }
 
 // A sign-up, a verify and their client step say they are still working past

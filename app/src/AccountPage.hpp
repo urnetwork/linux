@@ -361,8 +361,10 @@ class AccountPage : public Gtk::Box {
   void OpenNameEditor();
   void CloseNameEditor();
   void OnSaveNetworkName();
+  // `refusal` is the server's own words, "" for none; `failure` the kind of a
+  // call that got no answer
   void FinishNameSave(bool ok, const std::string& acceptedName,
-                      const std::string& message);
+                      const std::string& refusal, const std::string& failure);
 
   // ---- mutations -------------------------------------------------------------
   void SendPasswordReset();

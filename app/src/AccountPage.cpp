@@ -4555,10 +4555,10 @@ void AccountPage::OnSaveNetworkName() {
   // 20 s: without it a dropped callback leaves Save disabled AND
   // OnSaveNetworkName early-returning on savingName_ forever — typing a name
   // and pressing Enter would do nothing, silently, for the rest of the
-  // process. FinishNameSave(false, {}, {}) is the give-up: "Something went
+  // process. FinishNameSave(false, {}, {}, {}) is the give-up: "Something went
   // wrong." in the status line, editor still open, Save live again.
   const uint32_t flow =
-      nameFlow_.Begin(kApiTimeoutMs, [this] { FinishNameSave(false, {}, {}); });
+      nameFlow_.Begin(kApiTimeoutMs, [this] { FinishNameSave(false, {}, {}, {}); });
   // CLAIM vs CHANGE: claiming an auto-generated name puts no reclaim cooldown
   // on it; a change applies the server's 24h cooldown to the name being given
   // up. The cooldown has NO client-side UI — it renders only as the server's
@@ -4574,10 +4574,12 @@ void AccountPage::OnSaveNetworkName() {
           const std::string accepted = ok ? result->network_name : std::string();
           const std::string message = FirstMessage(
               result && result->error ? result->error->message : std::string(), err);
-          PostToMain([this, epoch, seen, flow, ok, accepted, message] {
+          // the kind of the very error this callback was handed
+          const std::string callKind = ApiFailureOf(err).kind;
+          PostToMain([this, epoch, seen, flow, ok, accepted, message, callKind] {
             if (*epoch != seen) return;
             if (!nameFlow_.Settle(flow, "network name claim")) return;
-            FinishNameSave(ok, accepted, message);
+            FinishNameSave(ok, accepted, message, callKind);
           });
         });
     return;
@@ -4592,16 +4594,18 @@ void AccountPage::OnSaveNetworkName() {
         const std::string accepted = ok ? result->network_name : std::string();
         const std::string message = FirstMessage(
             result && result->error ? result->error->message : std::string(), err);
-        PostToMain([this, epoch, seen, flow, ok, accepted, message] {
+        // the kind of the very error this callback was handed
+        const std::string callKind = ApiFailureOf(err).kind;
+        PostToMain([this, epoch, seen, flow, ok, accepted, message, callKind] {
           if (*epoch != seen) return;
           if (!nameFlow_.Settle(flow, "network name change")) return;
-          FinishNameSave(ok, accepted, message);
+          FinishNameSave(ok, accepted, message, callKind);
         });
       });
 }
 
 void AccountPage::FinishNameSave(bool ok, const std::string& acceptedName,
-                                 const std::string& message) {
+                                 const std::string& refusal, const std::string& failure) {
   savingName_ = false;
   saveNameButton_->set_sensitive(accountState_ == AccountFieldState::Loaded);
   // §3.1.1 — the ACCEPTED NAME is the acknowledgement, so an acknowledgement
@@ -4611,14 +4615,17 @@ void AccountPage::FinishNameSave(bool ok, const std::string& acceptedName,
   // as "saving deleted my network name", with nothing to retry against.
   if (!ok || acceptedName.empty()) {
     // the server's own refusal, verbatim ("already taken", "too similar", the
-    // cooldown text) — none of it is localizable, all of it is the answer
+    // cooldown text) — none of it is localizable, all of it is the answer. A
+    // call that got no answer is worded by its kind, as Windows does: busy, or
+    // sign in again (owner decision 5).
     g_warning("account: network name save failed: %s",
-              message.empty() ? "(no error text)" : message.c_str());
-    ApplySupporting(
-        *statusLine_,
-        message.empty() ? Glib::ustring(T_("something_went_wrong", "Something went wrong."))
-                        : Glib::ustring(message),
-        kit::ValidationState::Invalid);
+              !refusal.empty() ? refusal.c_str() : failure.empty() ? "(no error)" : failure.c_str());
+    constexpr ApiLine kNotSaved{"something_went_wrong", "Something went wrong."};
+    const ApiLine line = ApiFailureLine(failure, kNotSaved, kNotSaved);
+    ApplySupporting(*statusLine_,
+                    refusal.empty() ? Glib::ustring(T_(line.key, line.english))
+                                    : Glib::ustring(refusal),
+                    kit::ValidationState::Invalid);
     return;  // the editor STAYS OPEN
   }
   ApplyNetworkName(acceptedName);  // repaints the row AND the editor's seed
