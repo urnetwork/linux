@@ -96,6 +96,8 @@ static_assert(std::string_view(urnet::RecheckOutcomeDone) == email_change::kRech
                   std::string_view(urnet::RecheckOutcomeNotDone) == email_change::kRecheckNotDone &&
                   std::string_view(urnet::RecheckOutcomeUnknown) == email_change::kRecheckUnknown,
               "the re-check outcomes are the sdk's");
+static_assert(std::string_view(urnet::AuthEmailChangeErrorCodeNoChange) == email_change::kNoChange,
+              "the refusal where no change waits is the sdk's");
 
 namespace {
 
@@ -1794,6 +1796,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
     currentEmail_ = verdict.currentEmail;
     sentEmail_ = verdict.newEmail;
     ClearCodes();
+    mayBeChanged_ = false;
     step_ = Step::Codes;
     Render();
     currentCode_->grab_focus();
@@ -1863,10 +1866,41 @@ class AccountEmailChangeSheet : public Gtk::Window {
           PostToMain([this, epoch, seen, flow, answer] {
             if (*epoch != seen) return;
             if (!flow_.Settle(flow)) return;
+            const email_change::ConfirmVerdict verdict =
+                email_change::DecideConfirm(answer, sentEmail_, mayBeChanged_, settings_);
+            if (verdict.readsEmail) {
+              ReadChangedEmail(answer);
+              return;
+            }
             busy_ = false;
-            ApplyConfirmVerdict(email_change::DecideConfirm(answer, sentEmail_, settings_));
+            ApplyConfirmVerdict(verdict);
           });
         });
+  }
+
+  // The server says that no change waits, after a confirmation without an
+  // answer: the account's email tells whether that one changed it. The sheet
+  // stays busy meanwhile, and a call still out as it hides decides when it
+  // lands, as Confirm's.
+  void ReadChangedEmail(const email_change::ConfirmAnswer& answer) {
+    auto epoch = epoch_;
+    const uint64_t seen = *epoch_;
+    const uint32_t flow = flow_.Begin([this] { Render(); });
+    if (flow == 0) return;
+    host_.api().getNetworkUser([this, epoch, seen, flow, answer](
+                                   std::optional<urnet::GetNetworkUserResult> result,
+                                   std::optional<std::string> err) {
+      std::string email;  // "" where it couldn't be read
+      if (result && !err && !result->error && result->network_user) {
+        email = urnet::networkUserEmailSignIn(result->network_user);
+      }
+      PostToMain([this, epoch, seen, flow, answer, email] {
+        if (*epoch != seen) return;
+        if (!flow_.Settle(flow)) return;
+        busy_ = false;
+        ApplyConfirmVerdict(email_change::DecideEnded(answer, email, sentEmail_, settings_));
+      });
+    });
   }
 
   // A confirmation's result as plain data, over `answer` (the call's own
@@ -1890,6 +1924,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
   // address, or the codes step with the sides confirmed.
   void ApplyConfirmVerdict(const email_change::ConfirmVerdict& verdict) {
     error_ = LineText(verdict.line);
+    mayBeChanged_ = mayBeChanged_ || verdict.mayBeChanged;
     Hold(verdict.holdMs);
     if (verdict.step == email_change::Step::Address) {
       // nothing waits any more: back to the address, saying why
@@ -2026,6 +2061,8 @@ class AccountEmailChangeSheet : public Gtk::Window {
   // a request whose outcome was unknown may have left a change: closing the
   // sheet on the address step cancels it
   bool cancelOnClose_ = false;
+  // a confirmation whose outcome was unknown may have changed the email
+  bool mayBeChanged_ = false;
   Step step_ = Step::Address;
   bool busy_ = false;  // a request in flight: the actions wait
   std::string error_;  // the last refusal, on the page it came from

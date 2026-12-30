@@ -83,7 +83,7 @@ UR_TEST(EmailChangeFlow_AConfirmationFoundCompleteIsDone) {
   answer.complete = true;
   answer.email = "new@example.com";
   answer.errorKind = e::kOutcomeUnknown;
-  const ec::ConfirmVerdict v = ec::DecideConfirm(answer, "new@example.com", ec::DefaultSettings());
+  const ec::ConfirmVerdict v = ec::DecideConfirm(answer, "new@example.com", false, ec::DefaultSettings());
   UR_EXPECT_TRUE(v.step == ec::Step::Done && v.email == "new@example.com");
 }
 
@@ -93,7 +93,7 @@ UR_TEST(EmailChangeFlow_AConfirmationFoundWaitingKeepsTheCodesStep) {
   answer.answered = true;
   answer.currentConfirmed = true;
   answer.errorKind = e::kOutcomeUnknown;
-  const ec::ConfirmVerdict v = ec::DecideConfirm(answer, "new@example.com", ec::DefaultSettings());
+  const ec::ConfirmVerdict v = ec::DecideConfirm(answer, "new@example.com", false, ec::DefaultSettings());
   UR_EXPECT_TRUE(v.step == ec::Step::Codes && v.currentConfirmed && !v.newConfirmed);
   UR_EXPECT_TRUE(IsText(v.line, "email_change_confirm_again"));
 }
@@ -104,11 +104,41 @@ UR_TEST(EmailChangeFlow_AConfirmationTheRecheckCantTellStaysOnTheCodes) {
   ec::ConfirmAnswer answer;
   answer.outcome = "outcome_unknown";
   answer.errorKind = e::kOutcomeUnknown;
-  const ec::ConfirmVerdict v = ec::DecideConfirm(answer, "", ec::DefaultSettings());
+  const ec::ConfirmVerdict v = ec::DecideConfirm(answer, "", false, ec::DefaultSettings());
   UR_EXPECT_TRUE(v.step == ec::Step::Codes);
   UR_EXPECT_TRUE(IsText(v.line, "email_change_confirm_outcome_unknown"));
   UR_EXPECT_FALSE(v.clearCodes);
   UR_EXPECT_TRUE(3000 <= v.holdMs);
+  UR_EXPECT_TRUE(v.mayBeChanged);
+}
+
+// A confirmation without an answer changed the email. The next one is told that
+// no change waits, and the sheet said "This email change ended before it was
+// confirmed. Start again." The account's email decides now.
+UR_TEST(EmailChangeFlow_AnEmailThatALostConfirmationChangedIsNotCalledEnded) {
+  ec::ConfirmAnswer answer;
+  answer.outcome = "not_done";
+  answer.answered = true;
+  answer.refusalCode = "no_change";
+  answer.refusalMessage = "No email change is waiting.";
+  answer.endsRequest = true;
+  const ec::Settings settings = ec::DefaultSettings();
+  ec::ConfirmVerdict v = ec::DecideConfirm(answer, "new@example.com", true, settings);
+  UR_EXPECT_TRUE(v.readsEmail && v.step == ec::Step::Codes);
+  UR_EXPECT_TRUE(v.line.kind == ec::Line::Kind::None);
+  v = ec::DecideEnded(answer, "New@Example.com", "new@example.com", settings);
+  UR_EXPECT_TRUE(v.step == ec::Step::Done && v.email == "New@Example.com");
+  UR_EXPECT_FALSE(v.othersSignedOut);
+  // an email that can't be read: still not known
+  v = ec::DecideEnded(answer, "", "new@example.com", settings);
+  UR_EXPECT_TRUE(v.step == ec::Step::Codes && v.mayBeChanged && 3000 <= v.holdMs);
+  UR_EXPECT_TRUE(IsText(v.line, "email_change_confirm_outcome_unknown"));
+  // the old email: it did end
+  v = ec::DecideEnded(answer, "old@example.com", "new@example.com", settings);
+  UR_EXPECT_TRUE(v.step == ec::Step::Address && v.line.refusalCode == "no_change");
+  // and so where every confirmation was answered
+  v = ec::DecideConfirm(answer, "new@example.com", false, settings);
+  UR_EXPECT_TRUE(v.step == ec::Step::Address && !v.readsEmail);
 }
 
 UR_TEST(EmailChangeWiring_BothStepsGoThroughTheRecheckHelpers) {
@@ -122,6 +152,15 @@ UR_TEST(EmailChangeWiring_BothStepsGoThroughTheRecheckHelpers) {
   const std::string confirm = FunctionBody(account, "  void Confirm() {");
   UR_EXPECT_TRUE(Contains(confirm, ".authEmailChangeConfirmAndRecheck("));
   UR_EXPECT_TRUE(Contains(confirm, "sentEmail_,"));
+  // no change waits, after a confirmation without an answer: the account's
+  // email is read before the sheet says that the change ended
+  UR_EXPECT_TRUE(Contains(confirm, "DecideConfirm(answer, sentEmail_, mayBeChanged_, settings_)"));
+  UR_EXPECT_TRUE(Contains(confirm, "if (verdict.readsEmail) {"));
+  const std::string reads =
+      FunctionBody(account, "  void ReadChangedEmail(const email_change::ConfirmAnswer& answer) {");
+  UR_EXPECT_TRUE(Contains(reads, ".getNetworkUser("));
+  UR_EXPECT_TRUE(
+      Contains(reads, "email_change::DecideEnded(answer, email, sentEmail_, settings_)"));
   // the kind decides a sign-in, never a guess from the credential
   UR_EXPECT_FALSE(Contains(account, "NoAnswerText"));
 }
