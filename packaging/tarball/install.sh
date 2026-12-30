@@ -576,9 +576,11 @@ json_flatten() {
     }'
 }
 
-# json_field <flat> <path> -> the scalar at <path>, or empty.
+# json_field <flat> <path> -> the first scalar at <path>, or empty. It reads to
+# the end: a reader that stops early breaks the pipe under printf, which
+# pipefail makes a failure of the whole update.
 json_field() {
-    printf '%s\n' "$1" | awk -F '\t' -v p="$2" '$1 == p { print $2; exit }'
+    printf '%s\n' "$1" | awk -F '\t' -v p="$2" '!found && $1 == p { print $2; found = 1 }'
 }
 
 sha256_hex() {
@@ -648,7 +650,12 @@ sig_unverifiable() {  # sig_unverifiable <reason> -- refuse or warn per REQUIRE_
 openssl_ed25519_ok() {
     command -v openssl >/dev/null 2>&1 || return 1
     openssl pkey -pubin -in "$1" -noout >/dev/null 2>&1 || return 1
-    openssl pkeyutl -help 2>&1 | grep -q -- '-rawin'
+    # the whole help first: grep -q would stop at the match and break the pipe
+    # under openssl, which pipefail reads as a help without -rawin
+    case "$(openssl pkeyutl -help 2>&1 || true)" in
+        *-rawin*) return 0 ;;
+        *) return 1 ;;
+    esac
 }
 
 # checking_daemon -> prints the installed urnetworkd when it can check a
@@ -1046,8 +1053,8 @@ if [ "${DO_UPDATE}" = 1 ]; then
             die "the latest ${UPDATE_REPO} release has an unrecognized tag '${UPDATE_TAG}'"
         UPDATE_ASSET="urnetwork-daemon-${UPDATE_TAG#v}-${HOST_ARCH}.install.tar.gz"
         UPDATE_INDEX="$(printf '%s\n' "${UPDATE_FLAT}" | awk -F '\t' -v n="${UPDATE_ASSET}" '
-            $1 ~ /^\.assets\[[0-9]+\]\.name$/ && $2 == n {
-                sub(/^\.assets\[/, "", $1); sub(/\]\.name$/, "", $1); print $1; exit }')"
+            !found && $1 ~ /^\.assets\[[0-9]+\]\.name$/ && $2 == n {
+                sub(/^\.assets\[/, "", $1); sub(/\]\.name$/, "", $1); print $1; found = 1 }')"
         [ -n "${UPDATE_INDEX}" ] || \
             die "the latest stable release ${UPDATE_TAG} of ${UPDATE_REPO} does not include ${UPDATE_ASSET} -- no install tarball to update from; see ${UPDATE_RELEASES_PAGE}/tag/${UPDATE_TAG}"
         UPDATE_URL="$(json_field "${UPDATE_FLAT}" ".assets[${UPDATE_INDEX}].browser_download_url")"

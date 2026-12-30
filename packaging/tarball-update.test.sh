@@ -198,6 +198,21 @@ elif ! grep -qx 'ran --yes' "$case_dir/marker"; then
     fail "default: --yes was not handed to the downloaded installer"
 fi
 
+# 1b. A release with so many files that GitHub's answer, one line a value, is
+#     longer than a pipe holds (64 KiB): a reader that stopped at the value it
+#     looked for broke the pipe under the writer, and the update ended without
+#     a word.
+setup_case many-files
+many_assets=''
+for n in $(seq 1 400); do
+    many_assets="$many_assets,$(asset_json "other-file-$n.bin" "$asset_url.other-file-$n" "$bad_digest")"
+done
+release_json "$case_dir/release.json" false false "$arm_asset,$(asset_json "$asset" "$asset_url" "$good_digest")$many_assets"
+map_url "$api_url" 200 "$case_dir/release.json"
+map_url "$asset_url" 200 "$tarball"
+run_update --yes
+if [ "$rc" -ne 0 ] || ! ran_update; then fail "many-files: a release with 402 files was not installed (exit $rc)"; show; fi
+
 # 2. The downloaded bytes do not match GitHub's digest: nothing from them runs.
 setup_case mismatch
 release_json "$case_dir/release.json" false false "$(asset_json "$asset" "$asset_url" "$bad_digest")"
@@ -395,6 +410,27 @@ EOF
     signed_case sig-good-required "$good_sums" "$run_dir/test.key"
     UR_REQUIRE_SIG=1 UR_TEST_RELEASE_SIG_PUBKEY="$test_pub" run_update --yes
     if [ "$rc" -ne 0 ] || ! ran_update; then fail "sig-good-required: exit $rc"; show; fi
+
+    # S1c. An openssl whose help goes on for longer than a pipe holds after
+    #      -rawin still checks the signature.
+    long_bin="$run_dir/longbin"
+    mkdir -p "$long_bin"
+    cat >"$long_bin/openssl" <<EOF
+#!/bin/bash
+if [ "\$*" = 'pkeyutl -help' ]; then
+    set -e
+    echo ' -rawin   Indicate the input data is in raw form'
+    printf ' -option  %s\\n' {1..20000}
+    exit 0
+fi
+exec "$ossl" "\$@"
+EOF
+    chmod 0755 "$long_bin/openssl"
+    signed_case sig-good-long-help "$good_sums" "$run_dir/test.key"
+    ln -sf "$long_bin/openssl" "$bin/openssl"
+    UR_REQUIRE_SIG=1 UR_TEST_RELEASE_SIG_PUBKEY="$test_pub" run_update --yes
+    ln -sf "$ossl" "$bin/openssl"
+    if [ "$rc" -ne 0 ] || ! ran_update; then fail "sig-good-long-help: exit $rc"; show; fi
 
     # S2. Signed by some other key: refused.
     signed_case sig-wrongkey "$good_sums" "$run_dir/other.key"
