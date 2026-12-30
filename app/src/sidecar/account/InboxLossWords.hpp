@@ -1,5 +1,5 @@
-// What a removal, a change of a role or a sign-out may take along for good (InboxLoss.hpp),
-// in words. No GTK, so that its test reads them without a display.
+// The words of what may be lost for good (InboxLoss.hpp). No GTK, for
+// tests/SidecarInboxLossTest.cpp.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 

@@ -311,14 +311,11 @@ void SessionsPage::BuildPane() {
   refreshButton_->signal_clicked().connect([this] { binding_.Refresh(); });
   pane_.header->append(*refreshButton_);
 
-  auto* back = Gtk::make_managed<Gtk::Button>();
-  back->add_css_class("flat");
-  back->set_label(Glib::ustring("‹ ") + Lookup(sessions::kAccountText));
-  kit::SetAccessibleLabel(*back, Lookup(sessions::kAccountText));
+  auto* back = kit::MakeBackLink(Lookup(sessions::kAccountText));
   back->signal_clicked().connect([this] {
     if (on_back) on_back();
   });
-  pane_.header->append(*back);
+  pane_.header->prepend(*back);
 
   Gtk::Box* content = pane_.content;
 

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #include "sidecar/bot/files/DocumentView.hpp"
 
-#include <glib.h>
+#include <gio/gio.h>
 
 #include <algorithm>
 #include <utility>
@@ -23,6 +23,21 @@ namespace {
 constexpr unsigned kRefusedSeconds = 6;
 
 std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(text); }
+
+// Opens the copy with the person's app for it. The launcher starts that app: what GTK or GLib
+// starts is born in this app's scope, outside the tunnel. A sandbox sees no app of the
+// system's, so there the portal looks for one. false: there is none, or none can be started.
+bool OpenElsewhere(const std::string& path) {
+  if (g_file_test("/.flatpak-info", G_FILE_TEST_EXISTS)) return ext_launch::OpenFile(path);
+  GFile* const file = g_file_new_for_path(path.c_str());
+  GAppInfo* const app = g_file_query_default_handler(file, nullptr, nullptr);
+  gchar* const uri = app ? g_file_get_uri(file) : nullptr;
+  const bool opened = uri && ext_launch::OpenUri(uri);
+  g_free(uri);
+  if (app) g_object_unref(app);
+  g_object_unref(file);
+  return opened;
+}
 
 }  // namespace
 
@@ -197,12 +212,11 @@ void DocumentView::Refuse(const urnet::FileDocument& document) {
 // scope and so outside the tunnel (ExternalLaunch.hpp).
 void DocumentView::HandOver(const std::string& path) {
   handed_ = path;
-  gchar* uri = g_filename_to_uri(path.c_str(), nullptr, nullptr);
-  // in a Flatpak the portal alone can
-  const bool opened = uri && (ext_launch::OpenUri(uri) || ext_launch::OpenFile(path));
-  g_free(uri);
-  noApp_->set_visible(!opened);
-  if (!opened) Announce(*noApp_, noApp_->get_text());
+  noApp_->set_visible(false);
+  // not for a page that stands in no window
+  if (!get_root() || OpenElsewhere(path)) return;
+  noApp_->set_visible(true);
+  Announce(*noApp_, noApp_->get_text());
 }
 
 void DocumentView::Flush() {

@@ -242,7 +242,10 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
         JoinFacts({label.empty() ? std::string() : own, Label(calendar.host),
                    calendar.writable ? T_("calendar_links_writable", "Reads and adds events")
                                      : T_("calendar_links_read_only", "Read only"),
-                   calendar.is_default ? T_("calendar_links_default", "Default calendar") : ""});
+                   calendar.is_default ? T_("calendar_links_default", "Default calendar") : "",
+                   calendar.own_connection ? T_("calendar_row_own_connection",
+                                                "Over each device’s own connection")
+                                           : ""});
     if (!state.empty()) note += "\n" + state;
     row.SetNoteLines(-1);
     row.SetNote(note);
@@ -450,6 +453,9 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
         T_("calendar_add_account_none",
            "First connect the account under Connected services, with its calendar turned on."));
     inner().AddCard(services_);
+    // which way the server is reached
+    overTitle_ = inner().AddTitle(T_("calendar_add_over_title", "How to reach it"));
+    inner().AddCard(over_);
     inner().AddCard(key_);
     keyNote_ = inner().AddNote({});
     inner().AddCard(found_);
@@ -460,6 +466,7 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
     inner().AddBlock(*name_);
     nameNote_ = inner().AddNote({});
     inner().AddCard(default_);
+    reached_ = inner().AddNote({});
     hosts_ = inner().AddNote({});
     reach_ = inner().AddNote({});
     checking_ = inner().AddNote(T_("calendar_add_checking", "Looking for calendars"));
@@ -482,6 +489,9 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
     accountsRead_.set_visible(details && !own);
     noAccount_->set_visible(false);
     services_.set_visible(false);
+    for (Gtk::Widget* widget : std::vector<Gtk::Widget*>{overTitle_, &over_})
+      widget->set_visible(details && add->can_choose_connection);
+    reached_->set_visible(false);
     for (Gtk::Widget* widget : std::vector<Gtk::Widget*>{&key_, keyNote_})
       widget->set_visible(step == urnet::SidecarCalendarStepKey);
     for (Gtk::Widget* widget : std::vector<Gtk::Widget*>{&found_, hosts_, reach_})
@@ -529,6 +539,7 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
       } else {
         title = DrawAccounts(add);
       }
+      if (add.can_choose_connection) DrawWays(add);
       foot.push_back({ButtonKind::Primary,
                       {T_("continue_txt", "Continue"), [this] { Check(); }, false, add.can_check},
                       add.checking});
@@ -594,6 +605,48 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
                               : T_("calendar_add_address_note",
                                    "Your calendar’s settings show it. Whoever has it can read the "
                                    "calendar, so it’s kept like a password."));
+  }
+
+  // Through the network, which is chosen ahead, or over this device's own connection: the
+  // person's choice alone.
+  void DrawWays(const Adding& add) {
+    over_.Show({"network", "device"}, [this, &add](Row& row, size_t at) {
+      const bool own = at == 1;
+      row.SetTitle(own ? T_("calendar_add_over_device", "Use this device’s own connection")
+                       : T_("calendar_add_over_network", "Through URnetwork"));
+      row.ShowWhole();
+      row.SetNoteLines(-1);
+      row.SetNote(own ? T_("calendar_add_over_device_note",
+                           "The calendar’s server then sees this device’s IP address.")
+                      : T_("calendar_add_over_network_note",
+                           "The calendar’s server sees an exit’s IP address, not yours."));
+      row.SetChoice(add.own_connection == own);
+      row.OnPress([this, own] { Act([own](const Controller& c) { c.setOwnConnection(own); }); });
+    });
+  }
+
+  // How the check really reached the server, "" where nothing is to be said of it.
+  static std::string ReachedWords(const Adding& add) {
+    if (add.over_id == urnet::SidecarCalendarOverDevice) {
+      return add.own_connection
+                 ? T_("calendar_add_over_is_device",
+                      "Reached over this device’s own connection. The calendar’s server sees its "
+                      "IP address.")
+                 : T_("calendar_add_over_rule_device",
+                      "Your network’s rules send it over this device’s own connection. The "
+                      "calendar’s server sees its IP address.");
+    }
+    if (!add.own_connection) return {};
+    if (add.over_id == urnet::SidecarCalendarOverNetwork) {
+      return T_("calendar_add_over_rule_network",
+                "Your network’s rules send it through URnetwork, so this device’s own "
+                "connection isn’t used.");
+    }
+    if (add.over_id == urnet::SidecarCalendarOverPrivate) {
+      return T_("calendar_add_over_private",
+                "This server is in your own network, and is reached there.");
+    }
+    return {};
   }
 
   // The accounts to choose from. The step's title.
@@ -671,6 +724,9 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
     });
     default_.set_visible(add.can_be_default);
 
+    const std::string reached = ReachedWords(add);
+    reached_->set_text(reached);
+    reached_->set_visible(!reached.empty());
     std::string hosts;
     for (const std::string& host : ValuesOf(add.hosts))
       hosts += (hosts.empty() ? "" : ", ") + InSentence(Label(host));
@@ -735,6 +791,9 @@ class CalendarsScreen : public ControllerScreen<Controller, Snapshot> {
 
   FactsCard facts_;
   MessageCard error_;
+  Gtk::Label* overTitle_ = nullptr;
+  KeyedGroup over_;
+  Gtk::Label* reached_ = nullptr;
   Gtk::Label* stepTitle_ = nullptr;
   KeyedGroup forms_;
   Gtk::Box details_{Gtk::Orientation::VERTICAL, 8};

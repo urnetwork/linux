@@ -166,3 +166,26 @@ UR_TEST(InstructionsShowWhatIsSavedOnceNothingIsDrafted) {
   UR_EXPECT_TRUE(urnw::testing::wiring::Contains(body, "text_->Replace(now->text);"));
   UR_EXPECT_FALSE(urnw::testing::wiring::Contains(body, "text_->Set(now->text);"));
 }
+
+// What a removed device wrote and nobody checked: said on the session's row, over the thread and
+// in the switch, which goes on from the last checked part at the person's press alone.
+UR_TEST(SidecarThread_WhatNobodyCheckedIsSaid) {
+  namespace wiring = urnw::testing::wiring;
+  const std::string sessions = wiring::ReadCode("sidecar/bot/SessionsScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(sessions, "value.not_checked ? T_(\"sessions_not_checked\""));
+  const std::string sheet = wiring::ReadCode("sidecar/bot/SwitchSheet.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "urnet::SidecarSessionErrorNotChecked"));
+  for (const char* key : {"sessions_not_checked_title", "sessions_not_checked_body",
+                          "sessions_not_checked_none", "sessions_not_checked_start"})
+    UR_EXPECT_TRUE(wiring::Contains(sheet, std::string("\"") + key + "\""));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(sheet, "actions_.fromLastChecked()"));
+  for (const char* page : {"sidecar/bot/SessionsScreen.cpp", "sidecar/bot/RunOpener.cpp"})
+    UR_EXPECT_EQ(size_t{1}, wiring::CountOf(wiring::ReadCode(page), "c.planFromLastChecked();"));
+  const std::string run = wiring::ReadCode("sidecar/bot/RunScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(run, "ValuesOf(thread_->not_checked)"));
+  UR_EXPECT_TRUE(wiring::Contains(run, "\"thread_not_checked\""));
+  const std::string row = wiring::ReadCode("sidecar/bot/ThreadRow.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(row, "urnet::SidecarThreadGoneHidden"));
+  UR_EXPECT_TRUE(wiring::Contains(row, "\"thread_not_checked_part\""));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/WindowedList.cpp"), "kReadAs"));
+}

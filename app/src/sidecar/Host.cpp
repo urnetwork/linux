@@ -70,6 +70,10 @@ class Host::Reader {
                               daemon.retry_after_seconds};
         reading.state.inApp = daemon.in_app;
         reading.state.signedOutStorage = daemon.signed_out_storage;
+        for (const auto& found : ValuesOf(daemon.readable_sign_ins)) {
+          reading.state.readableSignIns.push_back(
+              {found.kind_id, found.browser, found.clean_version, found.off});
+        }
       }
       TakeSession(said->session_id);
       if (sidecar_) reading.attached = {sidecar_, api_};
@@ -210,6 +214,10 @@ void Host::Act(std::function<void(const urnet::SidecarDaemon&)> act) {
     } catch (const std::exception&) {
     }
   });
+}
+
+void Host::CheckReadableSignIns() {
+  Act([](const urnet::SidecarDaemon& daemon) { daemon.retry(); });
 }
 
 void Host::Restart() {

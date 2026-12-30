@@ -480,6 +480,15 @@ void TemplatesScreen::MakeTeach(const urnet::SidecarTemplatePlan& plan) {
                     Format(T_("templates_teach_split", "Written from {0} tasks, measured on {1}"),
                            CountText(teach.drafted_from_count),
                            CountText(teach.measured_on_count))}));
+  // files of the person's folder that no count holds, a line each
+  if (std::vector<std::string> unread = ValuesOf(teach.unread_tasks); !unread.empty()) {
+    for (std::string& name : unread) name = Shown(name);
+    unread.push_back(T_("templates_teach_unread_how",
+                        "A task is a YAML file with a task and a check."));
+    AddRow(*card,
+           T_("templates_teach_unread", "Not counted, because they can’t be read as a task:"),
+           JoinLines(unread));
+  }
   if (teach.run_count == 0) return;
   AddRow(*card,
          Format(T_("templates_teach_cost", "About {0} for {1} runs"),

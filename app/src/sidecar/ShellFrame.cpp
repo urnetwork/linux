@@ -50,6 +50,12 @@ const char* NameOver(const std::string& tag) {
   return "";
 }
 
+// The pages with a way back of their own at the start of their header: the bar
+// would put a second one over it.
+bool HasOwnWayBack(const std::string& tag) {
+  return tag == "referrals" || tag == "sessions" || tag == "api_keys";
+}
+
 }  // namespace
 
 // One line over every section, with the one thing to do about it. It takes no room
@@ -206,6 +212,65 @@ class ShellFrame::WarningLine : public ShellLine {
   Route to_;
 };
 
+// A line for each app or extension on this computer that keeps the account's sign-in where
+// other programs read it. It goes by itself once that is repaired.
+class ShellFrame::SignInLines : public Gtk::Box {
+ public:
+  explicit SignInLines(std::function<void()> check)
+      : Gtk::Box(Gtk::Orientation::VERTICAL, 0), check_(std::move(check)) {
+    set_visible(false);
+  }
+
+  void Show(const std::vector<ReadableSignIn>& found) {
+    set_visible(!found.empty());
+    if (found == shown_) return;
+    const bool isNews = found.size() > shown_.size();
+    shown_ = found;
+    while (auto* child = get_first_child()) remove(*child);
+    for (const ReadableSignIn& each : found) {
+      const std::string words = Words(each);
+      if (words.empty()) continue;
+      auto* line = Gtk::make_managed<ShellLine>(check_);
+      append(*line);
+      line->Show(words, T_("readable_sign_in_check", "Check again"), isNews);
+    }
+  }
+
+ private:
+  static std::string Words(const ReadableSignIn& found) {
+    if (found.kind == urnet::SidecarDaemonReadableSignInApp) {
+      return T_("readable_sign_in_app",
+                "A URnetwork app on this computer keeps your account’s sign-in where other "
+                "programs can read it. Update it and open it once while online, or remove it.");
+    }
+    if (found.kind != urnet::SidecarDaemonReadableSignInExtension) return {};
+    const std::string browser =
+        found.browser.empty() ? std::string(T_("readable_sign_in_browser", "a browser"))
+                              : InSentence(found.browser);
+    if (found.off) {
+      return Format(T_("readable_sign_in_extension_off",
+                       "The URnetwork extension in {} is turned off, so it hasn’t erased your "
+                       "account’s sign-in, which other programs can read. Turn it on, or remove "
+                       "it."),
+                    browser);
+    }
+    if (found.cleanVersion.empty()) {
+      return Format(T_("readable_sign_in_extension",
+                       "The URnetwork extension in {} keeps your account’s sign-in where other "
+                       "programs can read it. Update it and restart the browser, or remove it."),
+                    browser);
+    }
+    return Format(T_("readable_sign_in_extension_version",
+                     "The URnetwork extension in {0} keeps your account’s sign-in where other "
+                     "programs can read it. Update it to version {1} or later and restart the "
+                     "browser, or remove it."),
+                  browser, InSentence(found.cleanVersion));
+  }
+
+  const std::function<void()> check_;
+  std::vector<ReadableSignIn> shown_;
+};
+
 // The network's storage is in a cloud computer that restarted, or has to leave it by a day.
 // Everything that reads the storage waits for it, so it is said wherever the person is, and
 // Storage has the button.
@@ -276,6 +341,8 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   enclave_ = std::make_unique<EnclaveLine>(
       host_, [this] { Follow(Section::Account, {Route{"ST3"}}); });
   content_.append(*enclave_);
+  signIns_ = std::make_unique<SignInLines>([this] { host_.CheckReadableSignIns(); });
+  content_.append(*signIns_);
   warning_ = std::make_unique<WarningLine>(
       [this](const Route& route) { Follow(Section::Account, {route}); });
   content_.append(*warning_);
@@ -290,7 +357,7 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   if (const auto asks = areas_.FindPart("private_input"))
     content_.append(*asks(content_, ContextFor({})));
 
-  // today's pages have no way back of their own: the rail was it
+  // most of today's pages have no way back of their own: the rail was it
   appBar_.add_css_class("ur-sc-bar");
   appBar_.append(*MakeIconButton("go-previous-symbolic", T_("back", "Back"), [this] { Back(); }));
   SetAsPageName(appName_);
@@ -454,7 +521,7 @@ void ShellFrame::ShowIn(Place& place, const Route& route) {
 
 void ShellFrame::SetCanGoBack(Place& place, const Route& route, bool can) {
   if (IsAppPage(route.screen) && place.section == Section::Account) {
-    appBar_.set_visible(can);
+    appBar_.set_visible(can && !HasOwnWayBack(route.screen));
     const Glib::ustring name = NameOver(route.screen);
     appName_.set_text(name);
     appName_.set_visible(!name.empty());
@@ -629,6 +696,7 @@ void ShellFrame::ShowState() {
   sideTabs_.Show(state.badges, state.working, state.needing);
   footTabs_.Show(state.badges, state.working, state.needing);
   update_->Show(state.updateRequired);
+  signIns_->Show(state.readableSignIns);
   limit_->Show(state.deviceLimit);
   migration_->Show(state.bar);
   ShowOfPage();

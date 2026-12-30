@@ -785,6 +785,10 @@ std::string ApprovalNoteWords(const std::string& id, const std::string& line,
   if (id == "does_write_events")
     return T_("approval_note_does_write_events",
               "Approving writes the events whose switch is on, and none of the others.");
+  if (id == "does_calendar_session")
+    return T_("approval_note_does_calendar_session",
+              "If every switch is on, your yes also holds for the rest of this session on this "
+              "calendar account. An event with other people in it still waits for you each time.");
   if (id == "event_address")
     return aboutLine(
         T_("approval_note_event_address", "{}: the domain of this address isn’t valid."));

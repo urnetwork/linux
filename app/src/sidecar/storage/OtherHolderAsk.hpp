@@ -47,13 +47,13 @@ class OtherHolderAsk {
         0 < holder->since_millis
             ? Format(T_("storage_other_holder_body",
                         "URnetwork’s servers know another device as the one with your network’s "
-                        "storage: {0}, in your network since {1}. This device hasn’t heard of it "
-                        "yet, so your storage probably moved there later."),
+                        "storage: {0}, in your network since {1}. This device didn’t know that, "
+                        "so your storage probably moved there later."),
                      name, InSentence(DayText(holder->since_millis)))
             : Format(T_("storage_other_holder_body_undated",
                         "URnetwork’s servers know another device as the one with your network’s "
-                        "storage: {}. This device hasn’t heard of it yet, so your storage "
-                        "probably moved there later."),
+                        "storage: {}. This device didn’t know that, so your storage probably "
+                        "moved there later."),
                      name);
     dialog_ = Confirm(
         over,

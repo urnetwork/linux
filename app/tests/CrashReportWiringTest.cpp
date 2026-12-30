@@ -104,8 +104,10 @@ UR_TEST(CrashReportWiring_TheControllerFollowsTheNetworkSpace) {
                                 "api_->openCrashReportViewController(*crashReports_)",
                                 "vc.addCrashReportListener(", "vc.start();",
                                 "crashReportVc_ = std::move(vc);", "CrashReportsChanged();"}));
-  UR_EXPECT_TRUE(InOrder(host, {"api_ = networkSpace_->getApi();", "networkSpace_->restoreApiAuthorization();",
-                                "OpenCrashReportVcLocked();"}));
+  UR_EXPECT_TRUE(InOrder(FunctionBody(host, "bool SdkHost::ApplyNetworkServer("),
+                         {"api_ = networkSpace_->getApi();",
+                          "networkSpace_->restoreApiAuthorization();",
+                          "OpenCrashReportVcLocked();"}));
   UR_EXPECT_TRUE(Contains(FunctionBody(host, "void SdkHost::CloseCrashReportVc()"),
                           "crashReportVc_->close();"));
   UR_EXPECT_TRUE(Contains(FunctionBody(host, "void SdkHost::Shutdown()"), "CloseCrashReportVc();"));

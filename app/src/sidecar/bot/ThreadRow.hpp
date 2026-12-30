@@ -55,6 +55,8 @@ struct ThreadLinks : std::enable_shared_from_this<ThreadLinks> {
   // Opens the page that asks whether a message goes from the record: its run and the entries
   // that hold it. Nothing is erased by this.
   std::function<void(const std::string& run, const std::string& entries)> erase;
+  // Opens the sheet of a message that a removed device erased, by the entries that hold it.
+  std::function<void(const std::string& entries)> review;
   std::function<void()> calendars;  // the person's linked calendars
   // The cards of the events that a step proposed (CalendarOffers), managed. Without this the
   // step names them.

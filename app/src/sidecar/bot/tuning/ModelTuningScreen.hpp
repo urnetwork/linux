@@ -69,6 +69,8 @@ class ModelTuningScreen final
   Gtk::Label* carefulLost_ = nullptr;
   Gtk::Label* carefulRough_ = nullptr;
   Gtk::Label* covers_ = nullptr;
+  Gtk::Label* unfinished_ = nullptr;
+  Gtk::Label* updated_ = nullptr;
   Group sendCard_;
   Row* send_ = nullptr;
   Gtk::Label* sent_ = nullptr;

@@ -79,6 +79,9 @@ RemoteScreen::RemoteScreen(const ScreenContext& context, BotLinkPtr link)
     if (url.rfind("https://", 0) == 0 || url.rfind("http://", 0) == 0) ext_launch::OpenUri(url);
   };
   links->output = [this](const std::string& key) { ReadOutput(key, 0); };
+  links->review = [this](const std::string& entries) {
+    review_.Open(*this, this->context().host, entries);
+  };
   links->erase = [this](const std::string& run, const std::string& entries) {
     this->context().open(settings::RecordEraseMessageRoute(run, entries));
   };

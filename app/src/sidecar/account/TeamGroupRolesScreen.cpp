@@ -33,6 +33,12 @@ std::string RoleName(const std::optional<urnet::SidecarTeamAccessChoice>& role) 
   return role ? ChoiceTitle(*role) : T_("team_groups_no_role", "No role");
 }
 
+std::string GiveText(int64_t count) {
+  return Format(TN_("team_groups_give", "Give {} person their role", "Give {} people their role",
+                    count),
+                CountText(count));
+}
+
 std::string GroupFacts(const ProviderGroup& group) {
   std::string text = JoinFacts(
       {Format(TN_("team_groups_people", "{} person", "{} people", group.person_count),
@@ -45,12 +51,6 @@ std::string GroupFacts(const ProviderGroup& group) {
     text += "\n" + std::string(T_("team_groups_unsigned",
                                   "Not signed. Nobody loses the role by leaving this group."));
   return text;
-}
-
-std::string GiveText(int64_t count) {
-  return Format(TN_("team_groups_give", "Give {} person their role", "Give {} people their role",
-                    count),
-                CountText(count));
 }
 
 struct ActWords {

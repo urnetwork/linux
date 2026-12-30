@@ -8,6 +8,7 @@
 
 #include "HelpButton.hpp"
 #include "I18n.hpp"
+#include "PaneKit.hpp"
 #include "Ui.hpp"
 
 namespace urnw {
@@ -188,23 +189,28 @@ void ExtenderSection::BuildAdvanced(Gtk::Box& host) {
 
 void ExtenderSection::BuildActions(Gtk::Box& host) {
   auto row = MakePaddedRow(kPadY);
-  auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  // side by side while they fit, then one under the other: a narrow pane is not
+  // held open by three buttons
+  auto* actions = kit::MakeChoiceFlow(T_("extenders", "Extenders"));
+  actions->set_column_spacing(8);
+  actions->set_row_spacing(8);
+  actions->set_max_children_per_line(3);
   share_ = Gtk::make_managed<Gtk::Button>(T_("share_extenders", "Share extenders"));
   share_->signal_clicked().connect([this] {
     if (on_share) on_share();
   });
-  actions->append(*share_);
+  kit::AppendChoice(*actions, *share_);
   import_ = Gtk::make_managed<Gtk::Button>(T_("import_extenders", "Import extenders"));
   import_->signal_clicked().connect([this] {
     if (on_import) on_import();
   });
-  actions->append(*import_);
+  kit::AppendChoice(*actions, *import_);
   // Not red here: red belongs to the confirmation the page opens.
   reset_ = Gtk::make_managed<Gtk::Button>(T_("reset_extenders", "Reset extenders"));
   reset_->signal_clicked().connect([this] {
     if (on_reset) on_reset();
   });
-  actions->append(*reset_);
+  kit::AppendChoice(*actions, *reset_);
   row.content->append(*actions);
   host.append(*row.root);
 }

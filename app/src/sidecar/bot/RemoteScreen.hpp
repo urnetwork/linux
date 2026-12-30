@@ -23,6 +23,7 @@
 #include "sidecar/bot/RunSheets.hpp"
 #include "sidecar/bot/SentDraft.hpp"
 #include "sidecar/bot/Transcript.hpp"
+#include "sidecar/settings/HiddenTexts.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -75,6 +76,7 @@ class RemoteScreen final
   RunCards cards_{Answers()};
   std::map<std::string, std::string> typed_;  // answers that are being typed, by request
   std::unique_ptr<OutputSheet> output_;
+  settings::HiddenTextsReview review_;  // of a message that a removed device erased
   std::string outputKey_;
 };
 

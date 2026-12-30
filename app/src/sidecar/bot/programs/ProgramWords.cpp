@@ -149,7 +149,18 @@ bool ShowsWork(const urnet::SidecarWorkStatus& status) {
   return status.state == urnet::SidecarWorkRun && status.kind != urnet::SidecarWorkKindNoGoal;
 }
 
+std::string RemovedDevice(const std::string& name) {
+  return name.empty() ? std::string(T_("programs_removed_device", "A device that was removed"))
+                      : InSentence(name);
+}
+
 std::string ProgramRowWords(const urnet::SidecarProgramRow& row) {
+  // it is off, which says more than what it did
+  if (row.not_checked) {
+    return JoinFacts(
+        {row.failed.empty() ? "" : T_("connected_apps_unconfirmed", "Couldn’t confirm the change"),
+         T_("programs_not_checked", "Off until you keep a text")});
+  }
   const urnet::SidecarWorkStatus status = row.status.value_or(urnet::SidecarWorkStatus{});
   const bool running = row.agents_running > 0;
   std::vector<std::string> places;

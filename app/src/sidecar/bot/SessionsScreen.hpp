@@ -22,6 +22,10 @@
 #include "sidecar/bot/Transcript.hpp"
 #include "urnetwork_sdk.hpp"
 
+namespace urnw::sidecar::settings {
+class HiddenTextsDoor;
+}
+
 namespace urnw::sidecar::bot {
 
 class SessionsScreen final : public ControllerScreen<urnet::SidecarSessionsViewController,
@@ -62,6 +66,7 @@ class SessionsScreen final : public ControllerScreen<urnet::SidecarSessionsViewC
   MessageCard denied_;  // why none on another device can be joined
   std::string joinDeniedBy_;
   MessageCard line_;  // what the search came to
+  settings::HiddenTextsDoor* hidden_ = nullptr;
   HeadRead read_;
   std::map<std::string, int64_t> groups_;
   std::string groupsShown_;

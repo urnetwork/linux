@@ -46,10 +46,13 @@ class Page : public std::enable_shared_from_this<Page> {
       : worker_(worker), host_(host), epoch_(epoch), link_(std::move(link)), words_(std::move(words)) {}
 
   void Show(GtkWindow* parent) {
-    made_ = std::make_unique<Gtk::Window>();
-    window_ = made_->gobj();
+    dialog_ = std::make_unique<Gtk::Window>();
+    // hidden, not destroyed, however it closes: dialog_ owns it
+    dialog_->set_hide_on_close(true);
+    CloseOnDismiss(*dialog_);
+    hidden_ = dialog_->signal_hide().connect([this] { Retire(); });
+    window_ = dialog_->gobj();
     gtk_window_set_transient_for(window_, parent);
-    gtk_window_set_destroy_with_parent(window_, true);
     gtk_window_set_modal(window_, true);
     gtk_window_set_title(window_, link_.title.c_str());
     gtk_window_set_default_size(window_, 440, 520);
@@ -63,9 +66,6 @@ class Page : public std::enable_shared_from_this<Page> {
     gtk_widget_set_margin_end(box, 24);
     gtk_scrolled_window_set_child(GTK_SCROLLED_WINDOW(scroll), box);
     gtk_window_set_child(window_, scroll);
-    CloseOnDismiss(*made_);
-    made_->set_hide_on_close(true);
-    hidden_ = made_->signal_hide().connect([this] { Retire(); });
     Line(T_("loading", "Loading..."));
     gtk_window_present(window_);
     const auto weak = weak_from_this();
@@ -89,9 +89,9 @@ class Page : public std::enable_shared_from_this<Page> {
   const uint64_t epoch_;
   networkmenu::Link link_;
   networkmenu::Words words_;
-  std::unique_ptr<Gtk::Window> made_;
+  std::unique_ptr<Gtk::Window> dialog_;
   sigc::connection hidden_;
-  GtkWindow* window_ = nullptr;  // made_'s, none once it closed
+  GtkWindow* window_ = nullptr;  // dialog_'s, while the page is open
   GtkBox* content_ = nullptr;
   std::shared_ptr<Session> session_;
   urnet::SidecarStorage storage_;
@@ -111,10 +111,10 @@ class Page : public std::enable_shared_from_this<Page> {
   void Retire() {
     window_ = nullptr;
     hidden_.disconnect();
-    if (made_) {
-      made_->set_visible(false);
+    if (dialog_) {
+      dialog_->set_visible(false);
       // what it showed goes with it, once its own signal is over
-      PostToMain([made = std::shared_ptr<Gtk::Window>(std::move(made_))] {});
+      PostToMain([closed = std::shared_ptr<Gtk::Window>(std::move(dialog_))] {});
     }
     InvalidateThreads();
     threadReview_ = nullptr;
@@ -257,6 +257,7 @@ class Page : public std::enable_shared_from_this<Page> {
         auto* search = gtk_search_entry_new();
         gtk_editable_set_text(GTK_EDITABLE(search), threadFilter_.c_str());
         gtk_box_append(content_, search);
+        DismissOnStopSearch(*Glib::wrap(GTK_SEARCH_ENTRY(search)));
         Button(T_("burner_search_title", "Search"), [this, search] {
           threadFilter_ = gtk_editable_get_text(GTK_EDITABLE(search));
           threadExpanded_.clear();

@@ -115,7 +115,9 @@ UR_TEST(ComputeBarPlaces_every_bar_draws_the_one_view_of_the_window) {
 UR_TEST(ComputeBarPlaces_the_shell_alone_turns_it_on) {
   size_t turns = 0, fills = 0;
   for (const auto& [name, code] : Sources()) {
-    turns += wiring::CountOf(code, "bar.setOn(");
+    // the switch of the direct links between the devices has a setter of the same name
+    turns += wiring::CountOf(code, ".setOn(") -
+             wiring::CountOf(code, "SidecarDirectLinksViewController& c) { c.setOn(on); }");
     if (name == "sidecar/ComputeBarSamples.hpp") continue;  // a developer's build alone
     fills += wiring::CountOf(code, "ComputeBarViewOf(");
   }

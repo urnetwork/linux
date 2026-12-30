@@ -48,6 +48,10 @@
 
 namespace urnw::sidecar {
 
+// Words that a row says to a screen reader and draws nowhere, set on one of its widgets with
+// g_object_set_data.
+inline constexpr const char* kReadAs = "ur-read-as";
+
 class WindowedListBase : public Gtk::Box {
  public:
   ~WindowedListBase() override;

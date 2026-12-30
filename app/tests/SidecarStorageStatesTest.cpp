@@ -127,8 +127,8 @@ UR_TEST(SidecarStorageStates_TheMoveSaysWhatTheSdksLinesLeaveToThePage) {
   for (const char* words : {"\"storage_move_settings\"", "\"storage_move_where\"",
                             "\"storage_move_turn_on_first\""})
     UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, words));
-  UR_EXPECT_TRUE(wiring::Contains(page, "turnOnFirst_->set_visible(!keys.empty());"));
-  UR_EXPECT_TRUE(wiring::Contains(page, "leftTitle_->set_visible(!keys.empty());"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "turnOnSays_->set_visible(!keys.empty());"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "leftTitle_->set_visible(!title.empty());"));
   UR_EXPECT_TRUE(wiring::Contains(page, "\"storage_move_left_title\""));
 }
 

@@ -27,12 +27,11 @@ for name in ('CaptureAuthEpoch', 'NoteApiError', 'StartLogin', 'LoginWithPasswor
              'Logout', 'LogoutNow', 'NetworkServerChangeAllowed', 'NoteSignIn',
              'LastSignInNetworkId', 'StoredClaimsJwt'):
     result_type = {
-        'CaptureAuthEpoch': 'uint64_t',
+        'CaptureAuthEpoch': 'uint64_t', 'TeamRequired': 'AuthResult',
         'NetworkServerChangeAllowed': 'bool', 'HasRefusedSignIn': 'bool', 'HasPendingClientStep': 'bool',
         'HasPendingSignUp': 'bool', 'CanFinishSigningIn': 'bool',
         'SignUpSettings': 'signup::Settings', 'PendingSignUpDecision': 'signup::Decision',
         'WaitingInstantSignUp': 'std::optional<SdkHost::PendingInstantSignUp>',
-        'TeamRequired': 'AuthResult',
         'LastSignInNetworkId': 'std::string', 'StoredClaimsJwt': 'std::string',
     }.get(name, 'void')
     start = source.index(result_type + ' SdkHost::' + name + '(')
@@ -75,6 +74,8 @@ window = (root / 'src/MainWindow.cpp').read_text()
 start = window.index('  host_.SetAuthStateHandler(')
 end = window.index('\n  });', start) + len('\n  });')
 methods.append('void MainWindow::InstallAuthHandler() {\n' + window[start:end] + '\n}\n')
+start = window.index('void MainWindow::TellSidecarSignIn(')
+methods.append(window[start:window.index('\n}\n', start) + 3])
 actual = '\n'.join(methods)
 if args.negative_control == 'epoch':
     actual = actual.replace('!AuthEpochCurrent(authEpoch)', 'false && !AuthEpochCurrent(authEpoch)')

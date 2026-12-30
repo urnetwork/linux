@@ -86,6 +86,7 @@ parts = {
                            'void MainWindow::BuildHome()'),
     'WINDOW_AUTH': piece(window, '  host_.SetAuthStateHandler(', '\n  });',
                          'MainWindow::MainWindow(SdkHost& host)'),
+    'WINDOW_TELL': definition(window, 'void MainWindow::TellSidecarSignIn('),
 }
 if args.negative_control == 'stale-reply':
     parts['SHEET'] = once(parts['SHEET'], 'if (*epoch != seen || !CanUseSession()) return;',

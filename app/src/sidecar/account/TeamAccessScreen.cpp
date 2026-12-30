@@ -192,10 +192,10 @@ class FormFields : public Gtk::Box {
     letsInMeans_->set_visible(form.pre_approved);
     letsInMeans_->set_text(
         Format(TN_("team_key_lets_in_note",
-                   "Whoever has this key can add {0} device until {1}, and nobody is asked. It gets "
-                   "the role you chose.",
-                   "Whoever has this key can add up to {0} devices until {1}, and nobody is asked. "
-                   "They get the role you chose.",
+                   "Whoever has this key can add {0} device until {1}, and nobody is asked. It "
+                   "gets the role you chose.",
+                   "Whoever has this key can add up to {0} devices until {1}, and nobody is "
+                   "asked. They get the role you chose.",
                    form.uses),
                InSentence(CountText(form.uses)),
                InSentence(DayText(g_get_real_time() / 1000 + form.expire_seconds * 1000))));

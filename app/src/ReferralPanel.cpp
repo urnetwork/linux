@@ -60,12 +60,10 @@ void EnsureOnboardingCss() {
 .ur-onb-gold { color: $gold; }
 .ur-onb-gold-light { color: $goldLight; }
 .ur-onb-ref-gold-light { color: $refGoldLight; }
-.ur-onb-kicker { color: $refGold; font-size: 8.25pt; line-height: 12pt; font-weight: bold; letter-spacing: 2px; }
-.ur-onb-blue-light { color: alpha($info, 0.85); }
-.ur-onb-blue-faint { color: alpha($info, 0.6); }
-.ur-onb-progress-count { font-size: 9pt; line-height: 12pt; }
+.ur-onb-kicker { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; font-weight: 400; }
+.ur-onb-progress-count { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; }
 .ur-onb-code-pill { border: 1px dashed alpha($refGold, 0.55); border-radius: 999px; background-color: alpha($shade, 0.35); padding: 8px 8px 8px 16px; }
-.ur-onb-code { color: $refGoldLight; font-weight: bold; font-size: 10.5pt; line-height: 15pt; letter-spacing: 1px; }
+.ur-onb-code { color: $refGoldLight; font-family: monospace; font-weight: 400; font-size: 10.5pt; line-height: 15pt; letter-spacing: 1px; }
 button.ur-onb-gold-btn { background: linear-gradient(#FFE38A, #F5B93C); color: #241A05; border-radius: 12px; min-height: 36px; padding: 0 16px; font-family: "PP NeueBit"; font-size: 18pt; line-height: 18pt; font-weight: bold; }
 button.ur-onb-gold-btn:hover { background: linear-gradient(#FFEBA0, #F7C24F); }
 button.ur-onb-link { color: $textMuted; background: none; border: none; box-shadow: none; }
@@ -100,24 +98,23 @@ ReferralPanel::ReferralPanel() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
     image->set_margin_bottom(12);
     column->append(*image);
   }
-  auto* kicker = Gtk::make_managed<Gtk::Label>(Glib::ustring(T_("referrals", "Referrals")).uppercase());
+  auto* kicker = Gtk::make_managed<Gtk::Label>(T_("referrals", "Referrals"));
   kicker->add_css_class("ur-onb-kicker");
+  kicker->add_css_class("ur-onb-muted");
   column->append(*kicker);
-  heading_.add_css_class("ur-onb-neuebit");
+  heading_.add_css_class("ur-step-heading");  // the heading role
   heading_.set_wrap(true);
   heading_.set_justify(Gtk::Justification::CENTER);
   column->append(heading_);
   detail_.add_css_class("ur-onb-body");
-  detail_.add_css_class("ur-onb-blue-light");
   detail_.set_wrap(true);
   detail_.set_justify(Gtk::Justification::CENTER);
   detail_.set_margin_bottom(12);
   column->append(detail_);
 
-  auto* codeLabel = Gtk::make_managed<Gtk::Label>(
-      Glib::ustring(T_("your_referral_code", "Your referral code")).uppercase());
+  auto* codeLabel = Gtk::make_managed<Gtk::Label>(T_("your_referral_code", "Your referral code"));
   codeLabel->add_css_class("ur-onb-kicker");
-  codeLabel->add_css_class("ur-onb-blue-faint");
+  codeLabel->add_css_class("ur-onb-muted");
   column->append(*codeLabel);
 
   codePill_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
@@ -141,7 +138,6 @@ ReferralPanel::ReferralPanel() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   codeFailed_.set_text(
       T_("load_failed", "Couldn't load. Check your connection and try again."));
   codeFailed_.add_css_class("ur-onb-body");
-  codeFailed_.add_css_class("ur-onb-blue-light");
   codeFailed_.set_wrap(true);
   codeFailed_.set_justify(Gtk::Justification::CENTER);
   codeFailed_.set_visible(false);
@@ -197,7 +193,7 @@ ReferralPanel::ReferralPanel() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   column->append(*progressBar_);
   progressCount_.add_css_class("ur-onb-body");
   progressCount_.add_css_class("ur-onb-progress-count");
-  progressCount_.add_css_class("ur-onb-blue-faint");
+  progressCount_.add_css_class("ur-onb-muted");
   progressCount_.set_justify(Gtk::Justification::CENTER);
   column->append(progressCount_);
 
@@ -264,11 +260,11 @@ void ReferralPanel::Update(const urnet::ReferralSnapshot& referral) {
                               ? Glib::ustring(T_("referral_code_capped", "This code has been used up"))
                               : Glib::ustring(std::to_string(joined) + " / " + std::to_string(cap)));
   if (referral.capped) {
-    progressCount_.remove_css_class("ur-onb-blue-faint");
+    progressCount_.remove_css_class("ur-onb-muted");
     progressCount_.add_css_class("ur-onb-ref-gold-light");
   } else {
     progressCount_.remove_css_class("ur-onb-ref-gold-light");
-    progressCount_.add_css_class("ur-onb-blue-faint");
+    progressCount_.add_css_class("ur-onb-muted");
   }
   progressBar_->queue_draw();
   if (crowned_) {
@@ -278,13 +274,13 @@ void ReferralPanel::Update(const urnet::ReferralSnapshot& referral) {
                                 "{0} friends have joined — you're earning +{1} GiB/day, for life.",
                                 totalReferrals),
                             totalReferrals, referral.earned_gib_per_day));
-    status_.remove_css_class("ur-onb-blue-faint");
+    status_.remove_css_class("ur-onb-muted");
     status_.add_css_class("ur-onb-ref-gold-light");
   } else {
     status_.set_text(T_("referral_panel_none",
                         "No friends yet. Share your code and watch the crown appear. 👑"));
     status_.remove_css_class("ur-onb-ref-gold-light");
-    status_.add_css_class("ur-onb-blue-faint");
+    status_.add_css_class("ur-onb-muted");
   }
   queue_draw();
 }

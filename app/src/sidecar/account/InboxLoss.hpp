@@ -12,6 +12,7 @@
 #include <gtkmm.h>
 
 #include "sidecar/account/InboxLossWords.hpp"
+#include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::account {
 

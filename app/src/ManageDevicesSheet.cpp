@@ -4,6 +4,7 @@
 #include <glib.h>
 
 #include <algorithm>
+#include <cstdint>
 #include <utility>
 
 #include "DisplayText.hpp"
@@ -342,7 +343,7 @@ manage_devices::Words ManageDevicesSheet::MakeWords() const {
   words.lookup = [](const manage_devices::Text& text) {
     return std::string(T_(text.key, text.english));
   };
-  words.counted = [](const manage_devices::Counted& text, int64_t count) {
+  words.lookupCounted = [](const manage_devices::CountedText& text, int64_t count) {
     return std::string(CountedText(text.key, text.one, text.other,
                                    static_cast<unsigned long>(std::max<int64_t>(0, count))));
   };

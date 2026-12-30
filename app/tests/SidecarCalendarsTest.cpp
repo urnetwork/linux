@@ -55,3 +55,20 @@ UR_TEST(CalendarsHaveTheirPage) {
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/settings/SettingsArea.cpp"),
                                   "settings::AddCalendars(areas);"));
 }
+
+// The device's own connection is offered under the sign-in, never chosen for the person, and the
+// review says how the server was reached.
+UR_TEST(CalendarsOfferTheDevicesOwnConnection) {
+  const std::string page = Page();
+  UR_EXPECT_EQ(1u, wiring::CountOf(page, "c.setOwnConnection(own);"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "details && add->can_choose_connection"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "row.SetChoice(add.own_connection == own);"));
+  UR_EXPECT_TRUE(wiring::Before(page, "reached_ = inner().AddNote({});",
+                                "hosts_ = inner().AddNote({});"));
+  for (const char* key :
+       {"calendar_add_over_title", "calendar_add_over_network", "calendar_add_over_network_note",
+        "calendar_add_over_device", "calendar_add_over_device_note", "calendar_add_over_is_device",
+        "calendar_add_over_rule_device", "calendar_add_over_rule_network",
+        "calendar_add_over_private", "calendar_row_own_connection"})
+    UR_EXPECT_TRUE(wiring::Contains(page, std::string("\"") + key + "\""));
+}

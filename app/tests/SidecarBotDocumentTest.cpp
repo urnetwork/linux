@@ -41,6 +41,9 @@ UR_TEST(bot_document_hands_over_the_copy_alone) {
   UR_EXPECT_TRUE(wiring::CountOf(view, "HandOver(") == 2);
   UR_EXPECT_TRUE(wiring::Contains(
       wiring::FunctionBody(view, "void DocumentView::HandOver("), "handed_ = path;"));
+  // the launcher starts the other app, whose traffic then stays in the tunnel
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(view, "bool OpenElsewhere("),
+                                  "ext_launch::OpenUri(uri)"));
   UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(view, "std::string ElsewhereFolder("),
                                   "0700"));
   // no other part starts a program with a file

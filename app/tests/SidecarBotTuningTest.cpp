@@ -104,3 +104,14 @@ UR_TEST(SidecarBotTuning_WorksOutNoAmount) {
                                  code.find("nano_usd -") == std::string::npos);
   }
 }
+
+// An update is named for the app, and a tuning without a result can send what it measured.
+UR_TEST(SidecarTuning_AnUpdatedAndAnUnfinishedOne) {
+  const std::string page = wiring::ReadCode("sidecar/bot/tuning/ModelTuningScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(page, "\"tuning_updated_app\""));
+  UR_EXPECT_TRUE(wiring::Contains(page, "updated_->set_visible(now.updated);"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "\"tuning_unfinished\""));
+  UR_EXPECT_TRUE(wiring::Contains(page, "left ? left->can_send"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "left ? now.tuning_id : result->tuning_id"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "c.openSend(tuning);"));
+}

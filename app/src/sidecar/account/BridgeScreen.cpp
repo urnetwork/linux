@@ -10,6 +10,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/account/AccountParts.hpp"
+#include "sidecar/account/BridgeAccess.hpp"
 #include "sidecar/account/BridgeNetwork.hpp"
 #include "sidecar/account/FileLinks.hpp"
 #include "sidecar/account/TeamWords.hpp"
@@ -128,6 +129,14 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
         link_(std::move(link)),
         devices_(ListWindow::Newest::Top, T_("account_bridge", "Bridge")),
         endpoints_(ListWindow::Newest::Top, T_("bridge_endpoints", "Endpoints")),
+        access_({[this](int64_t hours) {
+                   Act([hours](const Controller& c) { c.setAccessHours(hours); });
+                 },
+                 [this](const std::string& reason) {
+                   Act([reason](const Controller& c) { c.askAccess(reason); });
+                 },
+                 [this] { Act([](const Controller& c) { c.cancelAccess(); }); },
+                 [this] { Act([](const Controller& c) { c.retryRule(); }); }}),
         use_(*this),
         change_(*this),
         stop_(*this),
@@ -825,6 +834,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     inner().AddCard(ruleCode_);
     inner().AddCard(ruleFacts_);
     ruleSaid_ = inner().AddNote({});
+    inner().AddBlock(access_);
     inner().AddBlock(disclosure_);
     disclosureFailed_ = inner().AddNote(
         T_("bridge_publish_unavailable", "Publishing consent could not be verified"));
@@ -850,6 +860,8 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
       add(T_("rules", "Rules"), Outside(entry->rule));
     }
     if (!entry) entryRead_.set_visible(false);
+    // asking for it, for one who may not add the rule
+    access_.Show(snapshot ? snapshot->access : std::nullopt, entry ? entry->key : std::string());
     facts_.Show(facts);
     uncertain_->set_visible(entry && entry->address_uncertain);
     signIn_.Show(entry && entry->can_sign_in ? std::vector<std::string>{"sign-in"}
@@ -991,12 +1003,14 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
                     {T_("bridge_member_device", "Member’s device"), CountText(rule->member_count)},
                     {T_("bridge_tagged_device", "Tagged device"), CountText(rule->tagged_count)}}
             : Facts{});
-    const std::string said = rule ? RuleSaid(*rule, *snapshot->entry, shown) : std::string();
+    const std::string said =
+        rule ? RuleSaid(*rule, *snapshot->entry, shown, snapshot->access.has_value())
+             : std::string();
     ruleSaid_->set_text(said);
     ruleSaid_->set_visible(!said.empty());
   }
 
-  static std::string RuleSaid(const Rule& rule, const Entry& entry, bool shown) {
+  static std::string RuleSaid(const Rule& rule, const Entry& entry, bool shown, bool asks) {
     if (rule.step_id == urnet::SidecarBridgeRuleAdded)
       return T_("bridge_rule_added", "Rule added.");
     if (rule.step_id == urnet::SidecarBridgeRuleChanged)
@@ -1004,7 +1018,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
     if (rule.step_id == urnet::SidecarBridgeStepFailed)
       return RefusalText(urnet::SidecarTeamErrorUnknown, {});
     const bool stands = shown && !rule.id.empty() && !rule.can_add && rule.step_id.empty();
-    if (stands && entry.can_ask_access)
+    if (stands && entry.can_ask_access && !asks)
       return T_("bridge_request_unavailable", "Access requests for this endpoint are unavailable.");
     if (stands || rule.step_id == urnet::SidecarBridgeRuleMayNotEdit)
       return TeamReason(urnet::SidecarTeamNotRole);
@@ -1242,6 +1256,7 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* ruleSaid_ = nullptr;
   std::unique_ptr<LiveSheet> labels_;
 
+  BridgeAccessPart access_;
   DisclosureView disclosure_;
   Gtk::Label* disclosureFailed_ = nullptr;
   bool disclosing_ = false;

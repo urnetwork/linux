@@ -45,6 +45,7 @@ ControlDohSection::ControlDohSection(SdkHost& host, bool withTitle)
         T_("control_doh_urls", "Bootstrap DNS-over-HTTPS servers"));
     title->add_css_class("ur-input-label");
     title->set_xalign(0);
+    title->set_wrap(true);
     append(*title);
   }
   // The privacy disclosure is part of the description, so it is always shown.
@@ -78,7 +79,11 @@ ControlDohSection::ControlDohSection(SdkHost& host, bool withTitle)
   append(*china_);
   append(*MakeHint(T_("control_doh_use_china_hint", "Fills in the AliDNS and DNSPod servers, which are reachable in mainland China.")));
 
-  auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  // side by side while they fit, and their words wrap in a narrow pane
+  auto* actions = kit::MakeChoiceFlow(T_("control_doh_urls", "Bootstrap DNS-over-HTTPS servers"));
+  actions->set_column_spacing(8);
+  actions->set_row_spacing(8);
+  actions->set_max_children_per_line(2);
   reset_ = Gtk::make_managed<Gtk::Button>(T_("control_doh_urls_reset", "Use built-in servers only"));
   reset_->signal_clicked().connect([this] {
     // the built-in servers alone, saved at once: an empty list clears
@@ -86,14 +91,17 @@ ControlDohSection::ControlDohSection(SdkHost& host, bool withTitle)
     SetBox("");
     Save({});
   });
-  actions->append(*reset_);
+  kit::AppendChoice(*actions, *reset_);
   save_ = Gtk::make_managed<Gtk::Button>(T_("save", "Save"));
   save_->add_css_class("suggested-action");
   save_->signal_clicked().connect([this] {
     Save(extender::SplitControlDohLines(urls_->get_buffer()->get_text().raw()));
   });
-  actions->append(*save_);
+  kit::AppendChoice(*actions, *save_);
   append(*actions);
+  for (Gtk::Button* button : {china_, reset_}) {
+    if (auto* words = dynamic_cast<Gtk::Label*>(button->get_child())) words->set_wrap(true);
+  }
 
   // A result line is a plain label, as the extender form's status is: its tone
   // comes from kit::ApplySupportingText.

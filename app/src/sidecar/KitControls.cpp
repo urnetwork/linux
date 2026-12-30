@@ -293,6 +293,8 @@ void GrowingField::measure_vfunc(Gtk::Orientation orientation, int forSize, int&
   int line = 0;
   pango_layout_get_pixel_size(first, nullptr, &line);
   g_object_unref(first);
+  // the text is laid out on the body's line of 20 (Kit.cpp), which this layout knows nothing of
+  line = std::max(line, static_cast<int>(std::lround(20 * TextScale())));
   line = std::min(line + text->get_top_margin() + text->get_bottom_margin(), most_);
   natural = std::max(natural, line);
   minimum = std::max(minimum, gives_ ? line : natural);
@@ -482,6 +484,119 @@ void FoldSection::SetOpen(bool open, bool folds) {
   revealer_.set_reveal_child(open);
 }
 
+// ---- the buttons at a sheet's end ---------------------------------------------------
+
+namespace {
+// Side by side, each as wide as the others, while every label stands on one line. Where one
+// doesn't, one over the other with the primary on top (DESIGNSTYLE, "Buttons").
+constexpr int kFootGap = 8;
+
+std::vector<GtkWidget*> ShownChildren(GtkWidget* line) {
+  std::vector<GtkWidget*> shown;
+  for (GtkWidget* at = gtk_widget_get_first_child(line); at; at = gtk_widget_get_next_sibling(at)) {
+    if (gtk_widget_should_layout(at)) shown.push_back(at);
+  }
+  return shown;
+}
+
+// The widest of them with its words on one line.
+int Widest(const std::vector<GtkWidget*>& shown, int* least) {
+  int widest = 0;
+  for (GtkWidget* child : shown) {
+    int minimum = 0;
+    int natural = 0;
+    gtk_widget_measure(child, GTK_ORIENTATION_HORIZONTAL, -1, &minimum, &natural, nullptr, nullptr);
+    widest = std::max(widest, natural);
+    if (least) *least = std::max(*least, minimum);
+  }
+  return widest;
+}
+
+int Beside(int widest, size_t count) {
+  return count == 0 ? 0 : static_cast<int>(count) * widest + static_cast<int>(count - 1) * kFootGap;
+}
+
+int HeightAt(GtkWidget* child, int width) {
+  int natural = 0;
+  gtk_widget_measure(child, GTK_ORIENTATION_VERTICAL, width, nullptr, &natural, nullptr, nullptr);
+  return natural;
+}
+
+void MeasureFoot(GtkWidget* line, GtkOrientation orientation, int forSize, int* minimum,
+                 int* natural, int* minimumBaseline, int* naturalBaseline) {
+  const std::vector<GtkWidget*> shown = ShownChildren(line);
+  *minimumBaseline = *naturalBaseline = -1;
+  if (orientation == GTK_ORIENTATION_HORIZONTAL) {
+    int least = 0;
+    const int widest = Widest(shown, &least);
+    *minimum = least;
+    *natural = Beside(widest, shown.size());
+    return;
+  }
+  const bool beside = forSize < 0 || Beside(Widest(shown, nullptr), shown.size()) <= forSize;
+  int high = 0;
+  for (GtkWidget* child : shown) {
+    if (beside) {
+      const int count = static_cast<int>(shown.size());
+      const int each = forSize < 0 ? -1 : (forSize - (count - 1) * kFootGap) / count;
+      high = std::max(high, HeightAt(child, each));
+    } else {
+      high += HeightAt(child, forSize) + (high ? kFootGap : 0);
+    }
+  }
+  *minimum = *natural = high;
+}
+
+void AllocateFoot(GtkWidget* line, int width, int height, int) {
+  std::vector<GtkWidget*> shown = ShownChildren(line);
+  if (shown.empty()) return;
+  const int count = static_cast<int>(shown.size());
+  if (Beside(Widest(shown, nullptr), shown.size()) <= width) {
+    const int each = (width - (count - 1) * kFootGap) / count;
+    const bool rtl = gtk_widget_get_direction(line) == GTK_TEXT_DIR_RTL;
+    for (int i = 0; i < count; ++i) {
+      const int x = i * (each + kFootGap);
+      const GtkAllocation at = {rtl ? width - x - each : x, 0, each, height};
+      gtk_widget_size_allocate(shown[static_cast<size_t>(i)], &at, -1);
+    }
+    return;
+  }
+  std::stable_partition(shown.begin(), shown.end(), [](GtkWidget* child) {
+    return gtk_widget_has_css_class(child, "primary");
+  });
+  int y = 0;
+  for (GtkWidget* child : shown) {
+    const int high = HeightAt(child, width);
+    const GtkAllocation at = {0, y, width, high};
+    gtk_widget_size_allocate(child, &at, -1);
+    y += high + kFootGap;
+  }
+}
+
+GtkSizeRequestMode FootRequestMode(GtkWidget*) { return GTK_SIZE_REQUEST_HEIGHT_FOR_WIDTH; }
+
+// Each line of buttons in `foot`, itself included, is laid out as above.
+void StackWhenTight(Gtk::Widget& foot) {
+  auto* box = dynamic_cast<Gtk::Box*>(&foot);
+  if (!box) return;
+  size_t buttons = 0;
+  size_t others = 0;
+  for (Gtk::Widget* child = box->get_first_child(); child; child = child->get_next_sibling()) {
+    if (dynamic_cast<Gtk::Button*>(child)) {
+      ++buttons;
+    } else {
+      ++others;
+      StackWhenTight(*child);
+    }
+  }
+  if (buttons > 1 && others == 0 && box->get_orientation() == Gtk::Orientation::HORIZONTAL) {
+    gtk_widget_set_layout_manager(
+        GTK_WIDGET(box->gobj()),
+        gtk_custom_layout_new(FootRequestMode, MeasureFoot, AllocateFoot));
+  }
+}
+}  // namespace
+
 // ---- sheets and questions ----------------------------------------------------------------
 
 Sheet::Sheet(Gtk::Widget& over, const Glib::ustring& title) {
@@ -512,6 +627,7 @@ Sheet::Sheet(Gtk::Widget& over, const Glib::ustring& title) {
   heading->set_wrap(true);
   heading->set_margin_start(24);
   heading->set_margin_end(24);
+  heading->set_margin_top(24);  // a dialog's edge to its content, under the bar too
   heading->set_margin_bottom(16);
   root->append(*heading);
   auto* scroller = scroller_ = Gtk::make_managed<Gtk::ScrolledWindow>();
@@ -519,6 +635,7 @@ Sheet::Sheet(Gtk::Widget& over, const Glib::ustring& title) {
   scroller->set_propagate_natural_height(true);
   scroller->set_max_content_height(kSheetMaxHeight);
   scroller->set_vexpand(true);
+  column_.add_css_class("ur-sc-sheetwords");
   column_.set_margin_start(24);
   column_.set_margin_end(24);
   column_.set_margin_bottom(kSheetEnd);
@@ -604,6 +721,8 @@ void Sheet::HeadWords(bool scrolls) {
   heading_->set_margin_start(scrolls ? 0 : 24);
   heading_->set_margin_end(scrolls ? 0 : 24);
   heading_->set_margin_bottom(scrolls ? 0 : 16);
+  heading_->set_margin_top(scrolls ? 0 : 24);
+  column_.set_margin_top(scrolls ? 24 : 0);
 }
 
 void Sheet::ShowAccept() {
@@ -647,13 +766,17 @@ void Sheet::SetFoot(const Action& primary) {
   primary_ = MakeButton(ButtonKind::Primary, act);
   // a sheet of this form asks one thing: another request is another sheet
   if (act.approves) SetAccept(*primary_, "asked", act.enabled);
+  auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  line->set_hexpand(true);
+  line->set_margin_start(kFootInset);
+  line->set_margin_end(kFootInset);
   for (Gtk::Button* button : {cancel, primary_}) {
     button->set_hexpand(true);
     WrapButton(*button);
-    foot_.append(*button);
+    line->append(*button);
   }
-  cancel->set_margin_start(kFootInset);
-  primary_->set_margin_end(kFootInset);
+  StackWhenTight(*line);
+  foot_.append(*line);
   foot_.set_visible(true);
 }
 
@@ -664,6 +787,7 @@ void Sheet::SetFoot(Gtk::Widget& foot) {
   foot.set_hexpand(true);
   foot.set_margin_start(kFootInset);
   foot.set_margin_end(kFootInset);
+  StackWhenTight(foot);
   foot_.append(foot);
   foot_.set_visible(true);
 }
@@ -722,6 +846,7 @@ GtkWidget* Confirm(Gtk::Widget& over, const Question& question, std::function<vo
   // its page may go while it asks: what it would do goes with it
   g_signal_connect_object(over.gobj(), "destroy", G_CALLBACK(gtk_window_destroy), dialog,
                           G_CONNECT_SWAPPED);
+  CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
   return dialog;
 }

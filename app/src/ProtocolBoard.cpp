@@ -1237,7 +1237,7 @@ void ProtocolBoard::BuildList() {
 
   // the next page: its progress, or its failure's retry
   auto* footer = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
-  footer->set_margin(12);
+  footer->set_margin(kit::kPaneInset);
   footer->set_halign(Gtk::Align::CENTER);
   footerSpinner_ = Gtk::make_managed<Gtk::Spinner>();
   footerSpinner_->set_visible(false);
@@ -1542,8 +1542,8 @@ Gtk::Widget* ProtocolBoard::MakeRow(const pb::RowView& view) {
 Gtk::Widget* ProtocolBoard::MakeLine(const pb::Line& line) {
   auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   box->set_size_request(-1, kLineHeight);
-  box->set_margin_start(12);
-  box->set_margin_end(12);
+  box->set_margin_start(kit::kPaneInset);
+  box->set_margin_end(kit::kPaneInset);
   auto* rule = Gtk::make_managed<Gtk::Box>();
   rule->add_css_class("ur-protocol-rule");
   rule->set_hexpand(true);
