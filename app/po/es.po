@@ -12126,6 +12126,41 @@ msgctxt "site_billing_portal_error"
 msgid "Could not open the billing portal."
 msgstr "No se pudo abrir el portal de facturación."
 
+#. ur.io, the title of the question before Stripe's page opens without the free trial that the page showed; the price is the same.
+msgctxt "site_checkout_change_no_trial"
+msgid "This purchase has no free trial"
+msgstr "Esta compra no incluye prueba gratuita"
+
+#. The same title for the monthly plan. {price} is formatted, for example $5.
+msgctxt "site_checkout_change_price_month"
+msgid "The price is {} a month"
+msgstr "El precio es de {} al mes"
+
+#. ur.io, the title of the question before Stripe's page opens at a higher price than the page showed: the yearly plan's price. {price} is formatted, for example $40.
+msgctxt "site_checkout_change_price_year"
+msgid "The price is {} a year"
+msgstr "El precio es de {} al año"
+
+#. Under the title: the lower price that the page showed. {price} is formatted, for example $4.
+msgctxt "site_checkout_change_was_price"
+msgid "This page showed {} before. Nothing has been charged."
+msgstr "Esta página mostraba antes {}. No se te ha cobrado nada."
+
+#. Under the title: the lower price and the free trial that the page showed. {price} is formatted, for example $4; {days} is the trial's length, 14.
+msgctxt "site_checkout_change_was_price_trial"
+msgid "This page showed {0} and {1} days free before. Nothing has been charged."
+msgstr "Esta página mostraba antes {0} y {1} días gratis. No se te ha cobrado nada."
+
+#. Under the title: the free trial that the page showed. {days} is the trial's length, 14.
+msgctxt "site_checkout_change_was_trial"
+msgid "This page showed {} days free before. Nothing has been charged."
+msgstr "Esta página mostraba antes {} días gratis. No se te ha cobrado nada."
+
+#. ur.io, after a card checkout whose free trial did not start: the card or its billing address belongs to a country with the standard price, which is higher than the price the buyer confirmed. Try again opens a new checkout at that price. {price} is the standard yearly price, for example $40.
+msgctxt "site_checkout_price_changed"
+msgid "Your card or billing address is in a country with the standard price, {} a year. The free trial didn't start and nothing was charged. Try again to continue at {} a year."
+msgstr "Tu tarjeta o tu dirección de facturación es de un país con el precio estándar, {} al año. La prueba gratuita no ha empezado y no se te ha cobrado nada. Inténtalo de nuevo para continuar por {} al año."
+
 #. Account panel: clear the chosen location
 msgctxt "site_clear_location"
 msgid "Clear location"

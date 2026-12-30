@@ -12092,6 +12092,41 @@ msgctxt "site_billing_portal_error"
 msgid "Could not open the billing portal."
 msgstr "无法打开账单门户。"
 
+#. ur.io, the title of the question before Stripe's page opens without the free trial that the page showed; the price is the same.
+msgctxt "site_checkout_change_no_trial"
+msgid "This purchase has no free trial"
+msgstr "此次购买不含免费试用"
+
+#. The same title for the monthly plan. {price} is formatted, for example $5.
+msgctxt "site_checkout_change_price_month"
+msgid "The price is {} a month"
+msgstr "价格为每月 {}"
+
+#. ur.io, the title of the question before Stripe's page opens at a higher price than the page showed: the yearly plan's price. {price} is formatted, for example $40.
+msgctxt "site_checkout_change_price_year"
+msgid "The price is {} a year"
+msgstr "价格为每年 {}"
+
+#. Under the title: the lower price that the page showed. {price} is formatted, for example $4.
+msgctxt "site_checkout_change_was_price"
+msgid "This page showed {} before. Nothing has been charged."
+msgstr "此页面之前显示的是 {}。未产生任何扣款。"
+
+#. Under the title: the lower price and the free trial that the page showed. {price} is formatted, for example $4; {days} is the trial's length, 14.
+msgctxt "site_checkout_change_was_price_trial"
+msgid "This page showed {0} and {1} days free before. Nothing has been charged."
+msgstr "此页面之前显示的是 {0} 和免费 {1} 天。未产生任何扣款。"
+
+#. Under the title: the free trial that the page showed. {days} is the trial's length, 14.
+msgctxt "site_checkout_change_was_trial"
+msgid "This page showed {} days free before. Nothing has been charged."
+msgstr "此页面之前显示免费 {} 天。未产生任何扣款。"
+
+#. ur.io, after a card checkout whose free trial did not start: the card or its billing address belongs to a country with the standard price, which is higher than the price the buyer confirmed. Try again opens a new checkout at that price. {price} is the standard yearly price, for example $40.
+msgctxt "site_checkout_price_changed"
+msgid "Your card or billing address is in a country with the standard price, {} a year. The free trial didn't start and nothing was charged. Try again to continue at {} a year."
+msgstr "您的银行卡或账单地址所在的国家或地区适用标准价格，每年 {}。免费试用未开始，也未产生任何扣款。请重试，以每年 {} 的价格继续。"
+
 #. Account panel: clear the chosen location
 msgctxt "site_clear_location"
 msgid "Clear location"
