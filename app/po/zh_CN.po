@@ -41166,6 +41166,46 @@ msgctxt "site_bot_page_agents_title"
 msgid "Every agent in view"
 msgstr "每个智能体都一目了然"
 
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps agents.
+msgctxt "site_bot_page_apps_agents"
+msgid "Open it to everyone, and any agent can call it like a web service. The tool can ask each one for a key."
+msgstr "向所有人开放后，任何智能体都能像调用网络服务一样调用它。工具可以要求每个智能体提供密钥。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps agents title.
+msgctxt "site_bot_page_apps_agents_title"
+msgid "For agents"
+msgstr "供智能体使用"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps file.
+msgctxt "site_bot_page_apps_file"
+msgid "{}, one file for all your devices"
+msgstr "{}，一个文件适用于您的所有设备"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps first.
+msgctxt "site_bot_page_apps_first"
+msgid "Bot does the work you need done, and builds the tools for it: ones that you, other people and their agents can use."
+msgstr "Bot 完成您需要做的工作，并为此打造工具：您、其他人以及他们的智能体都能使用。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps lead.
+msgctxt "site_bot_page_apps_lead"
+msgid "Ask for a tool and Bot builds it using the right private model for the job. It’s fully private to you: the app runs on your devices, shared with who you want, and only you see the activity."
+msgstr "说出您要的工具，Bot 就会用适合这项工作的私密模型来打造它。它对您完全私密：应用在您的设备上运行，想与谁共享由您决定，只有您能看到其中的活动。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps people.
+msgctxt "site_bot_page_apps_people"
+msgid "Give it an address like {}, for your network, people you invite, or everyone."
+msgstr "给它一个类似 {} 的地址，供您的网络、您邀请的人或所有人使用。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps people title.
+msgctxt "site_bot_page_apps_people_title"
+msgid "For people"
+msgstr "供人使用"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: apps title.
+msgctxt "site_bot_page_apps_title"
+msgid "It automates your work"
+msgstr "它让您的工作自动完成"
+
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the screen's title.
 msgctxt "site_bot_page_art_agents"
 msgid "Active sessions"
@@ -41206,10 +41246,60 @@ msgctxt "site_bot_page_art_status"
 msgid "5 active · 1 needs you"
 msgstr "5 个活跃 · 1 个需要你处理"
 
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: checked.
+msgctxt "site_bot_page_checked"
+msgid "Tests are run and files read back. If a check fails, it tries again with what went wrong, up to 3 times."
+msgstr "会运行测试并重新读取文件。如果检查失败，它会根据出错之处再试，最多 3 次。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: checked again.
+msgctxt "site_bot_page_checked_again"
+msgid "Trying again with what went wrong"
+msgstr "根据出错之处再试一次"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: checked failed.
+msgctxt "site_bot_page_checked_failed"
+msgid "Check failed: 1 test fails"
+msgstr "检查失败：1 项测试未通过"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: checked passed.
+msgctxt "site_bot_page_checked_passed"
+msgid "Checked: tests pass"
+msgstr "已检查：测试通过"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: checked title.
+msgctxt "site_bot_page_checked_title"
+msgid "“Done” means checked"
+msgstr "“完成”意味着已检查"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: date session.
+msgctxt "site_bot_page_date_session"
+msgid "Boiler guarantee"
+msgstr "锅炉保修"
+
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of the features section.
 msgctxt "site_bot_page_does_title"
 msgid "What Bot does"
 msgstr "Bot 能做什么"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: early.
+msgctxt "site_bot_page_early"
+msgid "Say when you need it. A first version that works comes well before, then it gets better until time is up."
+msgstr "说出您需要的时间。可用的第一版会早早送到，然后不断改进，直到时间用完。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: early show.
+msgctxt "site_bot_page_early_show"
+msgid "2 of 5 later items done"
+msgstr "后续 5 项已完成 2 项"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: early time.
+msgctxt "site_bot_page_early_time"
+msgid "3:12 pm"
+msgstr "15:12"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: early title.
+msgctxt "site_bot_page_early_title"
+msgid "Something early, always"
+msgstr "总能早早拿到成果"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Encrypted enclaves' card's text. A harness runs an agent; a confidential VM is a virtual machine whose memory its host cannot read.
 msgctxt "site_bot_page_enclaves_body"
@@ -41221,10 +41311,100 @@ msgctxt "site_bot_page_enclaves_title"
 msgid "Encrypted enclaves"
 msgstr "加密飞地"
 
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: finish lead.
+msgctxt "site_bot_page_finish_lead"
+msgid "Long tasks stall, lose the thread or come back wrong. Bot is built so that yours don’t."
+msgstr "长任务会卡住、丢失头绪，或带着错误回来。Bot 的设计就是不让您的任务这样。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: finish title.
+msgctxt "site_bot_page_finish_title"
+msgid "And it finishes"
+msgstr "而且它会完成"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub ask.
+msgctxt "site_bot_page_hub_ask"
+msgid "Write the grant application for our community garden."
+msgstr "为我们的社区花园写一份资助申请。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub device.
+msgctxt "site_bot_page_hub_device"
+msgid "The whole library is on your device, so neither we nor a skill’s author learn what you look for."
+msgstr "整个技能库都在您的设备上，所以我们和技能作者都不知道您在找什么。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub device title.
+msgctxt "site_bot_page_hub_device_title"
+msgid "Searched on your device"
+msgstr "在您的设备上搜索"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub does.
+msgctxt "site_bot_page_hub_does"
+msgid "Uses {}: asks for the funder’s form, then drafts all six answers."
+msgstr "使用 {}：索取资助方的表格，然后起草全部六个回答。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub first.
+msgctxt "site_bot_page_hub_first"
+msgid "Plans and writes an application, from the funder’s questions to the budget."
+msgstr "规划并撰写申请，从资助方的问题到预算。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub from.
+msgctxt "site_bot_page_hub_from"
+msgid "Each skill names its author and license. What our scanners flag stays out until a person has cleared it."
+msgstr "每项技能都注明作者和许可证。被我们的扫描程序标记的技能，要经人工确认后才会收录。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub from title.
+msgctxt "site_bot_page_hub_from_title"
+msgid "You see where it’s from"
+msgstr "您能看到来源"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub off.
+msgctxt "site_bot_page_hub_off"
+msgid "Turn it on for one session or for all new ones. Keep a skill you like, and all your sessions have it."
+msgstr "可为一次会话开启，或为所有新会话开启。留下您喜欢的技能，您的所有会话都能使用。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub off title.
+msgctxt "site_bot_page_hub_off_title"
+msgid "Off until you want it"
+msgstr "需要时才开启"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub search.
+msgctxt "site_bot_page_hub_search"
+msgid "Nothing built in covers this. Searching SkillHub on this device."
+msgstr "内置技能不包含这项工作。正在此设备上搜索 SkillHub。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub second.
+msgctxt "site_bot_page_hub_second"
+msgid "Builds a budget that a funder can follow."
+msgstr "制作资助方看得懂的预算。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub title.
+msgctxt "site_bot_page_hub_title"
+msgid "SkillHub: for everything else"
+msgstr "SkillHub：应对其他一切"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: hub unread.
+msgctxt "site_bot_page_hub_unread"
+msgid "not read by URnetwork"
+msgstr "URnetwork 未审阅"
+
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. A link to ur.io/cli, the page of URnetwork's command-line tool, which runs Bot's agents in a terminal.
 msgctxt "site_bot_page_install_cli"
 msgid "Install the CLI"
 msgstr "安装 CLI"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: last.
+msgctxt "site_bot_page_last"
+msgid "Every command Bot runs and every file it changes goes on your record, so you can always see what it did."
+msgstr "Bot 运行的每条命令和更改的每个文件都会记入您的记录，您随时可以看到它做了什么。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: last terminal.
+msgctxt "site_bot_page_last_terminal"
+msgid "Prefer a terminal? {}"
+msgstr "更喜欢终端？{}"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: last title.
+msgctxt "site_bot_page_last_title"
+msgid "Hand over a task"
+msgstr "交给它一项任务"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Local models' card's text.
 msgctxt "site_bot_page_local_body"
@@ -41235,6 +41415,161 @@ msgstr "小型模型在你的手机、你的计算机或支持它的计算机浏
 msgctxt "site_bot_page_local_title"
 msgid "Local models"
 msgstr "本地模型"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: mentor.
+msgctxt "site_bot_page_mentor"
+msgid "Let a cheaper model do the work. The mentor you choose steps in when it’s stuck, and checks the work before you get it."
+msgstr "让较便宜的模型来干活。您选择的导师会在它卡住时介入，并在交给您之前检查工作。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: mentor show.
+msgctxt "site_bot_page_mentor_show"
+msgid "Stuck on the date format. Asked the mentor."
+msgstr "卡在日期格式上，已向导师求助。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: mentor title.
+msgctxt "site_bot_page_mentor_title"
+msgid "A stronger model helps"
+msgstr "更强的模型来帮忙"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night 3am.
+msgctxt "site_bot_page_night_3am"
+msgid "3 am"
+msgstr "3:00"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night 6am.
+msgctxt "site_bot_page_night_6am"
+msgid "6 am"
+msgstr "6:00"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night 6pm.
+msgctxt "site_bot_page_night_6pm"
+msgid "6 pm"
+msgstr "18:00"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night 9pm.
+msgctxt "site_bot_page_night_9pm"
+msgid "9 pm"
+msgstr "21:00"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night balance.
+msgctxt "site_bot_page_night_balance"
+msgid "Enclaves draw on a compute balance that you top up. {}"
+msgstr "飞地使用您充值的计算余额。{}"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night closed.
+msgctxt "site_bot_page_night_closed"
+msgid "closed"
+msgstr "已合上"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night enclave.
+msgctxt "site_bot_page_night_enclave"
+msgid "Your enclave"
+msgstr "您的飞地"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night fail.
+msgctxt "site_bot_page_night_fail"
+msgid "A check fails, second try"
+msgstr "检查失败，再试一次"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night first.
+msgctxt "site_bot_page_night_first"
+msgid "First pass ready"
+msgstr "第一轮已就绪"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night give.
+msgctxt "site_bot_page_night_give"
+msgid "You give the task"
+msgstr "您给出任务"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night label.
+msgctxt "site_bot_page_night_label"
+msgid "One night: you give the task and close your laptop at about 8 pm. Two agents work on in your enclave. Your phone tells you when the first pass is ready. A check fails, the second try passes, and your phone asks whether to send the result. In the morning you open the laptop again."
+msgstr "一个夜晚：您给出任务，晚上 8 点左右合上笔记本电脑。两个智能体在您的飞地中继续工作。第一轮就绪时，手机会通知您。一项检查失败，第二次尝试通过，手机询问是否发送结果。早上您再次打开笔记本电脑。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night laptop.
+msgctxt "site_bot_page_night_laptop"
+msgid "Your laptop"
+msgstr "您的笔记本"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night lead.
+msgctxt "site_bot_page_night_lead"
+msgid "An enclave is a computer of your own in the cloud. Agents there keep working while your laptop is closed and your phone sleeps."
+msgstr "飞地是您自己在云端的一台电脑。笔记本合上、手机休眠时，那里的智能体仍在继续工作。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night midnight.
+msgctxt "site_bot_page_night_midnight"
+msgid "midnight"
+msgstr "午夜"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night open.
+msgctxt "site_bot_page_night_open"
+msgid "open"
+msgstr "打开"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night pass.
+msgctxt "site_bot_page_night_pass"
+msgid "Checks pass"
+msgstr "检查通过"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night phone.
+msgctxt "site_bot_page_night_phone"
+msgid "Your phone"
+msgstr "您的手机"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night prices.
+msgctxt "site_bot_page_night_prices"
+msgid "Plans and prices"
+msgstr "套餐与价格"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night send.
+msgctxt "site_bot_page_night_send"
+msgid "“Send it?” Yes"
+msgstr "“要发送吗？”是"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night start.
+msgctxt "site_bot_page_night_start"
+msgid "Two agents start"
+msgstr "两个智能体开始"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night title.
+msgctxt "site_bot_page_night_title"
+msgid "Close your laptop"
+msgstr "合上笔记本电脑"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: night told.
+msgctxt "site_bot_page_night_told"
+msgid "“First pass ready”"
+msgstr "“第一轮已就绪”"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: open.
+msgctxt "site_bot_page_open"
+msgid "Open questions and unfinished changes stay on one list until you finish or drop them."
+msgstr "未回答的问题和未完成的更改会一直留在一份列表里，直到您完成或放弃它们。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: open change.
+msgctxt "site_bot_page_open_change"
+msgid "Changes to the price list"
+msgstr "价目表的更改"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: open change age.
+msgctxt "site_bot_page_open_change_age"
+msgid "not merged · 3 days"
+msgstr "未合并 · 3 天"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: open question.
+msgctxt "site_bot_page_open_question"
+msgid "Which date for the workshop?"
+msgstr "工作坊定在哪天？"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: open question age.
+msgctxt "site_bot_page_open_question_age"
+msgid "asked 2 h ago"
+msgstr "2 小时前提出"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: open title.
+msgctxt "site_bot_page_open_title"
+msgid "Nothing left behind"
+msgstr "什么都不会落下"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The illustration's header: where the model runs, after the model's name.
 msgctxt "site_bot_page_own_data_device"
@@ -41296,6 +41631,161 @@ msgctxt "site_bot_page_own_data_title"
 msgid "Your own data, organized on your device"
 msgstr "你自己的数据，在你的设备上整理"
 
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page ask.
+msgctxt "site_bot_page_page_ask"
+msgid "Make a sign-up page for the lamp workshop, by 3:40."
+msgstr "为台灯工作坊做一个报名页面，15:40 前要。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page built.
+msgctxt "site_bot_page_page_built"
+msgid "{}, for all your devices"
+msgstr "{}，适用于您的所有设备"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page checks.
+msgctxt "site_bot_page_page_checks"
+msgid "4 of 5 checks passed"
+msgstr "5 项检查已通过 4 项"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page due.
+msgctxt "site_bot_page_page_due"
+msgid "due 3:40 pm"
+msgstr "截止 15:40"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page online.
+msgctxt "site_bot_page_page_online"
+msgid "Put it online at {}?"
+msgstr "要在 {} 上线吗？"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page ran.
+msgctxt "site_bot_page_page_ran"
+msgid "A test sign-up is in {}."
+msgstr "一条测试报名已在 {} 中。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page ready.
+msgctxt "site_bot_page_page_ready"
+msgid "ready in about 4 min"
+msgstr "约 4 分钟后就绪"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page reply.
+msgctxt "site_bot_page_page_reply"
+msgid "Reply to {}"
+msgstr "回复 {}"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page say.
+msgctxt "site_bot_page_page_say"
+msgid "One page with a form. The sign-ups go into a list in your files."
+msgstr "一个带表单的页面。报名信息会进入您文件里的一份列表。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page session.
+msgctxt "site_bot_page_page_session"
+msgid "Sign-up page"
+msgstr "报名页面"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: page state built.
+msgctxt "site_bot_page_page_state_built"
+msgid "Built"
+msgstr "已构建"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: phone label.
+msgctxt "site_bot_page_phone_label"
+msgid "Bot on a phone: a task, what Bot did for it, and a question that waits for you"
+msgstr "手机上的 Bot：一项任务、Bot 为它做了什么，以及一个等您回答的问题"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private cloud.
+msgctxt "site_bot_page_private_cloud"
+msgid "in your own {}"
+msgstr "在您自己的 {} 中"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private enclave.
+msgctxt "site_bot_page_private_enclave"
+msgid "An enclave"
+msgstr "一个飞地"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private enterprise.
+msgctxt "site_bot_page_private_enterprise"
+msgid "Runs on your own device, or on a machine your device has fully checked, held by a company we name. Nobody else can read your work, short of that company breaking into its own machine."
+msgstr "在您自己的设备上运行，或在您的设备已完整检查过、由我们列明的公司持有的机器上运行。除非该公司侵入自己的机器，否则其他任何人都读不到您的工作内容。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private free.
+msgctxt "site_bot_page_private_free"
+msgid "Models on your own device are free and work offline."
+msgstr "在您自己设备上的模型免费，并可离线使用。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private laptop.
+msgctxt "site_bot_page_private_laptop"
+msgid "on your laptop"
+msgstr "在您的笔记本上"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private larger.
+msgctxt "site_bot_page_private_larger"
+msgid "Larger models"
+msgstr "更大的模型"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private lead.
+msgctxt "site_bot_page_private_lead"
+msgid "Run a model on your own device, or a larger one elsewhere. Each wears one of three labels. Switch a label off, and no session of yours uses it, on any device."
+msgstr "在您自己的设备上运行模型，或在别处运行更大的模型。每个模型都带有三种标签之一。关闭一种标签，您的任何会话在任何设备上都不会使用它。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private light.
+msgctxt "site_bot_page_private_light"
+msgid "Only partly private: some of these companies can read what you send, and we can’t prove everything."
+msgstr "只有部分私密性：其中一些公司可以读到您发送的内容，而且我们无法证明一切。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private more.
+msgctxt "site_bot_page_private_more"
+msgid "What each company can read"
+msgstr "每家公司能读到什么"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private not.
+msgctxt "site_bot_page_private_not"
+msgid "The provider reads what you send."
+msgstr "提供商会读取您发送的内容。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private off.
+msgctxt "site_bot_page_private_off"
+msgid "Off. No session uses these."
+msgstr "已关闭。没有会话使用它们。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private phone.
+msgctxt "site_bot_page_private_phone"
+msgid "on your phone"
+msgstr "在您的手机上"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: private title.
+msgctxt "site_bot_page_private_title"
+msgid "Choose how private"
+msgstr "选择私密程度"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: row about.
+msgctxt "site_bot_page_row_about"
+msgid "Rewrite the About page"
+msgstr "重写“关于”页面"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: row bills.
+msgctxt "site_bot_page_row_bills"
+msgid "Check May’s bills"
+msgstr "核对五月账单"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: row lease.
+msgctxt "site_bot_page_row_lease"
+msgid "Sum up the lease"
+msgstr "总结租约"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: row map.
+msgctxt "site_bot_page_row_map"
+msgid "Map for the visit page"
+msgstr "到访页面的地图"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: row photos.
+msgctxt "site_bot_page_row_photos"
+msgid "Speed up photos"
+msgstr "加快照片加载"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: row prices.
+msgctxt "site_bot_page_row_prices"
+msgid "Tidy the price list"
+msgstr "整理价目表"
+
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Web search without an account' card's text. Parallel is the search service and Vercel hosts its gateway; the compute balance is what the person's account holds for models and searches.
 msgctxt "site_bot_page_search_body"
 msgid "You and your agents search the web with no account and no address of yours. Brave reads each search. If Brave can't take one and Not private is on, it goes to Parallel, and Vercel, which hosts Parallel's gateway, reads it too. None of them learns who asked, and no URnetwork server sees it. Brave may keep searches for 90 days, and Parallel may keep them and train on them, so never search for passwords or personal details. Each search is paid from your compute balance."
@@ -41306,10 +41796,580 @@ msgctxt "site_bot_page_search_title"
 msgid "Web search without an account"
 msgstr "无需账户的网页搜索"
 
-#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under the main heading. A compute plan is one of URnetwork's paid plans. With it, or in a team, URnetwork's servers store the person's content, encrypted, so every device of theirs can read it.
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions agents.
+msgctxt "site_bot_page_sessions_agents"
+msgid "{0}, {1}, {2} and {3}"
+msgstr "{0}、{1}、{2} 和 {3}"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions carry.
+msgctxt "site_bot_page_sessions_carry"
+msgid "Pick up a session on another device where it left off."
+msgstr "在另一台设备上从中断处接着进行会话。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions carry title.
+msgctxt "site_bot_page_sessions_carry_title"
+msgid "Carry on elsewhere"
+msgstr "换个地方继续"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions label.
+msgctxt "site_bot_page_sessions_label"
+msgid "Bot’s sessions on a phone, from all devices in one list"
+msgstr "手机上的 Bot 会话，来自所有设备，都在一份列表里"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions lead.
+msgctxt "site_bot_page_sessions_lead"
+msgid "Start on your laptop and follow along on your phone. The sessions of all your devices are in one list."
+msgstr "在笔记本电脑上开始，在手机上继续跟进。您所有设备的会话都在一份列表里。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions others.
+msgctxt "site_bot_page_sessions_others"
+msgid "{}: send an open session a task from your phone, and get the result there."
+msgstr "{}：用手机给打开的会话发一项任务，并在手机上收到结果。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions others title.
+msgctxt "site_bot_page_sessions_others_title"
+msgid "Your other agents too"
+msgstr "还有您的其他智能体"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions steer.
+msgctxt "site_bot_page_sessions_steer"
+msgid "Answer a question, change the course or stop it, from any of your devices."
+msgstr "在您的任何设备上回答问题、改变方向或停止它。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions steer title.
+msgctxt "site_bot_page_sessions_steer_title"
+msgid "Steer it"
+msgstr "随时引导"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions title.
+msgctxt "site_bot_page_sessions_title"
+msgid "Every session, from here"
+msgstr "所有会话，尽在此处"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions watch.
+msgctxt "site_bot_page_sessions_watch"
+msgid "See each step as it happens, and what waits for you."
+msgstr "实时看到每一步，以及什么在等您。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sessions watch title.
+msgctxt "site_bot_page_sessions_watch_title"
+msgid "Watch it work"
+msgstr "看它工作"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill approvals.
+msgctxt "site_bot_page_skill_approvals"
+msgid "Approvals"
+msgstr "批准"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill approvals 1.
+msgctxt "site_bot_page_skill_approvals_1"
+msgid "Prepares the reply and stops there"
+msgstr "准备好回复，然后停下"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill approvals 2.
+msgctxt "site_bot_page_skill_approvals_2"
+msgid "Shows you exactly what would be sent"
+msgstr "向您展示将要发送的确切内容"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill approvals ask.
+msgctxt "site_bot_page_skill_approvals_ask"
+msgid "Write the reply, but let me read it first."
+msgstr "写好回复，但先让我看看。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill approvals end.
+msgctxt "site_bot_page_skill_approvals_end"
+msgid "Send this reply?"
+msgstr "要发送这封回复吗？"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill calendar.
+msgctxt "site_bot_page_skill_calendar"
+msgid "Calendar"
+msgstr "日历"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill calendar 1.
+msgctxt "site_bot_page_skill_calendar_1"
+msgid "Finds the email about the boiler guarantee"
+msgstr "找到关于锅炉保修的邮件"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill calendar 2.
+msgctxt "site_bot_page_skill_calendar_2"
+msgid "Reads the end date, 14 March 2028"
+msgstr "读出到期日：2028 年 3 月 14 日"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill calendar 3.
+msgctxt "site_bot_page_skill_calendar_3"
+msgid "Prepares the event, with a reminder a month before"
+msgstr "准备日程，并提前一个月提醒"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill calendar ask.
+msgctxt "site_bot_page_skill_calendar_ask"
+msgid "Put the guarantee’s end date in my calendar."
+msgstr "把保修到期日加入我的日历。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill calendar end.
+msgctxt "site_bot_page_skill_calendar_end"
+msgid "Add “Boiler guarantee ends”?"
+msgstr "要添加“锅炉保修到期”吗？"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill connections.
+msgctxt "site_bot_page_skill_connections"
+msgid "Accounts"
+msgstr "账户"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill connections 1.
+msgctxt "site_bot_page_skill_connections_1"
+msgid "Asks you to link the shop account, once"
+msgstr "请您关联一次店铺账户"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill connections 2.
+msgctxt "site_bot_page_skill_connections_2"
+msgid "Signs in for the agent, which never sees the password"
+msgstr "替智能体登录，它看不到密码"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill connections 3.
+msgctxt "site_bot_page_skill_connections_3"
+msgid "Reads the open orders"
+msgstr "读取未完成的订单"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill connections ask.
+msgctxt "site_bot_page_skill_connections_ask"
+msgid "Which shop orders haven’t shipped yet?"
+msgstr "店铺还有哪些订单没发货？"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill connections end.
+msgctxt "site_bot_page_skill_connections_end"
+msgid "Four orders wait, the oldest since Tuesday."
+msgstr "有四个订单在等，最早的是周二的。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill enclaves.
+msgctxt "site_bot_page_skill_enclaves"
+msgid "Enclaves"
+msgstr "飞地"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill enclaves 1.
+msgctxt "site_bot_page_skill_enclaves_1"
+msgid "Picks a machine and shows its price"
+msgstr "选一台机器并显示价格"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill enclaves 2.
+msgctxt "site_bot_page_skill_enclaves_2"
+msgid "Starts it once you agree"
+msgstr "您同意后启动它"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill enclaves 3.
+msgctxt "site_bot_page_skill_enclaves_3"
+msgid "Runs the script there, away from your files"
+msgstr "在那里运行脚本，远离您的文件"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill enclaves ask.
+msgctxt "site_bot_page_skill_enclaves_ask"
+msgid "Run this script, but not on my computer."
+msgstr "运行这个脚本，但不要在我的电脑上。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill enclaves end.
+msgctxt "site_bot_page_skill_enclaves_end"
+msgid "Start the machine at this price?"
+msgstr "要以这个价格启动机器吗？"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill git.
+msgctxt "site_bot_page_skill_git"
+msgid "Git"
+msgstr "Git"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill git 1.
+msgctxt "site_bot_page_skill_git_1"
+msgid "Asks which repository of yours it belongs in"
+msgstr "询问它属于您的哪个仓库"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill git 2.
+msgctxt "site_bot_page_skill_git_2"
+msgid "Copies the book in, with its history"
+msgstr "连同历史一起复制书稿"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill git 3.
+msgctxt "site_bot_page_skill_git_3"
+msgid "Saves each change as a version"
+msgstr "把每次更改保存为一个版本"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill git ask.
+msgctxt "site_bot_page_skill_git_ask"
+msgid "Keep my book private, with every version."
+msgstr "私密保存我的书稿，保留每个版本。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill git end.
+msgctxt "site_bot_page_skill_git_end"
+msgid "Done. The book and its 41 versions are in your repository."
+msgstr "完成。书稿及其 41 个版本都在您的仓库里。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill mail.
+msgctxt "site_bot_page_skill_mail"
+msgid "Mail"
+msgstr "邮件"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill mail 1.
+msgctxt "site_bot_page_skill_mail_1"
+msgid "Looks through your inbox and opens only what it has to"
+msgstr "浏览您的收件箱，只打开必要的邮件"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill mail 2.
+msgctxt "site_bot_page_skill_mail_2"
+msgid "Lists three messages, with who wrote and when"
+msgstr "列出三封邮件，注明发件人和时间"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill mail 3.
+msgctxt "site_bot_page_skill_mail_3"
+msgid "Drafts the reply to Ines Alder"
+msgstr "起草给 Ines Alder 的回复"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill mail ask.
+msgctxt "site_bot_page_skill_mail_ask"
+msgid "What came in that still needs an answer?"
+msgstr "收到的邮件里还有哪些需要回复？"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill mail end.
+msgctxt "site_bot_page_skill_mail_end"
+msgid "Send this reply to Ines Alder?"
+msgstr "要把这封回复发给 Ines Alder 吗？"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill models.
+msgctxt "site_bot_page_skill_models"
+msgid "Models"
+msgstr "模型"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill models 1.
+msgctxt "site_bot_page_skill_models_1"
+msgid "Picks a model that runs on this computer"
+msgstr "选择一个在这台电脑上运行的模型"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill models 2.
+msgctxt "site_bot_page_skill_models_2"
+msgid "Hands it the letters without reading them itself"
+msgstr "把信件交给它，自己并不阅读"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill models ask.
+msgctxt "site_bot_page_skill_models_ask"
+msgid "Sum up my medical letters on this computer."
+msgstr "在这台电脑上总结我的就诊信件。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill models end.
+msgctxt "site_bot_page_skill_models_end"
+msgid "The summary is in letters.txt. Nothing left your computer."
+msgstr "总结在 letters.txt 里。没有任何内容离开您的电脑。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill network.
+msgctxt "site_bot_page_skill_network"
+msgid "Your machines"
+msgstr "您的机器"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill network 1.
+msgctxt "site_bot_page_skill_network_1"
+msgid "Looks at which devices and services are there"
+msgstr "查看有哪些设备和服务"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill network 2.
+msgctxt "site_bot_page_skill_network_2"
+msgid "Checks what your laptop may reach"
+msgstr "检查您的笔记本可以访问什么"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill network 3.
+msgctxt "site_bot_page_skill_network_3"
+msgid "Finds the port that isn’t open to it"
+msgstr "找到未对它开放的端口"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill network ask.
+msgctxt "site_bot_page_skill_network_ask"
+msgid "Why can’t my laptop open the photo server?"
+msgstr "为什么我的笔记本打不开照片服务器？"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill network end.
+msgctxt "site_bot_page_skill_network_end"
+msgid "Open the photo server to your devices?"
+msgstr "要向您的设备开放照片服务器吗？"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill programs.
+msgctxt "site_bot_page_skill_programs"
+msgid "Programs"
+msgstr "程序"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill programs 1.
+msgctxt "site_bot_page_skill_programs_1"
+msgid "Lists what is running and what is scheduled"
+msgstr "列出正在运行和已排定的程序"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill programs 2.
+msgctxt "site_bot_page_skill_programs_2"
+msgid "Puts what waits for you first"
+msgstr "把等您处理的排在最前"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill programs ask.
+msgctxt "site_bot_page_skill_programs_ask"
+msgid "What is running, and what waits for me?"
+msgstr "哪些在运行，哪些在等我？"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill programs end.
+msgctxt "site_bot_page_skill_programs_end"
+msgid "Three are at work. One waits for your answer."
+msgstr "三个在工作，一个在等您回答。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill publish.
+msgctxt "site_bot_page_skill_publish"
+msgid "Publish"
+msgstr "发布"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill publish 1.
+msgctxt "site_bot_page_skill_publish_1"
+msgid "Finds the page running on this computer"
+msgstr "找到在这台电脑上运行的页面"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill publish 2.
+msgctxt "site_bot_page_skill_publish_2"
+msgid "Prepares a secure web address, for Dana alone"
+msgstr "准备一个仅供 Dana 使用的安全网址"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill publish 3.
+msgctxt "site_bot_page_skill_publish_3"
+msgid "Sets it to end on Friday"
+msgstr "设为周五结束"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill publish ask.
+msgctxt "site_bot_page_skill_publish_ask"
+msgid "Let Dana open my page until Friday."
+msgstr "让 Dana 在周五前都能打开我的页面。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill publish end.
+msgctxt "site_bot_page_skill_publish_end"
+msgid "Put it online for Dana until Friday?"
+msgstr "要为 Dana 上线到周五吗？"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill search.
+msgctxt "site_bot_page_skill_search"
+msgid "Search"
+msgstr "搜索"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill search 1.
+msgctxt "site_bot_page_skill_search_1"
+msgid "Searches your files, mail and past sessions, on your device"
+msgstr "在您的设备上搜索您的文件、邮件和以往会话"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill search 2.
+msgctxt "site_bot_page_skill_search_2"
+msgid "Opens house/paint.md"
+msgstr "打开 house/paint.md"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill search ask.
+msgctxt "site_bot_page_skill_search_ask"
+msgid "Which blue did we choose for the porch?"
+msgstr "门廊我们选了哪种蓝色？"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill search end.
+msgctxt "site_bot_page_skill_search_end"
+msgid "Harbour Blue, two coats. It’s in house/paint.md."
+msgstr "Harbour Blue，刷两遍。记在 house/paint.md 里。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill sharing.
+msgctxt "site_bot_page_skill_sharing"
+msgid "Sharing"
+msgstr "共享"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill sharing 1.
+msgctxt "site_bot_page_skill_sharing_1"
+msgid "Makes a link for a member of your network"
+msgstr "为您网络中的一位成员创建链接"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill sharing 2.
+msgctxt "site_bot_page_skill_sharing_2"
+msgid "Allows one download, for 24 hours"
+msgstr "24 小时内允许下载一次"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill sharing ask.
+msgctxt "site_bot_page_skill_sharing_ask"
+msgid "Give Ines the floor plan. One download."
+msgstr "把平面图给 Ines，只能下载一次。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill sharing end.
+msgctxt "site_bot_page_skill_sharing_end"
+msgid "Here is the link for Ines. It works once."
+msgstr "这是给 Ines 的链接，只能用一次。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill support.
+msgctxt "site_bot_page_skill_support"
+msgid "Support"
+msgstr "客户支持"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill support 1.
+msgctxt "site_bot_page_skill_support_1"
+msgid "Writes down what happened, with the version"
+msgstr "写下发生的情况和版本"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill support 2.
+msgctxt "site_bot_page_skill_support_2"
+msgid "Adds the log, which holds none of your content"
+msgstr "附上日志，其中不含您的内容"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill support ask.
+msgctxt "site_bot_page_skill_support_ask"
+msgid "The app closed twice today. Tell its makers."
+msgstr "应用今天关闭了两次，告诉开发者。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill support end.
+msgctxt "site_bot_page_skill_support_end"
+msgid "Sent. Their answer shows up in the Support tab."
+msgstr "已发送。答复会出现在“客户支持”标签页。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill teamwork.
+msgctxt "site_bot_page_skill_teamwork"
+msgid "Teamwork"
+msgstr "协作"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill teamwork 1.
+msgctxt "site_bot_page_skill_teamwork_1"
+msgid "Finds the agent that has the task"
+msgstr "找到负责这项任务的智能体"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill teamwork 2.
+msgctxt "site_bot_page_skill_teamwork_2"
+msgid "Reads its latest summary"
+msgstr "读取它最近的总结"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill teamwork 3.
+msgctxt "site_bot_page_skill_teamwork_3"
+msgid "Asks it about the part that’s missing"
+msgstr "询问缺少的部分"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill teamwork ask.
+msgctxt "site_bot_page_skill_teamwork_ask"
+msgid "Who is on the shop page, and what’s left?"
+msgstr "谁在做店铺页面，还剩什么？"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill teamwork end.
+msgctxt "site_bot_page_skill_teamwork_end"
+msgid "The layout is done. The checkout is left."
+msgstr "布局已完成，还剩结账部分。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills built.
+msgctxt "site_bot_page_skills_built"
+msgid "Written by us, there from the first minute."
+msgstr "由我们编写，从第一分钟起就能用。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills built title.
+msgctxt "site_bot_page_skills_built_title"
+msgid "Built in"
+msgstr "内置"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills every day.
+msgctxt "site_bot_page_skills_every_day"
+msgid "Every day"
+msgstr "每天"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills hub.
+msgctxt "site_bot_page_skills_hub"
+msgid "Written by others, gathered by NVIDIA’s researchers, for almost any kind of work."
+msgstr "由他人编写，由 NVIDIA 的研究人员收集，几乎涵盖各类工作。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills hub title.
+msgctxt "site_bot_page_skills_hub_title"
+msgid "From SkillHub"
+msgstr "来自 SkillHub"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills lead.
+msgctxt "site_bot_page_skills_lead"
+msgid "A skill is a set of instructions that teaches Bot a kind of work. They come from three places."
+msgstr "技能是一组说明，教会 Bot 做某一类工作。它们有三个来源。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills own.
+msgctxt "site_bot_page_skills_own"
+msgid "Write down how you like it done. All your agents use it."
+msgstr "写下您喜欢的做法，您的所有智能体都会照做。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills own title.
+msgctxt "site_bot_page_skills_own_title"
+msgid "Your own"
+msgstr "您自己的"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills pick.
+msgctxt "site_bot_page_skills_pick"
+msgid "Built in: pick one and see"
+msgstr "内置：选一个看看"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills projects.
+msgctxt "site_bot_page_skills_projects"
+msgid "Your projects"
+msgstr "您的项目"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills title.
+msgctxt "site_bot_page_skills_title"
+msgid "It knows the work"
+msgstr "它懂这些工作"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills uses.
+msgctxt "site_bot_page_skills_uses"
+msgid "Uses the skill {}"
+msgstr "使用技能“{}”"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skills yours.
+msgctxt "site_bot_page_skills_yours"
+msgid "Yours"
+msgstr "您的"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: starts.
+msgctxt "site_bot_page_starts"
+msgid "Save a task as a program, set when it runs, and approve once what it may do."
+msgstr "把任务保存为程序，设定运行时间，并一次性批准它可以做什么。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: starts inbox.
+msgctxt "site_bot_page_starts_inbox"
+msgid "Sort the inbox"
+msgstr "整理收件箱"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: starts inbox time.
+msgctxt "site_bot_page_starts_inbox_time"
+msgid "weekdays · 7:30 am"
+msgstr "工作日 · 7:30"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: starts numbers.
+msgctxt "site_bot_page_starts_numbers"
+msgid "Weekly numbers"
+msgstr "每周数据"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: starts numbers time.
+msgctxt "site_bot_page_starts_numbers_time"
+msgid "Fridays · 4 pm"
+msgstr "周五 · 16:00"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: starts once.
+msgctxt "site_bot_page_starts_once"
+msgid "Approved once, for these two addresses only."
+msgstr "已批准一次，仅限这两个地址。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: starts title.
+msgctxt "site_bot_page_starts_title"
+msgid "Work that starts itself"
+msgstr "自行开始的工作"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: sub.
 msgctxt "site_bot_page_sub"
-msgid "Your chats and your agents' work follow you from device to device, with a compute plan, on a team, or once your devices are paired, stored so only your devices can read them. Run models on your own device for free, or larger ones on a provider's TEE hardware, search the web, and give your agents encrypted enclaves of their own."
-msgstr "使用计算套餐、在团队中，或在你的设备配对之后，你的聊天和智能体的工作会随你从一台设备到另一台设备，并以只有你的设备能读取的方式存储。在自己的设备上免费运行模型，或在提供商的 TEE 硬件上运行更大的模型，搜索网页，并为你的智能体提供它们自己的加密飞地。"
+msgid "Give Bot a task on your phone or computer. Its agents plan the work, do it and check it, and ask you when a choice is yours."
+msgstr "在手机或电脑上给 Bot 一项任务。它的智能体会规划工作、动手完成并检查，需要您做选择时会来问您。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: talk.
+msgctxt "site_bot_page_talk"
+msgid "Agents ask and answer each other, so you don’t carry messages between them. Write to one, or to all at once."
+msgstr "智能体之间互相提问和回答，您不必来回传话。可以写给一个，也可以同时写给全部。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: talk answer.
+msgctxt "site_bot_page_talk_answer"
+msgid "It’s in {}."
+msgstr "在 {} 里。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: talk ask.
+msgctxt "site_bot_page_talk_ask"
+msgid "The form is ready. What does the email say?"
+msgstr "表单已就绪。邮件里写什么？"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: talk title.
+msgctxt "site_bot_page_talk_title"
+msgid "Sessions that talk"
+msgstr "会话彼此沟通"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'TEE models' card's text.
 msgctxt "site_bot_page_tee_body"
@@ -41321,15 +42381,15 @@ msgctxt "site_bot_page_tee_title"
 msgid "TEE models"
 msgstr "TEE 模型"
 
-#. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The page's main heading (the outbound plan's Q-OB-17).
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: title.
 msgctxt "site_bot_page_title"
-msgid "A private bot that remembers"
-msgstr "一个会记住的私密机器人"
+msgid "AI that finishes the job"
+msgstr "能把活干完的 AI"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's row for a model on the person's own device.
 msgctxt "site_bot_page_words_device"
 msgid "On your device"
-msgstr "在你的设备上"
+msgstr "在您的设备上"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a prompt to a model on the person's own device.
 msgctxt "site_bot_page_words_device_what"
@@ -41359,12 +42419,12 @@ msgstr "模型的提供商"
 #. ur.io/bot, Where your words go, Your own harnesses. Route label. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_harnesses"
 msgid "Your own harnesses"
-msgstr "你自己的 harness"
+msgstr "您自己的 harness"
 
 #. ur.io/bot, Where your words go, Your own harnesses. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_harnesses_what"
 msgid "A task you send to your own Claude Code, Codex or other session, after its disclosure, and what that harness reads through ur's tools, which ur install names. TEE only stops both."
-msgstr "你在看过相应的披露说明后，发送给自己的 Claude Code、Codex 或其他会话的任务，以及该 harness 通过 ur 的工具读取的内容，这些工具由 ur install 列出。“仅限 TEE”会阻止这两者。"
+msgstr "您在看过相应的披露说明后，发送给自己的 Claude Code、Codex 或其他会话的任务，以及该 harness 通过 ur 的工具读取的内容，这些工具由 ur install 列出。“仅限 TEE”会阻止这两者。"
 
 #. ur.io/bot, Where your words go, Your own harnesses. Companies that may read the work. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_harnesses_who"
@@ -41379,12 +42439,12 @@ msgstr "模型"
 #. ur.io/bot, Where your words go, Your own plans. Route label. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_plans"
 msgid "Your own plans"
-msgstr "你自己的套餐"
+msgstr "您自己的套餐"
 
 #. ur.io/bot, Where your words go, Your own plans. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_plans_what"
 msgid "Runs on your own ChatGPT or Grok plan. You connect it yourself, after a disclosure that names the setting to keep your work out of training. TEE only stops it."
-msgstr "使用你自己的 ChatGPT 或 Grok 套餐运行。你在看过披露说明后自行连接，说明中会指出让你的工作不被用于训练的设置。“仅限 TEE”会阻止它。"
+msgstr "使用您自己的 ChatGPT 或 Grok 套餐运行。您在看过披露说明后自行连接，说明中会指出让您的工作不被用于训练的设置。“仅限 TEE”会阻止它。"
 
 #. ur.io/bot, Where your words go, Your own plans. Companies that may read the work. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_plans_who"
@@ -41399,7 +42459,7 @@ msgstr "网页搜索"
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a web search.
 msgctxt "site_bot_page_words_search_what"
 msgid "Goes through URnetwork's network to Brave, which may keep it for 90 days, or, only while Not private is on, to Parallel, which may keep it and train on it. Neither knows who asked. Your history keeps what you searched for, not the results."
-msgstr "经由 URnetwork 的网络发送到 Brave（最多可保留 90 天），或仅在“不私密”开启时发送到 Parallel（可能保留并用于训练）。两者都不知道是谁在搜索。你的历史记录只保留搜索内容，不保留结果。"
+msgstr "经由 URnetwork 的网络发送到 Brave（最多可保留 90 天），或仅在“不私密”开启时发送到 Parallel（可能保留并用于训练）。两者都不知道是谁在搜索。您的历史记录只保留搜索内容，不保留结果。"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Brave, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a web search.
 msgctxt "site_bot_page_words_search_who"
@@ -41414,7 +42474,7 @@ msgstr "在 TEE 中"
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. What happens to a prompt to a model in a TEE.
 msgctxt "site_bot_page_words_tee_what"
 msgid "Runs on the provider's TEE hardware, which proves the machine, not the code that reads your words. The provider is trusted not to attack it."
-msgstr "在提供商的 TEE 硬件上运行，该硬件证明的是机器，而不是读取你文字的代码。需要信任提供商不会攻击它。"
+msgstr "在提供商的 TEE 硬件上运行，该硬件证明的是机器，而不是读取您文字的代码。需要信任提供商不会攻击它。"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. Who could read a prompt to a model in a TEE.
 msgctxt "site_bot_page_words_tee_who"
@@ -41424,7 +42484,7 @@ msgstr "只有提供商"
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The heading of a table: for each place a prompt can go, what happens to it and who could read it.
 msgctxt "site_bot_page_words_title"
 msgid "Where your words go"
-msgstr "你的文字去向何处"
+msgstr "您的文字去向何处"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's last row, for URnetwork itself: what it does with a prompt or a search.
 msgctxt "site_bot_page_words_urnetwork_what"
@@ -41439,7 +42499,7 @@ msgstr "从不"
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's second column heading.
 msgctxt "site_bot_page_words_what"
 msgid "What happens to your prompt"
-msgstr "你的指令会怎样"
+msgstr "您的指令会怎样"
 
 #. ur.io/bot, the Bot page (Bot: a private bot that remembers, on local models or models on a provider's TEE hardware, with every agent's work in view), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-bot. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The table's third column heading.
 msgctxt "site_bot_page_words_who"
@@ -41455,6 +42515,76 @@ msgstr "想要多少就有多少，使用你自己网络的名称，每个地址
 msgctxt "site_burner_page_addresses_label"
 msgid "Your addresses"
 msgstr "你的地址"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias again.
+msgctxt "site_burner_page_alias_again"
+msgid "Start over"
+msgstr "重新开始"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias burn.
+msgctxt "site_burner_page_alias_burn"
+msgid "Burn"
+msgstr "销毁"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias burned.
+msgctxt "site_burner_page_alias_burned"
+msgid "Burned. Mail to it bounces."
+msgstr "已销毁。发往它的邮件会被退回。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias code.
+msgctxt "site_burner_page_alias_code"
+msgid "Your sign-in code"
+msgstr "您的登录验证码"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias label.
+msgctxt "site_burner_page_alias_label"
+msgid "Four addresses, one for each shop. Burn the one that gets spam."
+msgstr "四个地址，每家商店一个。销毁收到垃圾邮件的那个。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias lead.
+msgctxt "site_burner_page_alias_lead"
+msgid "Unlimited aliases: a new address for every shop, app and newsletter. None of them has your name in it."
+msgstr "无限别名：为每家商店、每个应用和每份简报使用新地址。这些地址里都没有您的名字。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias lead some.
+msgctxt "site_burner_page_alias_lead_some"
+msgid "Give a shop, an app or a newsletter an address of its own. None of them has your name in it."
+msgstr "给商店、应用或简报一个单独的地址。这些地址里都没有您的名字。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias leak.
+msgctxt "site_burner_page_alias_leak"
+msgid "Only that shop has the address. When strangers write to it, you know where they got it."
+msgstr "只有那家商店有这个地址。如果陌生人发来邮件，您就知道他们从哪里得到的。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias leak title.
+msgctxt "site_burner_page_alias_leak_title"
+msgid "See who passed it on"
+msgstr "看清是谁泄露的"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias news.
+msgctxt "site_burner_page_alias_news"
+msgid "Tuesday: what to plant now"
+msgstr "周二：现在适合种什么"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias off.
+msgctxt "site_burner_page_alias_off"
+msgid "Burn the address and everything sent to it bounces. Your other addresses carry on."
+msgstr "销毁地址后，发往它的所有邮件都会被退回。您的其他地址照常使用。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias off title.
+msgctxt "site_burner_page_alias_off_title"
+msgid "Switch it off for good"
+msgstr "永久停用"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias strangers.
+msgctxt "site_burner_page_alias_strangers"
+msgid "14 emails today, none from {}"
+msgstr "今天 14 封邮件，没有一封来自 {}"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: alias title.
+msgctxt "site_burner_page_alias_title"
+msgid "One address per shop"
+msgstr "每家商店一个地址"
 
 #. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The phone illustration: the row that opens every inbox at once.
 msgctxt "site_burner_page_art_all_inboxes"
@@ -41500,6 +42630,61 @@ msgstr "密码"
 msgctxt "site_burner_page_art_shopping"
 msgid "Shopping"
 msgstr "购物"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date date.
+msgctxt "site_burner_page_date_date"
+msgid "Thursday, January 14, from 6 to 8 pm"
+msgstr "1 月 14 日星期四 18:00 至 20:00"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date day.
+msgctxt "site_burner_page_date_day"
+msgid "Thu"
+msgstr "周四"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date event.
+msgctxt "site_burner_page_date_event"
+msgid "Volunteer night"
+msgstr "志愿者之夜"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date label.
+msgctxt "site_burner_page_date_label"
+msgid "An email with a date, and the event that Bot asks to add"
+msgstr "一封带有日期的邮件，以及 Bot 请求添加的活动"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date lead.
+msgctxt "site_burner_page_date_lead"
+msgid "An invitation, a booking, the dentist. Bot finds the date in your mail, and one yes puts it in the calendar you already use."
+msgstr "邀请、预订、看牙医。Bot 在您的邮件中找到日期，您点一次“是”，它就进入您已在使用的日历。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date lead any.
+msgctxt "site_burner_page_date_lead_any"
+msgid "An invitation, a booking, the dentist. Bot finds the date in your mail, and one yes puts it in your calendar."
+msgstr "邀请、预订、看牙医。Bot 在您的邮件中找到日期，您点一次“是”，它就进入您的日历。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date place.
+msgctxt "site_burner_page_date_place"
+msgid "co-op hall"
+msgstr "合作社大厅"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date subject.
+msgctxt "site_burner_page_date_subject"
+msgid "Volunteer night is back"
+msgstr "志愿者之夜回来了"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date text.
+msgctxt "site_burner_page_date_text"
+msgid "Join us {0} in the {1} to sort donations. Snacks on us."
+msgstr "{0}，请到{1}一起整理捐赠物品。我们提供点心。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date title.
+msgctxt "site_burner_page_date_title"
+msgid "Dates find your calendar"
+msgstr "日期自动进入日历"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: date when.
+msgctxt "site_burner_page_date_when"
+msgid "6:00 to 8:00 pm · Co-op hall"
+msgstr "18:00 至 20:00 · 合作社大厅"
 
 #. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Fully encrypted' card's text.
 msgctxt "site_burner_page_encrypted_body"
@@ -41576,6 +42761,236 @@ msgctxt "site_burner_page_flow_you_label"
 msgid "You"
 msgstr "你"
 
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: home computer.
+msgctxt "site_burner_page_home_computer"
+msgid "Your computer"
+msgstr "您的电脑"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: home label.
+msgctxt "site_burner_page_home_label"
+msgid "A night flight: your phone is off from 9 pm to 7 am. Your computer at home takes in a hotel booking and a question from work."
+msgstr "一次夜间航班：您的手机从 21 点到 7 点关机。您家里的电脑收到一份酒店预订和一个工作上的问题。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: home lead.
+msgctxt "site_burner_page_home_lead"
+msgid "A computer of yours that stays on takes in your mail at any hour. Your phone has it all when you land."
+msgstr "您有一台一直开着的电脑，就能随时接收邮件。落地时，手机里已经都有了。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: home title.
+msgctxt "site_burner_page_home_title"
+msgid "Phone off? Mail still comes"
+msgstr "手机关机？邮件照样收到"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: kept.
+msgctxt "site_burner_page_kept"
+msgid "It’s on your own devices, or sealed in our storage, where we can’t open it."
+msgstr "它保存在您自己的设备上，或密封存放在我们的存储中，而我们无法打开。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: kept take.
+msgctxt "site_burner_page_kept_take"
+msgid "It’s on your own devices, or sealed in our storage, where we can’t open it. Take all of it with you as ordinary files, any time."
+msgstr "它保存在您自己的设备上，或密封存放在我们的存储中，而我们无法打开。您可以随时以普通文件的形式全部带走。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: kept title.
+msgctxt "site_burner_page_kept_title"
+msgid "So is the mail"
+msgstr "邮件也是"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: last.
+msgctxt "site_burner_page_last"
+msgid "Start with one address, for the next shop that asks. Your old inbox can stay as it is."
+msgstr "从一个地址开始，给下一家索要邮箱的商店。您原来的邮箱可以保持不变。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: last title.
+msgctxt "site_burner_page_last_title"
+msgid "Take your mail home"
+msgstr "把邮件带回家"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: mail now.
+msgctxt "site_burner_page_mail_now"
+msgid "now"
+msgstr "刚刚"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: mail shipped.
+msgctxt "site_burner_page_mail_shipped"
+msgid "Your order has shipped"
+msgstr "您的订单已发货"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night 9am.
+msgctxt "site_burner_page_night_9am"
+msgid "9 am"
+msgstr "9 点"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night board.
+msgctxt "site_burner_page_night_board"
+msgid "Boarding"
+msgstr "登机"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night booking.
+msgctxt "site_burner_page_night_booking"
+msgid "Your hotel booking"
+msgstr "您的酒店预订"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night bot.
+msgctxt "site_burner_page_night_bot"
+msgid "Bot’s enclave"
+msgstr "Bot 的飞地"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night draft.
+msgctxt "site_burner_page_night_draft"
+msgid "Drafts an answer"
+msgstr "起草回复"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night label.
+msgctxt "site_burner_page_night_label"
+msgid "A night flight: your phone is off from 9 pm to 7 am. Your enclave takes in a hotel booking and a question from work."
+msgstr "一次夜间航班：您的手机从 21 点到 7 点关机。您的飞地收到一份酒店预订和一个工作上的问题。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night label bot.
+msgctxt "site_burner_page_night_label_bot"
+msgid "A night flight: your phone is off from 9 pm to 7 am. One enclave takes in a hotel booking and a question from work. In another, Bot adds the booking to your notes and drafts an answer, and asks you before it’s sent."
+msgstr "一次夜间航班：您的手机从 21 点到 7 点关机。一个飞地收到一份酒店预订和一个工作上的问题。在另一个飞地里，Bot 把预订加入您的笔记，起草回复，并在发送前征求您的同意。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night land.
+msgctxt "site_burner_page_night_land"
+msgid "Two new emails"
+msgstr "两封新邮件"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night lead.
+msgctxt "site_burner_page_night_lead"
+msgid "An enclave is a computer of your own in the cloud. It takes in your mail while your devices are off."
+msgstr "飞地是您自己在云端的电脑。当您的设备关闭时，它会接收您的邮件。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night lead bot.
+msgctxt "site_burner_page_night_lead_bot"
+msgid "An enclave is a computer of your own in the cloud. One takes in your mail while your devices are off. In another, your agents get to work on it."
+msgstr "飞地是您自己在云端的电脑。当您的设备关闭时，其中一个会接收您的邮件。在另一个里，您的智能体开始处理。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night mail.
+msgctxt "site_burner_page_night_mail"
+msgid "Mail enclave"
+msgstr "邮件飞地"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night notes.
+msgctxt "site_burner_page_night_notes"
+msgid "Adds it to your trip notes"
+msgstr "加入您的旅行笔记"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night off.
+msgctxt "site_burner_page_night_off"
+msgid "off, on the plane"
+msgstr "在飞机上，已关机"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night plan.
+msgctxt "site_burner_page_night_plan"
+msgid "A mail enclave comes with every compute plan. Whoever hosts it could read that mail, and the app says who before you start one. {}"
+msgstr "每个计算套餐都包含一个邮件飞地。托管它的一方可能读取这些邮件，应用会在您启动之前告诉您是谁。{}"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night question.
+msgctxt "site_burner_page_night_question"
+msgid "A question from work"
+msgstr "工作上的问题"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: night title.
+msgctxt "site_burner_page_night_title"
+msgid "Everything off? Mail still comes"
+msgstr "设备都关了？邮件照样收到"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: own.
+msgctxt "site_burner_page_own"
+msgid "Pick a name, like {}, or bring a domain that you already own."
+msgstr "选一个名称，例如 {}，或使用您已有的域名。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: own title.
+msgctxt "site_burner_page_own_title"
+msgid "The address is yours"
+msgstr "地址归您所有"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass android.
+msgctxt "site_burner_page_pass_android"
+msgid "It fills in on Android. On your other devices you copy from Burner."
+msgstr "在 Android 上自动填写。在其他设备上，您可以从 Burner 复制。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass apple.
+msgctxt "site_burner_page_pass_apple"
+msgid "It fills in on Android, iPhone, iPad and Mac."
+msgstr "可在 Android、iPhone、iPad 和 Mac 上填写。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass browser.
+msgctxt "site_burner_page_pass_browser"
+msgid "It fills in on Android, and in your computer’s browser."
+msgstr "可在 Android 上填写，也可在电脑的浏览器中填写。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass code.
+msgctxt "site_burner_page_pass_code"
+msgid "A sign-in code that comes by mail stands beside the login, ready to copy."
+msgstr "通过邮件收到的登录验证码就显示在登录信息旁，可直接复制。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass code title.
+msgctxt "site_burner_page_pass_code_title"
+msgid "The code is right there"
+msgstr "验证码就在手边"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass email.
+msgctxt "site_burner_page_pass_email"
+msgid "Email"
+msgstr "电子邮件"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass label.
+msgctxt "site_burner_page_pass_label"
+msgid "Signing up at a shop: Burner makes an address and a password, and fills them in"
+msgstr "在商店注册：Burner 生成地址和密码并填写"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass lead.
+msgctxt "site_burner_page_pass_lead"
+msgid "Burner is your password manager too. At a new shop it makes the address and a strong password, fills in both and remembers them."
+msgstr "Burner 也是您的密码管理器。在新商店注册时，它会生成地址和强密码，自动填写并记住。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass own.
+msgctxt "site_burner_page_pass_own"
+msgid "Each site gets its own, or a passkey. If one leaks, it opens nothing else."
+msgstr "每个网站都有自己的密码或通行密钥。即使一个泄露，也打不开别的。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass own title.
+msgctxt "site_burner_page_pass_own_title"
+msgid "No password used twice"
+msgstr "密码从不重复使用"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass page.
+msgctxt "site_burner_page_pass_page"
+msgid "Create your account"
+msgstr "创建您的账户"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass password.
+msgctxt "site_burner_page_pass_password"
+msgid "Password"
+msgstr "密码"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass phone title.
+msgctxt "site_burner_page_pass_phone_title"
+msgid "On your phone"
+msgstr "在您的手机上"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass shopping.
+msgctxt "site_burner_page_pass_shopping"
+msgid "Shopping"
+msgstr "购物"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass title.
+msgctxt "site_burner_page_pass_title"
+msgid "Passwords, filled in"
+msgstr "密码自动填写"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass where.
+msgctxt "site_burner_page_pass_where"
+msgid "It fills in on Android, iPhone, iPad and Mac, and in your computer’s browser."
+msgstr "可在 Android、iPhone、iPad 和 Mac 上填写，也可在电脑的浏览器中填写。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: pass where title.
+msgctxt "site_burner_page_pass_where_title"
+msgid "On your phone and in your browser"
+msgstr "在手机上，也在浏览器里"
+
 #. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'A password manager, built in' card's text.
 msgctxt "site_burner_page_passwords_body"
 msgid "Each category has its own address and inbox, and keeps a password, a passkey and a one-time code for each site that uses it. On Android, Burner fills them in once you turn that on. On iPhone and iPad you copy passwords and codes from the app. Rotate a password and the old one stays in the notes with its date. Rotate the address and a new one takes over, while the old one goes on receiving until it ends."
@@ -41596,6 +43011,11 @@ msgctxt "site_burner_page_per_use_label"
 msgid "Per-use addresses"
 msgstr "按用途分配的地址"
 
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: phone label.
+msgctxt "site_burner_page_phone_label"
+msgid "Burner on a phone: your inboxes, and an address for each shop. An email from a shop has just come in."
+msgstr "手机上的 Burner：您的收件箱，以及每家商店各自的地址。刚收到一封商店的邮件。"
+
 #. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under 'Private by construction'.
 msgctxt "site_burner_page_private_lead"
 msgid "Not a promise to look away: the parts of URnetwork that carry your mail never hold a key that opens it."
@@ -41605,6 +43025,11 @@ msgstr "这不是“保证不看”的承诺：URnetwork 中传送你邮件的�
 msgctxt "site_burner_page_private_title"
 msgid "Private by construction"
 msgstr "私密源于设计"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: receipts.
+msgctxt "site_burner_page_receipts"
+msgid "Receipts"
+msgstr "收据"
 
 #. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The 'Full search' card's text. The indexer is the person's own always-on device or secure enclave.
 msgctxt "site_burner_page_search_body"
@@ -41626,15 +43051,190 @@ msgctxt "site_burner_page_server_title"
 msgid "Your device is the mail server"
 msgstr "你的设备就是邮件服务器"
 
-#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The line under the main heading.
-msgctxt "site_burner_page_sub"
-msgid "Burner is fully encrypted, fully searchable email whose mail server runs on your own device. As many addresses as you want, a fresh one for every site, and a password manager that keeps each one's login."
-msgstr "Burner 是完全加密、支持完整搜索的电子邮件，其邮件服务器在你自己的设备上运行。地址想要多少就有多少，每个网站一个新地址，还有一个密码管理器保存每个网站的登录信息。"
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam ask.
+msgctxt "site_burner_page_spam_ask"
+msgid "Is this spam?"
+msgstr "这是垃圾邮件吗？"
 
-#. ur.io/burner, the Burner page (Burner: fully encrypted email whose mail server runs on the person's own device, with full search and a built-in password manager), drawn from the site mockup sidecar/design/mocks/ui-site.html #w-burner. Burner, Bot, URnetwork, TEE, Parallel and Vercel are names, never translated; email addresses, agent names, commands, paths and model names in the page's illustrations stay as they are. The page's main heading.
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam clear.
+msgctxt "site_burner_page_spam_clear"
+msgid "Go through them one at a time: keep, unsubscribe or block. A blocked sender’s mail bounces."
+msgstr "逐个查看：保留、退订或屏蔽。被屏蔽发件人的邮件会被退回。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam clear title.
+msgctxt "site_burner_page_spam_clear_title"
+msgid "Clear out the senders"
+msgstr "清理发件人"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam filter lead.
+msgctxt "site_burner_page_spam_filter_lead"
+msgid "Sorting spam usually means that a company’s computers read your mail. Burner’s filter runs on your own device and learns from what you mark."
+msgstr "分拣垃圾邮件通常意味着某家公司的电脑会读取您的邮件。Burner 的过滤器在您自己的设备上运行，并从您的标记中学习。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam filter title.
+msgctxt "site_burner_page_spam_filter_title"
+msgid "Spam, sorted on your device"
+msgstr "垃圾邮件在您的设备上分拣"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam holds.
+msgctxt "site_burner_page_spam_holds"
+msgid "Your holds are ready"
+msgstr "您预约的书可以取了"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam label.
+msgctxt "site_burner_page_spam_label"
+msgid "Two new emails, one question on your own device: spam goes to Spam, the rest stays in your inbox"
+msgstr "两封新邮件，在您自己的设备上问一个问题：垃圾邮件进入“垃圾邮件”，其余留在收件箱"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam larger.
+msgctxt "site_burner_page_spam_larger"
+msgid "Want a larger model? You see who could read the mail before you choose it. {}"
+msgstr "想用更大的模型？选择之前，您会看到谁可能读取邮件。{}"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam lead.
+msgctxt "site_burner_page_spam_lead"
+msgid "Sorting spam usually means that a company’s computers read your mail. Let the AI model on your own device do it, and the mail stays there."
+msgstr "分拣垃圾邮件通常意味着某家公司的电脑会读取您的邮件。让您自己设备上的 AI 模型来做，邮件就留在设备上。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam lists.
+msgctxt "site_burner_page_spam_lists"
+msgid "Turn on one rule, and your device unsubscribes you from them."
+msgstr "开启一条规则，您的设备就会替您退订。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam lists title.
+msgctxt "site_burner_page_spam_lists_title"
+msgid "Lists you never open"
+msgstr "从不打开的邮件列表"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam no.
+msgctxt "site_burner_page_spam_no"
+msgid "stays in your inbox"
+msgstr "留在收件箱"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam private.
+msgctxt "site_burner_page_spam_private"
+msgid "How private each one is"
+msgstr "各个模型的私密程度"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam sender.
+msgctxt "site_burner_page_spam_sender"
+msgid "Parcel delivery notice"
+msgstr "包裹投递通知"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam subject.
+msgctxt "site_burner_page_spam_subject"
+msgid "Your package is on hold: confirm your address"
+msgstr "您的包裹被扣留：请确认地址"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam title.
+msgctxt "site_burner_page_spam_title"
+msgid "Your own Bot sorts the spam"
+msgstr "由您自己的 Bot 分拣垃圾邮件"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam who.
+msgctxt "site_burner_page_spam_who"
+msgid "{0}, on {1}"
+msgstr "{0}，在 {1} 上"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam why.
+msgctxt "site_burner_page_spam_why"
+msgid "Each email in Spam shows what put it there. Wrong? Tap Not spam, and your filter learns."
+msgstr "“垃圾邮件”中的每封邮件都会显示被归入的原因。弄错了？点按“不是垃圾邮件”，过滤器就会学习。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam why title.
+msgctxt "site_burner_page_spam_why_title"
+msgid "It says why"
+msgstr "说明原因"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: spam yes.
+msgctxt "site_burner_page_spam_yes"
+msgid "goes to Spam"
+msgstr "进入“垃圾邮件”"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: sub.
+msgctxt "site_burner_page_sub"
+msgid "Every shop has your address, and a company keeps your mail. With Burner, mail comes straight to your own phone or computer. Each shop gets an address of its own, and you can switch it off."
+msgstr "每家商店都有您的地址，而您的邮件由一家公司保管。使用 Burner，邮件直接送到您自己的手机或电脑。每家商店都有单独的地址，您可以随时停用。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: title.
 msgctxt "site_burner_page_title"
-msgid "Email only you can read"
-msgstr "只有你能读的电子邮件"
+msgid "Email you own"
+msgstr "属于您的邮箱"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: waits.
+msgctxt "site_burner_page_waits"
+msgid "Your phone takes mail in while Burner is open, a computer that stays on at any hour. In between, senders hold it and try again, many of them for days."
+msgstr "Burner 打开时，您的手机会接收邮件；一直开着的电脑则随时接收。其间，发件方会保留邮件并重试，很多会持续数天。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: waits title.
+msgctxt "site_burner_page_waits_title"
+msgid "When nothing is on"
+msgstr "当设备都关着时"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways company.
+msgctxt "site_burner_page_ways_company"
+msgid "A mail company"
+msgstr "邮件公司"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways company does.
+msgctxt "site_burner_page_ways_company_does"
+msgid "opens it and keeps a copy it can read"
+msgstr "打开它，并保留一份可以读取的副本"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways lead.
+msgctxt "site_burner_page_ways_lead"
+msgid "Your phone or computer is the mail server. The sender’s encrypted connection ends there, and nowhere before."
+msgstr "您的手机或电脑就是邮件服务器。发件人的加密连接在那里结束，中途不会在别处结束。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways new.
+msgctxt "site_burner_page_ways_new"
+msgid "With Burner"
+msgstr "使用 Burner"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways old.
+msgctxt "site_burner_page_ways_old"
+msgid "Most mail today"
+msgstr "如今的大多数邮件"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways passes.
+msgctxt "site_burner_page_ways_passes"
+msgid "passes it on sealed, and can’t open it"
+msgstr "原封转交，无法打开"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways see.
+msgctxt "site_burner_page_ways_see"
+msgid "We see which server sends to your network, when, and how much. We have no key, so we can’t open the mail."
+msgstr "我们能看到哪台服务器向您的网络发送、何时发送以及发送了多少。我们没有密钥，所以无法打开邮件。"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways sends.
+msgctxt "site_burner_page_ways_sends"
+msgid "sends an email"
+msgstr "发送一封邮件"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways shop.
+msgctxt "site_burner_page_ways_shop"
+msgid "The shop"
+msgstr "商店"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways title.
+msgctxt "site_burner_page_ways_title"
+msgid "Straight to your device"
+msgstr "直达您的设备"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways you.
+msgctxt "site_burner_page_ways_you"
+msgid "You"
+msgstr "您"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways you new.
+msgctxt "site_burner_page_ways_you_new"
+msgid "open it, on your own device"
+msgstr "在自己的设备上打开它"
+
+#. ur.io/burner, the Burner page: email that comes straight to the person's own phone or computer, an address of its own for each shop that they can switch off, a password manager, spam sorted on the device, dates put in the calendar, and mail taken in at night (words approved by the owner, 2026-12-29). Burner, Bot and URnetwork are names, never translated; addresses, codes, shop, device and model names stay as they are. The place on the page: ways you old.
+msgctxt "site_burner_page_ways_you_old"
+msgid "look at their copy"
+msgstr "查看他们的副本"
 
 #. Account panel: clear the chosen location
 msgctxt "site_clear_location"
@@ -43536,6 +45136,11 @@ msgstr "每个代理都有自己的出口 IP，你的其他代理不会使用它
 msgctxt "site_usdc_offer_term"
 msgid "{1} months plus {0} days of Pro"
 msgstr "{1} 个月加 {0} 天 Pro"
+
+#. The one button of ur.io/burner and ur.io/bot, at the top and at the end. It opens Burner, the private email app, or Bot, the AI agents, in the web app. The words are the owner's (2026-12-29).
+msgctxt "site_use_it_now"
+msgid "Use it now"
+msgstr "立即使用"
 
 #. Create proxy and proxies list: the label of the box that shows a WireGuard config's text
 msgctxt "site_wg_config_label"
