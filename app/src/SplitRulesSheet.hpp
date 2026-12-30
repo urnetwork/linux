@@ -90,13 +90,13 @@ class SplitRulesSheet : public Gtk::Window {
   // the controller's snapshot as last drawn
   urnet::SplitRulesSnapshot snapshot_;
   // the typed host, its mode, its check's message and Add; the presets
-  Gtk::Box editorBar_{Gtk::Orientation::VERTICAL, 6};
+  Gtk::Box editorBar_{Gtk::Orientation::VERTICAL, 8};
   Gtk::Entry hostEntry_;
   Gtk::DropDown* hostMode_ = nullptr;
   std::vector<std::string> hostModes_;  // the dropdown's modes, in order
   Gtk::Label hostError_;
   Gtk::Button addHost_;
-  Gtk::Box presetsBox_{Gtk::Orientation::HORIZONTAL, 6};
+  Gtk::Box presetsBox_{Gtk::Orientation::HORIZONTAL, 8};
   Gtk::Box rulesBox_{Gtk::Orientation::VERTICAL, 4};
   Gtk::SearchEntry activitySearch_;  // filters the activity, never the rules
   Gtk::Box activityBox_{Gtk::Orientation::VERTICAL, 4};

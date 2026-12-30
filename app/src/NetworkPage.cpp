@@ -368,7 +368,7 @@ Gtk::Button* NetworkPage::MakeRow(const Glib::ustring& title, const Glib::ustrin
   // (providing globe / unstable warning / strong-privacy lock / selected
   // check; green tint via .ur-value-on where windows paints #87FB67).
   if (providing || unstable || strongPrivacy || selected) {
-    auto* glyphs = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+    auto* glyphs = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     glyphs->set_valign(Gtk::Align::CENTER);
     kit::MarkDecorative(*glyphs);  // color restates what the row's name says
     auto addGlyph = [glyphs](const char* iconName, const char* cssClass) {

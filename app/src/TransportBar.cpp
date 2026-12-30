@@ -176,7 +176,7 @@ int WrapRow::Layout(int width, bool place) const {
 
 // ---- TransportBar --------------------------------------------------------------
 
-TransportBar::TransportBar() : Gtk::Box(Gtk::Orientation::VERTICAL, 6) {
+TransportBar::TransportBar() : Gtk::Box(Gtk::Orientation::VERTICAL, 8) {
   EnsureDrawerCss();
   BuildUi();
 }
@@ -226,7 +226,7 @@ void TransportBar::BuildUi() {
   // shape a settled line has. Hidden until the page asks for it.
   placeholder_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
   for (const char* sizer : {"WebRTC 100%", "QUIC 0%", "TLS 0%"}) {
-    auto* item = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 5);
+    auto* item = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
     item->append(*kit::MakeSkeletonDot(kDotSize));
     auto* bar = kit::MakeSkeletonLabel(sizer, "ur-caption-11");
     bar->set_valign(Gtk::Align::END);  // as the chip's labels sit
@@ -399,7 +399,7 @@ void TransportBar::RebuildLegend(const std::vector<const urnet::TransportShare*>
   legendPercents_.clear();
   legend_->Clear();
   for (const auto* share : used) {
-    auto* item = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 5);
+    auto* item = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
     item->append(*transport::MakeDot(share->TransportType, kDotSize, /*hollow=*/false));
     auto* name = Gtk::make_managed<Gtk::Label>(transport::DisplayName(share->TransportType, share->H1PlusConnectionCount > 0));
     name->add_css_class("ur-caption-11");
@@ -438,7 +438,7 @@ void TransportBar::RebuildUnused(const std::vector<const urnet::TransportShare*>
     caption->add_css_class("ur-label-faint");
     unused_->Append(*caption);
     for (const auto* share : unused) {
-      auto* item = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 5);
+      auto* item = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
       item->append(*transport::MakeDot(share->TransportType, kDotSize, /*hollow=*/true));
       auto* name = Gtk::make_managed<Gtk::Label>(transport::DisplayName(share->TransportType, share->H1PlusConnectionCount > 0));
       name->add_css_class("ur-caption-11");

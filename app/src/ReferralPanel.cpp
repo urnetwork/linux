@@ -43,37 +43,37 @@ void EnsureOnboardingCss() {
   // in both schemes: a template whose colors are roles (ThemePalette.hpp); the
   // gold pills and buttons keep their gradients and ink in both
   theme::AddStylesheet(R"css(
-.ur-onb-title { font-family: "ABC Gravity Extended"; font-size: 30px; font-weight: 600; color: $text; }
-.ur-onb-lead { font-family: "PP NeueBit"; font-size: 22px; font-weight: bold; color: $text; }
-.ur-onb-neuebit { font-family: "PP NeueBit"; font-size: 24px; font-weight: bold; color: $text; }
-.ur-onb-neuebit-small { font-family: "PP NeueBit"; font-size: 18px; font-weight: bold; }
-.ur-onb-body { font-family: "PP Neue Montreal"; font-size: 15px; color: $text; }
+.ur-onb-title { font-family: "ABC Gravity Extended"; font-size: 24pt; line-height: 24pt; font-weight: bold; color: $text; }
+.ur-onb-lead { font-family: "PP NeueBit"; font-size: 15pt; line-height: 21pt; font-weight: bold; color: $text; }
+.ur-onb-neuebit { font-family: "PP NeueBit"; font-size: 18pt; line-height: 18pt; font-weight: bold; color: $text; }
+.ur-onb-neuebit-small { font-family: "PP NeueBit"; font-size: 15pt; line-height: 21pt; font-weight: bold; }
+.ur-onb-body { font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $text; }
 .ur-onb-muted { color: $textMuted; }
 .ur-onb-faint { color: $textFaint; }
-.ur-onb-mono { font-family: monospace; font-size: 13px; }
+.ur-onb-mono { font-family: monospace; font-size: 9.75pt; line-height: 15pt; }
 .ur-onb-card { background-color: $card; border-radius: 12px; }
-.ur-onb-offer-card { background-color: $card; border-radius: 12px; border: 1px solid $goldLine; padding: 20px; }
-.ur-onb-plan { border: 2px solid $textMuted; border-radius: 12px; padding: 34px 20px; background-color: $page; color: $text; }
+.ur-onb-offer-card { background-color: $card; border-radius: 12px; border: 1px solid $gold; padding: 16px; }
+.ur-onb-plan { border: 2px solid $textMuted; border-radius: 12px; padding: 32px 16px; background-color: $page; color: $text; }
 .ur-onb-plan.selected { border-color: $pink; }
 .ur-onb-gold-card { border-radius: 12px; }
 .ur-onb-gold-card:focus-visible { outline: 2px solid alpha(@accent_color, 0.5); outline-offset: -2px; }
 .ur-onb-gold { color: $gold; }
 .ur-onb-gold-light { color: $goldLight; }
 .ur-onb-ref-gold-light { color: $refGoldLight; }
-.ur-onb-kicker { color: $refGold; font-size: 11px; font-weight: bold; letter-spacing: 2px; }
+.ur-onb-kicker { color: $refGold; font-size: 8.25pt; line-height: 12pt; font-weight: bold; letter-spacing: 2px; }
 .ur-onb-blue-light { color: alpha($info, 0.85); }
 .ur-onb-blue-faint { color: alpha($info, 0.6); }
-.ur-onb-progress-count { font-size: 12px; }
-.ur-onb-code-pill { border: 1px dashed alpha($refGold, 0.55); border-radius: 100px; background-color: alpha($shade, 0.35); padding: 6px 6px 6px 18px; }
-.ur-onb-code { color: $refGoldLight; font-weight: bold; font-size: 16px; letter-spacing: 1px; }
-button.ur-onb-gold-btn { background: linear-gradient(#FFE38A, #F5B93C); color: #241A05; border-radius: 100px; font-weight: bold; padding: 8px 18px; }
+.ur-onb-progress-count { font-size: 9pt; line-height: 12pt; }
+.ur-onb-code-pill { border: 1px dashed alpha($refGold, 0.55); border-radius: 999px; background-color: alpha($shade, 0.35); padding: 8px 8px 8px 16px; }
+.ur-onb-code { color: $refGoldLight; font-weight: bold; font-size: 10.5pt; line-height: 15pt; letter-spacing: 1px; }
+button.ur-onb-gold-btn { background: linear-gradient(#FFE38A, #F5B93C); color: #241A05; border-radius: 12px; min-height: 36px; padding: 0 16px; font-family: "PP NeueBit"; font-size: 18pt; line-height: 18pt; font-weight: bold; }
 button.ur-onb-gold-btn:hover { background: linear-gradient(#FFEBA0, #F7C24F); }
 button.ur-onb-link { color: $textMuted; background: none; border: none; box-shadow: none; }
-button.ur-onb-link:hover { color: $textHover; background: none; }
-button.ur-onb-skip { color: $textMuted; font-size: 14px; background: none; border: none; box-shadow: none; padding: 4px 8px; }
-button.ur-onb-skip:hover { color: $textHover; background: none; }
-.ur-onb-provide-title { font-family: "PP Neue Montreal"; font-size: 15px; color: $text; }
-.ur-onb-provide-desc { font-family: "PP Neue Montreal"; font-size: 12px; color: $textMuted; }
+button.ur-onb-link:hover { color: $text; background: none; }
+button.ur-onb-skip { color: $textMuted; font-size: 10.5pt; line-height: 15pt; background: none; border: none; box-shadow: none; padding: 4px 8px; }
+button.ur-onb-skip:hover { color: $text; background: none; }
+.ur-onb-provide-title { font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $text; }
+.ur-onb-provide-desc { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; color: $textMuted; }
 )css",
                        GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
 }
@@ -84,10 +84,10 @@ ReferralPanel::ReferralPanel() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   EnsureOnboardingCss();
   set_overflow(Gtk::Overflow::VISIBLE);
 
-  auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
-  column->set_margin(22);
-  column->set_margin_top(28);
-  column->set_margin_bottom(28);
+  auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
+  column->set_margin(24);
+  column->set_margin_top(32);
+  column->set_margin_bottom(32);
   column->set_halign(Gtk::Align::FILL);
 
   const std::string frog = ResolveRuntimePath(UR_PKGDATADIR "/ReferralFrog.png",
@@ -120,10 +120,10 @@ ReferralPanel::ReferralPanel() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   codeLabel->add_css_class("ur-onb-blue-faint");
   column->append(*codeLabel);
 
-  codePill_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+  codePill_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   codePill_->add_css_class("ur-onb-code-pill");
   codePill_->set_halign(Gtk::Align::CENTER);
-  codePill_->set_margin_top(2);
+  codePill_->set_margin_top(4);
   code_.add_css_class("ur-onb-code");
   code_.set_selectable(true);
   codePill_->append(code_);
@@ -157,7 +157,7 @@ ReferralPanel::ReferralPanel() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
 
   share_ = Gtk::make_managed<Gtk::Button>(T_("share", "Share"));
   share_->add_css_class("ur-onb-gold-btn");
-  share_->set_margin_top(6);  // 12 under the pill, with the column's 6
+  share_->set_margin_top(8);  // 12 under the pill, with the column's 6
   share_->signal_clicked().connect([this] {
     get_clipboard()->set_text(ReferralShareText(
         Format(T_("referral_share_message",
@@ -174,7 +174,7 @@ ReferralPanel::ReferralPanel() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   progressBar_ = Gtk::make_managed<Gtk::DrawingArea>();
   progressBar_->set_content_height(kPanelBarPx);
   progressBar_->set_hexpand(true);
-  progressBar_->set_margin_top(10);
+  progressBar_->set_margin_top(12);
   kit::MarkDecorative(*progressBar_);  // the count under it carries the figure
   progressBar_->set_draw_func([this](const Cairo::RefPtr<Cairo::Context>& cr, int w, int h) {
     // drawn, never text: the referral gold of the scheme, and the bright end
@@ -204,7 +204,7 @@ ReferralPanel::ReferralPanel() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   status_.add_css_class("ur-onb-body");
   status_.set_wrap(true);
   status_.set_justify(Gtk::Justification::CENTER);
-  status_.set_margin_top(6);
+  status_.set_margin_top(8);
   column->append(status_);
   append(*column);
 

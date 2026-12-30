@@ -352,30 +352,30 @@ UR_TEST(ThemeWiring_TheDarkReviewIsInTheApp) {
   const std::string brand = wiring::ReadCode("UrTheme.cpp");
   for (const char* line : {
            ".ur-nav { background-color: $rail; border-right: 1px solid $hairline; }",
-           ".ur-nav-accent { background-color: $accent; border-radius: 2px; }",
+           ".ur-nav-accent { background-color: $accent; border-radius: 999px; }",
            "button.ur-btn-primary:hover { background-color: $blueHover; }",
            "button.ur-btn-primary:active { background-color: $bluePress; }",
-           "border: none; border-bottom: 1px solid $fieldLine; border-radius: 0;",
+           "border: none; border-bottom: 1px solid $controlLine; border-radius: 0;",
            "entry.ur-input text placeholder { color: $textFaint; }",
-           "button.ur-key-destructive { background-color: $dangerFill; color: #101010; border: none; }",
+           "button.ur-key-destructive { background-color: $danger; color: $onFill; border: none; }",
            ".ur-protocol-dimmed .ur-value { color: $textMuted; }",
            ".ur-snackbar label, .ur-snackbar button, .ur-snackbar image { color: $snackText; }"}) {
     UR_EXPECT_TRUE_MSG(line, wiring::Contains(brand, line));
   }
-  UR_EXPECT_EQ(2u, wiring::CountOf(brand, "1px solid $fieldLine"));
+  UR_EXPECT_EQ(2u, wiring::CountOf(brand, "border-bottom: 1px solid $controlLine"));
   UR_EXPECT_FALSE(wiring::Contains(brand, ".ur-protocol-dimmed { opacity"));
   UR_EXPECT_FALSE(wiring::Contains(brand, "#F8523B"));
   UR_EXPECT_FALSE(wiring::Contains(brand, "solid $textFaint"));
   const std::string drawer = wiring::ReadCode("Ui.cpp");
   for (const char* line : {
-           "button.suggested-action { background-color: $accentFill; color: $onFill; }",
-           "button.suggested-action:hover { background-color: $accentFillHover; }",
-           ".ur-chip-coral-hi { color: $onFill; background-color: $coralFill; }",
+           "background-color: $blue; color: $onFill; border: none; min-height: 36px; padding: 0 16px; }",
+           "button.suggested-action:hover { background-color: $blueHover; }",
+           ".ur-chip-coral-hi { color: $onFill; background-color: $danger; }",
            ".ur-dot-off { color: alpha($decor, .4); }",
-           "button.ur-option { background: none; border: 2px solid $fieldLine;",
-           "button.ur-option:checked { border-color: $accentLine; background: none; }",
-           "button.destructive-action { background-color: $dangerTint; color: $danger; }",
-           "button.destructive-action:hover { background-color: $dangerTintHover; }"}) {
+           "button.ur-option { background: none; border: 1px solid $controlLine;",
+           "button.ur-option:checked { border: 2px solid $blue; padding: 15px; background: none; }",
+           "background-color: $danger; color: $onFill; border: none; min-height: 36px; padding: 0 16px; }",
+           "button.destructive-action.flat { background: none; color: $danger; min-height: 32px; padding: 0 8px; }"}) {
     UR_EXPECT_TRUE_MSG(line, wiring::Contains(drawer, line));
   }
   UR_EXPECT_FALSE(wiring::Contains(drawer, ".ur-chip-coral-hi { color: #ffffff;"));
@@ -462,9 +462,9 @@ UR_TEST(ThemeWiring_TheLightThemeReviewIsInTheApp) {
   for (const char* rule : {
            "button.ur-btn-primary:hover { background-color: $blueHover; }",
            "button.ur-btn-primary:active { background-color: $bluePress; }",
-           "button.ur-pane-primary:hover { background-color: $paneBlueHover; }",
-           "button.ur-pane-primary:active { background-color: $paneBluePress; }",
-           "button.ur-btn-secondary { background-color: $secondaryFill; color: $secondaryInk; box-shadow: $secondaryEdge; }",
+           "button.ur-pane-primary:hover { background-color: $blueHover; }",
+           "button.ur-pane-primary:active { background-color: $bluePress; }",
+           "background-color: transparent; color: $text; border: 1px solid $controlLine;",
            "button.ur-btn.ur-btn-secondary.ur-sso-btn, button.ur-btn.ur-btn-secondary.ur-tile {",
            "button.ur-pane-row:hover { background-color: $hover; }",
            "button.ur-pane-row:active { background-color: $press; }",
@@ -479,9 +479,8 @@ UR_TEST(ThemeWiring_TheLightThemeReviewIsInTheApp) {
   const std::string drawer = wiring::ReadRaw("Ui.cpp");
   for (const char* rule : {
            ".ur-card { background-color: $card; border: 1px solid $hairline;",
-           ".ur-card-tappable:hover { background-color: $liftSelect; border-color: $hairlineHover; }",
-           "button.destructive-action { background-color: $dangerTint; color: $danger; }",
-           "button.destructive-action:hover { background-color: $dangerTintHover; }"}) {
+           ".ur-card-tappable:hover { background-color: $liftSelect; }",
+           "button.destructive-action:hover { background-color: $dangerHover; }"}) {
     UR_EXPECT_TRUE_MSG(rule, wiring::Contains(drawer, rule));
   }
   // no lift role is left, and no hairline at the old 12% in light
@@ -524,17 +523,15 @@ UR_TEST(ThemeWiring_TheLightThemeReviewIsInTheApp) {
   }
 }
 
-// A row of linked toggles shows its choice as a fill of the action blue
-// (ThemePaletteTest has its contrast; libadwaita's is one grey on another), a
+// A row of linked toggles shows its choice in the chosen fill under the primary
+// text (ThemePaletteTest has its contrast; libadwaita's is one grey on another), a
 // payment tab as a thicker line under it, with no box, and the keyboard's ring
 // sits inside each, where the next one does not cover it.
 UR_TEST(ThemeWiring_TheChoiceShowsInSegmentsAndTabs) {
   const std::string css = wiring::ReadRaw("UrTheme.cpp");
-  for (const char* rule : {".linked > button:checked { background-color: $blue; color: $onFill; }",
-                           ".linked > button:checked:hover { background-color: $blueHover; }",
-                           ".linked > button:checked:active { background-color: $bluePress; }",
+  for (const char* rule : {".linked > button:checked { background-color: $chosen; color: $text; }",
+                           ".linked > button:checked:hover, .linked > button:checked:active { background-color: $chosen; }",
                            ".linked > button:focus-visible { outline-offset: -4px; }",
-                           ".linked > button:checked:focus-visible { outline-color: $onFill; }",
                            "button.ur-tab:checked { background: none; box-shadow: inset 0 -3px $blue; }",
                            "button.ur-tab:focus-visible { outline-offset: -4px; }"}) {
     UR_EXPECT_TRUE_MSG(rule, wiring::Contains(css, rule));

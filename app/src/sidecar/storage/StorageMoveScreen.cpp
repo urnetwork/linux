@@ -12,8 +12,8 @@
 #include "sidecar/StayAwake.hpp"
 #include "sidecar/account/Account.hpp"
 #include "sidecar/bot/BotParts.hpp"
+#include "sidecar/storage/EnclaveCard.hpp"
 #include "sidecar/storage/Storage.hpp"
-#include "sidecar/storage/StorageEnclave.hpp"
 #include "sidecar/storage/StorageBrought.hpp"
 #include "sidecar/storage/StorageLines.hpp"
 #include "sidecar/storage/StorageMoveRules.hpp"
@@ -49,6 +49,13 @@ std::string PlaceName(const std::optional<Place>& place) {
   if (place->store_id == urnet::SidecarStorageStoreExport)
     return T_("storage_move_from_export", "An export");
   return T_("storage_indexer", "Store indexer");
+}
+
+// Where it can go, in the list: our servers by our name, as every device by its own.
+std::string PlaceTitle(const Place& place) {
+  return place.name.empty() && place.store_id == urnet::SidecarStorageStoreHosted
+             ? std::string("URnetwork")
+             : PlaceName(place);
 }
 
 std::string PlaceInSentence(const std::optional<Place>& place) {
@@ -236,7 +243,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
            "The network’s settings wait for someone who may change them. The rest moves without "
            "them."));
     ends_ = head().AddNote({});
-    head().AddCard(enclave_);
+    head().AddCard(enclaveCard_);
     placesTitle_ = head().AddTitle(T_("storage_move_where", "Where to"));
     head().AddCard(places_);
     head().AddCard(choices_);
@@ -265,6 +272,17 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     });
     // each controller is asked once for the move that the page was opened for, and not again as
     // the page comes back into sight
+    // the computer that has the storage, or gets it: its unlock and why that failed
+    enclave_ = &Hold<EnclaveCard::Controller, EnclaveCard::Snapshot>(
+        [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+          return sidecar.openStorageEnclaveViewController(api);
+        },
+        [this](const EnclaveCard::Snapshot* enclave) {
+          unlocking_ = enclave && enclave->is_unlocking;
+          enclaveShown_ = enclave ? std::optional<EnclaveCard::Snapshot>(*enclave) : std::nullopt;
+          ShowEnclave();
+          if (shown_) ShowButtons();
+        });
     const auto looks = std::make_shared<bool>(false);
     const std::string of = route().argument;
     Open(
@@ -278,12 +296,6 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
           if (of == kMoveForPro) c.lookForPro();
           if (of == kMoveHome) c.lookForHome();
           if (of == kMoveToDevice) c.lookForDevice();
-        });
-    // the enclave that the storage moves into or out of
-    enclaveHolder_ = &Hold<EnclaveController, EnclaveSnapshot>(
-        OpenEnclave, [this](const EnclaveSnapshot* now) {
-          enclaveNow_ = now ? std::optional(*now) : std::nullopt;
-          ShowMove();
         });
   }
 
@@ -340,18 +352,20 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     KeepAwake();
   }
 
+  // Whatever the move waits for: one out of a locked enclave waits for a device, and nothing else
+  // here would unlock it. The button for that is the move's where it has one.
   void ShowEnclave() {
-    const EnclaveSnapshot* now = move() && enclaveNow_ ? &*enclaveNow_ : nullptr;
+    const EnclaveCard::Snapshot* now = move() && enclaveShown_ ? &*enclaveShown_ : nullptr;
     const auto& buttons = move() ? ValuesOf(move()->buttons) : kNoButtons;
     const bool unlocks = std::any_of(buttons.begin(), buttons.end(), [](const StorageButton& each) {
       return each.action_id == urnet::SidecarStorageActionUnlockEnclave;
     });
-    offerEnclave_.Show(AsksForYes() ? now : nullptr, !unlocks);
-    enclave_.Show(AsksForYes() ? nullptr : now, !unlocks);
+    offerEnclave_.Show(AsksForYes() ? now : nullptr, std::nullopt, !unlocks);
+    enclaveCard_.Show(AsksForYes() ? nullptr : now, std::nullopt, !unlocks);
     // its last reading can be a minute old, from before it started again, and Unlock would stay
     // off until the next one
-    if (!std::exchange(unlocks_, unlocks) && unlocks && enclaveHolder_)
-      enclaveHolder_->Act([](const EnclaveController& c) { c.refresh(); });
+    if (!std::exchange(unlocks_, unlocks) && unlocks && enclave_)
+      enclave_->Act([](const EnclaveCard::Controller& c) { c.refresh(); });
   }
 
   void ShowLines() {
@@ -389,21 +403,18 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     const bool asks = AsksForYes();
     std::vector<FootButton> foot;
     std::string request;
-    const bool opens = enclaveNow_ && enclaveNow_->can_unlock;
     // its Unlock is the move's button or stands in its card
-    bool presence = move && opens;
-    const bool opening = enclaveNow_ && enclaveNow_->is_unlocking;
+    bool presence = move && enclaveShown_ && enclaveShown_->can_unlock;
     const StorageButtonsHost host{*this, place_, shown_ ? shown_->act_id : std::string(), Idle(),
                                   [this](const StorageButton& button) { Press(button); }};
     for (const StorageButton& button : move ? ValuesOf(move->buttons) : kNoButtons) {
       if (ButtonText(button.word_id).empty() || !IsKnownAction(button.action_id)) continue;
       Action action = ActionOf(button, host);
-      bool busy = !Idle() && shown_->act_id == button.action_id;
-      if (button.action_id == urnet::SidecarStorageActionUnlockEnclave) {
-        // the enclave alone knows when it can be unlocked
-        action.enabled = action.enabled && opens;
-        busy = opening;
-      }
+      // that computer's own controller says when it can be unlocked
+      const bool unlocks = button.action_id == urnet::SidecarStorageActionUnlockEnclave;
+      if (unlocks) action.enabled = enclaveShown_ && enclaveShown_->can_unlock;
+      const bool busy =
+          (!Idle() && shown_->act_id == button.action_id) || (unlocks && unlocking_);
       if (button.primary && asks) {
         action.approves = true;
         // another plan is another question, whose end has to be seen
@@ -438,15 +449,15 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     const std::string& id = button.action_id;
     if (id == urnet::SidecarStorageActionLeave) {
       Leave();
-    } else if (id == urnet::SidecarStorageActionUnlockEnclave) {
-      if (enclaveHolder_ && CanAskPassword())
-        enclaveHolder_->Act([](const EnclaveController& c) { c.unlock(); });
     } else if (id == urnet::SidecarStorageActionOpenPayment) {
       GoToPurchase();
     } else if (id == urnet::SidecarStorageActionOpenSupport) {
       // the person reads what is filled in there, and sends it or not
       support::WriteNext(SupportText(*move));
       context().follow(Section::Support, {});
+    } else if (id == urnet::SidecarStorageActionUnlockEnclave) {
+      if (enclave_ && CanAskPassword())
+        enclave_->Act([](const EnclaveCard::Controller& c) { c.unlock(); });
     } else if (const std::optional<Route> route = RouteOfAction(id)) {
       OpenAction(context(), *route);
     } else if (!button.asks_presence || CanAskPassword()) {
@@ -604,7 +615,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     placesTitle_->set_visible(&group == &places_ && !keys.empty());
     group.Show(keys, [&](Row& row, size_t index) {
       const Place& place = places[index];
-      row.SetTitle(PlaceName(place));
+      row.SetTitle(PlaceTitle(place));
       row.ShowWhole();
       row.SetPill(place.enclave
                       ? std::optional<Pill>(Pill{T_("cloud_machines_title", "Cloud machines")})
@@ -645,21 +656,14 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   inline static const std::vector<StorageButton> kNoButtons;
 
   EnclaveCard::Acts EnclaveActs() {
-    return {[this](std::function<void(const EnclaveController&)> act) {
-              if (enclaveHolder_) enclaveHolder_->Act(std::move(act));
+    return {[this](std::function<void(const EnclaveCard::Controller&)> act) {
+              if (enclave_) enclave_->Act(std::move(act));
             },
             [this] { return CanAskPassword(); },
-            [this](const std::string& machine) {
-              context().follow(Section::Account, {Route{"CL10", machine}});
-            },
-            {}};
+            [this](const Route& route) { this->context().open(route); }};
   }
 
   std::optional<Snapshot> shown_;
-  std::optional<EnclaveSnapshot> enclaveNow_;
-  ControllerHolder<EnclaveController, EnclaveSnapshot>* enclaveHolder_ = nullptr;
-  // whether the move offered Unlock when it was drawn last
-  bool unlocks_ = false;
   SaidPlace place_;
   int64_t choiceOf_ = 0;
   std::string choice_;
@@ -671,7 +675,6 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   LinesView lines_;
   Gtk::Label* settings_ = nullptr;
   Gtk::Label* ends_ = nullptr;
-  EnclaveCard enclave_{EnclaveActs()};
   Gtk::Label* placesTitle_ = nullptr;
   KeyedGroup places_;
   KeyedGroup choices_;
@@ -680,6 +683,12 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   Gtk::Button* others_ = nullptr;
   Gtk::Label* leftTitle_ = nullptr;
   KeyedGroup left_;
+  EnclaveCard enclaveCard_{EnclaveActs()};
+  ControllerHolder<EnclaveCard::Controller, EnclaveCard::Snapshot>* enclave_ = nullptr;
+  std::optional<EnclaveCard::Snapshot> enclaveShown_;
+  bool unlocking_ = false;
+  // whether the move offered Unlock when it was drawn last
+  bool unlocks_ = false;
   WrapBox textButtons_;
   Gtk::Label* devicesTitle_ = nullptr;
   KeyedGroup devices_;

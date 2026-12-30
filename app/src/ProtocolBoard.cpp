@@ -32,7 +32,7 @@ constexpr int kScoreWidth = 64;     // "1,312.4"
 constexpr int kArrowWidth = 12;     // the trend arrow beside the score
 constexpr int kChartHeight = 96;
 constexpr int kPlaceholderRows = 10;  // the rows a first load stands in for
-constexpr int kSheetWidth = 400;
+constexpr int kSheetWidth = 440;
 constexpr int kPositionPx = 40;  // the card's "#173"
 constexpr int kTagPx = 22;       // the emoji tag beside the card's name
 constexpr int kMoreWithinRows = 6;  // the next page is asked this many rows from the end
@@ -41,8 +41,8 @@ constexpr int64_t kUnlaidVisibleRows = 16;  // a screenful before the pane has a
 // the chart's plot inside its box: room for the line's label above the 200
 // line and for the latest day's dot at the right edge
 constexpr double kChartPadX = 4.0;
-constexpr double kChartPadY = 6.0;
-constexpr double kChartLabelPx = 10.0;
+constexpr double kChartPadY = 8.0;
+constexpr double kChartLabelPx = 11.0;
 
 // The accent the board marks the line, the tint, the trend up and the latest
 // day with (the primary button's blue, the palette has no name for it): the
@@ -765,7 +765,7 @@ std::shared_ptr<Gtk::Window> MakeDetailSheet(const pb::Detail& detail) {
 
   // the network: its tag, what it is called, and that it claimed
   auto* head = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
-  head->set_margin(20);
+  head->set_margin(16);
   head->set_margin_bottom(12);
   if (!detail.tag.empty()) {
     auto* tag = MakeLabel(detail.tag, nullptr);
@@ -773,7 +773,7 @@ std::shared_ptr<Gtk::Window> MakeDetailSheet(const pb::Detail& detail) {
     kit::MarkDecorative(*tag);
     head->append(*tag);
   }
-  auto* titles = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* titles = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   titles->set_hexpand(true);
   auto* title = MakeWrapped(detail.title, "ur-row-title");
   SetPixelSize(*title, 20);
@@ -830,7 +830,7 @@ void ProtocolSide::Build(bool withHeader) {
   // the status banner: neutral, never the error style
   {
     auto row = MakePadded(10);
-    auto* banner = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+    auto* banner = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     banner->add_css_class("ur-protocol-banner");
     auto* icon = Gtk::make_managed<Gtk::Image>();
     icon->set_from_icon_name("help-about-symbolic");
@@ -883,7 +883,7 @@ void ProtocolSide::Build(bool withHeader) {
   card_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   {
     auto row = MakePadded(10);
-    auto* identity = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+    auto* identity = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     tag_ = MakeLabel({}, nullptr);
     SetPixelSize(*tag_, kTagPx);
     kit::MarkDecorative(*tag_);
@@ -912,7 +912,7 @@ void ProtocolSide::Build(bool withHeader) {
   {
     // "#173" over its caption lines, then the label chip, the margin and the trend
     auto row = MakePadded(10, 8);
-    positionBlock_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+    positionBlock_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     position_ = MakeLabel({}, "ur-stat-value");
     SetPixelSize(*position_, kPositionPx);
     position_->set_valign(Gtk::Align::END);
@@ -979,7 +979,7 @@ void ProtocolSide::Build(bool withHeader) {
     // the claim prompt: a note while binding is closed, the screen's one
     // primary button once it opens, and always the warning
     auto row = MakePadded(10);
-    auto* prompt = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    auto* prompt = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
     prompt->add_css_class("ur-protocol-prompt");
     promptHeadline_ = MakeWrapped({}, "ur-row-title");
     prompt->append(*promptHeadline_);

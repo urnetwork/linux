@@ -472,6 +472,12 @@ void AddShellPreviews(Areas& areas) {
                                        {},
                                        outside,
                                        {Route{"pending_approvals"}}});
+  // removed from the network, and still keeping its storage
+  ShellState removed;
+  removed.state = "unavailable";
+  removed.reason = "revoked";
+  removed.signedOutStorage = true;
+  areas.AddPreview("removed-storage", {Section::Burner, {}, {}, removed});
   // this computer's keys are locked
   ShellState locked;
   locked.state = "unavailable";

@@ -114,7 +114,6 @@ src/sidecar/Kit.cpp
 src/sidecar/KitControls.cpp
 src/sidecar/LimitWords.cpp
 src/sidecar/MoreBelow.cpp
-src/sidecar/OnlyDevice.cpp
 src/sidecar/Page.cpp
 src/sidecar/Screen.cpp
 src/sidecar/SectionTabs.cpp
@@ -348,9 +347,11 @@ src/sidecar/account/TeamWaitingScreen.cpp
 src/sidecar/account/TeamWords.cpp
 src/sidecar/account/WaitingScreen.cpp
 # the sidecar's Storage
+src/sidecar/storage/EnclaveCard.cpp
 src/sidecar/storage/GoCompiler.cpp
 src/sidecar/storage/LeftStorage.cpp
 src/sidecar/storage/OldVersionsScreen.cpp
+src/sidecar/storage/OtherHolderAsk.hpp
 src/sidecar/storage/Repositories.cpp
 src/sidecar/storage/RepositoryAccess.cpp
 src/sidecar/storage/RepositoryFoldersScreen.cpp
@@ -358,7 +359,6 @@ src/sidecar/storage/StorageBringBackScreen.cpp
 src/sidecar/storage/StorageBrought.hpp
 src/sidecar/storage/StorageConflictsScreen.cpp
 src/sidecar/storage/StorageCopiesScreen.cpp
-src/sidecar/storage/StorageEnclave.cpp
 src/sidecar/storage/StorageJoinScreen.cpp
 src/sidecar/storage/StorageLines.cpp
 src/sidecar/storage/StorageMoveScreen.cpp
@@ -384,6 +384,7 @@ src/sidecar/settings/MemoryScreen.cpp
 src/sidecar/settings/OtherDevicesScreen.cpp
 src/sidecar/settings/PrivacyParts.cpp
 src/sidecar/settings/PrivacyScreen.cpp
+src/sidecar/settings/SecretSaveSheet.cpp
 src/sidecar/settings/PrivateInput.cpp
 src/sidecar/settings/RecordEraseScreen.cpp
 src/sidecar/settings/RecordEraseWords.cpp

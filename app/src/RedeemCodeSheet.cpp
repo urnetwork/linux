@@ -66,7 +66,7 @@ RedeemCodeSheet::RedeemCodeSheet(Gtk::Window& parent, SdkHost& host,
   set_title(T_("redeem_code", "Redeem Code"));
   set_transient_for(parent);
   set_modal(true);
-  set_default_size(420, -1);
+  set_default_size(440, -1);
   set_resizable(false);
   set_hide_on_close(true);
   CloseOnDismiss(*this);

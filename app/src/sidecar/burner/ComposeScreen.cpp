@@ -142,7 +142,7 @@ class Recipients {
       if (!locked) {
         auto* cross = Gtk::make_managed<Gtk::Image>();
         cross->set_from_icon_name("window-close-symbolic");
-        cross->set_pixel_size(12);
+        cross->set_pixel_size(16);
         line->append(*cross);
       }
       chip->set_child(*line);
@@ -785,7 +785,7 @@ class ComposeScreen : public Screen {
     if (!drawnLines_.Changes(stamp)) return;
     while (auto* child = lines_->get_first_child()) lines_->remove(*child);
     for (const Told& line : told) {
-      auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+      auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
       auto* words = Line(line.said);
       box->append(*words);
       if (!line.more.empty()) box->append(*Line({line.more, Tone::Neutral}));

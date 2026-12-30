@@ -822,8 +822,9 @@ bool IsKnownAction(const std::string& actionId) {
         urnet::SidecarStorageActionRefresh, urnet::SidecarStorageActionMobileData,
         urnet::SidecarStorageActionPauseSession, urnet::SidecarStorageActionRemoveDevice,
         urnet::SidecarStorageActionKeepDevice, urnet::SidecarStorageActionGoOnWithout,
+        urnet::SidecarStorageActionUnlockEnclave,
         urnet::SidecarStorageActionOpenPayment, urnet::SidecarStorageActionOpenSupport,
-        urnet::SidecarStorageActionUnlockEnclave, urnet::SidecarStorageActionLeave}) {
+        urnet::SidecarStorageActionLeave}) {
     if (actionId == known) return true;
   }
   return false;

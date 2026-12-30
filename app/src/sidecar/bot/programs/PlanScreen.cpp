@@ -28,8 +28,8 @@ button.ur-bot-cell {
   background: none; background-image: none; border: none; box-shadow: none;
   border-radius: 8px; padding: 0 1px; min-width: 0; min-height: 32px;
 }
-button.ur-bot-cell:hover { background-color: $liftHover; }
-button.ur-bot-cell:active { background-color: $liftPress; }
+button.ur-bot-cell:hover { background-color: $hoverVeil; }
+button.ur-bot-cell:active { background-color: $pressVeil; }
 button.ur-bot-cell:focus-visible { outline-offset: -2px; }
 )CSS";
 

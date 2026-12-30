@@ -5834,7 +5834,7 @@ msgctxt "attached_switch_queue"
 msgid "Queue instead"
 msgstr "Поставити в чергу"
 
-#. A task sent from Bot to an attached session on a device. Title.
+#. A task sent from Bot to a connected harness on a device. Title.
 msgctxt "attached_title"
 msgid "Connected harnesses"
 msgstr "Підключені оболонки"
@@ -42666,11 +42666,6 @@ msgstr "Відновлене вилучається"
 msgctxt "storage_restore_in_use_app"
 msgid "This device already holds storage, or another program has it open. Nothing was changed."
 msgstr "На цьому пристрої вже є сховище, або його відкрила інша програма. Нічого не змінено."
-
-#. The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage
-msgctxt "storage_restore_indexer_app"
-msgid "This export is from a store indexer. It can’t be restored onto this device."
-msgstr "Цей експорт походить з індексатора сховища. Його не можна відновити на цьому пристрої."
 
 #. The page "Restore from an export", for a person whose only device is this one: refused, because this very device is one of those the export lists
 msgctxt "storage_restore_known_app"

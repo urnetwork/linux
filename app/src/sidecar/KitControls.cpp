@@ -21,11 +21,22 @@ namespace shipped = urnw::kit;
 
 constexpr int kTrack = 6;
 constexpr int kSegmentGap = 2;
-constexpr int kSheetWidth = 480;
+// DESIGNSTYLE "Dialogs": 440 wide, or 560 with a form or a list
+constexpr int kSheetWidth = 440;
+constexpr int kFormSheetWidth = 560;
 constexpr int kSheetMaxHeight = 640;
 constexpr int kSheetEnd = 24;  // under its last line
 // the foot's own 16 and this make the 24 of what stands over it
 constexpr int kFootInset = 8;
+
+bool HasFormOrList(const Gtk::Widget& widget) {
+  GtkWidget* at = const_cast<GtkWidget*>(widget.gobj());
+  if (GTK_IS_LIST_BOX(at) || GTK_IS_EDITABLE(at) || GTK_IS_TEXT_VIEW(at)) return true;
+  for (const Gtk::Widget* child = widget.get_first_child(); child; child = child->get_next_sibling()) {
+    if (HasFormOrList(*child)) return true;
+  }
+  return false;
+}
 
 void SetSource(const Cairo::RefPtr<Cairo::Context>& cr, const Rgba& color) {
   cr->set_source_rgba(color.r, color.g, color.b, color.a);
@@ -479,7 +490,15 @@ Sheet::Sheet(Gtk::Widget& over, const Glib::ustring& title) {
   if (auto* window = dynamic_cast<Gtk::Window*>(over.get_root())) set_transient_for(*window);
   set_modal(true);
   set_default_size(kSheetWidth, -1);
-  CloseOnDismiss(*this);
+  // by what it holds as it opens; a width the person has since given it stays
+  signal_show().connect([this] {
+    if (get_width() == 0) {
+      set_default_size(HasFormOrList(column_) ? kFormSheetWidth : kSheetWidth, -1);
+    }
+  });
+  // Escape and a click outside do what the close button does, so a sheet that is held or
+  // whose act is on its way stays. One that gives something once waits for its copy.
+  CloseOnDismiss(*this, {[this] { close(); }, [this] { return once_.mayDismiss(); }});
   // the heading says the title; the bar over it has the button that closes
   auto* bar = Gtk::make_managed<Gtk::HeaderBar>();
   bar->set_title_widget(*Gtk::make_managed<Gtk::Box>());
@@ -668,7 +687,12 @@ void LiveSheet::SetHeld(bool held) {
   set_deletable(!held);
 }
 
-void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> confirmed) {
+GtkWidget* Confirm(Gtk::Widget& over, const Question& question, std::function<void()> confirmed,
+                   std::function<void()> stayed) {
+  struct Answers {
+    std::function<void()> confirmed;
+    std::function<void()> stayed;
+  };
   auto* window = dynamic_cast<Gtk::Window*>(over.get_root());
   // the app's AdwMessageDialog idiom, its deprecation warnings silenced here only
   G_GNUC_BEGIN_IGNORE_DEPRECATIONS
@@ -682,21 +706,24 @@ void Confirm(Gtk::Widget& over, const Question& question, std::function<void()> 
   adw_message_dialog_set_response_appearance(
       message, "act", question.danger ? ADW_RESPONSE_DESTRUCTIVE : ADW_RESPONSE_SUGGESTED);
   adw_message_dialog_set_default_response(message, "cancel");
+  gtk_widget_add_css_class(dialog, "ur-sc-ask");
   adw_message_dialog_set_close_response(message, "cancel");
   G_GNUC_END_IGNORE_DEPRECATIONS
   g_signal_connect_data(
       dialog, "response",
       G_CALLBACK(+[](GtkWidget*, const char* response, gpointer data) {
-        const auto& run = *static_cast<std::function<void()>*>(data);
-        if (g_strcmp0(response, "act") == 0 && run) run();
+        const auto& answers = *static_cast<Answers*>(data);
+        const auto& run = g_strcmp0(response, "act") == 0 ? answers.confirmed : answers.stayed;
+        if (run) run();
       }),
-      new std::function<void()>(std::move(confirmed)),
-      +[](gpointer data, GClosure*) { delete static_cast<std::function<void()>*>(data); },
+      new Answers{std::move(confirmed), std::move(stayed)},
+      +[](gpointer data, GClosure*) { delete static_cast<Answers*>(data); },
       GConnectFlags{});
   // its page may go while it asks: what it would do goes with it
   g_signal_connect_object(over.gobj(), "destroy", G_CALLBACK(gtk_window_destroy), dialog,
                           G_CONNECT_SWAPPED);
   gtk_window_present(GTK_WINDOW(dialog));
+  return dialog;
 }
 
 namespace {

@@ -88,7 +88,7 @@ void PageRow::MakeRow(const std::string& kind) {
     // code keeps its lines, and is read sideways
     field_->set_monospace(true);
     field_->set_wrap_mode(Gtk::WrapMode::NONE);
-    auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     box->set_hexpand(true);
     language_ = MakeWords({}, "ur-sc-detail");
     language_->set_xalign(1);

@@ -447,7 +447,7 @@ void ComputeScreen::MakeBalance() {
   }
   DrawBar(source ? source->view() : ComputeBarView{});
 
-  auto* figure = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* figure = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   figure->set_margin(16);
   amount_.add_css_class("ur-sc-figure");
   amount_.set_xalign(0);

@@ -186,7 +186,7 @@ void TemplatesScreen::MakeForm() {
         Act([path](const Controller& c) { c.setRepository(path); });
       });
   form_.AddBlock(*repository_);
-  form_.AddCard(own_);
+  form_.AddCard(ownRepository_);
   repositoryWhy_.append(repositoryProblem_);
   repositoryWhy_.append(repositoryWay_);
   repositoryWhy_.set_visible(false);
@@ -309,6 +309,20 @@ void TemplatesScreen::DrawRepositoryWhy() {
   repositoryWay_.set_visible(!way.empty());
 }
 
+// The core knows one of the person's own by its id alone, so it is picked and never typed.
+void TemplatesScreen::PickRepository() {
+  if (!shown_ || !shown_->form) return;
+  repositories_ = std::make_unique<RepositorySheet>(
+      *this, RepositorySheet::Acts{[this](const std::string& key) {
+                                     // what was typed is of the other way
+                                     repository_->Clear();
+                                     Act([key](const Controller& c) { c.setRepository(key); });
+                                   },
+                                   [this] { Act([](const Controller& c) { c.refresh(); }); }});
+  repositories_->Show(*shown_->form);
+  repositories_->present();
+}
+
 void TemplatesScreen::DrawForm() {
   const auto& form = *shown_->form;
   const bool installing = form.change == urnet::SidecarTemplateInstall;
@@ -343,16 +357,17 @@ void TemplatesScreen::DrawForm() {
   repository_->set_visible(installing);
   if (installing) repository_->Set(form.repository);
   // the line above is for one on a git host
-  own_.Show(installing ? std::vector<std::string>{"own"} : std::vector<std::string>{},
-            [&](Row& row, size_t) {
-              const Glib::ustring pick = T_("templates_repository_pick", "Pick one of yours");
-              const bool picked = !form.repository_name.empty();
-              row.ShowWhole();
-              row.SetTitle(picked ? Glib::ustring(Shown(form.repository_name)) : pick);
-              row.SetNote(picked ? pick : Glib::ustring());
-              row.SetGo();
-              row.OnPress([this] { PickRepository(); });
-            });
+  ownRepository_.Show(installing ? std::vector<std::string>{"own"} : std::vector<std::string>{},
+                      [&](Row& row, size_t) {
+                        const Glib::ustring pick =
+                            T_("templates_repository_pick", "Pick one of yours");
+                        const bool picked = !form.repository_name.empty();
+                        row.ShowWhole();
+                        row.SetTitle(picked ? Glib::ustring(Shown(form.repository_name)) : pick);
+                        row.SetNote(picked ? pick : Glib::ustring());
+                        row.SetGo();
+                        row.OnPress([this] { PickRepository(); });
+                      });
   if (repositories_ && repositories_->get_visible()) {
     if (installing) {
       repositories_->Show(form);
@@ -372,7 +387,7 @@ void TemplatesScreen::DrawForm() {
     row.SetNoteLines(-1);
     row.SetTitle(library ? T_("templates_teach_library", "Library, command or internal tool")
                          : T_("programs_repository", "Repository"));
-    row.SetNote(Shown(library                        ? form.library
+    row.SetNote(Shown(library                         ? form.library
                       : form.repository_name.empty() ? form.repository
                                                      : form.repository_name));
   });
@@ -641,50 +656,6 @@ void TemplatesScreen::DrawReceipt() {
 }
 
 // ---- what is chosen on another page --------------------------------------------------------------
-
-OwnRepositorySheet::OwnRepositorySheet(Gtk::Widget& over,
-                                       std::function<void(const std::string&)> picked,
-                                       std::function<void()> retry)
-    : LiveSheet(over, T_("templates_repository_pick", "Pick one of yours"), [] {}),
-      picked_(std::move(picked)) {
-  read_.OnRetry(std::move(retry));
-  column().append(read_);
-}
-
-// The sdk's order, and only those that this person can write to.
-void OwnRepositorySheet::Show(const urnet::SidecarTemplateForm& form) {
-  const ReadWords words{T_("templates_repository_pick_none",
-                           "You have no repository that you can write to. You can make one in "
-                           "Storage."),
-                        T_("storage_repositories_failed", "Your repositories couldn’t be read.")};
-  read_.Show(form.repositories_read ? ReadViewOf(*form.repositories_read, words)
-                                    : UnavailableView(words));
-  const auto& own = ValuesOf(form.repositories);
-  std::vector<std::string> keys;
-  for (const auto& one : own) keys.push_back(one.key);
-  rows_.Show(keys, [&](Row& row, size_t index) {
-    row.ShowWhole();
-    row.SetTitle(Shown(own[index].name));
-    row.OnPress([this, key = own[index].key] {
-      Finish();
-      picked_(key);
-    });
-  });
-}
-
-void TemplatesScreen::PickRepository() {
-  if (!shown_ || !shown_->form) return;
-  repositories_ = std::make_unique<OwnRepositorySheet>(
-      *this,
-      [this](const std::string& key) {
-        // what was typed there is for another one
-        repository_->Clear();
-        Act([key](const Controller& c) { c.setRepository(key); });
-      },
-      [this] { Act([](const Controller& c) { c.refresh(); }); });
-  repositories_->Show(*shown_->form);
-  repositories_->present();
-}
 
 void TemplatesScreen::PickDraftModel() {
   link_->takesModel = [this, version = version(), alive = alive()](const std::string& model) {

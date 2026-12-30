@@ -192,6 +192,8 @@ class Row : public Gtk::ListBoxRow {
   // confirms: whole, and wrapped as CodeText does.
   void SetExact(const Glib::ustring& text);
   void SetNote(const Glib::ustring& note);  // "" for none
+  // Under the supporting text, with the warning mark: what is never folded away. "" for none.
+  void SetCaution(const Glib::ustring& words);
   // After the title, or under it where a line has no room for both; none for no pill.
   void SetPill(const std::optional<Pill>& pill);
   // Its title is what the person decides by, such as an answer or a price: it wraps
@@ -246,16 +248,18 @@ class Row : public Gtk::ListBoxRow {
   void SetChecked(bool checked);
   void Read();
 
-  Gtk::Box line_{Gtk::Orientation::HORIZONTAL, 16};
+  Gtk::Box line_{Gtk::Orientation::HORIZONTAL, 12};
   Gtk::Box icon_{Gtk::Orientation::HORIZONTAL, 0};
   SplitBox split_;
-  Gtk::Box words_{Gtk::Orientation::VERTICAL, 2};
+  Gtk::Box words_{Gtk::Orientation::VERTICAL, 0};
   Gtk::Label title_;
   CodeText* exact_ = nullptr;
   WrapBox* heading_ = nullptr;  // the title and its pill, once there was one
   Gtk::Label* pill_ = nullptr;
   std::string pillId_;
   Gtk::Label note_;
+  Gtk::Widget* caution_ = nullptr;
+  Glib::ustring cautionWords_;
   Gtk::Image chevron_;
   Gtk::Spinner spinner_;
   Gtk::Switch* switch_ = nullptr;

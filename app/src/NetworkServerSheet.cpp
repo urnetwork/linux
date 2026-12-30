@@ -57,7 +57,7 @@ NetworkServerSheet::NetworkServerSheet(Gtk::Window& parent, SdkHost& sdk) : sdk_
 
   auto field = [this, box](Gtk::Entry*& entry, const Glib::ustring& label,
                            const Glib::ustring& help, const std::string& value) {
-    auto* group = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* group = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     auto* caption = Gtk::make_managed<Gtk::Label>(label);
     caption->add_css_class("ur-input-label");
     caption->set_xalign(0);

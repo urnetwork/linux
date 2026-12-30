@@ -54,7 +54,7 @@ SeedphraseSheet::SeedphraseSheet(Gtk::Window& parent, const std::string& seedphr
     while (stream >> word) words.push_back(word);
   }
   auto* grid = Gtk::make_managed<Gtk::Grid>();
-  grid->set_row_spacing(6);
+  grid->set_row_spacing(8);
   grid->set_column_spacing(24);
   grid->add_css_class("ur-card-bordered");
   const size_t rows = (words.size() + 1) / 2;

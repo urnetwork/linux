@@ -116,8 +116,8 @@ class HomeShell : public Gtk::Box {
 
   Gtk::Box body_{Gtk::Orientation::HORIZONTAL, 0};  // the rail and the content
   Gtk::Box navRail_{Gtk::Orientation::VERTICAL, 0};
-  Gtk::Box navPrimary_{Gtk::Orientation::VERTICAL, 2};
-  Gtk::Box navFooter_{Gtk::Orientation::VERTICAL, 2};
+  Gtk::Box navPrimary_{Gtk::Orientation::VERTICAL, 0};
+  Gtk::Box navFooter_{Gtk::Orientation::VERTICAL, 0};
   std::vector<NavItem> items_;
   NavItem* developerItem_ = nullptr;  // present only in Advanced Mode
   bool advanced_ = false;

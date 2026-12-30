@@ -23,14 +23,14 @@ constexpr int64_t kSecond = 1000;
 constexpr int64_t kMinute = 60 * kSecond;
 constexpr int64_t kHour = 60 * kMinute;
 
-constexpr int kFieldEdge = 10;
+constexpr int kFieldEdge = 12;
 // six lines of the field's text, and then it scrolls
 constexpr int kFieldMaxHeight = 128;
 
 constexpr const char* kBotCss = R"CSS(
 .ur-bot-name { color: $blueText; }
-.ur-bot-mark { color: $blueText; font-weight: 700; }
-.ur-bot-person { font-weight: 500; }
+.ur-bot-mark { color: $blueText; font-weight: 600; }
+.ur-bot-person { color: $text; }
 .ur-bot-muted { color: $textMuted; }
 .ur-bot-faint { color: $textFaint; }
 .ur-bot-field:disabled, .ur-bot-field:disabled > text { color: $textMuted; filter: none; opacity: 1; }
@@ -41,23 +41,23 @@ constexpr const char* kBotCss = R"CSS(
 .ur-bot-thread listview { padding: 4px 0 12px 0; }
 /* a line of either may be all there is room for */
 .ur-bot-thread scrollbar slider, .ur-bot-gives scrollbar slider { min-height: 12px; }
-.ur-bot-gives:focus-visible { outline: 2px solid $blue; outline-offset: 2px; border-radius: 4px; }
+.ur-bot-gives:focus-visible { outline: 2px solid $blue; outline-offset: 2px; border-radius: 8px; }
 
 /* the row goes on where it fades */
 .ur-bot-pills.fades undershoot.left { background: linear-gradient(to right, $page, alpha($page, 0) 24px); }
 .ur-bot-pills.fades undershoot.right { background: linear-gradient(to left, $page, alpha($page, 0) 24px); }
-.ur-sc-bar .ur-bot-pills.fades undershoot.left { background: linear-gradient(to right, $raised, alpha($raised, 0) 24px); }
-.ur-sc-bar .ur-bot-pills.fades undershoot.right { background: linear-gradient(to left, $raised, alpha($raised, 0) 24px); }
+.ur-sc-bar .ur-bot-pills.fades undershoot.left { background: linear-gradient(to right, $rail, alpha($rail, 0) 24px); }
+.ur-sc-bar .ur-bot-pills.fades undershoot.right { background: linear-gradient(to left, $rail, alpha($rail, 0) 24px); }
 
 button.ur-bot-pill {
   background: none; background-image: none; box-shadow: none;
   border: 1px solid $controlLine; border-radius: 999px;
-  min-height: 30px; padding: 0 12px; color: $text;
-  font-family: "PP Neue Montreal"; font-size: 9pt; font-weight: 400;
+  min-height: 30px; padding: 0 11px; color: $text;
+  font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; font-weight: 400;
 }
-.ur-bot-narrow button.ur-bot-pill { padding: 0 8px; }
-button.ur-bot-pill:hover { background-color: $liftHover; }
-button.ur-bot-pill:active { background-color: $liftPress; }
+.ur-bot-narrow button.ur-bot-pill { padding: 0 7px; }
+button.ur-bot-pill:hover { background-color: $hoverVeil; }
+button.ur-bot-pill:active { background-color: $pressVeil; }
 button.ur-bot-pill:focus-visible { outline-offset: -2px; }
 button.ur-bot-pill.warns { color: $amber; }
 
@@ -73,8 +73,8 @@ button.ur-bot-session { margin-left: -8px; }
 button.ur-bot-session:dir(rtl) { margin-left: 0; margin-right: -8px; }
 /* its words stand in line with the cards around it, and its ground goes past them */
 button.ur-bot-line { margin-left: -8px; margin-right: -8px; }
-button.ur-bot-session:hover, button.ur-bot-line:hover { background-color: $liftHover; }
-button.ur-bot-session:active, button.ur-bot-line:active { background-color: $liftPress; }
+button.ur-bot-session:hover, button.ur-bot-line:hover { background-color: $hoverVeil; }
+button.ur-bot-session:active, button.ur-bot-line:active { background-color: $pressVeil; }
 
 /* one name of a line of names, which opens what it says of itself */
 button.ur-bot-name-button {
@@ -86,20 +86,20 @@ button.ur-bot-name-button {
   background: none; background-image: none; border: none; box-shadow: none; border-radius: 999px;
   min-height: 0; min-width: 0; padding: 0;
 }
-.ur-bot-told > button:hover { background-color: $liftHover; }
+.ur-bot-told > button:hover { background-color: $hoverVeil; }
 /* a message's own menu: quiet until the message is under the pointer, and no line higher */
-.ur-bot-more { opacity: .6; margin-bottom: -4px; }
-.ur-bot-more.ur-sc-iconbutton > button { min-height: 24px; min-width: 24px; }
+.ur-bot-more { opacity: .6; margin: -4px 0 -8px 0; }
+.ur-bot-more.ur-sc-iconbutton > button { min-height: 32px; min-width: 32px; }
 .ur-bot-row:hover .ur-bot-more, .ur-bot-more:focus-within { opacity: 1; }
-button.ur-bot-name-button:hover { background-color: $liftHover; }
-button.ur-bot-name-button:active { background-color: $liftPress; }
+button.ur-bot-name-button:hover { background-color: $hoverVeil; }
+button.ur-bot-name-button:active { background-color: $pressVeil; }
 
 button.ur-bot-agent {
   background-image: none; background-color: $card; border: none; box-shadow: none;
   border-radius: 12px; min-height: 32px; padding: 8px 12px; font-weight: 400;
 }
-button.ur-bot-agent:hover { background-image: image($liftHover); }
-button.ur-bot-agent:active { background-image: image($liftPress); }
+button.ur-bot-agent:hover { background-image: image($hoverVeil); }
+button.ur-bot-agent:active { background-image: image($pressVeil); }
 .ur-bot-pane { border-left: 1px solid $hairline; }
 .ur-bot-pane:dir(rtl) { border-left: none; border-right: 1px solid $hairline; }
 
@@ -114,10 +114,11 @@ button.ur-bot-newest:hover { background-color: $card; }
 .ur-sc-field scrollbar slider { min-height: 12px; }
 
 calendar.ur-bot-day {
-  background-color: $sheetCard; border: none; border-radius: 12px; padding: 8px; color: $text;
+  background-color: $card; border: none; border-radius: 12px; padding: 8px; color: $text;
   font-family: "PP Neue Montreal"; font-size: 10.5pt;
 }
-/* seven columns in a narrow window: its text grows to one and a half times and no further */
+/* seven columns in a narrow window: its text grows to one and a half times and no further.
+   These are for a text size over 1.5 and over 2 alone, where they are 16 and 14 px at least */
 calendar.ur-bot-day.large { font-size: 7.9pt; }
 calendar.ur-bot-day.larger { font-size: 5.25pt; }
 calendar.ur-bot-day > header { border: none; }
@@ -126,9 +127,10 @@ calendar.ur-bot-day > grid > label.day-number:selected {
   background-color: $blue; color: $onFill; border-radius: 8px;
 }
 spinbutton.ur-bot-time {
-  background-color: $sheetCard; border-radius: 12px; color: $text;
-  font-family: "PP Neue Montreal"; font-size: 10.5pt;
+  background-color: $card; border-radius: 8px; color: $text;
+  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt;
 }
+.ur-sc-sheet calendar.ur-bot-day, .ur-sc-sheet spinbutton.ur-bot-time { background-color: $sheetCard; }
 )CSS";
 
 }  // namespace
@@ -319,7 +321,7 @@ void ActionLine::size_allocate_vfunc(int width, int, int) { Wrap(width, true); }
 // ---- cards that have less room than they need ------------------------------------------
 
 int LinesHigh(int lines) {
-  constexpr int kLine = 18;
+  constexpr int kLine = 20;  // Kit.cpp's line of body and of code
   return static_cast<int>(lines * kLine * TextScale());
 }
 
@@ -600,7 +602,7 @@ Gtk::Widget* MakeFinding(const std::string& finding, const std::string& criterio
   };
   for (const auto& [name, value] : lines) {
     if (value->empty()) continue;
-    auto* part = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* part = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     auto* label = MakeWords(name, "ur-sc-detail");
     auto* words = MakeOutside(*value);
     gtk_accessible_update_relation(GTK_ACCESSIBLE(words->gobj()),

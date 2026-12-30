@@ -66,8 +66,10 @@ Gtk::Label* MakeSafetyNumber();
 void ShowSafetyNumber(Gtk::Label& number, const std::string& lines);
 
 // A row that copies `text`, which is shown only where `shown` says so.
+// `taken` hears that the clipboard took it, for what is given once.
 void ShowCopyRow(Row& row, const Glib::ustring& name, const std::string& text,
-                 const std::string& shown, bool secret);
+                 const std::string& shown, bool secret,
+                 std::function<void()> taken = {});
 
 // An act of a controller that is asked for, sent and told of, in one sheet: `id` is the
 // controller's own, and `phase` what the sheet shows of it. It stays while the act is on
@@ -94,6 +96,7 @@ class ActSheet {
     if (sheet_) sheet_->close();
   }
   Gtk::Box& column() { return sheet_->column(); }
+  Sheet& sheet() { return *sheet_; }
 
  private:
   void Fill(const Face& face);

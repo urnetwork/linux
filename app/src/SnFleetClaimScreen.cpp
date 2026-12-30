@@ -45,7 +45,7 @@ SnFleetClaimScreen::SnFleetClaimScreen(SnFleetClaimHost& host) : host_(host) {
   stillToUpdate_ = key_sheet::MakeLine({}, "ur-body");
   column.append(*stillToUpdate_);
 
-  warning_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+  warning_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   warning_->add_css_class("ur-key-notice");
   warning_->add_css_class("ur-key-notice-warn");
   auto* icon = Gtk::make_managed<Gtk::Image>();
@@ -82,7 +82,7 @@ SnFleetClaimScreen::SnFleetClaimScreen(SnFleetClaimHost& host) : host_(host) {
   column.append(*guide_);
 
   // this device's own place in the spot
-  device_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  device_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   device_->append(*kit::MakeDivider());
   device_->append(*key_sheet::MakeLine(T_("top200_sign_this_device", "This device"), "ur-caption"));
   deviceText_ = key_sheet::MakeLine({}, "ur-body");

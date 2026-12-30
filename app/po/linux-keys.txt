@@ -821,10 +821,12 @@ approval_note_import_price_unread
 approval_note_import_reads_all
 approval_note_import_reads_repos
 approval_note_indexer_reads_mail
+approval_note_instead_budget
 approval_note_instead_device
 approval_note_instead_device_key
 approval_note_instead_git_list
 approval_note_instead_key
+approval_note_instead_rules_file
 approval_note_key_approves
 approval_note_key_lasting
 approval_note_key_policy
@@ -1640,6 +1642,7 @@ bot_sessions_title
 bot_thr_all
 bot_thr_always
 bot_thr_backlog
+bot_thr_blocked_agent_folder
 bot_thr_blocked_answer
 bot_thr_blocked_approval
 bot_thr_blocked_busy
@@ -5578,6 +5581,19 @@ private_repository
 private_rescan
 private_run_questions
 private_save
+private_save_failed
+private_save_intro
+private_save_name_characters
+private_save_name_line
+private_save_name_taken
+private_save_no_place
+private_save_place
+private_save_place_gone
+private_save_redacted
+private_save_title
+private_save_unsure
+private_save_value_line
+private_save_value_wrong
 private_saved
 private_saved_at
 private_saved_check
@@ -7454,6 +7470,7 @@ storage_restore_checking
 storage_restore_dates_app
 storage_restore_device
 storage_restore_devices
+storage_restore_elsewhere_app
 storage_restore_enter
 storage_restore_erased
 storage_restore_files_app
@@ -7483,6 +7500,7 @@ storage_restore_other_export
 storage_restore_retry
 storage_restore_room
 storage_restore_running
+storage_restore_signed_in_app
 storage_restore_stopped
 storage_restore_stopped_made
 storage_restore_under_way
@@ -8418,6 +8436,7 @@ team_scope_all
 team_scope_policy
 team_seat_waiting
 team_seat_waiting_self
+team_seat_waiting_since
 team_seats_add
 team_seats_after
 team_seats_busy

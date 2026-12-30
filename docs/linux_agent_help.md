@@ -1739,7 +1739,8 @@ Transparent); (b) sheets must sit at `#151515` above the page or dialogs lose th
 | `abcgravity_extended.otf` | `ABC Gravity Extended` | display: page titles 28/36, hero, TitleLarge 40/52 |
 | `abcgravity_extra_condensed.otf` | `ABC Gravity Extra Condensed` | subheaders, big condensed stat values (26/22sp) |
 | `pp_neue_bit_bold.ttf` | `PP NeueBit` (no space in "NeueBit"; Bold-only) | wordmark 24 + **every URButton label at 24px**, card labels 22 |
-| `pp_neue_montreal_regular.ttf` | `PP Neue Montreal` | ALL body text (SemiBold synthesized; "semibold rather than bold" for emphasis) |
+| `pp_neue_montreal_regular.ttf` | `PP Neue Montreal` | ALL body text |
+| `pp_neue_montreal_bold.ttf` | `PP Neue Montreal` Bold | a title, an unread row; no weight is synthesized |
 
 **PAID licenses** (ABC Dinamo — abcdinamo.com/typefaces/gravity; Pangram Pangram — PP NeueBit
 + PP Neue Montreal); `elements:README.md` requires consumers to hold licenses; ship them

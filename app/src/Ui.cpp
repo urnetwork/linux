@@ -28,6 +28,23 @@ namespace {
 // on the dark coral, 6.8:1, white on the light one). The alpha() color
 // function comes from the GTK CSS parser; adw_init runs before any window
 // builds.
+// DESIGNSTYLE "Buttons": a button with words and no class of its own is a
+// secondary, one control outline and no fill. Its provider sits under the
+// app's others, so every other rule of the app wins over it.
+constexpr const char* kPlainButtonCss = R"(
+button.text-button:not(.flat):not(.link) {
+  background-color: transparent; background-image: none; color: $text;
+  border: 1px solid $controlLine; border-radius: 12px; box-shadow: none;
+  min-height: 34px; padding: 0 15px;
+  font-family: "PP NeueBit"; font-size: 18pt; line-height: 18pt; font-weight: bold;
+}
+button.text-button:not(.flat):not(.link):hover { background-color: $hoverVeil; }
+button.text-button:not(.flat):not(.link):active { background-color: $pressVeil; }
+button.text-button:disabled { opacity: 0.38; }
+/* minimal: words in blue, no fill */
+button.text-button.flat { color: $blueText; font-weight: 400; }
+)";
+
 constexpr const char* kDrawerCss = R"(
 /* surfaces + text */
 window.background { background-color: $page; color: $text; }
@@ -43,10 +60,10 @@ window.background { background-color: $page; color: $text; }
 .ur-card { background-color: $card; border: 1px solid $hairline;
   border-radius: 12px; padding: 16px; }
 .ur-card-tappable { transition: background-color 150ms ease, border-color 150ms ease; }
-.ur-card-tappable:hover { background-color: $liftSelect; border-color: $hairlineHover; }
+.ur-card-tappable:hover { background-color: $liftSelect; }
 /* windows UrCardPressedBrush #2A2A2A */
 .ur-card-tappable:active {
-  background-color: $liftPress; border-color: $hairlineHover; }
+  background-color: $liftPress; }
 /* the same row as a real button (in the tab order, Enter or Space picks it,
    a button to a screen reader): the button's own fill, padding and bold face
    off, so it looks like the box it replaces; the focus ring stays */
@@ -55,7 +72,7 @@ button.ur-card-tappable { background: none; box-shadow: none; padding: 0;
 /* click-to-copy text as a button: the text's own look and no chrome, a
    faint fill on hover; the focus ring stays */
 button.ur-copy-text { background: none; box-shadow: none; padding: 0;
-  min-height: 0; min-width: 0; font-weight: normal; border-radius: 4px; }
+  min-height: 0; min-width: 0; font-weight: normal; border-radius: 8px; }
 button.ur-copy-text:hover { background-color: alpha($line, .04); }
 .ur-banner { background-color: $card; border-radius: 12px; padding: 12px; }
 /* dns recommendation pill: a small left-aligned coral-tinted capsule atop the
@@ -63,18 +80,18 @@ button.ur-copy-text:hover { background-color: alpha($line, .04); }
    recommended ones (apple ConnectStatsSections.DnsRecommendationPill). font +
    text color inherit to the dot + message labels; the dot overrides its color
    with the country hex via inline markup. */
-.ur-dns-pill { font-size: 11px; font-weight: 500; color: $textBright; padding: 5px 10px;
+.ur-dns-pill { font-size: 8.25pt; line-height: 12pt; color: $textBright; padding: 4px 12px;
   border-radius: 999px; background-color: alpha($coral, .15); }
 /* capsule state chips */
-.ur-chip { font-size: 10px; font-weight: 600; padding: 3px 7px; border-radius: 999px; }
+.ur-chip { font-size: 8.25pt; line-height: 12pt; font-weight: bold; padding: 4px 8px; border-radius: 999px; }
 .ur-chip-green { color: $green; background-color: alpha($green, .14); }
-.ur-chip-green-hi { color: #101010; background-color: #87fb67; }
+.ur-chip-green-hi { color: $onFill; background-color: $green; }
 .ur-chip-gold { color: $gold; background-color: alpha($gold, .14); }
-.ur-chip-gold-hi { color: #101010; background-image: linear-gradient(#FFE082, #FFC400); }
+.ur-chip-gold-hi { color: $onFill; background-color: $gold; }
 .ur-chip-coral { color: $coral; background-color: alpha($coral, .14); }
-.ur-chip-coral-hi { color: $onFill; background-color: $coralFill; }
+.ur-chip-coral-hi { color: $onFill; background-color: $danger; }
 .ur-chip-amber { color: $amber; background-color: alpha($amber, .14); }
-.ur-chip-amber-hi { color: #101010; background-color: #F5C242; }
+.ur-chip-amber-hi { color: $onFill; background-color: $amber; }
 .ur-chip-muted { color: $textMuted; background-color: alpha($textMuted, .16); }
 .ur-chip-muted-hi { color: $onFill; background-color: $textMuted; }
 /* status dots + values */
@@ -82,53 +99,53 @@ button.ur-copy-text:hover { background-color: alpha($line, .04); }
 .ur-dot-off { color: alpha($decor, .4); }
 .ur-value-on { color: $green; }
 /* monospace values (ids, IPs, URLs, identity key hashes) */
-.ur-mono-13 { font-family: monospace; font-size: 13px; font-weight: 500; }
-.ur-mono-12 { font-family: monospace; font-size: 12px; }
-.ur-mono-11 { font-family: monospace; font-size: 11px; }
-.ur-caption-12 { font-size: 12px; }
-.ur-caption-11 { font-size: 11px; }
+.ur-mono-13 { font-family: monospace; font-size: 9.75pt; line-height: 15pt; }
+.ur-mono-12 { font-family: monospace; font-size: 9.75pt; line-height: 15pt; }
+.ur-mono-11 { font-family: monospace; font-size: 8.25pt; line-height: 12pt; }
+.ur-caption-12 { font-size: 9pt; line-height: 12pt; }
+.ur-caption-11 { font-size: 8.25pt; line-height: 12pt; }
 /* the ip family status row: column labels in the pixel display face at the
    app's smallest NeueBit size (.ur-onb-neuebit-small); the tier color comes
    from .dim-label / .ur-label-faint on the label, and tweens like the apple
    row's 1s tween */
-.ur-ipfamily-label { font-family: "PP NeueBit"; font-size: 16px; font-weight: bold;
+.ur-ipfamily-label { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt;
   transition: color 1000ms ease; }
 .ur-ipfamily-line { transition: color 1000ms ease; }
-.ur-caption-10 { font-size: 10px; }
+.ur-caption-10 { font-size: 8.25pt; line-height: 12pt; }
 /* contract-details direction tints (send green / receive pink): arrow + rate */
 .ur-fg-green { color: $green; }
 .ur-fg-pink { color: $pink; }
 /* the "N new" chip of the contract details and the DNS sheet's recent lookups:
    accent capsule with dark text */
-button.ur-newchip { background-color: $accentFill; color: $onFill; border-radius: 999px;
-  padding: 6px 12px; min-height: 0; }
-button.ur-newchip:hover { background-color: $accentFillHover; }
-button.ur-newchip:active { background-color: $accentFillActive; }
-/* a dialog's primary action: the action blue with dark ink (#101010 on the
-   dark blue, 6.0:1; white on the light one), darkening under the pointer;
-   lime is for earnings (the dark-theme review) */
-button.suggested-action { background-color: $accentFill; color: $onFill; }
-button.suggested-action:hover { background-color: $accentFillHover; }
-button.suggested-action:active { background-color: $accentFillActive; }
-button.suggested-action:disabled { background-color: alpha($accentFill, .2); color: alpha(#101010, .4); }
-/* danger */
-/* danger: in light the red's tint is 10% at rest and 15% under the pointer,
-   so its words keep 4.5:1 on it */
-button.destructive-action { background-color: $dangerTint; color: $danger; }
-button.destructive-action:hover { background-color: $dangerTintHover; }
-button.destructive-action.flat { background: none; }
-button.destructive-action.flat:hover { background-color: $dangerTintFlatHover; }
+button.ur-newchip { background-color: $blue; color: $onFill; border-radius: 999px;
+  padding: 8px 12px; min-height: 20px; }
+button.ur-newchip:hover { background-color: $blueHover; }
+button.ur-newchip:active { background-color: $bluePress; }
+/* the primary, and the primary of a confirm that destroys */
+button.suggested-action {
+  background-color: $blue; color: $onFill; border: none; min-height: 36px; padding: 0 16px; }
+button.suggested-action:hover { background-color: $blueHover; }
+button.suggested-action:active { background-color: $bluePress; }
+button.suggested-action:disabled { opacity: 0.38; }
+button.destructive-action {
+  background-color: $danger; color: $onFill; border: none; min-height: 36px; padding: 0 16px; }
+button.destructive-action:hover { background-color: $dangerHover; }
+button.destructive-action:active { background-color: $dangerPress; }
+/* a row's own act that destroys is minimal: Danger words, no fill */
+button.destructive-action.flat { background: none; color: $danger; min-height: 32px; padding: 0 8px; }
+button.destructive-action.flat:hover { background-color: $hoverVeil; }
+button.destructive-action.flat:active { background-color: $pressVeil; }
 /* switches: brand blue when on */
 switch:checked { background-color: $blue; }
 /* usage-bar legend dots take a per-series color via inline markup; the plan
    card and upgrade sheet reuse the card system above. */
 /* upgrade product option cards: the control outline, the action blue's
    border when selected */
-button.ur-option { background: none; border: 2px solid $fieldLine; border-radius: 8px; padding: 14px 16px; }
+button.ur-option { background: none; border: 1px solid $controlLine; border-radius: 12px; padding: 16px; }
 button.ur-option:hover { background-color: alpha($line, .04); }
-button.ur-option:checked { border-color: $accentLine; background: none; }
+button.ur-option:checked { border: 2px solid $blue; padding: 15px; background: none; }
 /* verification code entry: large centered glyphs (the mac OTP boxes) */
-entry.ur-otp { font-family: monospace; font-size: 24px; letter-spacing: 12px; }
+entry.ur-otp { font-family: monospace; font-size: 15pt; line-height: 21pt; letter-spacing: 12px; }
 /* inline form validation text */
 .ur-error-text { color: $coral; }
 )";
@@ -207,6 +224,7 @@ void EnsureDrawerCss() {
   static bool installed = false;
   if (installed) return;
   installed = true;
+  theme::AddStylesheet(kPlainButtonCss, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION - 1);
   theme::AddStylesheet(kDrawerCss, GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
 }
 

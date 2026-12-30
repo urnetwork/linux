@@ -734,6 +734,7 @@ install_data('assets/fonts/abcgravity_extended.otf',
              'assets/fonts/abcgravity_extra_condensed.otf',
              'assets/fonts/pp_neue_bit_bold.ttf',
              'assets/fonts/pp_neue_montreal_regular.ttf',
+             'assets/fonts/pp_neue_montreal_bold.ttf',
              install_dir : get_option('datadir') / 'urnetwork/fonts')
 
 # The login carousel's three brand images (LoginCarousel.cpp clips them to the
@@ -1053,6 +1054,7 @@ urnetwork_tests = executable('urnetwork-tests',
     'tests/SidecarStateTest.cpp',
     'tests/SidecarNavigationTest.cpp',
     'tests/SidecarKitTest.cpp',
+    'tests/AppStyleTest.cpp',
     # reads every source of the sidecar for text for the screen that leaves it
     'tests/SidecarPlainTextTest.cpp',
     'tests/StatusStripPresentationTest.cpp',

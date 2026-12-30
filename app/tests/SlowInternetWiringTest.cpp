@@ -210,7 +210,7 @@ UR_TEST(SlowInternetWiring_TheTrayThePillAndTheSwitch) {
   // ConnectPillStackWiringTest), in pane A's header first, then wherever the
   // fold puts the right end
   const std::string page = wiring::ReadCode("ConnectPage.cpp");
-  UR_EXPECT_TRUE(InOrder(page, {"topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);",
+  UR_EXPECT_TRUE(InOrder(page, {"topRight_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);",
                                 "slowPill_ = Gtk::make_managed<SlowInternetPill>();",
                                 "topRight_->append(*slowPill_);",
                                 "paneA_.header->append(*topRight_);"}));
@@ -294,7 +294,7 @@ UR_TEST(SlowInternetWiring_TheTrayThePillAndTheSwitch) {
   // the look: square corners, the 35% amber outline, tabular digits, the
   // green check, on the notice pill's roles (the light-theme review)
   UR_EXPECT_TRUE(InOrder(pill, {"background-color: $pillFill;",
-                                "border: 1px solid alpha($amber, .35); border-radius: 0;",
+                                "border: 1px solid alpha($amber, .35); border-radius: 12px;",
                                 "font-feature-settings: \"tnum\";",
                                 "background-color: $green; color: $onFill;"}));
   // a readout, not a button: nothing opens from it

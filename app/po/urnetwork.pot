@@ -4435,6 +4435,11 @@ msgctxt "approval_note_indexer_reads_mail"
 msgid "It will read every member’s incoming mail, and each mailbox that a member gives it access to."
 msgstr ""
 
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request for a higher spending budget. ‘ur compute budget raise’ is a command that the person types in a terminal, and is not translated.
+msgctxt "approval_note_instead_budget"
+msgid "Another device can approve this, or raise the budget yourself in a terminal: ur compute budget raise."
+msgstr ""
+
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Another device: a phone or computer that is signed in to the same network.
 msgctxt "approval_note_instead_device"
 msgid "Approve it on another of your devices."
@@ -4453,6 +4458,11 @@ msgstr ""
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, where the person approves what an agent on this computer asks with the computer's own unlock (Windows Hello, Touch ID, or the account's password). What the person can do in place of approving with the unlock, under the sentence that says why the unlock can't approve this request. Approval key: as in approval_key_title, a key in this computer or a security key plugged into it.
 msgctxt "approval_note_instead_key"
 msgid "Add an approval key to this computer, then approve it here."
+msgstr ""
+
+#. Pending approvals, one request (T6 in DESIGN-UI.md): a sentence in place of Approve, on a computer where nobody can say yes to an agent’s request to change or delete the file that tells agents what to do (AGENTS.md). The person can edit the file themselves.
+msgctxt "approval_note_instead_rules_file"
+msgid "Another device can approve this, or change the file yourself."
 msgstr ""
 
 #. Pending approvals and the card of a request in a run, on Windows, Linux and the Mac, under the request's name, where the person's approval key approves it and the computer's own unlock (Windows Hello, Touch ID, or the account's password) doesn't. The person is not to take the key for the unlock. Approval key: as in approval_key_title. It stands alone where nothing says why the unlock does not.
@@ -5547,6 +5557,11 @@ msgctxt "assistants_awake"
 msgid "Assistants reach a computer only while it’s awake and online."
 msgstr ""
 
+#. Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. On a Mac, whose app serves them by itself: under this Mac's address.
+msgctxt "assistants_awake_app"
+msgid "Assistants reach this Mac only while URnetwork is open, and the Mac is awake and online."
+msgstr ""
+
 #. Settings > Agents > Assistants, the part about the person's cloud computers, which may serve these assistants as a computer of their own does. Under its name, while the request to turn it on waits; leads to Approvals. In a Team, a member who is no admin and has no scope of names of their own needs an admin's approval beside their own.
 msgctxt "assistants_cloud_asked"
 msgid "Waiting for approval. You find the request under Approvals. In a Team, an admin may have to approve it too."
@@ -5635,6 +5650,11 @@ msgstr ""
 #. Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. This computer's state: turned off.
 msgctxt "assistants_off"
 msgid "Off. No assistant from outside reaches this computer."
+msgstr ""
+
+#. Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. On a Mac, whose app serves them by itself: this app's state, turned off. The command line's program ur on the same Mac may serve them too, as a computer of its own in the list below.
+msgctxt "assistants_off_app"
+msgid "Off. No assistant from outside gets in through this app."
 msgstr ""
 
 #. Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. This computer's state: turned on. Connect an assistant is a button below it (assistants_connect).
@@ -5749,6 +5769,11 @@ msgctxt "assistants_turn_off_none"
 msgid "No assistant can ask for access to this computer then."
 msgstr ""
 
+#. Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. On a Mac, whose app serves them by itself: the question before it is turned off, while no assistant uses it.
+msgctxt "assistants_turn_off_none_app"
+msgid "No assistant can ask for access through this app then."
+msgstr ""
+
 #. Settings > Agents > Assistants: assistants outside URnetwork, such as Claude and ChatGPT, that the person lets use their network through a computer of theirs. The button that lets assistants ask for access to this computer, and the button of its question.
 msgctxt "assistants_turn_on"
 msgid "Turn on"
@@ -5841,7 +5866,7 @@ msgctxt "attached_switch_queue"
 msgid "Queue instead"
 msgstr ""
 
-#. A task sent from Bot to an attached session on a device. Title.
+#. A task sent from Bot to a connected harness on a device. Title.
 msgctxt "attached_title"
 msgid "Connected harnesses"
 msgstr ""
@@ -8897,6 +8922,11 @@ msgstr ""
 #. What the Bot left open, and finishing or dropping it (T35 to T37).
 msgctxt "bot_thr_backlog"
 msgid "Older work in {}"
+msgstr ""
+
+#. Bot tab, Left open: the review of one piece of work. Why it can't be merged from here: an agent made the repository in its own folder, and it isn't in the network's storage. {folder} is that repository's place in the agent's folder, as in 'book'.
+msgctxt "bot_thr_blocked_agent_folder"
+msgid "{} isn’t in your network’s storage. Ask the agent that left this to merge it there."
 msgstr ""
 
 #. What the Bot left open, and finishing or dropping it (T35 to T37).
@@ -31902,6 +31932,71 @@ msgctxt "private_save"
 msgid "Save to my vault"
 msgstr ""
 
+#. The sheet where the person saves a secret, after Save: nothing was saved
+msgctxt "private_save_failed"
+msgid "Not saved. Try again."
+msgstr ""
+
+#. The sheet where the person saves a password, key or token (private_save_title), at the top. A run is one time that an agent works.
+msgctxt "private_save_intro"
+msgid "An agent can use it for the service you choose. You’re asked in each run."
+msgstr ""
+
+#. The sheet where the person saves a secret: the name has characters that can't be used, or is too long. {count} is 48.
+msgctxt "private_save_name_characters"
+msgid "Use up to {} letters, digits, spaces, dots, hyphens and underscores."
+msgstr ""
+
+#. The sheet where the person saves a secret, under the field for its name. The person tells their agent this name, never the secret.
+msgctxt "private_save_name_line"
+msgid "Tell your agent this name, never the secret itself."
+msgstr ""
+
+#. The sheet where the person saves a secret: a secret with this name is saved already
+msgctxt "private_save_name_taken"
+msgid "You already saved a secret with this name. Choose another name, or erase the saved one first."
+msgstr ""
+
+#. The sheet where the person saves a secret, when they have connected no service that a secret can be sent to
+msgctxt "private_save_no_place"
+msgid "Connect a service first. A secret is saved for a service you connected."
+msgstr ""
+
+#. The sheet where the person saves a secret: the title of the list of addresses of their connected services. The secret is sent to the chosen one alone.
+msgctxt "private_save_place"
+msgid "Where it can be sent"
+msgstr ""
+
+#. The sheet where the person saves a secret, after Save: the service was disconnected meanwhile
+msgctxt "private_save_place_gone"
+msgid "Not saved. This service isn’t connected any more. Choose another one."
+msgstr ""
+
+#. The sheet where the person saves a secret, above the Save button: the secret is masked in everything this device records, for good
+msgctxt "private_save_redacted"
+msgid "This device redacts the secret in your history from now on, also after you erase it here."
+msgstr ""
+
+#. Settings > Privacy, under the list of saved secrets: the button that opens the sheet where the person saves a password, key or token for later, and the sheet's title
+msgctxt "private_save_title"
+msgid "Save a secret"
+msgstr ""
+
+#. The sheet where the person saves a secret, after Save: no answer came, and the list of saved secrets can't be read
+msgctxt "private_save_unsure"
+msgid "No answer came, so it may be saved. Look under Saved secrets before you try again."
+msgstr ""
+
+#. The sheet where the person saves a secret, under the hidden field for the secret. A one-time code is one from a text message or an authenticator app.
+msgctxt "private_save_value_line"
+msgid "Don’t save one-time codes: they work only once."
+msgstr ""
+
+#. The sheet where the person saves a secret, after Save: the text is longer than what can be saved, or is no text
+msgctxt "private_save_value_wrong"
+msgid "Not saved. This is too long, or isn’t text."
+msgstr ""
+
 #. Android privacy settings and secure prompts. The saved text.
 msgctxt "private_saved"
 msgid "Saved secrets"
@@ -46544,6 +46639,16 @@ msgctxt "storage_restore_devices"
 msgid "Devices in this export"
 msgstr ""
 
+#. ur.io/app, on the free plan, "Restore from an export": refused, before the start or at its end. Another device of the person's has the same storage and is online, so nothing is lost. 'Let in' is to approve this browser
+msgctxt "storage_restore_elsewhere"
+msgid "Another device has your storage online, with everything newer than this export. Open the app there and let this browser in. If you don’t have that device any more, remove it from your devices here, then try again."
+msgstr ""
+
+#. The page "Restore from an export", for a person whose only device is this one: refused, before the start or at its end. Another device of theirs has the same storage and is online, so nothing is lost. 'Let in' is to approve this device
+msgctxt "storage_restore_elsewhere_app"
+msgid "Another device has your storage online, with everything newer than this export. Open the app there and let this one in. If you don’t have that device any more, remove it from your devices at ur.io, then try again."
+msgstr ""
+
 #. ur.io/app and the apps, on the free plan, "Restore from an export": the button that asks for the 12 words
 msgctxt "storage_restore_enter"
 msgid "Enter your 12 words"
@@ -46609,14 +46714,14 @@ msgctxt "storage_restore_in_use_app"
 msgid "This device already holds storage, or another program has it open. Nothing was changed."
 msgstr ""
 
-#. ur.io/app, on the free plan, "Restore from an export": the export is of storage that a store indexer held
+#. ur.io/app, on the free plan, "Restore from an export": refused. The export is of storage that an enclave kept, a cloud computer that locks itself when it restarts
 msgctxt "storage_restore_indexer"
-msgid "This export is from a store indexer. It can’t be restored into a browser."
+msgid "This export is of storage on an enclave. It can’t be restored into a browser."
 msgstr ""
 
-#. The page "Restore from an export", for a person whose only device is this one: refused. A store indexer is a server that kept the network's storage
+#. The page "Restore from an export", for a person whose only device is this one: refused. The export is of storage that an enclave kept, a cloud computer that locks itself when it restarts
 msgctxt "storage_restore_indexer_app"
-msgid "This export is from a store indexer. It can’t be restored onto this device."
+msgid "This export is of storage on an enclave. It can’t be restored onto this device."
 msgstr ""
 
 #. ur.io/app, on the free plan, "Restore from an export": this browser itself is among the devices of the export
@@ -46747,6 +46852,16 @@ msgstr ""
 #. ur.io/app and the apps, on the free plan, "Restore from an export": while the export is written into this browser
 msgctxt "storage_restore_running"
 msgid "Restoring your storage"
+msgstr ""
+
+#. ur.io/app, on the free plan, "Restore from an export": at its end, after the wait. Our servers didn't confirm that the lost devices from the export are signed out, so none of them was removed yet and the storage stays locked
+msgctxt "storage_restore_signed_in"
+msgid "Your lost devices may still be signed in, so nothing was removed yet. Check that you’re online. Remove those devices from your devices here, then try again."
+msgstr ""
+
+#. The page "Restore from an export", for a person whose only device is this one: at its end, after the wait. Our servers didn't confirm that the lost devices from the export are signed out, so none of them was removed yet and the storage stays locked
+msgctxt "storage_restore_signed_in_app"
+msgid "Your lost devices may still be signed in, so nothing was removed yet. Check that you’re online. Remove those devices from your devices at ur.io, then try again."
 msgstr ""
 
 #. ur.io/app and the apps, on the free plan, "Restore from an export": the page was closed on the way
@@ -51755,6 +51870,11 @@ msgstr ""
 #. Join a team (TM2 in DESIGN-UI.md): to the person who joined while every seat was taken.
 msgctxt "team_seat_waiting_self"
 msgid "Every seat in the team is taken. You get access once one is free or added."
+msgstr ""
+
+#. A Team's seats: under a person in the list of those who joined while every seat was taken and wait for one (team_seat_waiting is the list's title). The day from which they wait.
+msgctxt "team_seat_waiting_since"
+msgid "Since {}"
 msgstr ""
 
 #. A Team's seats (TM1 to TM3 in DESIGN-UI.md): the button that asks what more seats cost.

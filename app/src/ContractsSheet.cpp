@@ -26,7 +26,7 @@ constexpr double kMinDiameter = 16;  // smallest visible ring
 constexpr double kStreamRingGap = 4;
 constexpr double kBlockSpacing = 4;  // gap between stacked blocks (apple VStack spacing 4)
 constexpr double kPitch = kCircleSlot + kBlockSpacing;
-constexpr int kStatsGap = 10;  // circle<->stats gap inside a block
+constexpr int kStatsGap = 12;  // circle<->stats gap inside a block
 
 // animation durations (microseconds)
 constexpr gint64 kEaseUs = 500000;    // inner disc / diameter / brightness ease
@@ -194,7 +194,7 @@ class ContractBlock : public Gtk::Box {
     set_valign(Gtk::Align::START);
     circle_ = Gtk::make_managed<ContractCircleArea>(color, hasStream);
 
-    auto* stats = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* stats = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     stats->set_valign(Gtk::Align::CENTER);
     stats->set_halign(mirrored ? Gtk::Align::END : Gtk::Align::START);
     used_ = Gtk::make_managed<Gtk::Label>();
@@ -547,7 +547,7 @@ class ContractStackView : public Gtk::Box {
     set_hexpand(true);
     set_halign(mirrored ? Gtk::Align::END : Gtk::Align::START);
 
-    auto* header = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 5);
+    auto* header = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
     header->set_halign(mirrored ? Gtk::Align::END : Gtk::Align::START);
     auto* titleLabel = Gtk::make_managed<Gtk::Label>(title);
     titleLabel->add_css_class("ur-caption-11");
@@ -614,7 +614,7 @@ ContractsSheet::ContractsSheet(Gtk::Window& parent, SdkHost& host, ContractDetai
                 : T_("client_contracts", "Client contracts"));
   set_transient_for(parent);
   set_modal(true);
-  set_default_size(480, 560);
+  set_default_size(440, 560);
   set_hide_on_close(true);
   CloseOnDismiss(*this);
 
@@ -780,7 +780,7 @@ Gtk::Widget* ContractsSheet::BuildRow(const PeerRowVM& row, RowWidgets& out) {
 
   // the two stacks: four columns mirrored around the center. Each stack takes
   // half the width, send hugging the center from the left, receive from the right
-  auto* viz = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 20);
+  auto* viz = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 16);
   out.send = Gtk::make_managed<ContractStackView>(kUrGreen, /*mirrored=*/true, T_("send", "Send"),
                                                   EjectEdge::Leading);
   out.receive = Gtk::make_managed<ContractStackView>(

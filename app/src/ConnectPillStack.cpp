@@ -35,7 +35,7 @@ static_assert(std::string_view(urnet::ConnectPillIconQuality) == pill_stack::kIc
 namespace {
 
 // the design's gap between the pills, and its icon sizes
-constexpr int kGapPx = 6;
+constexpr int kGapPx = 8;
 constexpr int kModeIconPx = 18;
 constexpr int kSmallIconPx = 14;
 // the icons' path data draws in a 24 x 24 box, stroked 2 wide
@@ -53,25 +53,25 @@ constexpr double kIconStroke = 2.0;
 constexpr const char* kStackCss = R"CSS(
 button.ur-pill-mode {
   background-color: $card; background-image: none; border: 1px solid $hairline;
-  border-radius: 0; box-shadow: none; min-height: 42px; min-width: 0; padding: 0 12px;
+  border-radius: 12px; box-shadow: none; min-height: 34px; min-width: 0; padding: 0 12px;
   color: $text;
 }
-button.ur-pill-mode:hover { background-color: $liftHover; border-color: $hairlineHover; }
+button.ur-pill-mode:hover { background-color: $liftHover; border-color: $hairline; }
 button.ur-pill-mode:active { background-color: $liftPress; }
-.ur-pill-mode-words { color: $text; font-size: 14px; font-weight: 600; }
+.ur-pill-mode-words { color: $text; font-size: 10.5pt; line-height: 15pt; font-weight: bold; }
 .ur-pill-tag {
-  color: $textMuted; font-size: 12px; font-weight: 500;
+  color: $textMuted; font-size: 9pt; line-height: 12pt;
   border-left: 1px solid $hairline; padding-left: 8px;
 }
 .ur-pill-muted { color: $textMuted; }
 .ur-pill-status {
-  background-color: $card; border: 1px solid $hairline; border-radius: 0;
+  background-color: $card; border: 1px solid $hairline; border-radius: 8px;
   min-height: 30px; padding: 0 12px; color: $textMuted;
 }
-.ur-pill-status-words { color: $textMuted; font-size: 12px; font-weight: 400; }
+.ur-pill-status-words { color: $textMuted; font-size: 9pt; line-height: 12pt; font-weight: 400; }
 .ur-pill-toast {
-  background-color: $pillToastFill; color: $pillToastText; border-radius: 14px;
-  padding: 12px 14px; font-size: 13px;
+  background-color: $pillToastFill; color: $pillToastText; border-radius: 12px;
+  padding: 12px 16px; font-size: 10.5pt; line-height: 15pt;
 }
 )CSS";
 
@@ -243,7 +243,7 @@ class StatusPill : public Gtk::Widget {
     set_layout_manager(Gtk::BinLayout::create());
     set_halign(Gtk::Align::END);
     set_valign(Gtk::Align::CENTER);
-    frame_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+    frame_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     frame_->add_css_class("ur-pill-status");
     kit::MarkDecorative(*frame_);
     frame_->set_parent(*this);

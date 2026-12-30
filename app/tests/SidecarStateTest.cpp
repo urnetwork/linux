@@ -495,6 +495,7 @@ UR_TEST(OnlyTheKitCopiesAndSaysSo) {
     std::ifstream in(entry.path(), std::ios::binary);
     const std::string source{std::istreambuf_iterator<char>(in), {}};
     ++read;
+    // a key form and the editors of a document and a grid read it, for a paste
     const bool pastes = name == "KeyForm.cpp" || name == "GridPart.cpp" || name == "PagePart.cpp";
     if (pastes) UR_EXPECT_TRUE_MSG(name, source.find("read_text_async") != std::string::npos);
     const std::vector<const char*> owns =

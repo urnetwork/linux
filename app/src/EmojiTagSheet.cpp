@@ -66,7 +66,7 @@ void EmojiTagSheet::BuildUi() {
   root->append(*hint);
 
   // the draft: a read-only line, edited only through the keys
-  auto* draftRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* draftRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   auto* field = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 0);
   field->add_css_class("ur-input");
   field->set_hexpand(true);
@@ -163,8 +163,8 @@ void EmojiTagSheet::BuildKeyboard(Gtk::Box& into) {
   keys_->set_homogeneous(true);
   keys_->set_min_children_per_line(kEmojiKeysPerRow);
   keys_->set_max_children_per_line(kEmojiKeysPerRow);
-  keys_->set_column_spacing(2);
-  keys_->set_row_spacing(2);
+  keys_->set_column_spacing(4);
+  keys_->set_row_spacing(4);
   keys_->set_valign(Gtk::Align::START);
   scroller->set_child(*keys_);
   into.append(*scroller);

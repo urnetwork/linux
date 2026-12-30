@@ -12,8 +12,8 @@ namespace {
 using Snapshot = urnet::SidecarSupportSnapshot;
 
 // one line of text in the middle of the field, and the buttons beside it
-constexpr int kFieldLine = 48;
-constexpr int kFieldEdge = 15;
+constexpr int kFieldLine = 44;
+constexpr int kFieldEdge = 12;
 // six lines of the field's text, and then it scrolls
 constexpr int kFieldMaxHeight = 132;
 

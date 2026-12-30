@@ -543,7 +543,6 @@ UR_TEST(TheShellTakesTheSdksSnapshot) {
   shell.opens_storage_join = false;
   TakeShell(state, shell);
   UR_EXPECT_TRUE(state == before);
-  // what is lost with this device alone, until something else keeps it
   shell.warning_id = "only_enclave";
   TakeShell(state, shell);
   UR_EXPECT_TRUE(state.warning == "only_enclave" && state != before);
@@ -563,6 +562,20 @@ UR_TEST(TheShellTakesTheSdksSnapshot) {
   TakeShell(state, shell);
   UR_EXPECT_TRUE(state.bar == MigrationBar{} && state.badges.empty() && state.working.empty() &&
                  state.needing.empty());
+}
+
+// What is lost with this device alone stands over Storage, and over Burner where a recovery
+// code ends it.
+UR_TEST(AWarningStandsOverStorageAndOneOverBurner) {
+  for (const char* warning : {"only_device", "only_store", "only_enclave"}) {
+    UR_EXPECT_TRUE(WarnsOver(warning, "ST3", false));
+    UR_EXPECT_FALSE(WarnsOver(warning, "T1", false));
+    UR_EXPECT_TRUE(WarnsOver(warning, "B1", true) == (std::string(warning) == "only_device"));
+  }
+  UR_EXPECT_FALSE(WarnsOver("", "ST3", true));
+  // the two pages that have the whole line leave the shell's out
+  UR_EXPECT_FALSE(SaysEnclaveOver("ST3") || SaysEnclaveOver("ST7"));
+  UR_EXPECT_TRUE(SaysEnclaveOver("T1") && SaysEnclaveOver("connect") && SaysEnclaveOver(""));
 }
 
 // The bar has one sentence for each kind that the sdk has, with the days as it counts them.

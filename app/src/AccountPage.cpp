@@ -117,14 +117,14 @@ constexpr int kRowSingle = 40;       // single-line rows (Redeem)
 constexpr int kRowKeyValue = 34;     // key/value rows
 constexpr int kRowAuthLine = 38;     // the auth line (collapsed when empty)
 constexpr int kRowCode = 36;         // table rows
-constexpr int kProsePadY = 10;       // supporting prose: padding 12,10
+constexpr int kProsePadY = 12;       // supporting prose: padding 12,12
 constexpr int kComputeBarGap = 16;   // between the two balances' bars
 constexpr int kStatePadY = 8;        // a state line: padding 12,8
-constexpr int kPlanPadY = 14;        // the plan value row: padding 12,14
+constexpr int kPlanPadY = 16;        // the plan value row: padding 12,16
 constexpr int kPlanValuePx = 22;
 constexpr int kRingPx = 14;              // the confirmation ring
-constexpr int kSheetWidth = 400;         // the delete sheet (MinWidth 400)
-constexpr int kSheetWidthNarrow = 380;   // add-auth / auth-code sheets
+constexpr int kSheetWidth = 440;         // the delete sheet (MinWidth 400)
+constexpr int kSheetWidthNarrow = 440;   // add-auth / auth-code sheets
 constexpr int kConfirmWidth = 320;       // the remove-method confirm (MinWidth 320)
 constexpr double kAuthCodeMinutes = 5.0;   // matches the caption
 constexpr int64_t kAuthCodeUses = 1;
@@ -525,10 +525,10 @@ class AccountUsageBar : public Gtk::Box {
   // account.md is the source of truth for this destination. The margin is the
   // right call here anyway: without it two adjacent segments of similar weight
   // read as one block rather than as three measured quantities.
-  static constexpr double kSegmentGap = 1.0;
+  static constexpr double kSegmentGap = 2.0;
 
   static Gtk::Box* MakeKey(const Glib::ustring& label, const Rgba& color) {
-    auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+    auto* box = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     auto* dot = Gtk::make_managed<Gtk::Label>();
     dot->set_markup("<span size='" + std::to_string(8 * PANGO_SCALE) + "' foreground='" +
                     HexForMarkup(color) + "'>●</span>");
@@ -2195,7 +2195,7 @@ class AccountDeleteSheet : public Gtk::Window {
 
     // the store subscriptions that will bill the network again, the sdk's
     // (ApplySubscriptions), and a cancel page that did not open
-    subscriptions_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    subscriptions_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
     box->append(*subscriptions_);
     pageError_ = MakeSizedLabel({}, 12, "ur-caption");
     pageError_->set_visible(false);
@@ -2208,7 +2208,7 @@ class AccountDeleteSheet : public Gtk::Window {
 
     // the Teams that still need the person's signature, the sdk's (ApplyTeams): each with
     // what helps first. The deletion doesn't wait for it.
-    teams_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    teams_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
     teams_->set_visible(false);
     box->append(*teams_);
 
@@ -4017,7 +4017,7 @@ void AccountPage::BuildProfileGroup(Gtk::Box& host) {
   {
     auto row = MakePaddedRow(kProsePadY);
     row.root->add_css_class("ur-sheet");
-    row.content->set_spacing(10);
+    row.content->set_spacing(8);
     auto* label = Gtk::make_managed<Gtk::Label>(T_("network_name_label", "Network name"));
     label->add_css_class("ur-input-label");
     label->set_xalign(0);

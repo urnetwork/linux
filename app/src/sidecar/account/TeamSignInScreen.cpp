@@ -421,7 +421,9 @@ class TeamSignInScreen : public ControllerScreen<Controller, Snapshot> {
       words.append(*MakeParagraph(T_("team_secret_once", "Copy it now. It’s shown only once.")));
       auto* card = Gtk::make_managed<Group>();
       auto* token = Gtk::make_managed<Row>();
-      ShowCopyRow(*token, title, sync->secret, {}, true);
+      // the sync token is here this once: only Done closes the sheet until it was copied
+      sync_.sheet().SetGivesOnce();
+      ShowCopyRow(*token, title, sync->secret, {}, true, [this] { sync_.sheet().Taken(); });
       card->Add(*token);
       auto* address = Gtk::make_managed<Row>();
       ShowCopyRow(*address, Outside(sync->url), sync->url, {}, false);

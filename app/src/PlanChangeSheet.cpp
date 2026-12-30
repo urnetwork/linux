@@ -77,7 +77,7 @@ PlanChangeSheet::PlanChangeSheet(Gtk::Window& parent, SdkHost& host) : host_(hos
   set_title(title);
   set_transient_for(parent);
   set_modal(true);
-  set_default_size(400, -1);
+  set_default_size(440, -1);
   set_resizable(false);
   set_hide_on_close(true);
   CloseOnDismiss(*this);

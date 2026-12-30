@@ -21,11 +21,11 @@
 namespace urnw {
 namespace {
 
-constexpr int kRowPadY = 10;         // a row's lines: padding 12,10
-constexpr int kProsePadY = 10;       // the intro and the notice
+constexpr int kRowPadY = 12;         // a row's lines: padding 12,12
+constexpr int kProsePadY = 12;       // the intro and the notice
 constexpr int kStateTopPx = 48;      // the state line, down from the header
 constexpr int kRefreshGlyphPx = 16;
-constexpr int kSheetWidth = 360;     // the create sheet
+constexpr int kSheetWidth = 560;     // the create sheet
 // the sheet's lines wrap at these widths, in characters: a wrapped label
 // otherwise asks for its whole text on one line and widens the sheet
 constexpr int kSheetProseChars = 44;
@@ -67,7 +67,7 @@ void SetFullTime(Gtk::Label& line, const std::string& full) {
 // as its column.
 Gtk::Widget* MakeProseRow(Gtk::Box*& column) {
   auto* host = kit::MakePaneRow(0);
-  column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   column->set_hexpand(true);
   column->set_margin_top(kProsePadY);
   column->set_margin_bottom(kProsePadY);
@@ -530,7 +530,7 @@ ApiKeysPage::RowWidgets ApiKeysPage::BuildRow(const std::string& keyId) {
   auto* inner = dynamic_cast<Gtk::Box*>(host->get_first_child());
   inner->set_spacing(12);
 
-  auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   lines->set_hexpand(true);
   lines->set_valign(Gtk::Align::CENTER);
   lines->set_margin_top(kRowPadY);
@@ -543,7 +543,7 @@ ApiKeysPage::RowWidgets ApiKeysPage::BuildRow(const std::string& keyId) {
   row.id = MakeLine("ur-row-note");
   row.id->set_selectable(true);
   lines->append(*row.id);
-  row.status = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  row.status = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   row.spinner = Gtk::make_managed<Gtk::Spinner>();
   kit::SetAccessibleLabel(*row.spinner, Lookup(api_keys::kLoadingText));
   row.status->append(*row.spinner);
@@ -646,7 +646,7 @@ void ApiKeysPage::OpenCreateSheet() {
   box->append(*sheet_.heading);
 
   // step 1: the key's name
-  sheet_.nameStep = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 10);
+  sheet_.nameStep = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   {
     auto* label = Gtk::make_managed<Gtk::Label>(Lookup(api_keys::kNameLabelText));
     label->add_css_class("ur-input-label");

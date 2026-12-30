@@ -226,7 +226,7 @@ void RunDetails::AddWords(const Glib::ustring& title,
       group = Gtk::make_managed<Group>();
       parts_.append(*group);
     }
-    auto* block = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* block = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     block->set_valign(Gtk::Align::CENTER);
     block->append(*MakeOutside(text));
     if (!detail.empty()) block->append(*MakeOutside(detail, "ur-sc-detail"));

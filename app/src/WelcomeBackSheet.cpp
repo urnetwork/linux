@@ -8,7 +8,7 @@
 namespace urnw {
 namespace {
 
-constexpr int kSheetWidth = 480;  // the sheets' width (ReleaseNotesSheet)
+constexpr int kSheetWidth = 440;  // the sheets' width (ReleaseNotesSheet)
 constexpr int kInset = 24;        // the sheets' content margin (LicensesSheet)
 
 Gtk::Label* MakeText(const Glib::ustring& text, const char* cssClass) {

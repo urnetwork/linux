@@ -32,7 +32,7 @@ constexpr const char* kBurnerCss = R"CSS(
 
 .ur-bn-sender {
   min-width: 36px; min-height: 36px; border-radius: 999px; color: #101010;
-  font-family: "PP Neue Montreal"; font-size: 10.5pt;
+  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt;
 }
 .ur-bn-sender.fill0 { background-color: #87FB67; }
 .ur-bn-sender.fill1 { background-color: #F5CEFF; }
@@ -44,63 +44,64 @@ constexpr const char* kBurnerCss = R"CSS(
 .ur-bn-sender.fill7 { background-color: #E6EA23; }
 
 button.ur-bn-code {
-  background-image: none; background-color: alpha($blue, .16); color: $text; border: none;
+  background-image: none; background-color: alpha($blue, .14); color: $info; border: none;
   box-shadow: none; border-radius: 8px; min-height: 32px; padding: 0 12px;
-  font-family: monospace; font-size: 9.75pt; font-weight: 400;
+  font-family: monospace; font-size: 9.75pt; line-height: 15pt; font-weight: 400;
 }
-button.ur-bn-code:hover { background-color: alpha($blue, .24); }
+button.ur-bn-code:hover { background-color: alpha($blue, .18); }
 
 .ur-bn-mail { border-bottom: 1px solid $hairline; }
 .ur-bn-mail.selected { background-color: $liftSelect; }
 .ur-bn-day { padding: 12px 16px 4px 16px; }
 /* the same among a card's rows */
 .ur-bn-days .ur-sc-row { min-height: 0; padding: 12px 16px 4px 16px; }
-.ur-bn-days .ur-sc-body { font-size: 9pt; color: $textMuted; }
-.ur-bn-subject { font-family: "PP Neue Montreal"; font-size: 9.75pt; color: $text; }
+.ur-bn-days .ur-sc-body { font-size: 9pt; line-height: 12pt; color: $textMuted; }
+.ur-bn-subject { font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $text; }
 button.ur-bn-mailrow {
   background: none; background-image: none; border: none; box-shadow: none; border-radius: 0;
-  padding: 10px 16px; font-weight: 400; transition: background-color 150ms ease;
+  padding: 8px 16px; font-weight: 400; transition: background-color 150ms ease;
 }
-button.ur-bn-mailrow:hover { background-color: $liftHover; }
-button.ur-bn-mailrow:active { background-color: $liftPress; }
+button.ur-bn-mailrow:hover { background-color: $hoverVeil; }
+button.ur-bn-mailrow:active { background-color: $pressVeil; }
 button.ur-bn-mailrow:focus-visible { outline-offset: -2px; }
 /* under the words, which stand after the circle */
-.ur-bn-mailacts { padding: 0 16px 10px 64px; }
-.ur-bn-mailacts:dir(rtl) { padding: 0 64px 10px 16px; }
+.ur-bn-mailacts { padding: 0 16px 8px 64px; }
+.ur-bn-mailacts:dir(rtl) { padding: 0 64px 8px 16px; }
 button.ur-bn-act {
   background: none; background-image: none; border: none; box-shadow: none; border-radius: 12px;
-  padding: 6px 8px; min-height: 36px; font-family: "PP Neue Montreal"; font-size: 8.25pt;
-  font-weight: 400; color: $text;
+  padding: 4px 8px; min-height: 36px; font-family: "PP Neue Montreal"; font-size: 8.25pt;
+  line-height: 12pt; font-weight: 400; color: $text;
 }
-button.ur-bn-act:hover { background-color: alpha($line, .06); }
-button.ur-bn-act:active { background-color: alpha($line, .12); }
+button.ur-bn-act:hover { background-color: $hoverVeil; }
+button.ur-bn-act:active { background-color: $pressVeil; }
 button.ur-bn-act.danger { color: $danger; }
 .ur-bn-unread { background-color: $accent; border-radius: 999px; min-width: 8px; min-height: 8px; }
 .ur-bn-flag { color: $amber; }
 
 button.ur-bn-chip {
   background-image: none; background-color: alpha($textMuted, .14); color: $text; border: none;
-  box-shadow: none; border-radius: 8px; min-height: 28px; padding: 0 8px;
-  font-family: "PP Neue Montreal"; font-size: 9pt; font-weight: 400;
+  box-shadow: none; border-radius: 8px; min-height: 32px; padding: 0 8px;
+  font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; font-weight: 400;
 }
 button.ur-bn-chip:hover { background-color: alpha($textMuted, .24); }
 button.ur-bn-chip.bad { color: $danger; }
 button.ur-bn-chip:disabled { color: $textMuted; filter: none; }
 /* a field on a card, which is its own frame */
 entry.ur-bn-field, entry.ur-bn-field:focus {
-  background: none; border: none; box-shadow: none; outline: none; padding: 0; min-height: 28px;
-  font-family: "PP Neue Montreal"; font-size: 10.5pt; color: $text; caret-color: $text;
+  background: none; border: none; box-shadow: none; outline: none; padding: 0; min-height: 32px;
+  font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $text; caret-color: $text;
 }
 entry.ur-bn-field:disabled { color: $textMuted; filter: none; }
 
 .ur-bn-lines { background-color: $card; border-radius: 12px; }
-.ur-sc-sheet .ur-bn-lines { background-color: $sheetCard; }
+.ur-sc-sheet .ur-bn-lines, .ur-sc-sheet .ur-bn-card { background-color: $sheetCard; }
 .ur-bn-card { background-color: $card; border-radius: 12px; }
 .ur-bn-card > .ur-bn-mail:last-child { border-bottom: none; }
 /* a password, a code or an address that is read letter by letter */
 .ur-bn-secret .ur-sc-body { font-family: monospace; }
 textview.ur-bn-text {
   background: none; caret-color: $text; font-family: "PP Neue Montreal"; font-size: 10.5pt;
+  line-height: 15pt;
 }
 textview.ur-bn-text > text { background: none; color: $text; }
 textview.ur-bn-text:disabled > text { color: $textMuted; }
@@ -824,7 +825,7 @@ Glib::ustring AskReportWords(const std::string& to) {
 NoticeBar::NoticeBar() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8) {
   EnsureBurnerCss();
   g_object_set(gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_STATUS, nullptr);
-  auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   lines->set_hexpand(true);
   lines->set_valign(Gtk::Align::CENTER);
   for (auto [label, style] : {std::pair{&words_, "ur-sc-body"}, {&more_, "ur-sc-detail"},

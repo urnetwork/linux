@@ -63,10 +63,10 @@ namespace {
 // ---- key numbers (spec §11) -------------------------------------------------
 constexpr int kRowTall = 44;      // the two-line row species this page is made of
 constexpr int kRowSingle = 40;    // the protocol-link row
-constexpr int kProsePadY = 10;    // supporting prose: padding 12,10
+constexpr int kProsePadY = 12;    // supporting prose: padding 12,12
 constexpr int kStatePadY = 8;     // a state line under a control: padding 12,8
-constexpr int kSheetDeviceName = 360;
-constexpr int kSheetBlocked = 420;
+constexpr int kSheetDeviceName = 440;
+constexpr int kSheetBlocked = 440;
 constexpr int kCountryScrollMax = 240;
 // The two canonical destinations behind the Stay-in-touch sentences. They are
 // duplicated inside the localized markdown, so keep the pair in step.
@@ -522,7 +522,7 @@ class SettingsExcludedExitLocationsSheet : public Gtk::Window {
     search_->signal_search_changed().connect([this] { Search(); });
     box->append(*search_);
 
-    resultsPanel_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    resultsPanel_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     box->append(*resultsPanel_);
 
     scroller->set_child(*box);
@@ -576,7 +576,7 @@ class SettingsExcludedExitLocationsSheet : public Gtk::Window {
 
   Gtk::Widget* MakeRow(const urnet::ConnectLocation& location, const char* action, bool exclude) {
     auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-    auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 1);
+    auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     column->set_hexpand(true);
     column->set_valign(Gtk::Align::CENTER);
     auto* name =
@@ -707,7 +707,7 @@ class SettingsBlockedLocationsSheet : public Gtk::Window {
     countryScroll->set_policy(Gtk::PolicyType::NEVER, Gtk::PolicyType::AUTOMATIC);
     countryScroll->set_max_content_height(kCountryScrollMax);
     countryScroll->set_propagate_natural_height(true);
-    countryPanel_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    countryPanel_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     countryScroll->set_child(*countryPanel_);
     box->append(*countryScroll);
 
@@ -1300,7 +1300,7 @@ void SettingsPage::BuildGeneralSection(Gtk::Box& host) {
   // (ApplyProductUpdatesView); the sdk holds every rule, this row only shows.
   {
     auto* row = kit::MakePaneRow(0);  // height 0: the block sets the height
-    auto* block = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    auto* block = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
     block->set_hexpand(true);
     block->set_margin_top(kStatePadY);
     block->set_margin_bottom(kStatePadY);

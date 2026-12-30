@@ -33,7 +33,7 @@ ReferralCodeBox::ReferralCodeBox(SdkHost& host)
 
   // referral accepted: the gold king-frog line (referral royalty, matching
   // the ur.io referral panel and the android/apple gold chips)
-  appliedRow_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  appliedRow_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   auto* appliedLabel = Gtk::make_managed<Gtk::Label>();
   appliedLabel->set_markup("<span foreground='" + HexForMarkup(kReferralGoldLight) + "'>" +
                            Glib::Markup::escape_text(

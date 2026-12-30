@@ -38,7 +38,7 @@ MailRow::MailRow() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
 
   auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
   line->append(circle_);
-  auto* words = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* words = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   words->set_hexpand(true);
   auto* top = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   OneLine(sender_, "ur-sc-body");

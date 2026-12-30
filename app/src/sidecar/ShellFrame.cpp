@@ -11,9 +11,12 @@
 #include "PaneKit.hpp"
 #include "UrMotion.hpp"
 #include "sidecar/Areas.hpp"
+#include "sidecar/Following.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/Screen.hpp"
+#include "sidecar/StateWords.hpp"
+#include "sidecar/storage/EnclaveCard.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -180,6 +183,68 @@ class ShellFrame::MigrationLine : public ShellLine {
   std::string kind_ = "none";
 };
 
+// What is lost with this device alone, over Storage, and over Burner where a recovery code
+// helps. It goes once something else could bring the person back.
+class ShellFrame::WarningLine : public ShellLine {
+ public:
+  explicit WarningLine(std::function<void(const Route&)> open)
+      : ShellLine([this, open = std::move(open)] { open(to_); }) {}
+
+  void Show(const std::string& warning) {
+    if (warning == shown_) return;
+    shown_ = warning;
+    const std::optional<Words> words = WordsForWarning(warning);
+    // a code doesn't help with an enclave, and another device does
+    to_ = Route{warning == "only_enclave" ? "other_devices" : "recovery_code"};
+    const bool opens = warning == "only_device" || warning == "only_enclave";
+    ShellLine::Show(words ? T_(words->key, words->english) : "",
+                    opens ? T_("migration_bar_open", "Open") : nullptr, true);
+  }
+
+ private:
+  std::string shown_;
+  Route to_;
+};
+
+// The network's storage is in a cloud computer that restarted, or has to leave it by a day.
+// Everything that reads the storage waits for it, so it is said wherever the person is, and
+// Storage has the button.
+class ShellFrame::EnclaveLine : public ShellLine {
+ public:
+  EnclaveLine(Host& host, std::function<void()> open)
+      : ShellLine(std::move(open)),
+        following_(
+            host,
+            [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
+              return sidecar.openStorageEnclaveViewController(api);
+            },
+            [this](const urnet::SidecarStorageEnclaveSnapshot* enclave) {
+              words_ = enclave ? storage::EnclaveText(*enclave) : std::string();
+              Draw();
+            }) {}
+
+  void SetSaid(bool said) {
+    if (std::exchange(said_, said) != said) Draw();
+  }
+
+ private:
+  void Draw() {
+    const std::string words = said_ ? words_ : std::string();
+    if (words == shown_) return;
+    shown_ = words;
+    // a page that says it itself was left: that is no news
+    const bool isNews = !words.empty() && std::exchange(told_, words) != words;
+    ShellLine::Show(words, T_("migration_bar_open", "Open"), isNews);
+  }
+
+  bool said_ = true;
+  std::string words_;
+  std::string shown_;
+  std::string told_;
+  Following<urnet::SidecarStorageEnclaveViewController, urnet::SidecarStorageEnclaveSnapshot>
+      following_;
+};
+
 ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)> onAppPage,
                        std::function<void(int)> foldAppPages, std::function<void()> update)
     : host_(host),
@@ -208,6 +273,12 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   migration_ = std::make_unique<MigrationLine>(
       [this](const Route& route) { Follow(Section::Account, {route}); });
   content_.append(*migration_);
+  enclave_ = std::make_unique<EnclaveLine>(
+      host_, [this] { Follow(Section::Account, {Route{"ST3"}}); });
+  content_.append(*enclave_);
+  warning_ = std::make_unique<WarningLine>(
+      [this](const Route& route) { Follow(Section::Account, {route}); });
+  content_.append(*warning_);
   sections_.set_hhomogeneous(false);
   sections_.set_transition_type(Gtk::StackTransitionType::CROSSFADE);
   sections_.set_transition_duration(motion::kBaseMs);  // as today's pages swap
@@ -537,10 +608,20 @@ void ShellFrame::Show() {
       2 * motion::kBaseMs);
 
   const Route inSight = panes.detail.value_or(place.split ? Route{} : Route{info.first});
+  inSight_ = inSight.screen;
+  firstOfBurner_ = panes.section == Section::Burner && panes.showsFirst;
+  ShowOfPage();
   const Route appPage = IsAppPage(inSight.screen) ? inSight : Route{};
   if (appPage == appPage_) return;
   appPage_ = appPage;
   onAppPage_(appPage);
+}
+
+// The lines that not every page has.
+void ShellFrame::ShowOfPage() {
+  const std::string& warning = host_.state().warning;
+  warning_->Show(WarnsOver(warning, inSight_, firstOfBurner_) ? warning : std::string());
+  enclave_->SetSaid(SaysEnclaveOver(inSight_));
 }
 
 void ShellFrame::ShowState() {
@@ -550,6 +631,7 @@ void ShellFrame::ShowState() {
   update_->Show(state.updateRequired);
   limit_->Show(state.deviceLimit);
   migration_->Show(state.bar);
+  ShowOfPage();
   unlock_.Follow();
   if (state.opensStorageJoin && content_.get_mapped()) OpenStorageJoin();
 }

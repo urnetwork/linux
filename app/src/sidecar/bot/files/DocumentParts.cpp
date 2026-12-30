@@ -23,11 +23,11 @@ constexpr const char* kDocumentCss = R"CSS(
 .ur-doc .ur-doc-h3 { font-size: 15pt; font-weight: 500; }
 .ur-doc .ur-doc-h4 { font-size: 13.5pt; font-weight: 500; }
 .ur-doc .ur-doc-h5, .ur-doc .ur-doc-h6 { font-size: 12pt; font-weight: 500; }
-.ur-doc-code { background-color: $liftHover; border-radius: 6px; padding: 8px 12px; }
+.ur-doc-code { background-color: $panel; border-radius: 8px; padding: 8px 12px; }
 .ur-doc-quote { background-color: $controlLine; min-width: 3px; }
 .ur-doc-cell { border: 1px solid $controlLine; padding: 4px 8px; }
 .ur-doc-chosen { background-color: alpha($blue, 0.25); }
-.ur-doc-tools button { min-height: 28px; padding: 0 8px; }
+.ur-doc-tools button { min-height: 32px; padding: 0 8px; }
 .ur-doc-tools button:checked { background-color: $liftPress; }
 )CSS";
 

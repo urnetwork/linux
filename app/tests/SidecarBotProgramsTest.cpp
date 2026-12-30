@@ -192,25 +192,30 @@ UR_TEST(ARepositoryWithoutAPlanSaysWhyUnderItself) {
                        "context().open(to)"));
 }
 
-// One of the person's own is picked by its name, and the sdk gets its key; the plan and an
-// installed program name it too, whose path is empty then.
-UR_TEST(ATemplateGoesIntoAnOwnRepositoryThatIsPickedByItsName) {
+// The core knows one of the person's own repositories by its id alone: it is picked by its
+// name, and the id is on no page.
+UR_TEST(ATemplateTakesOneOfThePersonsOwnRepositoriesByItsName) {
   const std::string page = wiring::ReadCode("sidecar/bot/programs/TemplatesScreen.cpp");
   const std::string form = wiring::FunctionBody(page, "void TemplatesScreen::DrawForm(");
-  UR_EXPECT_TRUE(wiring::Contains(form, "own_.Show(installing ?"));
+  UR_EXPECT_TRUE(wiring::Contains(form, "ownRepository_.Show(installing ?"));
   UR_EXPECT_TRUE(wiring::Contains(form, "row.OnPress([this] { PickRepository(); });"));
   // a list that is open follows the read
   UR_EXPECT_TRUE(wiring::Contains(form, "repositories_->Show(form);"));
-  const std::string list = wiring::FunctionBody(page, "void OwnRepositorySheet::Show(");
-  UR_EXPECT_TRUE(wiring::Contains(list, "row.SetTitle(Shown(own[index].name));"));
-  UR_EXPECT_TRUE(wiring::Contains(list, "[this, key = own[index].key]"));
-  UR_EXPECT_TRUE(wiring::Contains(list, "picked_(key);"));
   UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(page, "void TemplatesScreen::PickRepository("),
                                 "repository_->Clear();", "c.setRepository(key);"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      page, "plan.repository_name.empty() ? plan.repository : plan.repository_name"));
   for (const char* of : {"form", "plan"}) {
     const std::string path = std::string(of) + ".repository";
     UR_EXPECT_TRUE_MSG(path, wiring::Contains(page, path + "_name.empty()"));
   }
+  const std::string sheet =
+      wiring::FunctionBody(wiring::ReadCode("sidecar/bot/programs/FormParts.cpp"),
+                           "void RepositorySheet::Show(");
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "row.SetTitle(Shown(repositories[index].name));"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "[this, key = repositories[index].key]"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "acts_.picked(key);"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "\"templates_repository_pick_none\""));
 }
 
 // The button leads to who may write to that one repository, and to the list where the

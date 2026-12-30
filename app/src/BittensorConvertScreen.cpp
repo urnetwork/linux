@@ -55,7 +55,7 @@ BittensorConvertScreen::BittensorConvertScreen(SdkHost& host)
   body_ = key_sheet::MakeLine({}, "ur-body");
   column.append(*body_);
 
-  form_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 10);
+  form_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   balance_ = AddFigure(*form_, T_("bittensor_convert_balance", "On this key"));
   form_->append(*key_sheet::MakeLine(T_("amount", "Amount"), "ur-input-label"));
   auto* field = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
@@ -82,7 +82,7 @@ BittensorConvertScreen::BittensorConvertScreen(SdkHost& host)
   // under the field on the form, and the body of a screen without one
   error_ = key_sheet::MakeLine({}, "ur-body");
   column.append(*error_);
-  figures_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 10);
+  figures_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   receive_ = AddFigure(*figures_, T_("bittensor_convert_receive", "You get about"));
   minimum_ = AddFigure(*figures_, T_("bittensor_convert_minimum", "Sells for at least"));
   fee_ = AddFigure(*figures_, T_("bittensor_convert_fee", "Network fee"));

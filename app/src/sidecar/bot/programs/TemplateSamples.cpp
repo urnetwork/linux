@@ -90,7 +90,13 @@ urnet::SidecarTemplatesSnapshot TemplateFormOf() {
   auto& form = shown.form.emplace();
   form.template_ = ChecksTemplate();
   form.change = urnet::SidecarTemplateInstall;
-  form.repository = "/work/limiter";
+  form.repository_name = "limiter";
+  form.repositories_read = SampleRead<urnet::SidecarReadState>("content");
+  auto& own = form.repositories.emplace();
+  for (const char* name : {"limiter", "website (0192c1d4)"}) {
+    own.emplace_back().key = name;
+    own.back().name = name;
+  }
   form.when = NightlyOf();
   form.whole = true;
   shown.review = ReviewAt(urnet::SidecarReviewStageForm);
@@ -100,6 +106,7 @@ urnet::SidecarTemplatesSnapshot TemplateFormOf() {
 urnet::SidecarTemplatesSnapshot TemplateRepositoryOf() {
   urnet::SidecarTemplatesSnapshot shown = TemplateFormOf();
   shown.form->repository = "acme/api";
+  shown.form->repository_name.clear();
   auto& problem = shown.form->repository_problem.emplace();
   problem.id = urnet::SidecarTemplateRepositoryTwoConnections;
   problem.way_id = urnet::SidecarTemplateRepositoryWayConnections;
@@ -130,7 +137,7 @@ urnet::SidecarTemplatesSnapshot TemplatePlanOf() {
   shown.review = ReviewAt(urnet::SidecarReviewStageReview);
   auto& plan = shown.plan.emplace();
   plan.template_ = ChecksTemplate();
-  plan.repository = "/work/limiter";
+  plan.repository_name = "limiter";
   plan.base = "main";
   plan.languages = urnet::StringList{"Go", "Python"};
   plan.unsupported = urnet::StringList{"Lua"};
@@ -198,7 +205,7 @@ urnet::SidecarTemplatesSnapshot TemplateDraftsOf() {
   form.change = urnet::SidecarTemplateDrafts;
   form.program_id = "limiter";
   form.program_name = "Limiter rules";
-  form.repository = "/work/limiter";
+  form.repository_name = "limiter";
   form.draft_model = "claude-opus-5";
   form.whole = true;
   shown.review = ReviewAt(urnet::SidecarReviewStageForm);
@@ -210,7 +217,7 @@ urnet::SidecarTemplatesSnapshot TemplateTeachOf() {
   auto& form = shown.form.emplace();
   form.template_ = shown.templates->at(1);
   form.change = urnet::SidecarTemplateInstall;
-  form.repository = "/work/limiter";
+  form.repository_name = "limiter";
   form.when = NightlyOf();
   form.teach = true;
   form.library = "go.example/ratelimit";

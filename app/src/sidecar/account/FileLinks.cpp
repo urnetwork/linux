@@ -200,6 +200,8 @@ class FileLinks::MakeSheet {
   void DrawMade(const Snapshot& now) {
     const Glib::ustring made = T_("filelink_made", "Your link is ready");
     sheet_.SetHeading(made);
+    // the link is shown only now: until it was copied only Done closes the sheet
+    sheet_.SetGivesOnce();
     Gtk::Box& words = sheet_.column();
     words.append(*MakeParagraph(
         T_("filelink_made_line",
@@ -536,7 +538,8 @@ void FileLinks::PickFile() {
 void FileLinks::CopyMade() {
   Act([this, main = host_.loops().main, alive = std::weak_ptr<bool>(alive_)](const Controller& c) {
     main([this, alive, text = c.getMadeLink()]() mutable {
-      if (!alive.expired() && make_ && !text.empty()) CopyText(make_->sheet(), text, true);
+      if (!alive.expired() && make_ && !text.empty() && CopyText(make_->sheet(), text, true))
+        make_->sheet().Taken();
       Wipe(text);
     });
   });

@@ -9,6 +9,7 @@
 
 #include "I18n.hpp"
 #include "sidecar/KitControls.hpp"
+#include "sidecar/Page.hpp"
 #include "sidecar/KitRules.hpp"
 #include "sidecar/account/TeamWords.hpp"
 #include "sidecar/storage/StorageWords.hpp"
@@ -127,6 +128,33 @@ inline std::string StaysText(const std::string& id) {
   if (id == urnet::SidecarStorageStaysUnfinished)
     return T_("storage_stays_unfinished", "Another device never finished it here.");
   return {};
+}
+
+// Why this device goes on beside its network's storage, "" for nothing to say. That a store of
+// its own can't join is said by no page here: its row brings the files in.
+template <typename Names>
+std::string ApartText(const std::string& id, const Names& names, int64_t moreCount) {
+  if (id == urnet::SidecarStorageApartSignedOut)
+    return T_("storage_apart_signed_out",
+              "This device was signed out of your network. If another device went on with your "
+              "storage, it doesn’t have what was saved only here. That is still on this device, "
+              "and you can export it.");
+  if (id == urnet::SidecarStorageApartFurther)
+    return T_("storage_apart_further",
+              "Another device keeps your network’s storage now. It doesn’t have everything this "
+              "one has read, so this device stays with what it has. To use the storage there, "
+              "first save elsewhere what only this device has, then sign out and sign in again.");
+  if (id != urnet::SidecarStorageApartSomeLeft) return {};
+  std::string text = T_("storage_apart_some_left",
+                        "Not everything from this device could be added to your network’s "
+                        "storage. It’s still on this device:");
+  // a repository without a name is counted, so the list can be empty
+  for (const std::string& name : ValuesOf(names)) text += "\n" + account::Outside(name);
+  if (0 < moreCount)
+    text += "\n" + Format(TN_("storage_copy_take_over_missing_more", "{} more repository",
+                              "{} more repositories", moreCount),
+                          CountText(moreCount));
+  return text;
 }
 
 }  // namespace urnw::sidecar::storage

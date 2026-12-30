@@ -249,12 +249,12 @@ UR_TEST(Sessions_TheCircleIsTheCountrysColourOrTheUnknownOne) {
   UR_EXPECT_TEXT("#ABCDEF", s::CountryColorHex(use, palette));
   // empty code, no use observed, and an answer that is not a colour
   use.countryCode = "";
-  UR_EXPECT_TEXT("#0099FF", s::CountryColorHex(use, palette));
-  UR_EXPECT_TEXT("#0099FF", s::CountryColorHex(std::nullopt, palette));
+  UR_EXPECT_TEXT("#2A60FF", s::CountryColorHex(use, palette));
+  UR_EXPECT_TEXT("#2A60FF", s::CountryColorHex(std::nullopt, palette));
   use.countryCode = "zz";
-  UR_EXPECT_TEXT("#0099FF", s::CountryColorHex(use, palette));
-  UR_EXPECT_TEXT("#0099FF", s::CountryColorHex(use, [](const std::string&) { return "nothex"; }));
-  UR_EXPECT_TEXT("#0099FF", s::kUnknownCountryColorHex);
+  UR_EXPECT_TEXT("#2A60FF", s::CountryColorHex(use, palette));
+  UR_EXPECT_TEXT("#2A60FF", s::CountryColorHex(use, [](const std::string&) { return "nothex"; }));
+  UR_EXPECT_TEXT("#2A60FF", s::kUnknownCountryColorHex);
 }
 
 // ---- a row's lines (§3) ------------------------------------------------------------
@@ -299,7 +299,7 @@ UR_TEST(Sessions_ARowWithNoLastUse) {
   UR_EXPECT_TEXT("", row.lastUseFull);
   UR_EXPECT_TEXT("", row.place);
   UR_EXPECT_TRUE(row.glyph == MdiGlyph::DeviceUnknown);
-  UR_EXPECT_TEXT("#0099FF", row.colorHex);
+  UR_EXPECT_TEXT("#2A60FF", row.colorHex);
   UR_EXPECT_TEXT("Sign out Unknown device", row.signOutName);
 }
 

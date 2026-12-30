@@ -27,6 +27,7 @@ struct Acts {
   std::function<void()> leave;
   std::function<void()> tryAgain;
   std::function<void()> devices;
+  std::function<void()> exportStorage;
 };
 
 // What the sheet says at one step.
@@ -199,10 +200,35 @@ Face FaceOf(const Snapshot& now, const Acts& acts) {
     face.act.approves = true;
   } else if (step == urnet::SidecarSignOutStepStorage) {
     face.title = T_("sign_out_storage_title", "Delete this network’s storage?");
-    face.Say({T_("sign_out_storage_own",
-                 "Only this device uses this network’s storage. Signing out deletes it for good: "
-                 "files, mail, saved logins and sessions. URnetwork has no copy."),
-              Stored(now)});
+    // a computer that was removed: others may have used the storage, so it is never called
+    // this device's alone, and Export stands before the yes
+    if (!now.removed) {
+      face.Say({T_("sign_out_storage_own",
+                   "Only this device uses this network’s storage. Signing out deletes it for good: "
+                   "files, mail, saved logins and sessions. URnetwork has no copy."),
+                Stored(now)});
+    } else {
+      // where only our servers say it was removed, the sentence says whose word it is
+      face.Say(
+          {now.removed_by_servers
+               ? T_("sign_out_storage_removed_servers",
+                    "URnetwork says that this device was removed from your network. Its own "
+                    "records don’t say so. Signing out deletes the storage on it for good: files, "
+                    "mail, saved logins and sessions. URnetwork has no copy. To keep what was "
+                    "saved only here, export it first.")
+               : T_("sign_out_storage_removed",
+                    "This device was removed from your network and still has the storage it kept. "
+                    "Signing out deletes it for good: files, mail, saved logins and sessions. "
+                    "URnetwork has no copy. To keep what was saved only here, export it first."),
+           Stored(now)});
+      if (const std::string others = Others(now); !others.empty())
+        face.Say({Format(T_("sign_out_storage_removed_others",
+                            "Others used this storage too: {}. What they saved only here is "
+                            "deleted with it."),
+                         others)});
+      if (acts.exportStorage)
+        face.links.push_back(Action{T_("storage_export", "Export"), acts.exportStorage});
+    }
     face.act = {T_("sign_out_storage_delete", "Delete storage and sign out"), acts.deleteStorage,
                 true};
     face.act.approves = true;
@@ -309,6 +335,8 @@ void SignOutAsk::Open() {
   holder_.Open(host_.SignOutOpener());
   holder_.SetShown(true);
   Act([confirmed = start_->confirmed](const Controller& c) {
+    // this app has the words for a storage that a removed computer still keeps
+    c.setShowsRemoved(true);
     if (confirmed) {
       c.askIfAnythingIsLost();
     } else {
@@ -348,6 +376,13 @@ void SignOutAsk::Draw(const Snapshot& now) {
     acts.devices = [this] {
       Stay();
       host_.window().showDevices();
+    };
+  }
+  if (host_.window().showStorage) {
+    // it keeps everything, and the page it opens copies it out
+    acts.exportStorage = [this] {
+      Stay();
+      host_.window().showStorage();
     };
   }
   const Face face = FaceOf(now, acts);
@@ -454,6 +489,13 @@ void AddSignOutPreviews(Areas& areas) {
   storage.vault_count = 1;
   storage.byte_count = 3'400'000'000;
   add("sign-out-storage", storage);
+  Snapshot removed = storage;
+  removed.removed = true;
+  removed.other_names = urnet::StringList{"nas", "sam-phone"};
+  removed.more_person_count = 1;
+  add("sign-out-storage-removed", removed);
+  removed.removed_by_servers = true;
+  add("sign-out-storage-removed-servers", removed);
   Snapshot shared = Sample(urnet::SidecarSignOutStepShared);
   shared.other_names =
       urnet::StringList{"nas", "sam-phone", "a-laptop-with-a-long-name-from-the-office"};

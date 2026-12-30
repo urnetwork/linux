@@ -89,9 +89,13 @@ UR_TEST(SidecarTeamOwnRole_TheGroupThatItFollowsIsNamed) {
 UR_TEST(SidecarTeamOwnRole_ItsPagesWaitForTheAccountsSignIn) {
   UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/Screen.cpp"),
                                   "urnet::sidecarPageAsksAccountSignIn(route().screen)"));
+  const std::string pages = wiring::ReadCode("sidecar/account/Account.hpp");
+  for (const char* id : {"kTeamRoles = \"TM5\"", "kTeamRoleEdit = \"team_role_edit\"",
+                         "kTeamRoleRights = \"team_role_rights\"", "kTeamGroup = \"team_group\"",
+                         "kTeamRules = \"TM7\""})
+    UR_EXPECT_TRUE(wiring::Contains(pages, id));
   const std::string rule = wiring::ReadSdk("sidecar_account_sign_in_pages.go");
   if (rule.empty()) UR_SKIP("no sdk beside this repository (set URNETWORK_SDK_SOURCE)");
-  const std::string pages = wiring::ReadCode("sidecar/account/Account.hpp");
   const std::vector<std::string> asked =
       wiring::NamesIn(rule, "SidecarPage[A-Za-z]+\\s*= \"([^\"]+)\"");
   for (const char* own : {"TM5", "team_role_edit", "team_role_rights", "team_group", "TM7"})

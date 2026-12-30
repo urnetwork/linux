@@ -130,6 +130,11 @@ std::string BlockedWords(const urnet::SidecarLeftOpenReview& review) {
   if (blocked == "unreadable")
     return T_("bot_thr_blocked_unreadable", "Its repository can’t be read on this device now.");
   const std::string where = InSentence(Shown(review.blocked_text));
+  if (blocked == "agent_folder")
+    return Format(T_("bot_thr_blocked_agent_folder",
+                     "{} isn’t in your network’s storage. Ask the agent that left this to merge it "
+                     "there."),
+                  where);
   if (blocked == "returning")
     return Format(T_("bot_thr_blocked_returning",
                      "It’s on its way back to {}, which goes on with it by itself."),

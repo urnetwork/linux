@@ -249,7 +249,7 @@ void TransferChart::OnDraw(const Cairo::RefPtr<Cairo::Context>& cr, int width, i
       double x = w - triangleSize;
       DrawTriangle(cr, x, rowCenterY - triangleSize / 2, triangleSize, pointsUp,
                    (0 < byteValue || 0 < packetValue) ? text : textMuted);
-      SelectFont(cr, true, 10);
+      SelectFont(cr, true, 11);
       const std::string packetText = CountRateText(packetValue);
       Cairo::TextExtents te;
       cr->get_text_extents(packetText, te);
@@ -388,7 +388,7 @@ void TransferChart::DrawPeakLabel(const Cairo::RefPtr<Cairo::Context>& cr, doubl
                                   int64_t value, double time, double now, double y, bool pointsUp,
                                   const Rgba& color) const {
   const std::string label = FormatByteRate(value);
-  SelectFont(cr, true, 9);
+  SelectFont(cr, true, 11);
   Cairo::TextExtents te;
   cr->get_text_extents(label, te);
   const double triangleSize = 6;

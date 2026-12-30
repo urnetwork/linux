@@ -29,6 +29,10 @@ namespace urnw::sidecar::settings {
 
 using PrivateRequest = urnet::SidecarHumanInputSnapshot;
 
+// Why to read the address that a secret goes to twice, "" for no reason
+// (SidecarHumanInputAddress*).
+std::string AddressWords(const std::string& flag);
+
 // The request that waits, with a field for each value it asks for.
 class PrivateInputSheet : public LiveSheet {
  public:

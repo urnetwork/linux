@@ -13,7 +13,7 @@
 namespace urnw {
 namespace {
 
-constexpr int kSheetMinWidth = 520;
+constexpr int kSheetMinWidth = 560;
 constexpr int kSheetMaxHeight = 720;
 constexpr int kCopiedResetMs = 1800;
 // the fleet worker is shared by the identity read and the sign (and by a
@@ -55,7 +55,7 @@ Top200SignSheet::Top200SignSheet(SdkHost& host) : host_(host) {
   set_title(T_("top200_sign_binding", "Sign fleet binding"));
   set_default_size(kSheetMinWidth, -1);
 
-  auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 10);
+  auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   column->set_margin(24);
   column->set_size_request(kSheetMinWidth, -1);
 
@@ -142,7 +142,7 @@ Top200SignSheet::Top200SignSheet(SdkHost& host) : host_(host) {
   column->append(*errorLine_);
 
   // 4. the review: on screen before Sign is enabled
-  reviewBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  reviewBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   reviewBox_->append(*MakeNote(
       T_("top200_sign_review",
          "Check that the fleet ID, hotkey and epochs match the Top 200 page before you sign."),
@@ -177,7 +177,7 @@ Top200SignSheet::Top200SignSheet(SdkHost& host) : host_(host) {
   column->append(*actionLine);
 
   // 6. the signed payload
-  doneBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  doneBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   doneBox_->append(*MakeNote(
       T_("top200_sign_done",
          "Signed. Copy the payload and paste it on the Top 200 page under Device signature."),

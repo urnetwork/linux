@@ -135,7 +135,7 @@ void ManageDevicesSheet::BuildUi() {
 
   // the network's Pro features in use, above the list of its proxies: the
   // prompt's title and body with Get Pro, and no close (Render)
-  proFeaturesBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  proFeaturesBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   proFeaturesTitle_ = MakeLine("", "ur-row-title");
   proFeaturesBox_->append(*proFeaturesTitle_);
   proFeaturesBody_ = MakeLine("", "ur-body");
@@ -156,7 +156,7 @@ void ManageDevicesSheet::BuildUi() {
   // A hosted proxy of the network tried to send email over SMTP port 25: the
   // sdk's warning, with no action (the user stops the app or tool that sent
   // it). Render's words; hidden while none.
-  smtpWarningBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  smtpWarningBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   smtpWarningTitle_ = MakeLine("", "ur-row-title");
   smtpWarningBox_->append(*smtpWarningTitle_);
   smtpWarningBody_ = MakeLine("", "ur-body");
@@ -427,9 +427,9 @@ void ManageDevicesSheet::Render() {
 ManageDevicesSheet::RowParts ManageDevicesSheet::MakeRow(const std::string& clientId) {
   RowParts parts;
   parts.row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
-  parts.row->set_margin_top(6);
-  parts.row->set_margin_bottom(6);
-  auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  parts.row->set_margin_top(8);
+  parts.row->set_margin_bottom(8);
+  auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   lines->set_hexpand(true);
   parts.title = MakeLine("", "ur-row-title");
   lines->append(*parts.title);

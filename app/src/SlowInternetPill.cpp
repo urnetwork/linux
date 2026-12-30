@@ -28,19 +28,19 @@ namespace {
 // raised #E9EBEF in light, its words the scheme's ink and amber.
 constexpr const char* kPillCss = R"CSS(
 .ur-slow-pill {
-  background-color: $pillFill; border: 1px solid alpha($amber, .35); border-radius: 0;
-  min-height: 28px; padding: 0 9px 0 5px;
+  background-color: $pillFill; border: 1px solid alpha($amber, .35); border-radius: 12px;
+  min-height: 28px; padding: 0 8px 0 4px;
 }
-.ur-slow-pill-label { color: $amber; font-size: 14px; font-weight: 600; }
+.ur-slow-pill-label { color: $amber; font-size: 10.5pt; line-height: 15pt; font-weight: bold; }
 .ur-slow-pill-number {
-  color: $text; font-size: 13px; font-weight: 600; font-feature-settings: "tnum";
+  color: $text; font-size: 10.5pt; line-height: 15pt; font-weight: bold; font-feature-settings: "tnum";
 }
-.ur-slow-pill-arrow { color: alpha($text, .55); font-size: 10px; font-weight: 700; }
+.ur-slow-pill-arrow { color: alpha($text, .55); font-size: 8.25pt; line-height: 12pt; font-weight: bold; }
 .ur-slow-pill-worse .ur-slow-pill-number { color: $amber; }
 .ur-slow-pill-worse .ur-slow-pill-arrow { color: alpha($amber, .75); }
-.ur-slow-pill-recovered { color: $text; font-size: 13px; font-weight: 600; }
+.ur-slow-pill-recovered { color: $text; font-size: 10.5pt; line-height: 15pt; font-weight: bold; }
 .ur-slow-pill-check {
-  background-color: $green; color: $onFill; border-radius: 0;
+  background-color: $green; color: $onFill; border-radius: 999px;
   min-width: 16px; min-height: 16px; -gtk-icon-size: 12px;
 }
 .ur-slow-pill .ur-amber { color: $amber; }
@@ -198,7 +198,7 @@ SlowInternetPill::Line SlowInternetPill::MakeLine() {
   line.root->append(*line.label);
   const auto number = [&line](const char* arrow) {
     Number out;
-    out.root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 2);
+    out.root = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 4);
     auto* glyph = Gtk::make_managed<Gtk::Label>(arrow);
     glyph->add_css_class("ur-slow-pill-arrow");
     out.root->append(*glyph);

@@ -2,10 +2,12 @@
 #include "sidecar/CodeText.hpp"
 
 #include <algorithm>
+#include <cmath>
 #include <cstdlib>
 #include <utility>
 
 #include "sidecar/Kit.hpp"
+#include "sidecar/Measure.hpp"
 
 namespace urnw::sidecar {
 namespace {
@@ -15,6 +17,14 @@ constexpr int kLeastColumns = 8;
 constexpr double kArrowSide = 6;
 constexpr double kArrowGap = 3;
 constexpr double kArrowStroke = 1.25;
+constexpr int kLineDip = 20;  // the line of .ur-sc-code (Kit.cpp), at a text size of 1
+
+// The stylesheet gives the label its lines' height. What measures them is told it too, or
+// the lines that are measured stand lower than the ones that are drawn.
+PangoAttribute* LineHeight() {
+  return pango_attr_line_height_new_absolute(
+      static_cast<int>(std::lround(kLineDip * TextScale() * PANGO_SCALE)));
+}
 // Thai is the first script of Unicode that is written without spaces
 constexpr char32_t kFirstWithoutSpaces = 0x0E00;
 
@@ -136,6 +146,7 @@ void CodeText::Shape() const {
 PangoAttrList* CodeText::Kept(const std::vector<CodeBreak>& breaks) const {
   PangoAttrList* list = pango_attr_list_new();
   pango_attr_list_insert(list, pango_attr_insert_hyphens_new(FALSE));
+  pango_attr_list_insert(list, LineHeight());
   const auto put = [&](PangoAttribute* attribute, size_t start, size_t end) {
     attribute->start_index = static_cast<guint>(bytes_[start]);
     attribute->end_index = static_cast<guint>(bytes_[end]);
@@ -168,6 +179,7 @@ PangoAttrList* CodeText::Kept(const std::vector<CodeBreak>& breaks) const {
 PangoAttrList* CodeText::Guarded() const {
   PangoAttrList* list = pango_attr_list_new();
   pango_attr_list_insert(list, pango_attr_insert_hyphens_new(FALSE));
+  pango_attr_list_insert(list, LineHeight());
   for (size_t start = 0, i = 1; i < chars_.size(); ++i) {
     if (chars_[i - 1] == U'\n') start = i;
     if (!EndsAtFirstSlash(chars_, start, i)) continue;

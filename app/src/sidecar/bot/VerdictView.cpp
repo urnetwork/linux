@@ -13,7 +13,7 @@ namespace {
 
 // A name of the act's, small over its value or its lines.
 void AddNamed(Gtk::Box& box, const std::string& name, const std::vector<std::string>& lines) {
-  auto* part = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* part = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   if (!name.empty()) part->append(*MakeOutside(name, "ur-sc-detail"));
   for (const std::string& line : lines) part->append(*MakeOutside(line));
   box.append(*part);

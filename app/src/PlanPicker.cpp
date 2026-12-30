@@ -102,14 +102,14 @@ class GoldPlanCard : public Gtk::Overlay {
     add_css_class("ur-onb-gold-card");
     set_overflow(Gtk::Overflow::VISIBLE);
     auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
-    content->set_margin(22);
+    content->set_margin(24);
     // taller than wide: the plan lines get room to breathe (android
     // PlanOptionContainer, vertical 36); the text sits level with the dot
-    content->set_margin_top(36);
-    content->set_margin_bottom(36);
+    content->set_margin_top(32);
+    content->set_margin_bottom(32);
     dot_.set_valign(Gtk::Align::CENTER);
     content->append(dot_);
-    auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     column->set_hexpand(true);
     column->set_valign(Gtk::Align::CENTER);
     price_.add_css_class("ur-onb-neuebit");
@@ -390,7 +390,7 @@ PlanPicker::PlanPicker() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   // they sit level with the dot (android SubscriptionOptions).
   auto* monthlyReserve = Gtk::make_managed<Gtk::Overlay>();
   monthlyReserve->set_hexpand(true);
-  auto* reserved = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* reserved = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   reserved->set_opacity(0);
   reserved->set_can_target(false);
   reserved->set_can_focus(false);
@@ -408,7 +408,7 @@ PlanPicker::PlanPicker() : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
     reservedLines_.push_back(line);
   }
   monthlyReserve->set_child(*reserved);
-  auto* monthlyColumn = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* monthlyColumn = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   monthlyColumn->set_halign(Gtk::Align::START);
   monthlyColumn->set_valign(Gtk::Align::CENTER);
   monthlyText_ = Gtk::make_managed<Gtk::Label>("");

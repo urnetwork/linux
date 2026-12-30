@@ -154,7 +154,7 @@ inline constexpr ThemedRgba kUrPink{RgbHex(0xED8FFF), RgbHex(0xA417B4)};  // the
 // the error voice: the danger red in light, one step over (#A0221B) so a live
 // switch's span recolor tells the two apart (kSpanColors)
 inline constexpr ThemedRgba kUrCoral{RgbHex(0xFF6C58), RgbHex(0xA0221B)};
-inline constexpr ThemedRgba kUrMutedCoral{RgbHex(0xC8604F), RgbHex(0xA04030)};  // the blocked series
+inline constexpr ThemedRgba kUrMutedCoral{RgbHex(0xE5351D), RgbHex(0x7B2215)};  // the blocked series
 inline constexpr ThemedRgba kUrAmber{RgbHex(0xF5C242), RgbHex(0x734A00)};  // idle/none
 // Blue dots and chart series (the used data, the P2P transport): #0039DE in
 // light (5.9:1 on the page); in dark, where #0039DE is a fill only (2.1:1 on
@@ -164,7 +164,7 @@ inline constexpr ThemedRgba kUrAmber{RgbHex(0xF5C242), RgbHex(0x734A00)};  // id
 inline constexpr ThemedRgba kUrElectricBlue{RgbHex(0x2A60FE), RgbHex(0x0039DE)};
 // transport bar carriers (apple urLightBlue / urYellow): H1 and whodis pump
 inline constexpr ThemedRgba kUrLightBlue{RgbHex(0xD6E6F4), RgbHex(0x245785)};
-inline constexpr ThemedRgba kUrYellow{RgbHex(0xE6EA23), RgbHex(0x575808)};
+inline constexpr ThemedRgba kUrYellow{RgbHex(0xE6EA23), RgbHex(0x444600)};
 // Surfaces and text:
 inline constexpr ThemedRgba kUrBackground{RgbHex(0x101010), RgbHex(0xDCDFE4)};
 inline constexpr ThemedRgba kUrCardBackground{RgbHex(0x1C1C1C), RgbHex(0xDCDFE4)};
@@ -187,7 +187,7 @@ inline constexpr ThemedRgba kUrBorderBase{RgbHex(0xFFFFFF, 0.12), RgbHex(0x10101
 // #F8523B is gone), one step over its #FF6C58 so a live switch's span recolor
 // tells danger from the coral (kSpanColors); #A0221A in light.
 inline constexpr ThemedRgba kUrDanger{RgbHex(0xFF6C59), RgbHex(0xA0221A)};
-inline constexpr ThemedRgba kUrAccent{RgbHex(0xEFF7BB), RgbHex(0x4F5A0B)};
+inline constexpr ThemedRgba kUrAccent{RgbHex(0xEFF7BB), RgbHex(0x4F5C00)};
 // The connect status dot while idle, the one color the map keeps in both
 // schemes (3.7:1 on the light page, an icon).
 inline constexpr ThemedRgba kUrStatusBlue = Fixed(RgbHex(0x2A60FF));
@@ -372,12 +372,28 @@ inline constexpr CssToken kCssTokens[] = {
     // On a raised surface or a card on the page: the top of the ladder.
     // On a card in a sheet: one and two steps up from #DCDFE4.
     {"hover", "#1C1C1C", "#E4E7EB"},
-    {"press", "#2A2A2A", "#E9EBEF"},
+    {"press", "#242424", "#E9EBEF"},
     {"liftHover", "#1C1C1C", "#F1F3F7"},
     {"liftSelect", "#242424", "#F1F3F7"},
     {"liftPress", "#2A2A2A", "#F1F3F7"},
     {"sheetCardHover", "#242424", "#E4E7EB"},
     {"sheetCardPress", "#2A2A2A", "#E9EBEF"},
+    // the sidecar's kit (DESIGNSTYLE "Brighter and darker"): hover and pressed as a layer of
+    // white, which lightens whatever it lies on by one step and two, in both schemes
+    {"hoverVeil", "alpha(#FFFFFF, .05)", "alpha(#FFFFFF, .25)"},
+    {"pressVeil", "alpha(#FFFFFF, .06)", "alpha(#FFFFFF, .45)"},
+    // a panel in a card (code, a command), on the page and on a sheet
+    {"panel", "#2A2A2A", "#DCDFE4"},
+    {"sheetPanel", "#2A2A2A", "#E9EBEF"},
+    // the chosen segment or chip, under the primary text
+    {"chosen", "#33384A", "#C9D5F2"},
+    // the sidecar's status dots: marks, never text
+    {"blueDot", "#2A60FF", "#2A60FF"},
+    {"goodMark", "#87FB67", "#1B8308"},
+    {"failedMark", "#FF6C58", "#E5351D"},
+    // the sidecar's dangerous primary under the pointer
+    {"dangerHover", "mix(#FF6C58, #101010, 0.08)", "mix(#A0221A, #101010, 0.08)"},
+    {"dangerPress", "mix(#FF6C58, #101010, 0.12)", "mix(#A0221A, #101010, 0.12)"},
     // text, and the ink of tints and skeletons (inside alpha())
     {"text", "#FFFFFF", "#101010"},
     {"textBright", "#FFFFFF", "#101010"},
@@ -386,8 +402,6 @@ inline constexpr CssToken kCssTokens[] = {
     // review); decoration (tracks, dividers, disabled) keeps #5A5A5A
     {"textFaint", "#989898", "#5C6066"},
     {"decor", "#5A5A5A", "#5C6066"},
-    {"textInput", "#D3D3D3", "#22252A"},
-    {"textHover", "#C8C8C8", "#2B2E33"},
     {"line", "#FFFFFF", "#101010"},
     {"shade", "#000000", "#FFFFFF"},
     // edges: a hairline (ink at 16% in light, white at 12% in dark), a card's
@@ -395,9 +409,7 @@ inline constexpr CssToken kCssTokens[] = {
     // review), and a field's resting edge and an option card's outline (the
     // control outline in dark; light keeps faint text's #5C6066)
     {"hairline", "alpha(#FFFFFF, .12)", "alpha(#101010, .16)"},
-    {"hairlineHover", "alpha(#FFFFFF, .22)", "alpha(#101010, .24)"},
     {"controlLine", "alpha(#FFFFFF, .35)", "alpha(#101010, .35)"},
-    {"fieldLine", "alpha(#FFFFFF, .35)", "#5C6066"},
     // the one focus ring (kUrFocusRing): 2 px with a 2 px gap
     {"focusRing", "#D6E6F4", "#0039DE"},
     // the action blue: a fill, its text and links, and the ink on a fill
@@ -408,20 +420,11 @@ inline constexpr CssToken kCssTokens[] = {
     {"blue", "#638BFC", "#2A60FF"},
     {"blueHover", "mix(#638BFC, #101010, 0.08)", "#2152E6"},
     {"bluePress", "mix(#638BFC, #101010, 0.12)", "#1A47CC"},
-    {"paneBlueHover", "mix(#638BFC, #101010, 0.08)", "#2152E6"},
-    {"paneBluePress", "mix(#638BFC, #101010, 0.12)", "#1A47CC"},
     {"blueText", "#638BFC", "#0039DE"},
-    {"blueTextHover", "#8AA9FF", "#0731A8"},
-    {"blueSoftText", "#C4D3FE", "#0A3AC2"},
+    {"blueTextHover", "#A4C4F4", "#1000CD"},
     {"onFill", "#101010", "#FFFFFF"},
     // the app's own secondary button: white in dark as it was, #F1F3F7 with
     // a hairline in light (white belongs to other brands' buttons)
-    {"secondaryFill", "#ffffff", "#F1F3F7"},
-    {"secondaryHover", "mix(#ffffff, #000000, 0.08)", "#F1F3F7"},
-    {"secondaryPress", "mix(#ffffff, #000000, 0.12)", "#E9EBEF"},
-    {"secondaryInk", "#000000", "#101010"},
-    {"secondaryEdge", "none", "inset 0 0 0 1px alpha(#101010, 0.16)"},
-    {"secondaryEdgeHover", "none", "inset 0 0 0 1px alpha(#101010, 0.24)"},
     // states and accents as text, icons and tints
     {"pink", "#ED8FFF", "#A417B4"},
     {"green", "#87FB67", "#185710"},
@@ -429,30 +432,17 @@ inline constexpr CssToken kCssTokens[] = {
     // one danger red in dark, the coral (the dark-theme review)
     {"danger", "#FF6C58", "#A0221A"},
     {"coral", "#FF6C58", "#A0221A"},
-    {"coralFill", "#FF6C58", "#D42A10"},
-    // a destructive button's tint: 10% at rest and 15% under the pointer in
-    // both schemes (light 5.06:1 and 4.68:1; dark the coral, the dark-theme
-    // review), and a destructive fill with #101010 on it (6.8:1 in dark)
-    {"dangerTint", "alpha(#FF6C58, .10)", "alpha(#A0221A, .10)"},
-    {"dangerTintHover", "alpha(#FF6C58, .15)", "alpha(#A0221A, .15)"},
-    {"dangerTintFlatHover", "alpha(#FF6C58, .15)", "alpha(#A0221A, .15)"},
-    {"dangerFill", "#FF6C58", "#F8523B"},
     {"gold", "#FFC400", "#6A5100"},
-    {"goldLine", "#FFC400", "#9B7700"},
     {"goldLight", "#FFE082", "#6A5100"},
     {"refGold", "#F5B93C", "#6A5100"},
     {"refGoldLight", "#FFD76A", "#6A5100"},
-    {"warn", "#E6EA23", "#575808"},
+    {"warn", "#E6EA23", "#4F5C00"},
     {"info", "#D6E6F4", "#245785"},
     // the navigation's selection bar: the active tab's pink in dark and the
     // map's active tab color in light; a dialog's primary fill and a selected
     // option's outline: the action blue, darkening under the pointer (lime is
     // for earnings, the dark-theme review; #101010 on the dark blue, 6.0:1)
     {"accent", "#ED8FFF", "#C320D9"},
-    {"accentFill", "#638BFC", "#2A60FF"},
-    {"accentFillHover", "mix(#638BFC, #101010, 0.08)", "#2152E6"},
-    {"accentFillActive", "mix(#638BFC, #101010, 0.12)", "#1A47CC"},
-    {"accentLine", "#638BFC", "#2A60FF"},
     // the navigation rail: the page colour behind its hairline in dark (the
     // dark-theme review), raised in light
     {"rail", "#101010", "#E9EBEF"},

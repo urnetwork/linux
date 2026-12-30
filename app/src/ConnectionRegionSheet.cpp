@@ -19,7 +19,7 @@
 namespace urnw {
 namespace {
 
-constexpr int kSheetWidth = 400;
+constexpr int kSheetWidth = 560;
 constexpr const char* kIsoCodesJson = "/usr/share/iso-codes/json/iso_3166-1.json";
 constexpr const char* kIsoCodesDomain = "iso_3166-1";
 

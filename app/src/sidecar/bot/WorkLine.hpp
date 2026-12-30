@@ -44,7 +44,7 @@ class WorkLine : public Gtk::Button {
 
   std::optional<urnet::SidecarWorkStatus> shown_;
   bool low_ = false;
-  Gtk::Box column_{Gtk::Orientation::VERTICAL, 6};
+  Gtk::Box column_{Gtk::Orientation::VERTICAL, 4};
   Progress progress_;
   Gtk::Label words_;
   Gtk::Box activity_{Gtk::Orientation::VERTICAL, 0};

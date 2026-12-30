@@ -15,7 +15,7 @@
 namespace urnw {
 namespace {
 
-constexpr int kSheetWidth = 460;
+constexpr int kSheetWidth = 560;
 
 // A presentation text through the catalog. An empty key is no text (a save
 // now has no note line): an empty msgid is never looked up.

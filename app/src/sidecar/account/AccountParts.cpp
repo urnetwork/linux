@@ -170,12 +170,14 @@ void ShowSafetyNumber(Gtk::Label& number, const std::string& lines) {
 }
 
 void ShowCopyRow(Row& row, const Glib::ustring& name, const std::string& text,
-                 const std::string& shown, bool secret) {
+                 const std::string& shown, bool secret, std::function<void()> taken) {
   row.SetTitle(name);
   row.ShowWhole();
   row.SetNoteLines(-1);
   row.SetNote(SanitizeExternalDisplayText(shown));
-  row.SetAction({T_("copy", "Copy"), [&row, text, secret] { CopyText(row, text, secret); }});
+  row.SetAction({T_("copy", "Copy"), [&row, text, secret, taken = std::move(taken)] {
+                   if (CopyText(row, text, secret) && taken) taken();
+                 }});
 }
 
 // ---- an act ----------------------------------------------------------------------------

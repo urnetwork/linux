@@ -12,7 +12,6 @@
 #include "I18n.hpp"
 #include "PaneKit.hpp"
 #include "sidecar/KitControls.hpp"
-#include "sidecar/OnlyDevice.hpp"
 #include "sidecar/bot/compute/PlanParts.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
@@ -132,7 +131,6 @@ class HomeScreen : public Screen {
     page_->AddBlock(*never_);
     elsewhere_ = Gtk::make_managed<Gtk::Box>();
     page_->AddBlock(*elsewhere_);
-    page_->AddCard(*Gtk::make_managed<OnlyDeviceCard>(context, false));
     page_->AddCard(*notice_);
     MakeRules();
     mail_ = MakeInner();

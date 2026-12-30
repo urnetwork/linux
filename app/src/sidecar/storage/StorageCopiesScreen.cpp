@@ -11,6 +11,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/account/AccountParts.hpp"
 #include "sidecar/settings/ApprovalWords.hpp"
+#include "sidecar/storage/OtherHolderAsk.hpp"
 #include "sidecar/storage/Storage.hpp"
 #include "sidecar/storage/StorageBrought.hpp"
 #include "urnetwork_sdk.hpp"
@@ -31,7 +32,7 @@ std::string StateText(const Copy& copy) {
   if (id == urnet::SidecarStorageCopyCopying)
     return Format(T_("storage_copy_copying", "Copying, {0} of {1}"),
                   SizeInSentence(copy.done_byte_count), SizeInSentence(copy.total_byte_count));
-  if (id == urnet::SidecarStorageCopyCurrent)
+  if (id == urnet::SidecarStorageCopyCurrent || id == urnet::SidecarStorageCopyPartial)
     return Format(T_("storage_copy_current", "Copied until {}"), until);
   if (id == urnet::SidecarStorageCopyBehind)
     return Format(T_("storage_copy_behind", "Catching up. Copied until {}"), until);
@@ -40,13 +41,12 @@ std::string StateText(const Copy& copy) {
   if (id == urnet::SidecarStorageCopyDamaged)
     return T_("storage_copy_damaged", "Part of it is damaged and is copied again");
   if (id == urnet::SidecarStorageCopyLeaving) return T_("storage_copy_leaving", "Being deleted");
+  if (id == urnet::SidecarStorageCopyLeft)
+    return T_("storage_copy_left", "Has your storage from before it moved");
   if (id == urnet::SidecarStorageCopyAhead)
     return T_("storage_copy_ahead",
               "Has changes that your network’s storage doesn’t have, so it stays as it is. “Bring "
               "files back” on that device can add them");
-  // no copy: what the storage's old device still has
-  if (id == urnet::SidecarStorageCopyLeft)
-    return T_("storage_copy_left", "Has your storage from before it moved");
   return {};
 }
 
@@ -61,7 +61,6 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
     about_ = MakeParagraph({});
     column().AddBlock(*about_);
     holder_ = column().AddNote({});
-    locked_ = column().AddNote({});
     work_.AddBlock(progress_);
     column().AddCard(work_);
     column().AddCard(lost_);
@@ -80,7 +79,10 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
                    T_("storage_unread", "Your storage couldn’t be read.")});
     read_.Show(view);
     const Snapshot now = view.body == ReadBody::Content ? *snapshot : Snapshot{};
-    notice_.Show(snapshot ? NoticeText(snapshot->notice_id, snapshot->notice_text) : "",
+    // what the question's "I still have it" says stands only once the question is closed
+    notice_.Show(snapshot && !snapshot->other_holder
+                     ? NoticeText(snapshot->notice_id, snapshot->notice_text)
+                     : "",
                  Action{T_("dismiss", "Dismiss"),
                         [this] { Act([](const Controller& c) { c.dismissNotice(); }); }});
     PasswordRefused(snapshot && snapshot->notice_id == urnet::SidecarStorageNoticeNoUnlock);
@@ -92,24 +94,30 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
                                  "A full copy on another device keeps your files if {} is lost."),
                               holder)
                      : std::string());
-    Set(*holder_, now.holder_removed
-                      ? Format(T_("storage_copy_removed", "{} is no longer in your network."),
-                               holder)
-                  : 0 < now.away_since_millis
-                      ? Format(T_("storage_copy_away", "{0} hasn’t been online since {1}."),
-                               holder, InSentence(MomentText(now.away_since_millis)))
-                      : std::string());
-    // an enclave locks itself: no copy takes its place until the person said that it is gone
-    Set(*locked_, now.holder_locked
-                      ? Format(T_("storage_copy_holder_locked",
-                                  "{} may only be locked, with everything on it. Unlock it. If "
-                                  "it’s gone for good, delete it on the device that made it, and "
-                                  "use the copy there."),
-                               holder)
-                      : std::string());
+    std::string away =
+        now.holder_removed
+            ? Format(T_("storage_copy_removed", "{} is no longer in your network."), holder)
+        : 0 < now.away_since_millis
+            ? Format(T_("storage_copy_away", "{0} hasn’t been online since {1}."), holder,
+                     InSentence(MomentText(now.away_since_millis)))
+            : std::string();
+    // nothing is lost yet, so no row offers to go on without it
+    if (now.holder_locked)
+      away += (away.empty() ? "" : "\n") +
+              Format(T_("storage_copy_holder_locked",
+                        "{} may only be locked, with everything on it. Unlock it. If it’s gone "
+                        "for good, delete it on the device that made it, and use the copy there."),
+                     holder);
+    Set(*holder_, away);
     DrawTakeOver(now);
     DrawRows(now);
     DrawQuestion(now);
+    otherHolder_.Show(
+        *this, now.other_holder,
+        [this] { Act([](const Controller& c) { c.cancelHolderLost(); }); },
+        [this](const std::string& key) {
+          Act([key](const Controller& c) { c.confirmHolderLost(key); });
+        });
   }
 
  private:
@@ -183,6 +191,7 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
                          copy.unread_count),
                      CountText(copy.unread_count));
     row.SetNote(note);
+    row.SetCaution(0 < copy.left_out_count ? LeftOutText() : std::string());
     const std::string key = copy.key;
     const Action remove{T_("storage_copy_remove", "Remove copy"),
                         [this, key, name = copy.device_name] { AskRemove(key, name); }, true};
@@ -269,10 +278,13 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
     words.append(*MakeParagraph(
         0 < asked.current_at_millis
             ? Format(T_("storage_copy_take_over_time",
-                        "The copy is from {0}. What was saved only on {1} after that is gone."),
+                        "The copy is from {0}. What was saved only on {1} after that isn’t in it "
+                        "and stays on that device."),
                      InSentence(MomentText(asked.current_at_millis)), old)
             : std::string(T_("storage_copy_take_over_unfinished",
-                             "This copy was never finished. What it doesn’t have is gone."))));
+                             "This copy was never finished. What it doesn’t have stays on the lost "
+                             "device."))));
+    if (0 < asked.left_out_count) words.append(*MakeStatus(Dot::Caution, LeftOutText()));
     if (!asked.missing_known) {
       words.append(*MakeParagraph(
           T_("storage_copy_take_over_checking", "Checking what this copy doesn’t have")));
@@ -282,8 +294,8 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
     if (asked.missing_count <= 0) return;
     words.append(*MakeParagraph(Format(
         TN_("storage_copy_take_over_missing",
-            "{} repository isn’t in this copy. If you use the copy, it’s gone.",
-            "{} repositories aren’t in this copy. If you use the copy, they’re gone.",
+            "{} repository isn’t whole in this copy. What’s missing stays on the lost device.",
+            "{} repositories aren’t whole in this copy. What’s missing stays on the lost device.",
             asked.missing_count),
         CountText(asked.missing_count))));
     std::string names;
@@ -301,7 +313,6 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
   HeadRead read_;
   Gtk::Label* about_ = nullptr;
   Gtk::Label* holder_ = nullptr;
-  Gtk::Label* locked_ = nullptr;
   Group work_;
   Progress progress_;
   KeyedGroup lost_;
@@ -309,6 +320,7 @@ class StorageCopiesScreen : public ControllerScreen<Controller, Snapshot> {
   Gtk::Label* otherTitle_ = nullptr;
   KeyedGroup other_;
   account::ActSheet question_{*this};
+  OtherHolderAsk otherHolder_;
 };
 
 #ifdef UR_DEVELOPER_SHELL
@@ -387,11 +399,30 @@ void AddPreviews(Areas& areas) {
   lost.done_byte_count = 1'000'000'000;
   lost.total_byte_count = 3'000'000'000;
   add("storage-copies-taking-over", lost);
+  Snapshot locked = Sample();
+  locked.away_since_millis = 1'766'000'000'000;
+  locked.holder_locked = true;
+  locked.rows->at(1).state_id = urnet::SidecarStorageCopyLeft;
+  add("storage-copies-locked", locked);
   lost.take_over_id = urnet::SidecarStorageTakeOverWaits;
   lost.take_over_old_name = "nas";
   add("storage-copies-lost-stays", lost);
   lost.take_over_id = urnet::SidecarStorageTakeOverDone;
   add("storage-copies-took-over", lost);
+  Snapshot other = Sample();
+  other.rows->at(1).state_id = urnet::SidecarStorageCopyPartial;
+  other.rows->at(1).left_out_count = 1;
+  other.notice_id = urnet::SidecarStorageNoticeOtherHolder;
+  add("storage-copies-other-holder-kept", other);
+  auto& holder = other.other_holder.emplace();
+  holder.key = "o1";
+  holder.name = "studio";
+  holder.short_id = "0192aa10";
+  holder.since_millis = 1'766'000'000'000;
+  add("storage-copies-other-holder", other);
+  holder.name.clear();
+  holder.since_millis = 0;
+  add("storage-copies-other-holder-unnamed", other);
 }
 #endif
 

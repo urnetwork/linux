@@ -72,15 +72,15 @@ RowShell MakeRowShell(Gtk::Label* dot, const std::string& primary, const std::st
   RowShell shell;
   shell.button = Gtk::make_managed<Gtk::Button>();
   shell.button->add_css_class("ur-card-tappable");
-  shell.button->set_margin_top(2);
-  shell.button->set_margin_bottom(2);
+  shell.button->set_margin_top(4);
+  shell.button->set_margin_bottom(4);
   SetPointerCursor(*shell.button);
   shell.content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
   shell.button->set_child(*shell.content);
   kit::MarkDecorative(*dot);
   shell.content->append(*dot);
 
-  auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   column->set_hexpand(true);
   kit::MarkDecorative(*column);
   auto* name = Gtk::make_managed<Gtk::Label>(primary);
@@ -116,7 +116,7 @@ LocationsSheet::LocationsSheet(Gtk::Window& parent, SdkHost& host)
   set_title(T_("browse_locations", "Browse Locations"));
   set_transient_for(parent);
   set_modal(true);
-  set_default_size(480, 600);
+  set_default_size(440, 600);
   set_hide_on_close(true);
   CloseOnDismiss(*this);
 

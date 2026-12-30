@@ -536,8 +536,11 @@ class TeamPlanScreen : public ControllerScreen<Controller, Snapshot> {
       const auto& person = waiting[index];
       row.ShowWhole();
       row.SetTitle(PersonName(person.email));
-      row.SetNote(PersonId(person.email, person.member_id));
-      row.SetValue(AgoText(person.wait_millis));
+      const std::string id = PersonId(person.email, person.member_id);
+      row.SetNoteLines(-1);
+      row.SetNote(id + (id.empty() ? "" : "\n") +
+                  Format(T_("team_seat_waiting_since", "Since {}"),
+                         InSentence(DayText(person.wait_millis))));
     });
 
     std::vector<std::pair<const Subscription*, bool>> rows;  // its term, and who bills it

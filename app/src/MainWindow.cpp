@@ -1147,7 +1147,7 @@ Gtk::Button* MakeUrTileButton(BrandIcon::Kind kind, const Glib::ustring& caption
   button->add_css_class("ur-btn-secondary");
   button->add_css_class("ur-tile");
   button->set_hexpand(true);
-  auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+  auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   content->set_halign(Gtk::Align::CENTER);
   content->set_valign(Gtk::Align::CENTER);
   content->append(*Gtk::make_managed<BrandIcon>(kind, 22));
@@ -2543,7 +2543,7 @@ void MainWindow::BuildPasswordStep() {
   scaffold.card->append(*MakeTeamPart(TeamSignInPart::Place::Under));
 
   // password reset flow (Api::authPasswordReset behind the reset page)
-  auto* forgotRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* forgotRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   auto* forgotLabel =
       Gtk::make_managed<Gtk::Label>(T_("forgot_password", "Forgot your password?"));
   forgotLabel->add_css_class("ur-caption");
@@ -3471,6 +3471,17 @@ void MainWindow::BuildHome() {
                            if (shell_) shell_->Navigate("account");
                            accountPage_->EditName();
                          });
+                       },
+                       [this] {
+                         // not within the press, whose sheet goes with it
+                         PostToMain([this] {
+                           if (!sections_) return;
+                           const bool out = sidecar_->state().signedOutStorage;
+                           sections_->Follow(
+                               sidecar::Section::Account,
+                               {sidecar::Route{"account"},
+                                sidecar::Route{out ? sidecar::storage::kSignedOutStorage : "ST3"}});
+                         });
                        }});
   // in the sections their list of Account has the same
   nameBanner_ = Gtk::make_managed<sidecar::account::NameBanner>(
@@ -3586,6 +3597,15 @@ void MainWindow::BuildAuthPages() {
     // a verified sign-up is a new network, unless its Team signed in for it
     if (!accountSignInOpen_ && !host_.SignedInToTeam()) prefs::Set(kOnboardingPendingKey, true);
     StartTunnelUi("sign-up verified");  // auth handler flips the view
+    // until the person closes it: their next password sign-in would fail
+    // without a word otherwise
+    if (verifyPage_->PasswordRetired() && shell_) {
+      shell_->snackbar().Show(
+          T_("sign_up_password_retired",
+             "The password from the sign-up no longer works, because the code was entered on "
+             "another network. Set a new one for your next sign-in."),
+          kit::Snackbar::Severity::Warning);
+    }
   };
   verifyPage_->on_back = [this] { stack_.set_visible_child("login"); };
   stack_.add(*wrapInScroller(*verifyPage_), "verify");
@@ -4456,6 +4476,9 @@ void MainWindow::ApplyAuthState(bool loggedIn) {
     // The leaving account's reminders, pending and posted, and its sheets go
     // first, so the readings below record nothing for it (ReengageHost).
     reengage_.SignedOut();
+    // ...and what the shell still said to it, such as that the password from
+    // its sign-up ended
+    if (shell_) shell_->snackbar().Hide();
     // ...and its low-data and Pro ending notifications and alerts, and an
     // offer issue in flight
     ResetDataPlanAlerts();

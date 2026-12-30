@@ -24,7 +24,7 @@ namespace urnw {
 namespace {
 
 // How far a pick's lines sit in from its radio: under the label beside it.
-constexpr int kPickInset = 28;
+constexpr int kPickInset = 32;
 // How often the blocked-lookups count is read while it shows (I3): it
 // changes with no callback.
 constexpr unsigned kBlockedCountPollSeconds = 2;
@@ -193,7 +193,7 @@ DnsSheet::DnsSheet(Gtk::Window& parent, SdkHost& host) : host_(host) {
   set_title(T_("custom_dns", "Custom DNS"));
   set_transient_for(parent);
   set_modal(true);
-  set_default_size(520, 680);
+  set_default_size(560, 680);
   set_hide_on_close(true);
   Dismissal dismissal;
   dismissal.close = [this] {
@@ -368,14 +368,14 @@ void DnsSheet::BuildUi() {
   // A selection a release dropped (A7, O8): URnetwork's dns applies in its
   // place, and this names the provider until a pick replaces it or Got it
   // saves URnetwork's.
-  droppedBanner_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 10);
+  droppedBanner_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   droppedBanner_->add_css_class("ur-banner");
   droppedText_ = Gtk::make_managed<Gtk::Label>();
   droppedText_->set_wrap(true);
   droppedText_->set_xalign(0);
   droppedBanner_->append(*droppedText_);
   {
-    auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 6);
+    auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
     auto* choose = Gtk::make_managed<Gtk::Button>(
         T_("dns_preset_dropped_choose", "Choose another preset"));
     choose->add_css_class("flat");
@@ -417,13 +417,13 @@ void DnsSheet::BuildUi() {
 
   // The picks in the sdk's order, their rows rebuilt with each seed: those
   // through Custom, Custom's editor under its pick, then the picks after it.
-  picksBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 10);
+  picksBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   form->append(*picksBox_);
   customBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 16);
   customBox_->set_margin_start(kPickInset);
   customBox_->set_visible(false);
   form->append(*customBox_);
-  tailPicksBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 10);
+  tailPicksBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   form->append(*tailPicksBox_);
 
   // Custom: a filtering server mixed with URnetwork's does not filter, since
@@ -489,7 +489,7 @@ void DnsSheet::BuildUi() {
   // sdk helper that keeps the selection (SaveFallback).
   auto* fallbackCard = MakeCard(10);
   {
-    auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+    auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     auto* label = Gtk::make_managed<Gtk::Label>(T_(kFastDnsLabel.key, kFastDnsLabel.english));
     label->set_xalign(0);
     label->set_hexpand(true);
@@ -575,7 +575,7 @@ void DnsSheet::BuildUi() {
 Gtk::Box* DnsSheet::AddSwitchRow(Gtk::Box& parent, const std::string& title,
                                  const std::string& detail, Gtk::Switch*& outSwitch,
                                  bool urnet::DnsResolverSettings::*flag) {
-  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   auto* label = Gtk::make_managed<Gtk::Label>(title);
   label->set_xalign(0);
   row->append(*label);
@@ -686,7 +686,7 @@ void DnsSheet::RebuildListRows(size_t index) {
     if (postQuantum.empty()) {
       row->append(*valueLabel);
     } else {
-      auto* cell = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+      auto* cell = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
       cell->set_hexpand(true);
       cell->append(*valueLabel);
       cell->append(*MakeNote(postQuantum));
@@ -730,7 +730,7 @@ void DnsSheet::BuildSuggestions() {
             });
 
   for (const auto& server : *servers) {
-    auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+    auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
 
     if (Lowercased(server.CountryCode) == countryCode_) {
       // suggested for the connected country: mark with its color
@@ -739,9 +739,9 @@ void DnsSheet::BuildSuggestions() {
       row->append(*dot);
     }
 
-    auto* textColumn = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* textColumn = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     textColumn->set_hexpand(true);
-    auto* nameRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+    auto* nameRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     auto* nameLabel = Gtk::make_managed<Gtk::Label>(server.Name);
     nameLabel->set_xalign(0);
     nameRow->append(*nameLabel);
@@ -941,7 +941,7 @@ void DnsSheet::RebuildPicks() {
 
 Gtk::Widget* DnsSheet::BuildPickRow(const urnet::DnsPick& pick, Gtk::CheckButton*& group,
                                     bool active) {
-  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   // a preset by its name, never a logo (O10); the other picks by their
   // label, the regional pick's with its country. A preset's line and
   // disclosure name its adblock provider.
@@ -1411,11 +1411,11 @@ Gtk::Widget* DnsSheet::BuildLookupRow(const urnet::DnsLookup& lookup) const {
   // what the row says besides the lookup's own fields is the sdk's
   const urnet::DnsLookupSummary summary =
       urnet::describeDnsLookup(lookup).value_or(urnet::DnsLookupSummary{});
-  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
 
   // the name on one line, its record type in a chip as the local traffic
   // list's, and the time of day at the end
-  auto* head = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* head = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   auto* name = Gtk::make_managed<Gtk::Label>(lookup.Name);
   name->set_xalign(0);
   name->set_ellipsize(Pango::EllipsizeMode::END);

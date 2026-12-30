@@ -1,4 +1,5 @@
 sidecar_sources += files(
+  'EnclaveCard.cpp',
   'GoCompiler.cpp',
   'LeftStorage.cpp',
   'OldVersionsScreen.cpp',
@@ -10,7 +11,6 @@ sidecar_sources += files(
   'StorageConflictsScreen.cpp',
   'StorageCopiesScreen.cpp',
   'StorageJoinScreen.cpp',
-  'StorageEnclave.cpp',
   'StorageLines.cpp',
   'StorageMoveScreen.cpp',
   'StoragePairScreen.cpp',
@@ -20,8 +20,8 @@ sidecar_sources += files(
 # tests/, one line each: GTK-free, in the unit binary
 sidecar_test_sources += files(
   '../../../tests/SidecarOldVersionsTest.cpp',
-  '../../../tests/SidecarStorageConflictsTest.cpp',
   '../../../tests/SidecarStorageEnclaveTest.cpp',
+  '../../../tests/SidecarStorageConflictsTest.cpp',
   '../../../tests/SidecarStorageJoinTest.cpp',
   '../../../tests/SidecarStorageStatesTest.cpp',
   '../../../tests/SidecarRepositoriesTest.cpp',

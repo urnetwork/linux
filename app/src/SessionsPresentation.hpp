@@ -272,7 +272,7 @@ inline std::optional<Text> MethodFor(const std::string& kind) {
 // The colour this app already gives a place whose country is unknown
 // (ProviderLocationsSheet.cpp and ProviderGlobe.cpp kUnknownCountry, the web
 // globe's).
-inline constexpr const char* kUnknownCountryColorHex = "#0099FF";
+inline constexpr const char* kUnknownCountryColorHex = "#2A60FF";
 
 // §3: the circle's colour, "#RRGGBB": the sdk's colour for the country of the
 // last use (getColorHex takes the lower-case code and answers "rrggbb"), or

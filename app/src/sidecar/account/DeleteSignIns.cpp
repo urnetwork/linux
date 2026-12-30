@@ -14,7 +14,7 @@
 namespace urnw::sidecar::account {
 
 DeleteSignIns::DeleteSignIns(std::function<void()> changed)
-    : Gtk::Box(Gtk::Orientation::VERTICAL, 6), changed_(std::move(changed)) {
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 8), changed_(std::move(changed)) {
   set_visible(false);
 }
 

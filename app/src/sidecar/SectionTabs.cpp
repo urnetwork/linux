@@ -14,7 +14,7 @@ namespace {
 
 namespace shipped = urnw::kit;
 
-constexpr int kIcon = 20;
+constexpr int kIcon = 24;
 
 // A title along the window's foot, where five share its width, and a count on an
 // icon grow as far as this and no further; a screen reader has both, and the
@@ -66,7 +66,7 @@ Gtk::Widget* MakeSectionIcon(Section section, int sizePx) {
 }
 
 SectionTabs::SectionTabs(std::function<void(Section)> onSelect)
-    : Gtk::Box(Gtk::Orientation::VERTICAL, 2) {
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 0) {
   EnsureKitCss();
   add_css_class("ur-sc-tabs");
   g_object_set(gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_TAB_LIST, nullptr);
@@ -127,7 +127,7 @@ void SectionTabs::SetForm(SectionBar form) {
   if (beside) add_css_class("beside");
   for (Tab& tab : tabs_) {
     tab.line.set_orientation(beside ? Gtk::Orientation::HORIZONTAL : Gtk::Orientation::VERTICAL);
-    tab.line.set_spacing(beside ? 10 : 2);
+    tab.line.set_spacing(beside ? 12 : 4);
     tab.line.set_halign(beside ? Gtk::Align::FILL : Gtk::Align::CENTER);
     tab.accent.set_visible(beside);
     tab.title.set_xalign(beside ? 0 : 0.5F);

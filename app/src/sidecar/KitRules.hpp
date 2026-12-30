@@ -25,6 +25,16 @@
 
 namespace urnw::sidecar {
 
+// A sheet that gives a key, a code or a link that nothing shows again. Until it was
+// copied only its visible button closes it: an Escape or a click outside would lose it
+// for good (DESIGNSTYLE "Dialogs close with a click outside or Escape" names this
+// exception).
+struct GivenOnce {
+  bool gives = false;
+  bool taken = false;
+  bool mayDismiss() const { return !gives || taken; }
+};
+
 // What the rules are held to.
 struct KitSettings {
   // the most a list, a graph or a count shows whole on every window

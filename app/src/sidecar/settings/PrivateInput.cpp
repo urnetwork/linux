@@ -50,25 +50,6 @@ class Controller {
   urnet::SidecarHumanInputViewController controller_;
 };
 
-// Why to read the address twice, "" for no reason.
-std::string AddressWords(const std::string& flag) {
-  if (flag.empty()) return {};
-  if (flag == urnet::SidecarHumanInputAddressPlainHttp)
-    return T_("private_address_http",
-              "This address isn’t encrypted. What you type could be read on the way.");
-  if (flag == urnet::SidecarHumanInputAddressPunycode)
-    return T_("private_address_letters",
-              "This address has letters that can pass for others. Check it letter by letter.");
-  if (flag == urnet::SidecarHumanInputAddressLookalike)
-    return T_("private_address_lookalike",
-              "This address looks like a well-known name, but it’s spelled differently.");
-  if (flag == urnet::SidecarHumanInputAddressIp)
-    return T_("private_address_number",
-              "This address is a number, not a name. Make sure you know where it goes.");
-  return T_("private_address_unreadable",
-            "This address can’t be read. Make sure you know where it goes.");
-}
-
 std::string ProtectionWords(const std::string& label) {
   if (label == "A2") return T_("bot_run_badge_tee_holder", "in a TEE, holder known");
   return bot::EvidenceWords(label);
@@ -112,6 +93,24 @@ std::string TitleOf(const PrivateRequest& request) {
 }
 
 }  // namespace
+
+std::string AddressWords(const std::string& flag) {
+  if (flag.empty()) return {};
+  if (flag == urnet::SidecarHumanInputAddressPlainHttp)
+    return T_("private_address_http",
+              "This address isn’t encrypted. What you type could be read on the way.");
+  if (flag == urnet::SidecarHumanInputAddressPunycode)
+    return T_("private_address_letters",
+              "This address has letters that can pass for others. Check it letter by letter.");
+  if (flag == urnet::SidecarHumanInputAddressLookalike)
+    return T_("private_address_lookalike",
+              "This address looks like a well-known name, but it’s spelled differently.");
+  if (flag == urnet::SidecarHumanInputAddressIp)
+    return T_("private_address_number",
+              "This address is a number, not a name. Make sure you know where it goes.");
+  return T_("private_address_unreadable",
+            "This address can’t be read. Make sure you know where it goes.");
+}
 
 // ---- the request ---------------------------------------------------------------------------
 
@@ -176,7 +175,7 @@ void PrivateInputSheet::AddRequest(const PrivateRequest& request) {
   const std::string task = Shown(request.task);
   if (!task.empty()) {
     // the agent wrote it: under its name, so it never reads as a sentence of ours
-    auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* lines = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     auto* name = Gtk::make_managed<Gtk::Label>(T_("bot_agent_task", "Task"));
     name->add_css_class("ur-sc-detail");
     name->set_xalign(0);

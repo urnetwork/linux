@@ -403,6 +403,9 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
           T_("team_key_lets_in_done",
              "Keep this key secret. Devices that have it get in without a question.")));
     words.append(*MakeParagraph(T_("team_secret_once", "Copy it now. It’s shown only once.")));
+    // the Team's key or client secret: nothing shows it again, so only Done closes the
+    // sheet until it was copied
+    form_.sheet().SetGivesOnce();
     auto* card = Gtk::make_managed<Group>();
     if (!form.client_id.empty()) {
       auto* client = Gtk::make_managed<Row>();
@@ -414,7 +417,7 @@ class AccessScreen : public ControllerScreen<Controller, Snapshot> {
                 form.way_id == urnet::SidecarTeamWayOauthClient
                     ? T_("team_auth_client_secret", "Client secret")
                     : name,
-                form.secret, {}, true);
+                form.secret, {}, true, [this] { form_.sheet().Taken(); });
     card->Add(*secret);
     words.append(*card);
     if (form.name_unsaved)

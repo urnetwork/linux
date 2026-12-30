@@ -24,7 +24,7 @@ int64_t WallClockMillis() { return g_get_real_time() / 1000; }
 Gtk::Label* AppendDataInfoRow(Gtk::Box& parent, const Glib::ustring& name, const Rgba& color,
                               const Glib::ustring& explanation) {
   auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
-  auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 6);
+  auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   auto* dot = Gtk::make_managed<Gtk::Label>();
   dot->set_markup("<span foreground='" + HexForMarkup(color) + "'>●</span>");
   dot->add_css_class("ur-caption-11");
@@ -108,7 +108,7 @@ DataInfoSheet::DataInfoSheet(Gtk::Window& parent, SubscriptionBalanceStore& bala
   set_title(T_("data_info_title", "About your data"));
   set_transient_for(parent);
   set_modal(true);
-  set_default_size(420, -1);
+  set_default_size(440, -1);
   set_resizable(false);
   set_hide_on_close(true);
   CloseOnDismiss(*this);

@@ -31,7 +31,6 @@
 #include "sidecar/bot/compute/NoModel.hpp"
 #include "sidecar/bot/compute/PlanParts.hpp"
 #include "sidecar/bot/compute/TiersPage.hpp"
-#include "sidecar/storage/StorageEnclave.hpp"
 #include "urnetwork_sdk.hpp"
 
 namespace urnw::sidecar::bot {
@@ -54,7 +53,6 @@ class RunScreen final : public Screen, private BotLink::Run {
     std::optional<urnet::SidecarDeliveriesSnapshot> deliveries;
     std::optional<urnet::SidecarLeftOpenSnapshot> leftOpen;
     std::optional<urnet::SidecarCloudUnfinishedSnapshot> unfinished;
-    std::optional<urnet::SidecarStorageEnclaveSnapshot> enclave;
     std::optional<urnet::SidecarPrivacySnapshot> secrets;
     std::optional<urnet::SidecarAttachedRunsSnapshot> attached;
     // beside the run, where the window has room for it
@@ -106,7 +104,6 @@ class RunScreen final : public Screen, private BotLink::Run {
   Gtk::Widget* FirstWaiting() const;
   void DrawFoot();
   void DrawUnfinished();
-  void DrawEnclave();
   void DrawSheets();
   void DrawSheetsLater();
   void FollowDraft();
@@ -153,9 +150,6 @@ class RunScreen final : public Screen, private BotLink::Run {
   std::optional<urnet::SidecarDeliveriesSnapshot> deliveries_;
   std::optional<urnet::SidecarLeftOpenSnapshot> leftOpen_;
   int64_t unfinishedCount_ = 0;  // enclaves whose making was cut off
-  std::optional<urnet::SidecarStorageEnclaveSnapshot> enclaveNow_;
-  ControllerHolder<storage::EnclaveController, urnet::SidecarStorageEnclaveSnapshot>*
-      enclaveHolder_ = nullptr;
   bool runKnown_ = false;  // the run's controller has answered
   bool threadKnown_ = false;
   int64_t draftVersion_ = 0;
@@ -168,8 +162,6 @@ class RunScreen final : public Screen, private BotLink::Run {
   Gtk::Box body_{Gtk::Orientation::VERTICAL, 0};
   SizeWatch watched_{body_};
   Gtk::Box overPlace_{Gtk::Orientation::VERTICAL, 0};  // where over_ stands but in a low window
-  // the network's storage in the person's own cloud: nothing that was kept opens before their yes
-  storage::EnclaveCard* enclave_ = nullptr;
   KeyedGroup unfinished_;  // they may cost money, so it stands here until they are gone
   FirstSuggestion* suggestion_ = nullptr;
   Gtk::Box over_{Gtk::Orientation::VERTICAL, 8};       // under the bar, over the transcript

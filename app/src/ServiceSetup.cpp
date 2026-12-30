@@ -13,7 +13,7 @@
 namespace urnw {
 namespace {
 
-constexpr int kDialogWidth = 400;  // the web app's
+constexpr int kDialogWidth = 440;  // the web app's
 constexpr int kLookMillis = 1000;  // while the dialog waits for the service
 
 Glib::ustring Shown(const service_words::Text& text) {
@@ -83,7 +83,7 @@ class ServiceSetup::Banner : public Gtk::Box {
     auto* icon = MakeWarning(18);
     icon->set_valign(Gtk::Align::START);
     append(*icon);
-    auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+    auto* column = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
     column->set_hexpand(true);
     title_ = MakeWords("ur-service-title", 0);
     body_ = MakeWords("ur-service-body", 0);

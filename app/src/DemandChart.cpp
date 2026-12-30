@@ -18,14 +18,14 @@ constexpr double kTitleSize = 11;
 constexpr double kTitleCenterY = 7;
 constexpr int kTitleBand = 14;
 // the caption under the title, small and muted, wrapped to the width
-constexpr double kCaptionSize = 10;
+constexpr double kCaptionSize = 11;
 constexpr int kCaptionGap = 2;
 // the bars: as tall as the Blocked chart's row, over a 1 px baseline
-constexpr int kPlotGap = 6;
+constexpr int kPlotGap = 8;
 constexpr int kPlotHeight = 66;
 // the axis ends under the baseline
-constexpr double kAxisSize = 9;
-constexpr int kAxisGap = 3;
+constexpr double kAxisSize = 11;
+constexpr int kAxisGap = 4;
 constexpr int kAxisBand = 12;
 // the line in place of the bars, and the empty line over them
 constexpr double kMessageSize = 11;

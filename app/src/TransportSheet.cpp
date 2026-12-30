@@ -36,7 +36,7 @@ TransportSheet::TransportSheet(Gtk::Window& parent, SdkHost& host, Kind kind)
                                   : T_("provider_transports", "Provider transports"));
   set_transient_for(parent);
   set_modal(true);
-  set_default_size(480, 540);
+  set_default_size(440, 540);
   set_hide_on_close(true);
   CloseOnDismiss(*this);
   // the selectable modes in the SDK's default preference order: the order
@@ -127,7 +127,7 @@ void TransportSheet::BuildUi() {
   autoSection_->append(*degradedNotice_);
   auto* autoCard = MakeCard(10);
   for (const auto& mode : modes_) {
-    auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+    auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     row->append(*transport::MakeDot(mode, kRowDotSize, /*hollow=*/false));
     auto* label = Gtk::make_managed<Gtk::Label>(transport::DisplayName(mode));
     label->set_xalign(0);
@@ -239,14 +239,14 @@ Gtk::Widget* TransportSheet::MakeModeRow(const std::string& mode) {
   button->add_css_class("flat");
   button->set_halign(Gtk::Align::FILL);
 
-  auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 10);
+  auto* content = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   if (!isAuto) {
     auto* dot = transport::MakeDot(mode, kRowDotSize, /*hollow=*/false);
     dot->set_valign(Gtk::Align::START);
-    dot->set_margin_top(5);
+    dot->set_margin_top(4);
     content->append(*dot);
   }
-  auto* textColumn = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 2);
+  auto* textColumn = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 0);
   textColumn->set_hexpand(true);
   auto* name = Gtk::make_managed<Gtk::Label>(isAuto ? std::string(T_("window_type_auto", "Auto"))
                                                     : transport::DisplayName(mode));
