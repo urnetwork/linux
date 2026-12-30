@@ -179,7 +179,9 @@ void MailFileSheet::Open() {
           return;
         }
         gchar* uri = g_filename_to_uri(copy->path.c_str(), nullptr, nullptr);
-        const bool opened = uri && ext_launch::OpenUri(uri);
+        // in a Flatpak the portal alone can
+        const bool opened =
+            uri && (ext_launch::OpenUri(uri) || ext_launch::OpenFile(copy->path));
         g_free(uri);
         Say(opened ? Step::None : Step::NotOpened,
             opened ? "" : T_("something_went_wrong", "Something went wrong."));

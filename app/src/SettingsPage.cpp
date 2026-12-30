@@ -1823,7 +1823,11 @@ void SettingsPage::OnUpdateButton() {
       // Escaped as a URI, so a space in the path opens the folder.
       char* dir = g_path_get_dirname(snap.installedPath.c_str());
       char* uri = g_filename_to_uri(dir, nullptr, nullptr);
-      if (uri != nullptr) OpenLink(uri);
+      // without systemd-run the portal alone can, and it takes the file
+      if (uri != nullptr && !ext_launch::OpenUri(uri) &&
+          !ext_launch::OpenFolderOf(snap.installedPath)) {
+        Snack(T_("something_went_wrong", "Something went wrong."), true);
+      }
       g_free(uri);
       g_free(dir);
       break;
