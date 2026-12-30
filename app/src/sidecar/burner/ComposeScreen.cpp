@@ -728,7 +728,7 @@ class ComposeScreen : public Screen {
       told.push_back({{Format(T_("mail_sent_before",
                                  "Not sent now. This same message was sent on {}."),
                               InOwnDigits(LocalDateTime(snapshot.sent_before_ms / 1000))),
-                       Tone::Caution},
+                       Tone::Danger},
                       {},
                       false,
                       true});
@@ -812,6 +812,7 @@ class ComposeScreen : public Screen {
                                      Act([](const Compose& compose) { compose.sendAnyway(); });
                                    }});
         Flush(*anyway);
+        anyway->set_halign(Gtk::Align::START);
         box->append(*anyway);
       }
       lines_->append(*box);
