@@ -26145,6 +26145,36 @@ msgctxt "minutes_ago_abbrev"
 msgid "{}m ago"
 msgstr "{}分前"
 
+#. Settings > Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. The name of the switch that turns the report on. It is off at first.
+msgctxt "missing_commands"
+msgid "Missing commands"
+msgstr "足りないコマンド"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. In place of the switch missing_commands.
+msgctxt "missing_commands_failed"
+msgid "The report of missing commands couldn’t be read."
+msgstr "足りないコマンドのレポートを読み込めませんでした。"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. The line of the switch missing_commands.
+msgctxt "missing_commands_line"
+msgid "When a script asks for a command we don’t have, tell URnetwork its name and how often. Never the script."
+msgstr "スクリプトが未対応のコマンドを必要としたとき、その名前と回数を URnetwork に知らせます。スクリプトは決して送りません。"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. Last in a list of names, before a number: how often a command was missing whose name isn't public. Its name isn't sent.
+msgctxt "missing_commands_other"
+msgid "Others, without their names"
+msgstr "その他（名前なし）"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. Over the names of the commands, each with how often it was missing, that a report said. {date} is a day, such as Dec 22, 2026.
+msgctxt "missing_commands_sent"
+msgid "Sent {}"
+msgstr "{} に送信"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): the report of missing commands. Scripts of the person's AI agents run in URnetwork's own shell, which has many commands built in, such as grep, and not all. Over the names of the commands, each with how often it was missing, that the next report will say.
+msgctxt "missing_commands_waiting"
+msgid "Waiting to be sent"
+msgstr "送信待ち"
+
 #. Status shown while the device location is being synced with a provider. The argument is the provider's city or country.
 msgctxt "mock_location_active"
 msgid "Syncing with {}"
@@ -39578,6 +39608,72 @@ msgctxt "site_winback_sheet_line"
 msgid "Welcome back: {0}% off your first month, until {1}"
 msgstr "おかえりなさい：初月{0}%オフ（{1}まで）"
 
+#. Settings > Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. In place of the library's switch, or of what a search finds in it.
+msgctxt "skill_library_alone_unread"
+msgid "The skill library couldn’t be read."
+msgstr "スキルライブラリを読み込めませんでした。"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: on its way to this device.
+msgctxt "skill_library_coming"
+msgid "Downloading"
+msgstr "ダウンロード中"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Under the question skill_library_delete_title.
+msgctxt "skill_library_delete_body"
+msgid "New sessions won’t use it, and you can download it again. Your own skills stay."
+msgstr "新しいセッションでは使われなくなります。もう一度ダウンロードできます。自分のスキルは残ります。"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The question before the library is deleted from this device.
+msgctxt "skill_library_delete_title"
+msgid "Delete the skill library?"
+msgstr "スキルライブラリを削除しますか？"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Why a change wasn't made: an AI agent started this app, and only a person may change this.
+msgctxt "skill_library_error_agent"
+msgid "An agent started this app, so it can’t change this. Close the app and open it yourself, then try again."
+msgstr "エージェントがこのアプリを起動したため、ここでは変更できません。アプリを閉じて自分で開き、もう一度お試しください。"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: its last download failed. Over the reason, beside a button that tries again.
+msgctxt "skill_library_failed_download"
+msgid "Couldn’t download"
+msgstr "ダウンロードできませんでした"
+
+#. The Bot tab's Featured skills (T54 in DESIGN-UI.md): a search also finds skills in SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The heading over what was found there.
+msgctxt "skill_library_from"
+msgid "From SkillHub, not read by URnetwork"
+msgstr "SkillHub から（URnetwork は内容を読んでいません）"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title. {count} is how many guides there are.
+msgctxt "skill_library_line"
+msgid "New sessions can use {} guide from SkillHub, which agents open when their work needs it. This device searches it, and nobody at URnetwork read it."
+msgid_plural "New sessions can use {} guides from SkillHub, which agents open when their work needs one. This device searches them, and nobody at URnetwork read them."
+msgstr[0] "新しいセッションで SkillHub の {} 件のガイドを使えます。エージェントは作業に必要なときにガイドを開きます。検索はこのデバイスで行われ、URnetwork では誰も内容を読んでいません。"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The line of the switch skill_library_title, while it isn't known how many guides there are.
+msgctxt "skill_library_line_unknown"
+msgid "New sessions can use guides from SkillHub, which agents open when their work needs one. This device searches them, and nobody at URnetwork read them."
+msgstr "新しいセッションで SkillHub のガイドを使えます。エージェントは作業に必要なときにガイドを開きます。検索はこのデバイスで行われ、URnetwork では誰も内容を読んでいません。"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: nobody wanted it on this device yet, or the person deleted it. Beside a button that downloads it.
+msgctxt "skill_library_not_here"
+msgid "Not on this device"
+msgstr "このデバイスにはありません"
+
+#. The Bot tab's Featured skills (T54 in DESIGN-UI.md): a search also finds skills in SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. At the end of a found skill's row, in place of the button Get: the person has a skill of this name.
+msgctxt "skill_library_owned"
+msgid "Yours"
+msgstr "入手済み"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. The name of the switch that lets the agents of new sessions use the library, and of the same switch of one session on its agent's page (T8).
+msgctxt "skill_library_title"
+msgid "Skill library"
+msgstr "スキルライブラリ"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Where the library is: its download waits for a connection that costs nothing by the byte.
+msgctxt "skill_library_waiting"
+msgid "Waiting for Wi-Fi"
+msgstr "Wi-Fi を待っています"
+
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A price for each hour of use, for example "$0.12 an hour".
 msgctxt "skills_an_hour"
 msgid "{} an hour"
@@ -39793,10 +39889,40 @@ msgctxt "skills_none"
 msgid "No featured skills in this release"
 msgstr "このリリースにおすすめのスキルはありません"
 
+#. The Bot tab's Featured skills (T54 in DESIGN-UI.md): a search also finds skills in SkillHub's library on this device. SkillHub is a public collection of skills, written guides that teach an AI agent how to do a kind of work; keep its name. Over what is found there: none of the skills that URnetwork chose for this release matches. {query} is what was searched for.
+msgctxt "skills_none_found"
+msgid "No featured skill matches “{}”."
+msgstr "「{}」に一致するおすすめのスキルはありません。"
+
 #. The Bot tab's skills screens (T54 to T59 in DESIGN-UI.md): a gallery of skills for AI agents, their import with a review first, and the enclaves (private cloud machines) that keep them. A button on the page after a skill was imported: goes to that import's page.
 msgctxt "skills_open"
 msgid "Open the import"
 msgstr "インポートしたスキルを開く"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. The heading over the person's own skills, which their agents find on every device of theirs.
+msgctxt "skills_own"
+msgid "Your skills"
+msgstr "自分のスキル"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. In place of the list under skills_own, or over what was read before.
+msgctxt "skills_own_failed"
+msgid "Your skills couldn’t be read."
+msgstr "自分のスキルを読み込めませんでした。"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. In place of the list under skills_own, where the person has none.
+msgctxt "skills_own_none"
+msgid "No skills of your own yet"
+msgstr "自分のスキルはまだありません"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. Under the question models_remove_title, before one of the person's own skills is removed.
+msgctxt "skills_own_remove_body"
+msgid "It goes from all your devices, and your agents no longer find it. This can’t be undone."
+msgstr "すべてのデバイスから削除され、エージェントからも見つからなくなります。この操作は元に戻せません。"
+
+#. Settings > Skills (T87 in DESIGN-UI.md): the person's own skills, and the report of commands that are missing. A skill is a written guide that teaches an AI agent how to do a kind of work. Under the name of a skill that is still there.
+msgctxt "skills_own_remove_failed"
+msgid "The skill wasn’t removed. Try again."
+msgstr "スキルを削除できませんでした。もう一度お試しください。"
 
 #. Android personal skill review, paste.
 msgctxt "skills_paste"
