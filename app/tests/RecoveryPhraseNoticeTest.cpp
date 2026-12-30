@@ -37,10 +37,12 @@ UR_TEST(RecoveryPhraseNotice_ARegenerateIsWordedByItsKind) {
 UR_TEST(RecoveryPhraseNotice_ANewPhraseIsShownAfterASignOutToo) {
   const std::string asked = "019b0000-0000-7000-8000-0000000000a1";
   const std::string other = "019b0000-0000-7000-8000-0000000000b2";
+  // the network that signed in last, which a sign-out doesn't change
   UR_EXPECT_TRUE(rp::ShowsNewPhrase(asked, asked));
-  UR_EXPECT_TRUE(rp::ShowsNewPhrase(asked, ""));
-  // the network signed in since would take it for its own
+  // one signed in since would take it for its own, also once it signed out again
+  // or its sign-in failed; and so would one whose token doesn't say who it is
   UR_EXPECT_FALSE(rp::ShowsNewPhrase(asked, other));
+  UR_EXPECT_FALSE(rp::ShowsNewPhrase(asked, ""));
   UR_EXPECT_EQ(rp::MarkAfterSaved(asked, asked), std::string());
   UR_EXPECT_EQ(rp::MarkAfterSaved(other, asked), other);
   UR_EXPECT_EQ(rp::MarkAfterSaved("", asked), std::string());
@@ -59,8 +61,26 @@ UR_TEST(RecoveryPhraseNoticeWiring_TheEndOfTheSessionKeepsANewPhrase) {
   const std::string regenerate =
       FunctionBody(account, "void AccountPage::RegenerateRecoveryPhrase() {");
   UR_EXPECT_FALSE(Contains(regenerate, "keyedEpoch_"));
-  UR_EXPECT_TRUE(Before(regenerate, "recovery_phrase::ShowsNewPhrase(asked, signedIn)",
+  UR_EXPECT_TRUE(Before(regenerate, "recovery_phrase::ShowsNewPhrase(asked, host_.LastSignInNetworkId())",
                         "std::make_unique<SeedphraseSheet>("));
+  UR_EXPECT_TRUE(Before(regenerate, "host_.NoteSignIn(host_.StoredClaimsJwt());",
+                        "host_.api().regenerateSeedphrase("));
+}
+
+// The network that signed in last is noted as its sign-in is let in, before
+// anything of it can fail, and a stored one as its space is switched to
+// (AuthSessionRegression runs the bodies).
+UR_TEST(RecoveryPhraseNoticeWiring_ASignInIsNotedBeforeItCanFail) {
+  using urnw::testing::wiring::Before;
+  using urnw::testing::wiring::Contains;
+  using urnw::testing::wiring::FunctionBody;
+  using urnw::testing::wiring::ReadCode;
+  const std::string host = ReadCode("SdkHost.cpp");
+  const std::string registration = FunctionBody(host, "void SdkHost::RegisterNetworkClient(");
+  UR_EXPECT_TRUE(Before(registration, "KeepAccountSignIn(", "NoteSignIn(byJwt);"));
+  UR_EXPECT_TRUE(Before(registration, "NoteSignIn(byJwt);", "PostToMain("));
+  UR_EXPECT_TRUE(Before(FunctionBody(host, "void SdkHost::SaveSignIn("), "NoteSignIn(byJwt);", "PostToMain("));
+  UR_EXPECT_TRUE(Contains(FunctionBody(host, "bool SdkHost::ApplyNetworkServer("), "if (loggedIn) NoteSignIn("));
 }
 
 UR_TEST(RecoveryPhraseNoticeWiring_TheMarkAndShowRecoveryPhrase) {
