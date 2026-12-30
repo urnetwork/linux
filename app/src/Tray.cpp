@@ -379,7 +379,8 @@ void Tray::MenuMethod(GDBusConnection*, const gchar* sender, const gchar*, const
     GVariant* data = nullptr;
     guint32 at = 0;
     while (g_variant_iter_loop(events, "(i&svu)", &id, &event, &data, &at)) {
-      if (menu.Find(id)) {
+      // a row of a menu that has just closed still takes the click that closed it
+      if (menu.Find(id) || self->network_rows_.Holds(id)) {
         self->HandleMenuEvent(id, event, sender);
       } else {
         g_variant_builder_add(&unknown, "i", id);

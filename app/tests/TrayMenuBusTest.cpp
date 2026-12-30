@@ -22,6 +22,9 @@ namespace {
 
 constexpr const char* kMenuPath = "/MenuBar";
 constexpr const char* kMenuInterface = "com.canonical.dbusmenu";
+// The host's unique name, which a session bus puts on each of its calls: the
+// tray shows its network rows to the host that opened the menu, and to no other.
+constexpr const char* kHostName = ":1.2";
 
 constexpr const char* kBusXml = R"XML(
 <node>
@@ -175,14 +178,28 @@ int IdOf(const std::map<int, Properties>& items, const std::string& label) {
   return -1;
 }
 
+// A network with one device in it, whose row copies its address.
+urnw::networkmenu::Menu OneDevice() {
+  urnw::networkmenu::Row row;
+  row.kind = urnw::networkmenu::RowKind::Copy;
+  row.label = "laptop";
+  row.copyText = "192.0.2.7";
+  urnw::networkmenu::Menu menu;
+  menu.active = true;
+  menu.devicesTitle = "Devices";
+  menu.devices.push_back(row);
+  return menu;
+}
+
 // One tray, and the host that reads its menu.
 class TestingHost {
  public:
-  TestingHost() {
+  explicit TestingHost(
+      urnw::tray_network_menu::Settings settings = urnw::tray_network_menu::DefaultSettings()) {
     TestingBus& bus = TestingBus::Get();
     if (!bus.Up()) return;
     const int names = bus.Names();
-    tray = std::make_unique<urnw::Tray>();
+    tray = std::make_unique<urnw::Tray>(settings);
     up = RunUntil([&] { return names < bus.Names(); });
   }
 
@@ -195,29 +212,30 @@ class TestingHost {
     };
     // kept past a call that never came back
     auto* answer = new Answer();
-    GDBusMessage* message =
-        g_dbus_message_new_method_call(nullptr, kMenuPath, interfaceName, method);
-    g_dbus_message_set_sender(message, ":1.7");
-    g_dbus_message_set_body(message, params);
+    GDBusMessage* call = g_dbus_message_new_method_call(nullptr, kMenuPath, interfaceName, method);
+    g_dbus_message_set_sender(call, kHostName);
+    g_dbus_message_set_body(call, params);
     g_dbus_connection_send_message_with_reply(
-        TestingBus::Get().TrayEnd(), message, G_DBUS_SEND_MESSAGE_FLAGS_NONE, -1, nullptr, nullptr,
+        TestingBus::Get().TrayEnd(), call, G_DBUS_SEND_MESSAGE_FLAGS_NONE, -1, nullptr, nullptr,
         +[](GObject* source, GAsyncResult* result, gpointer user) {
           auto* to = static_cast<Answer*>(user);
           GError* failure = nullptr;
           GDBusMessage* reply = g_dbus_connection_send_message_with_reply_finish(
               G_DBUS_CONNECTION(source), result, &failure);
           if (reply && !g_dbus_message_to_gerror(reply, &failure)) {
-            if (GVariant* body = g_dbus_message_get_body(reply)) to->reply = g_variant_ref(body);
+            // null for a reply with nothing in it
+            GVariant* body = g_dbus_message_get_body(reply);
+            to->reply = body ? g_variant_ref(body) : g_variant_ref_sink(g_variant_new("()"));
           }
-          if (reply) g_object_unref(reply);
           if (failure) {
             to->error = failure->message;
             g_error_free(failure);
           }
+          if (reply) g_object_unref(reply);
           to->done = true;
         },
         answer);
-    g_object_unref(message);
+    g_object_unref(call);
     if (!RunUntil([&] { return answer->done; })) {
       error = "no answer";
       return nullptr;
@@ -230,6 +248,12 @@ class TestingHost {
 
   GVariant* CallMenu(const char* method, GVariant* params) {
     return Call(kMenuInterface, method, params);
+  }
+
+  // Tells the menu, for Version 3, that these items are about to show; the ids
+  // whose layout to fetch again.
+  std::vector<int> Open(const std::vector<int>& ids) {
+    return TakeIds(CallMenu("AboutToShowGroup", g_variant_new("(@ai)", IdArray(ids))), 0);
   }
 
   guint32 Version() {
@@ -326,30 +350,30 @@ UR_TEST(TrayMenuBus_AHostThatAsksForPropertiesShowsEveryItem) {
   UR_EXPECT_TRUE(host.GroupProperties({999}).empty());
 }
 
-// The network rows are the ones the layout served: asking for their properties
-// reads the network no second time, and a submenu says that it is one.
+// The network rows are the ones that the opening read: asking for the layout and
+// for their properties reads the network no second time, and a submenu says that
+// it is one.
 UR_TEST(TrayMenuBus_NetworkRowsShowAndCopy) {
   TestingHost host;
   UR_EXPECT_TRUE(host.up);
   if (!host.up) return;
   int reads = 0;
+  uint64_t copiedFor = 0;
   std::string copied;
   host.tray->network_menu = [&](uint64_t) {
     ++reads;
-    urnw::networkmenu::Row row;
-    row.kind = urnw::networkmenu::RowKind::Copy;
-    row.label = "laptop";
-    row.copyText = "192.0.2.7";
-    urnw::networkmenu::Menu menu;
-    menu.active = true;
-    menu.devicesTitle = "Devices";
-    menu.devices.push_back(row);
-    return menu;
+    return OneDevice();
   };
-  host.tray->on_copy = [&](uint64_t, const std::string& text) { copied = text; };
-  host.tray->SetNetworkMenuSession(1);
-  // the network is read when the menu opens
-  TakeIds(host.CallMenu("AboutToShowGroup", g_variant_new("(@ai)", IdArray({0}))), 0);
+  host.tray->on_copy = [&](uint64_t epoch, const std::string& text) {
+    copiedFor = epoch;
+    copied = text;
+  };
+  host.tray->SetNetworkMenuSession(7);
+  host.Read();
+  UR_EXPECT_EQ(0, reads);
+  UR_EXPECT_EQ(-1, IdOf(host.shown, "laptop"));
+  // the opening put rows in, so the host has to fetch the menu again
+  UR_EXPECT_TRUE(host.Open({0}) == std::vector<int>{0});
   host.Read();
   UR_EXPECT_EQ(1, reads);
   UR_EXPECT_TRUE(host.shown == host.layout);
@@ -359,6 +383,30 @@ UR_TEST(TrayMenuBus_NetworkRowsShowAndCopy) {
   UR_EXPECT_TRUE(host.Send({{IdOf(host.shown, "laptop"), "clicked"}}).empty());
   UR_EXPECT_TRUE(host.error.empty());
   UR_EXPECT_TRUE(copied == "192.0.2.7");
+  UR_EXPECT_EQ(7, static_cast<int>(copiedFor));
+}
+
+// Some hosts send the menu's close before the click that closed it: the click
+// on a row the host drew is still taken, once, and the row is gone after it.
+UR_TEST(TrayMenuBus_AGroupedClickAfterTheCloseStillCopies) {
+  urnw::tray_network_menu::Settings settings = urnw::tray_network_menu::DefaultSettings();
+  settings.closedClickMs = settings.openMs;  // the click window never runs out here
+  TestingHost host(settings);
+  UR_EXPECT_TRUE(host.up);
+  if (!host.up) return;
+  int copies = 0;
+  host.tray->network_menu = [](uint64_t) { return OneDevice(); };
+  host.tray->on_copy = [&](uint64_t, const std::string&) { ++copies; };
+  host.tray->SetNetworkMenuSession(7);
+  host.Open({0});
+  host.Read();
+  const int row = IdOf(host.shown, "laptop");
+  UR_EXPECT_TRUE(row != -1);
+  UR_EXPECT_TRUE(host.Send({{0, "closed"}}).empty());
+  UR_EXPECT_TRUE(host.Send({{row, "clicked"}}).empty());
+  UR_EXPECT_EQ(1, copies);
+  UR_EXPECT_TRUE(host.Send({{row, "clicked"}}) == std::vector<int>{row});
+  UR_EXPECT_EQ(1, copies);
 }
 
 // The menu says Version 3, so the clicks come as EventGroup. Before, the call
@@ -375,12 +423,12 @@ UR_TEST(TrayMenuBus_GroupedClicksReachTheApp) {
   host.tray->on_show = [&] { ++shows; };
   host.tray->on_menu_opened = [&] { ++opened; };
   host.tray->on_menu_closed = [&] { ++closed; };
+  // the menu opens and closes for a session, here one with no network rows yet
   host.tray->network_menu = [](uint64_t) { return urnw::networkmenu::Menu{}; };
-  host.tray->SetNetworkMenuSession(1);
+  host.tray->SetNetworkMenuSession(7);
   UR_EXPECT_EQ(3, static_cast<int>(host.Version()));
   host.Read();
-  UR_EXPECT_TRUE(
-      TakeIds(host.CallMenu("AboutToShowGroup", g_variant_new("(@ai)", IdArray({0}))), 0).empty());
+  UR_EXPECT_TRUE(host.Open({0}).empty());
   UR_EXPECT_TRUE(host.error.empty());
   UR_EXPECT_EQ(1, opened);
   const std::vector<int> refused =
