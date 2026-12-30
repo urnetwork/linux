@@ -16,6 +16,9 @@
 //     declined the trial's card check, a temporary authorization released at
 //     once: no Pro, the trial did not start), no_customer and
 //     store_unavailable from the billing portal;
+//   - a yearly trial that didn't start (trial_used, trial_needs_card) reads as
+//     its own line (CardReportRefusalTextFor), where the sheet can't ask whether to
+//     subscribe now (TrialQuestion.hpp);
 //   - invalid_request and start_failed read as the screen's own line alone (a
 //     request this app got wrong, or a start that did not happen and can be
 //     tried again);
@@ -50,6 +53,11 @@ namespace urnw {
 // asserted in UpgradeSheet.cpp).
 inline constexpr const char* kPurchaseErrorIncorrectCvc = "incorrect_cvc";
 inline constexpr const char* kPurchaseErrorCardDeclined = "card_declined";
+// ...and a yearly trial's that didn't start: its card or its account already had
+// one, or the way to pay is no card (owner 2026-12-22). Nothing was charged, and
+// the same card can subscribe without the free days.
+inline constexpr const char* kPurchaseErrorTrialUsed = "trial_used";
+inline constexpr const char* kPurchaseErrorTrialNeedsCard = "trial_needs_card";
 
 // A line a screen shows: a store key and its English (the gettext msgid).
 struct RefusalLine {
@@ -88,7 +96,8 @@ inline constexpr RefusalLine kCryptoInvoiceUnconfirmedLine{
     "We couldn't confirm the invoice opened. Start again: if it opened, you'll see it."};
 
 // The words for a refusal: the line, and the server's words to show under it
-// ("" when the line stands alone).
+// ("" when the line stands alone). A line with no key is none: the server's
+// words stand alone.
 struct ServerRefusalText {
   RefusalLine line;
   std::string detail;
@@ -156,6 +165,34 @@ inline ServerRefusalText ServerRefusalTextFor(std::string_view code,
                                               const std::string& serverMessage,
                                               const RefusalLine& screenLine) {
   return ServerRefusalTextFor(code, serverMessage, screenLine, screenLine);
+}
+
+// A trial's refusal lines where the sheet can't ask: the sdk's
+// urnet::stripeTrialRefusalKey names one.
+inline constexpr RefusalLine kTrialRefusalLines[] = {
+    {"checkout_error_trial_used_card",
+     "This card already had a free trial, so nothing was charged. Try again to subscribe without the "
+     "free days."},
+    {"checkout_error_trial_used_account",
+     "This account already had a free trial, so nothing was charged. Try again to subscribe without "
+     "the free days."},
+};
+
+// The words for a card payment report's refusal. A trial that didn't start took
+// no money, so it never reads the line of a payment whose end is unknown: its
+// own line (`trialKey`, "" for none), else the server's words alone, which say so
+// too, else that nothing was charged.
+inline ServerRefusalText CardReportRefusalTextFor(std::string_view code,
+                                                  const std::string& serverMessage,
+                                                  std::string_view trialKey) {
+  for (const RefusalLine& line : kTrialRefusalLines) {
+    if (trialKey == line.key) return {line, std::string()};
+  }
+  if (code == kPurchaseErrorTrialUsed || code == kPurchaseErrorTrialNeedsCard) {
+    if (serverMessage.empty()) return {kUpgradeSheetRefusalLine, std::string()};
+    return {{"", ""}, serverMessage};
+  }
+  return ServerRefusalTextFor(code, serverMessage, kPaymentOutcomeUnknownLine);
 }
 
 // The words for a crypto invoice whose start did not go through, from the

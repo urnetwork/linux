@@ -48,6 +48,7 @@ src/TransportSheet.cpp
 src/Tray.cpp
 src/main.cpp
 src/UpgradeSheet.cpp
+src/SkipTrialButton.cpp
 src/PaymentMethodRow.cpp
 src/CryptoInvoiceView.cpp
 src/UsageBar.cpp

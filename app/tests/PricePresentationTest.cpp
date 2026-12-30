@@ -125,6 +125,44 @@ UR_TEST(offerPageWithAnActiveOfferPricesTheOffer) {
   UR_EXPECT_FALSE(OfferPagePriceFor(false, standard, offer).offer);
 }
 
+// urnet::StripePayNowQuestion's price, as the sheet asks for it.
+struct PayNowQuestion {
+  double price_usd = 0;
+  double renewal_usd = 0;
+  bool first_year = false;
+};
+
+std::optional<PayNowQuestion> PayNowAt(const PriceTierView& tier, const OfferView& offer) {
+  const OfferPagePrice price = OfferPagePriceFor(true, tier, offer);
+  return PayNowQuestion{price.yearPrice, price.renewal, price.yearPrice < price.renewal};
+}
+
+// A yes to the question before a year paid without its refused trial is for the price and
+// the offer it named.
+UR_TEST(aYesToPayNowIsForItsOwnPriceAndOffer) {
+  PriceTierView standard;  // $40
+  PriceTierView regional;
+  regional.yearly = 4.0;
+  OfferView offer;
+  offer.active = true;
+  offer.firstYear = 30.0;
+  offer.regularYear = 40.0;
+  OfferView dearer = offer;
+  dearer.regularYear = 45.0;
+  const auto regular = PayNowAt(standard, OfferView{});
+  const auto offered = PayNowAt(standard, offer);
+  UR_EXPECT_TRUE(PayNowYesCounts(regular, regular));
+  UR_EXPECT_TRUE(PayNowYesCounts(offered, offered));
+  UR_EXPECT_FALSE(PayNowYesCounts(offered, regular));
+  UR_EXPECT_FALSE(PayNowYesCounts(regular, offered));
+  UR_EXPECT_FALSE(PayNowYesCounts(regular, PayNowAt(regional, OfferView{})));
+  UR_EXPECT_FALSE(PayNowYesCounts(offered, PayNowAt(standard, dearer)));
+  // nothing to ask any more, and no question
+  const std::optional<PayNowQuestion> none;
+  UR_EXPECT_FALSE(PayNowYesCounts(regular, none));
+  UR_EXPECT_FALSE(PayNowYesCounts(none, regular));
+}
+
 UR_TEST(planVocabularyFollowsTheSelection) {
   UR_EXPECT_TRUE(std::string(PlanName(true)) == "yearly");
   UR_EXPECT_TRUE(std::string(PlanName(false)) == "monthly");

@@ -192,6 +192,37 @@ UR_TEST(ServerRefusalText_TheWordsGoUnderTheLine) {
                  "Translated line.\nNo stripe customer found");
 }
 
+// A yearly trial that didn't start (its card or its account already had one, or
+// the way to pay is no card) read as a payment whose end is unknown, above the
+// server's "nothing was charged". It has its own line, else the server's words
+// alone, and never the unknown one (owner 2026-12-22).
+UR_TEST(ServerRefusalText_ATrialThatDidNotStartNeverReadsAsUnknown) {
+  const std::string words = "The server's English sentence.";
+  for (const char* key : {"checkout_error_trial_used_card", "checkout_error_trial_used_account"}) {
+    const urnw::ServerRefusalText text = urnw::CardReportRefusalTextFor("trial_used", words, key);
+    UR_EXPECT_TRUE_MSG(key, Key(text) == key);
+    UR_EXPECT_TRUE_MSG(key, English(text).find("already had a free trial, so nothing was charged.") !=
+                                std::string::npos);
+    UR_EXPECT_TRUE_MSG(key, text.detail.empty());
+  }
+  for (const char* code : {"trial_used", "trial_needs_card"}) {
+    for (const char* key : {"", "a_later_key"}) {
+      const urnw::ServerRefusalText alone = urnw::CardReportRefusalTextFor(code, words, key);
+      UR_EXPECT_TRUE_MSG(code, Key(alone).empty() && English(alone).empty());
+      UR_EXPECT_TRUE_MSG(code, alone.detail == words);
+      const urnw::ServerRefusalText bare = urnw::CardReportRefusalTextFor(code, "", key);
+      UR_EXPECT_TRUE_MSG(code, Key(bare) == "payment_failed_not_charged" && bare.detail.empty());
+    }
+  }
+  // every other code of a report reads as before
+  for (const char* code : {"card_declined", "incorrect_cvc", "", "invalid_request"}) {
+    const urnw::ServerRefusalText other = urnw::CardReportRefusalTextFor(code, words, "");
+    const urnw::ServerRefusalText before =
+        urnw::ServerRefusalTextFor(code, words, urnw::kPaymentOutcomeUnknownLine);
+    UR_EXPECT_TRUE_MSG(code, Key(other) == Key(before) && other.detail == before.detail);
+  }
+}
+
 // Every line a refusal can read as is in the linux catalog with its English as
 // the msgid, and the code lines are translated in every language the app
 // ships.
@@ -223,6 +254,7 @@ UR_TEST(ServerRefusalText_StringsAreTranslated) {
         urnw::kPaymentOutcomeUnknownLine}) {
     cases.push_back(Case{line, true});
   }
+  for (const urnw::RefusalLine& line : urnw::kTrialRefusalLines) cases.push_back(Case{line, true});
   for (const Case& c : cases) {
     const std::string key = c.line.key ? c.line.key : "";
     const std::string entry = "msgctxt \"" + key + "\"\nmsgid \"" +

@@ -6,6 +6,7 @@
 
 #include "I18n.hpp"
 #include "ReferralPanel.hpp"  // EnsureOnboardingCss
+#include "TrialQuestion.hpp"  // the line about the trial
 #include "Ui.hpp"
 
 namespace urnw {
@@ -77,9 +78,23 @@ PlanCardTexts ComposePlanCardTexts(const PriceTierView& tier, const OfferView& o
       0 < tier.yearlyTrialDays
           ? Format(T_("includes_free_trial_days", "Includes {} day free trial"), tier.yearlyTrialDays)
           : "";
+  const trial_question::Copy* note = trial_question::NoteFor(tier.trialNoteKey);
+  texts.trialNote = note ? T_(note->key, note->english) : "";
   texts.monthlyPrice = Format(T_("plan_price_per_month", "{}/month"), monthly);
   texts.monthlyLine = T_("plan_billed_monthly_cancel_anytime", "Billed monthly · cancel anytime");
   return texts;
+}
+
+std::string PaidTodayTerms(const OfferPagePrice& price) {
+  const std::string first = FormatMoney(price.yearPrice, price.currency);
+  if (!price.offer) {
+    return Format(T_("plan_terms_yearly_billed_today",
+                     "{} billed today, then every year. Cancel anytime."),
+                  first);
+  }
+  return Format(T_("plan_terms_first_year_billed_today",
+                   "{0} billed today for your first year, then {1}/year. Cancel anytime."),
+                first, FormatMoney(price.renewal, price.currency));
 }
 
 std::string OfferDeadlineText(const OfferView& offer) {
@@ -158,7 +173,7 @@ void OfferCard::Update(const OfferView& offer, const PriceTierView& tier) {
   if (reminderRow_) reminderRow_->set_visible(kReminderDaysBeforeCharge < trialDays);
   if (chargeDay_) chargeDay_->set_text(Format(T_("offer_timeline_day", "Day {}"), trialDays));
   // the trial length selects the plural form ("1 day", "14 days"); with no
-  // trial, the first year and the renewal alone. The English must be the
+  // trial, the first year is billed today. The English must be the
   // catalog's msgid exactly, positional markers included.
   if (!price.offer) {
     // no offer: the regular yearly plan's terms, as android's plan terms line
@@ -169,9 +184,7 @@ void OfferCard::Update(const OfferView& offer, const PriceTierView& tier) {
                          "{0} days free, then {1}/year. Cancel anytime.",
                          static_cast<unsigned long>(trialDays)),
                      trialDays, regular)
-            : Format(T_("plan_terms_yearly_billed_today",
-                        "{} billed today, then every year. Cancel anytime."),
-                     regular));
+            : PaidTodayTerms(price));
     SetCardTermsShown(cardTermsShown_);
     return;
   }
@@ -182,9 +195,7 @@ void OfferCard::Update(const OfferView& offer, const PriceTierView& tier) {
                        "{0} days free, then {1} for your first year, then {2}/year. Cancel anytime.",
                        static_cast<unsigned long>(trialDays)),
                    trialDays, first, regular)
-          : Format(T_("plan_terms_first_year_price",
-                      "{0} for your first year, then {1}/year. Cancel anytime."),
-                   first, regular));
+          : PaidTodayTerms(price));
   // the timeline only while there is a trial to describe
   SetCardTermsShown(cardTermsShown_);
 }

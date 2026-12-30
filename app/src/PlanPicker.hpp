@@ -6,7 +6,9 @@
 // two surfaces cannot drift in order, default, copy or the CTA label rule
 // (yearly -> "Start free trial", monthly -> "Subscribe": only the yearly plan
 // carries the trial, and only while the server states one,
-// PriceTierView::yearlyTrialDays).
+// PriceTierView::yearlyTrialDays). Under the cards, while the yearly plan is
+// selected, the line about that trial: one per account and per card, or that
+// this account already had its one (PriceTierView::trialNoteKey).
 //
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
@@ -67,6 +69,9 @@ class PlanPicker : public Gtk::Box {
   Gtk::Label* monthlyLine_ = nullptr;
   // "Monthly is card only", under the monthly lines while a coin is chosen
   Gtk::Label* monthlyNote_ = nullptr;
+  // the line about the yearly plan's trial: not beside the monthly plan or a coin
+  Gtk::Label* trialNote_ = nullptr;
+  bool cardTerms_ = true;  // SetCardTermsShown
   bool monthlyAllowed_ = true;
   std::vector<Gtk::Label*> reservedLines_;  // sizes the monthly card like the yearly
 };
