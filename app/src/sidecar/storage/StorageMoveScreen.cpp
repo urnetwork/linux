@@ -11,6 +11,7 @@
 #include "sidecar/Page.hpp"
 #include "sidecar/StayAwake.hpp"
 #include "sidecar/account/Account.hpp"
+#include "sidecar/bot/BotParts.hpp"
 #include "sidecar/storage/EnclaveCard.hpp"
 #include "sidecar/storage/Storage.hpp"
 #include "sidecar/storage/StorageBrought.hpp"
@@ -33,21 +34,21 @@ using Repo = urnet::SidecarStorageMoveRepoRow;
 using Left = urnet::SidecarStorageMoveLeftRow;
 using TurnOn = urnet::SidecarStorageMoveTurnOnRow;
 
+// The device the app runs on.
+bool IsHere(const std::optional<Place>& place) {
+  return place && (place->this_device || (place->name.empty() &&
+                                          place->store_id == urnet::SidecarStorageStoreIsland));
+}
+
 std::string PlaceName(const std::optional<Place>& place) {
   if (!place) return {};
+  if (IsHere(place)) return T_("manage_devices_this_device", "This device");
   if (!place->name.empty()) return SanitizeExternalDisplayText(place->name);
   if (place->store_id == urnet::SidecarStorageStoreHosted)
     return T_("storage_hosted", "Hosted storage");
-  if (place->store_id == urnet::SidecarStorageStoreIsland)
-    return T_("manage_devices_this_device", "This device");
   if (place->store_id == urnet::SidecarStorageStoreExport)
     return T_("storage_move_from_export", "An export");
   return T_("storage_indexer", "Store indexer");
-}
-
-// The device the app runs on, which has no name here.
-bool IsHere(const std::optional<Place>& place) {
-  return place && place->name.empty() && place->store_id == urnet::SidecarStorageStoreIsland;
 }
 
 // Where it can go, in the list: our servers by our name, as every device by its own.
@@ -152,6 +153,24 @@ std::string ClashReason(const std::string& reason) {
   return T_("storage_clash_changed", "It changed in both places");
 }
 
+// "about 12 min left", "" while it isn't known.
+std::string TimeLeft(const Move& move) {
+  return move.remaining_millis <= 0
+             ? std::string()
+             : Format(T_("program_status_time_left", "about {} left"),
+                      bot::WaitText(std::max<int64_t>(60'000, move.remaining_millis)));
+}
+
+FactsCard::Facts PlanFacts(const Move& move) {
+  FactsCard::Facts facts = {{T_("bot_sessions_switch_from", "From"), PlaceName(move.from)}};
+  if (move.to) facts.push_back({T_("bot_sessions_switch_to", "To"), PlaceName(move.to)});
+  facts.push_back(
+      {T_("storage_move_size", "Size"), JoinFacts({Size(move.byte_count), TimeLeft(move)})});
+  if (0 <= move.room_byte_count)
+    facts.push_back({T_("storage_move_room", "Room there"), Size(move.room_byte_count)});
+  return facts;
+}
+
 // What a folder that can't be kept is called: this device seldom knows its name.
 std::string LeftName(const Left& left) {
   return SanitizeExternalDisplayText(left.name.empty() ? left.key : left.name);
@@ -209,6 +228,7 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     // a page that asks for a yes to all of it knows what was read
     column().AddCard(offerNotice_);
     column().AddBlock(offerLines_);
+    column().AddCard(offerEnclave_);
     column().AddCard(offerPlaces_);
     column().AddBlock(offerButtons_);
 
@@ -218,7 +238,13 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     head().AddCard(moves_);
     head().AddCard(facts_);
     head().AddBlock(lines_);
+    settings_ = head().AddNote(
+        T_("storage_move_settings",
+           "The network’s settings wait for someone who may change them. The rest moves without "
+           "them."));
+    ends_ = head().AddNote({});
     head().AddCard(enclaveCard_);
+    placesTitle_ = head().AddTitle(T_("storage_move_where", "Where to"));
     head().AddCard(places_);
     head().AddCard(choices_);
     turnOnSays_ = MakeParagraph(
@@ -327,19 +353,27 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     KeepAwake();
   }
 
-  // Only while the move waits for that computer: anywhere else Storage says it.
+  // Whatever the move waits for: one out of a locked enclave waits for a device, and nothing else
+  // here would unlock it. The button for that is the move's where it has one.
   void ShowEnclave() {
-    const Move* move = this->move();
-    const bool waits =
-        move && move->waits_for_id == urnet::SidecarStorageMoveWaitsForEnclave && enclaveShown_;
-    enclaveCard_.Show(waits ? &*enclaveShown_ : nullptr, std::nullopt);
+    const EnclaveCard::Snapshot* now = move() && enclaveShown_ ? &*enclaveShown_ : nullptr;
+    const auto& buttons = move() ? ValuesOf(move()->buttons) : kNoButtons;
+    const bool unlocks = std::any_of(buttons.begin(), buttons.end(), [](const StorageButton& each) {
+      return each.action_id == urnet::SidecarStorageActionUnlockEnclave;
+    });
+    offerEnclave_.Show(AsksForYes() ? now : nullptr, std::nullopt, !unlocks);
+    enclaveCard_.Show(AsksForYes() ? nullptr : now, std::nullopt, !unlocks);
+    // its last reading can be a minute old, from before it started again, and Unlock would stay
+    // off until the next one
+    if (!std::exchange(unlocks_, unlocks) && unlocks && enclave_)
+      enclave_->Act([](const EnclaveCard::Controller& c) { c.refresh(); });
   }
 
   void ShowLines() {
     const Move* move = this->move();
     const std::vector<SaidLine>& lines = move ? ValuesOf(move->lines) : kNoLines;
     const SaidLine* title = TitleOf(lines);
-    place_ = move ? PlaceName(move->to) : std::string();
+    place_ = move ? SaidPlace{PlaceName(move->to), IsHere(move->to)} : SaidPlace{};
     const std::string from = move ? PlaceName(move->from) : std::string();
     const std::string words = title ? LineText(*title, place_, from) : std::string();
     SetTitle(words.empty() ? T_("storage_move_title", "Move storage") : words);
@@ -370,7 +404,8 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     const bool asks = AsksForYes();
     std::vector<FootButton> foot;
     std::string request;
-    bool presence = false;
+    // its Unlock is the move's button or stands in its card
+    bool presence = move && enclaveShown_ && enclaveShown_->can_unlock;
     const StorageButtonsHost host{*this, place_, shown_ ? shown_->act_id : std::string(), Idle(),
                                   [this](const StorageButton& button) { Press(button); }};
     for (const StorageButton& button : move ? ValuesOf(move->buttons) : kNoButtons) {
@@ -542,8 +577,17 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     });
   }
 
+  // What it is about, where the sdk's lines don't say it: a move that brings two storages
+  // together, before it starts, and the network's settings that wait for somebody.
+  bool HasPlan() const {
+    return At(urnet::SidecarStorageMoveStepSettings) ||
+           (move() && move()->direction_id == urnet::SidecarStorageMoveDirectionNone &&
+            (At(urnet::SidecarStorageMoveStepNew) || At(urnet::SidecarStorageMoveStepReview)));
+  }
+
   void ShowClash() {
     FactsCard::Facts facts;
+    if (HasPlan()) facts = PlanFacts(*move());
     if (const Clash* clash = this->clash()) {
       const std::string kind = RepoKind(clash->kind_id);
       facts = {
@@ -555,6 +599,12 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
           {T_("approval_field_reason", "Reason"), ClashReason(clash->reason_id)}};
     }
     facts_.Show(facts);
+    settings_->set_visible(At(urnet::SidecarStorageMoveStepSettings));
+    const int64_t ends = move() ? move()->grace_ends_at_millis : 0;
+    ends_->set_visible(ends != 0);
+    if (ends != 0)
+      ends_->set_text(Format(T_("storage_ends_on", "This storage ends on {} unless you move it."),
+                             InSentence(DayText(ends))));
     ShowChoices();
   }
 
@@ -567,6 +617,8 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
       for (const Place& place : places) keys.push_back(place.key);
     }
     other.Show({}, [](Row&, size_t) {});
+    // over the offer's, a line of the sdk's asks for the choice
+    placesTitle_->set_visible(&group == &places_ && !keys.empty());
     group.Show(keys, [&](Row& row, size_t index) {
       const Place& place = places[index];
       row.SetTitle(PlaceTitle(place));
@@ -609,8 +661,16 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   inline static const std::vector<SaidLine> kNoLines;
   inline static const std::vector<StorageButton> kNoButtons;
 
+  EnclaveCard::Acts EnclaveActs() {
+    return {[this](std::function<void(const EnclaveCard::Controller&)> act) {
+              if (enclave_) enclave_->Act(std::move(act));
+            },
+            [this] { return CanAskPassword(); },
+            [this](const Route& route) { this->context().open(route); }};
+  }
+
   std::optional<Snapshot> shown_;
-  std::string place_;
+  SaidPlace place_;
   int64_t choiceOf_ = 0;
   std::string choice_;
 
@@ -619,6 +679,9 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   KeyedGroup moves_;
   FactsCard facts_;
   LinesView lines_;
+  Gtk::Label* settings_ = nullptr;
+  Gtk::Label* ends_ = nullptr;
+  Gtk::Label* placesTitle_ = nullptr;
   KeyedGroup places_;
   KeyedGroup choices_;
   // what both lists mean, read out where it comes while the page is open
@@ -628,21 +691,19 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
   Gtk::Button* others_ = nullptr;
   Gtk::Label* leftTitle_ = nullptr;
   KeyedGroup left_;
-  // its own button is one of the move's
-  EnclaveCard enclaveCard_{{[this](std::function<void(const EnclaveCard::Controller&)> act) {
-                              if (enclave_) enclave_->Act(std::move(act));
-                            },
-                            {},
-                            [this](const Route& route) { this->context().open(route); }}};
+  EnclaveCard enclaveCard_{EnclaveActs()};
   ControllerHolder<EnclaveCard::Controller, EnclaveCard::Snapshot>* enclave_ = nullptr;
   std::optional<EnclaveCard::Snapshot> enclaveShown_;
   bool unlocking_ = false;
+  // whether the move offered Unlock when it was drawn last
+  bool unlocks_ = false;
   WrapBox textButtons_;
   Gtk::Label* devicesTitle_ = nullptr;
   KeyedGroup devices_;
 
   MessageCard offerNotice_;
   LinesView offerLines_;
+  EnclaveCard offerEnclave_{EnclaveActs()};
   KeyedGroup offerPlaces_;
   WrapBox offerButtons_;
 
@@ -840,6 +901,15 @@ void AddPreviews(Areas& areas) {
                             Say("storage_move_left_body", kCaution, "nas")};
   left.move->buttons = std::vector<StorageButton>{again};
   add("team-lost-left", left);
+
+  Snapshot two = Page(urnet::SidecarStorageMoveStepReview,
+                      {Say("storage_move_title", kTitle), Say("storage_move_kept_until", kQuiet)},
+                      {start}, 5);
+  two.move->grace_ends_at_millis = 1'799'000'000'000;
+  two.move->places = std::vector<Place>{nas, cloud};
+  add("move-review", two);
+  Snapshot settings = Page(urnet::SidecarStorageMoveStepSettings, {}, {}, 5);
+  add("move-settings", settings);
 
   Snapshot clash = Sample(urnet::SidecarStorageMoveStepClash, 5);
   clash.clash = Clash{};

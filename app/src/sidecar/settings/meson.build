@@ -24,6 +24,7 @@ sidecar_sources += files(
   'RemovedDeletionsScreen.cpp',
   'SettingsArea.cpp',
   'SettingsRows.cpp',
+  'SkillLibraryScreen.cpp',
   'ToConfirm.cpp',
   'ToConfirmScreen.cpp',
 )
@@ -42,5 +43,6 @@ sidecar_test_sources += files(
   '../../../tests/SidecarRevokeKeepTest.cpp',
   '../../../tests/SidecarRevokeLossTest.cpp',
   '../../../tests/SidecarSecretSaveTest.cpp',
+  '../../../tests/SidecarSkillLibraryTest.cpp',
   '../../../tests/SidecarToConfirmTest.cpp',
 )

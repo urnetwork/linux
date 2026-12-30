@@ -15,8 +15,11 @@ namespace {
 
 using Snapshot = EnclaveCard::Snapshot;
 
+// "" also where the sentence needs a cloud or a day that this device doesn't know.
 std::string TextOf(const EnclaveSentence& sentence, const Snapshot& enclave) {
   if (!sentence.words.key) return {};
+  if (sentence.places != EnclavePlaces::None && enclave.cloud_id.empty()) return {};
+  if (sentence.places == EnclavePlaces::CloudAndDay && enclave.ends_at_millis == 0) return {};
   const char* text = T_(sentence.words.key, sentence.words.english);
   const std::string cloud = InSentence(bot::CloudName(enclave.cloud_id));
   if (sentence.places == EnclavePlaces::Cloud) return Format(text, cloud);
@@ -46,6 +49,7 @@ std::string UnderText(const Snapshot& enclave) {
 
 std::string EnclaveText(const Snapshot& enclave) {
   const std::string text = TextOf(EnclaveSentenceOf(enclave.state_id), enclave);
+  if (text.empty()) return {};
   const std::string under = UnderText(enclave);
   return text + (under.empty() ? "" : "\n") + under;
 }
@@ -64,7 +68,8 @@ void EnclaveCard::AddButton(const Action& action, bool busy) {
   buttons_.Append(*made);
 }
 
-void EnclaveCard::Show(const Snapshot* snapshot, const std::optional<Route>& move) {
+void EnclaveCard::Show(const Snapshot* snapshot, const std::optional<Route>& move,
+                       bool offersUnlock) {
   otherHolder_.Show(
       *this,
       snapshot ? snapshot->other_holder : std::optional<urnet::SidecarStorageOtherHolder>(),
@@ -82,8 +87,9 @@ void EnclaveCard::Show(const Snapshot* snapshot, const std::optional<Route>& mov
   const Snapshot& now = *snapshot;
   const bool paged = now.sign_in_page_id != urnet::SidecarSignInPageNone;
   const std::string error = paged ? std::string() : ErrorText(now);
-  const EnclaveButton button =
+  EnclaveButton button =
       EnclaveButtonOf(now.state_id, now.can_unlock, now.is_unlocking, now.needs_sign_in);
+  if (!offersUnlock && button == EnclaveButton::Unlock) button = EnclaveButton::None;
   const bool moves = move && EnclaveMovesOut(now.state_id, now.also_move_out);
   const std::string shows = text + "\n" + error + "\n" + now.state_id + "\n" + now.machine_key +
                             "\n" + (moves ? move->argument : "") + "\n" +
@@ -110,7 +116,7 @@ void EnclaveCard::Show(const Snapshot* snapshot, const std::optional<Route>& mov
     AddButton({Format(T_("enclave_reopen_sign_in", "Sign in to {}"),
                       InSentence(bot::CloudName(now.cloud_id))),
                [this] { acts_.act([](const Controller& c) { c.signIn(); }); }});
-  } else if (button != EnclaveButton::None && acts_.canAsk) {
+  } else if (button != EnclaveButton::None) {
     AddButton({button == EnclaveButton::Update ? T_("enclave_reopen_update", "Update")
                                                : T_("enclave_reopen_unlock", "Unlock"),
                [this] {

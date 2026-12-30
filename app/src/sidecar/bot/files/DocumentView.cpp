@@ -208,7 +208,8 @@ void DocumentView::Refuse(const urnet::FileDocument& document) {
       kRefusedSeconds);
 }
 
-// Each copy once.
+// Each copy once, and never by GTK's own launcher, whose program would run in this app's
+// scope and so outside the tunnel (ExternalLaunch.hpp).
 void DocumentView::HandOver(const std::string& path) {
   handed_ = path;
   noApp_->set_visible(false);

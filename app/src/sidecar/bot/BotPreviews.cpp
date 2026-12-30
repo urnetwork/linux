@@ -1452,6 +1452,20 @@ void AddBotPreviews(Areas& areas) {
     guest.guest_name = "ana@example.com";
     return Running(thread.Take());
   });
+  // the person started it, so its session has a switch of its own
+  agent("bot-agent-skills", "", [] {
+    urnet::SidecarAgentSnapshot sample = AgentOf();
+    sample.facts->parent_name.clear();
+    sample.can_set_skill_library = sample.skill_library_on = true;
+    return sample;
+  });
+  agent("bot-agent-skills-unsaved", "", [] {
+    urnet::SidecarAgentSnapshot sample = AgentOf();
+    sample.facts->parent_name.clear();
+    sample.can_set_skill_library = true;
+    sample.skill_library_error_id = urnet::SidecarSkillLibraryErrorGone;
+    return sample;
+  });
   // it was stopped, its end was asked for, and it has ended
   agent("bot-agent-stopped", "", [] {
     urnet::SidecarAgentSnapshot sample = AgentOf();

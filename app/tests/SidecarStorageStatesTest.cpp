@@ -2,9 +2,8 @@
 // device keeps its own, and which repository opens while its storage is away. The page needs
 // GTK and the SDK, so it is read as text here.
 // SPDX-License-Identifier: MPL-2.0
-#include <string>
-
 #include <cctype>
+#include <string>
 
 #include "TestHarness.hpp"
 #include "WiringSource.hpp"
@@ -66,23 +65,82 @@ UR_TEST(SidecarStorageStates_ARestoreSaysWhatComesBack) {
   UR_EXPECT_TRUE(wiring::Before(page, "has && picked.time_millis > 0", "\"storage_import_erased\""));
 }
 
+// Whether a text sends the person to `ur storage`, and doesn't only end a word there ("your
+// storage").
+bool NamesTheCommand(const std::string& text) {
+  static const std::string kCommand = "ur storage";
+  for (size_t at = text.find(kCommand); at != std::string::npos; at = text.find(kCommand, at + 1)) {
+    if (at == 0 || !std::isalpha(static_cast<unsigned char>(text[at - 1]))) return true;
+  }
+  return false;
+}
+
+UR_TEST(SidecarStorageStates_TheCommandIsToldFromYourStorage) {
+  UR_EXPECT_TRUE(NamesTheCommand("Run ur storage move in a terminal"));
+  UR_EXPECT_TRUE(NamesTheCommand("your storage: `ur storage move`"));
+  UR_EXPECT_TRUE(NamesTheCommand("ur storage"));
+  UR_EXPECT_FALSE(NamesTheCommand("Your storage is full, and your storage waits"));
+}
+
 // Once a plan with storage has ended both pages say it with the sdk's own lines, and its
 // buttons open the pages that bring the files home.
 UR_TEST(SidecarStorageStates_APlansEndIsSaidOnBothPages) {
   for (const char* file :
        {"sidecar/bot/compute/ComputeScreen.cpp", "sidecar/storage/StorageScreen.cpp"}) {
     const std::string page = wiring::ReadCode(file);
-    // the command `ur storage ...`, not the end of "your storage"
-    for (size_t at = page.find("ur storage"); at != std::string::npos;
-         at = page.find("ur storage", at + 1)) {
-      UR_EXPECT_TRUE(at > 0 && std::isalpha(static_cast<unsigned char>(page[at - 1])) != 0);
-    }
+    UR_EXPECT_FALSE(NamesTheCommand(page));
     UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, "planEnd_.Show("));
   }
   const std::string card = wiring::FunctionBody(
       wiring::ReadCode("sidecar/storage/StorageLines.cpp"), "void PlanEndCard::Show(");
   UR_EXPECT_TRUE(wiring::Contains(card, "ValuesOf(end->lines)"));
   UR_EXPECT_TRUE(wiring::Contains(card, "ValuesOf(end->buttons)"));
+  // where the storage can't be asked, the balance itself says that the files will go
+  const std::string balance = wiring::ReadCode("sidecar/bot/compute/ComputeScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(balance, "void ComputeScreen::DrawFilesGo("),
+                                "filesGoDays_ > 0 && !planEnd_.get_visible()",
+                                "\"compute_storage_delete_days\""));
+  UR_EXPECT_EQ(size_t{2}, wiring::CountOf(balance, "DrawFilesGo();"));
+}
+
+// The sdk writes no line for these: two storages that are brought together, the network's
+// settings that wait for somebody, the plan's end, and the lists of a move that lost its
+// storage. The page says them beside the sdk's lines.
+UR_TEST(SidecarStorageStates_TheMoveSaysWhatTheSdksLinesLeaveToThePage) {
+  const std::string page = wiring::ReadCode("sidecar/storage/StorageMoveScreen.cpp");
+  const std::string plan = wiring::FunctionBody(page, "bool HasPlan() const");
+  for (const char* when : {"SidecarStorageMoveStepSettings", "SidecarStorageMoveDirectionNone",
+                           "SidecarStorageMoveStepNew", "SidecarStorageMoveStepReview"})
+    UR_EXPECT_TRUE_MSG(when, wiring::Contains(plan, when));
+  const std::string facts = wiring::FunctionBody(page, "FactsCard::Facts PlanFacts(");
+  for (const char* fact : {"\"bot_sessions_switch_from\"", "\"bot_sessions_switch_to\"",
+                           "\"storage_move_size\"", "\"storage_move_room\"", "TimeLeft(move)"})
+    UR_EXPECT_TRUE_MSG(fact, wiring::Contains(facts, fact));
+  // a room that nobody knows is not none
+  UR_EXPECT_TRUE(wiring::Before(facts, "if (0 <= move.room_byte_count)", "\"storage_move_room\""));
+  const std::string shown = wiring::FunctionBody(page, "void ShowClash()");
+  UR_EXPECT_TRUE(wiring::Contains(shown, "if (HasPlan()) facts = PlanFacts(*move());"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      shown, "settings_->set_visible(At(urnet::SidecarStorageMoveStepSettings));"));
+  UR_EXPECT_TRUE(wiring::Contains(shown, "ends_->set_visible(ends != 0);"));
+  UR_EXPECT_TRUE(wiring::Before(shown, "grace_ends_at_millis", "\"storage_ends_on\""));
+  for (const char* words : {"\"storage_move_settings\"", "\"storage_move_where\"",
+                            "\"storage_move_turn_on_first\""})
+    UR_EXPECT_EQ(size_t{1}, wiring::CountOf(page, words));
+  UR_EXPECT_TRUE(wiring::Contains(page, "turnOnSays_->set_visible(!keys.empty());"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "leftTitle_->set_visible(!title.empty());"));
+  UR_EXPECT_TRUE(wiring::Contains(page, "\"storage_move_left_title\""));
+}
+
+// "Moved 5 GB to this device": the device the app runs on is no name in a sentence.
+UR_TEST(SidecarStorageStates_AMoveThatEndedHereSaysThisDevice) {
+  const std::string line = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/storage/StorageLines.cpp"), "std::string LineText(");
+  UR_EXPECT_TRUE(wiring::Before(line, "place.here && line.word_id == \"storage_move_done\"",
+                                "\"storage_move_done_here\""));
+  const std::string page = wiring::ReadCode("sidecar/storage/StorageMoveScreen.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(page, "SaidPlace{PlaceName(move->to), IsHere(move->to)}"));
+  UR_EXPECT_TRUE(wiring::Contains(wiring::FunctionBody(page, "bool IsHere("), "place->this_device"));
 }
 
 // A computer that is out of the network and still keeps its storage (PORTING-F-home 3e):

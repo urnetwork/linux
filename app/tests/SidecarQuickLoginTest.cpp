@@ -35,8 +35,11 @@ UR_TEST(QuickLoginKeepsNoSecretAndTypesNone) {
   const std::string window = wiring::ReadCode("sidecar/burner/QuickLogin.cpp");
   const std::string shortcut = wiring::ReadCode("sidecar/burner/QuickShortcut.cpp");
   UR_EXPECT_TRUE(!window.empty() && !shortcut.empty());
-  UR_EXPECT_TRUE(window.find("x-kde-passwordManagerHint") != std::string::npos);
-  UR_EXPECT_TRUE(window.find("signal_shutdown") != std::string::npos);
+  // the kit copies, marks it as a secret and takes it back when the app ends
+  UR_EXPECT_TRUE(wiring::Contains(window, "clipboard_.Put("));
+  const std::string kit = wiring::ReadCode("sidecar/KitControls.cpp");
+  UR_EXPECT_TRUE(wiring::Contains(kit, "x-kde-passwordManagerHint"));
+  UR_EXPECT_TRUE(wiring::Contains(kit, "signal_shutdown().connect([this] { Clear(); }"));
   UR_EXPECT_TRUE(window.find("SidecarQuickType") == std::string::npos);
   for (const std::string& source : {window, shortcut}) {
     UR_EXPECT_TRUE(source.find("g_message") == std::string::npos &&

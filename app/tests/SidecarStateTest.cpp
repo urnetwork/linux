@@ -484,7 +484,8 @@ UR_TEST(ACopyThatTheClipboardRefusesNeverSaysCopied) {
 }
 
 // Every copy of the sidecar's screens goes that way: no other file reaches for the
-// clipboard or has the word. A key that a person pastes is read from it, and never put there.
+// clipboard or has the word. A key that a person pastes, and a table's or a page's cells, are
+// read from it, and never put there.
 UR_TEST(OnlyTheKitCopiesAndSaysSo) {
   int read = 0;
   for (const auto& entry :
@@ -494,22 +495,15 @@ UR_TEST(OnlyTheKitCopiesAndSaysSo) {
     std::ifstream in(entry.path(), std::ios::binary);
     const std::string source{std::istreambuf_iterator<char>(in), {}};
     ++read;
-    // Find a login takes what it put off the clipboard again, which the kit's copy doesn't do:
-    // it puts its own, marked as a secret is, and says so in its own window
-    if (name == "QuickLogin.cpp") {
-      UR_EXPECT_TRUE(source.find("x-kde-passwordManagerHint") != std::string::npos);
-      UR_EXPECT_TRUE(source.find("signal_shutdown().connect([this] { Clear(); }") !=
-                     std::string::npos);
-      continue;
-    }
     // a key form and the editors of a document and a grid read it, for a paste
-    const bool pastes =
-        name == "KeyForm.cpp" || name == "GridPart.cpp" || name == "PagePart.cpp";
+    const bool pastes = name == "KeyForm.cpp" || name == "GridPart.cpp" || name == "PagePart.cpp";
+    if (pastes) UR_EXPECT_TRUE_MSG(name, source.find("read_text_async") != std::string::npos);
     const std::vector<const char*> owns =
-        pastes ? std::vector<const char*>{"clipboard->set_text", "set_content",
-                                          "\"copied\", \"Copied!\""}
-               : std::vector<const char*>{"get_clipboard", "gdk_clipboard",
-                                          "\"copied\", \"Copied!\""};
+        pastes
+            ? std::vector<const char*>{"clipboard->set_text", "clipboard()->set_text", "set_content",
+                                       "\"copied\", \"Copied!\""}
+            : std::vector<const char*>{"get_clipboard", "gdk_clipboard",
+                                       "\"copied\", \"Copied!\""};
     for (const char* own : owns) {
       if (source.find(own) != std::string::npos) UR_FAIL(name + " has " + own + " of its own");
     }

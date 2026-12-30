@@ -52,6 +52,14 @@ std::string FixedWords(const std::string& id) {
   return T_("bridge_publish_unavailable", "Publishing consent could not be verified");
 }
 
+// Why the paths and the invites aren't this person's to change here.
+std::string RulesWords(const std::string& id) {
+  if (id == urnet::SidecarBridgeRulesRole)
+    return T_("team_reason_role", "Your role doesn’t include this.");
+  return T_("bridge_visitor_writer",
+            "Only a configuration writer can change routes and invitations.");
+}
+
 std::string FieldWords(const std::string& id) {
   if (id == urnet::SidecarBridgeFieldHeld) return T_("bridge_field_held", "Already in the list.");
   if (id == urnet::SidecarBridgeFieldFull) return T_("bridge_field_full", "This list is full.");
@@ -152,8 +160,7 @@ class BridgeSignInScreen : public ControllerScreen<Controller, Snapshot> {
     invitedTitle_ = column().AddTitle(T_("bridge_visitor_invited", "Invited accounts"));
     column().AddCard(invites_);
     column().AddBlock(addInvite_);
-    writer_ = column().AddNote(T_(
-        "bridge_visitor_writer", "Only a configuration writer can change routes and invitations."));
+    writer_ = column().AddNote({});
     column().AddCard(token_);
     // "443 app.example"
     const std::string& argument = route().argument;
@@ -182,6 +189,7 @@ class BridgeSignInScreen : public ControllerScreen<Controller, Snapshot> {
     ShowSignIn(now, shown);
     ShowRoutes(now);
     ShowInvites(now);
+    writer_->set_text(RulesWords(now.rules_reason_id));
     writer_->set_visible(shown && !now.can_edit_rules);
     token_.Show(now.sign_in_on ? std::vector<std::string>{"token"} : std::vector<std::string>{},
                 [](Row& row, size_t) {

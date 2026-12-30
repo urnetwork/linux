@@ -322,6 +322,23 @@ inline std::optional<Words> WordsForStorage(std::string_view id) {
   return state_words::Find(state_words::kStorage, id);
 }
 
+// What is lost with this device alone (the sdk's SidecarShellWarning*), or none.
+inline std::optional<Words> WordsForWarning(std::string_view id) {
+  if (id == "only_device")
+    return Words{"only_device_hosted",
+                 "If you lose this device, you can’t use Burner and Bot on this account again. "
+                 "Create a recovery code."};
+  if (id == "only_store")
+    return Words{"only_device_store_computer",
+                 "If you lose this computer, its mail and sessions are lost."};
+  if (id == "only_enclave")
+    return Words{"only_device_enclave",
+                 "Your storage is in an enclave that only this device can unlock. If you lose this "
+                 "device, everything in it can be lost, and a recovery code doesn’t help. Add a "
+                 "second device."};
+  return std::nullopt;
+}
+
 // Why the last action failed, or none.
 inline std::optional<Words> WordsForActionError(std::string_view error, bool inApp = false) {
   if (error.empty()) return std::nullopt;

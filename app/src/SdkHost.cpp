@@ -2408,6 +2408,7 @@ bool SdkHost::ApplyNetworkServer(const std::string& hostName, const std::string&
             PublishStoredSignIn(storedAsk, stored, /*wipe=*/false);
             authAttemptSinceLogout_ = false;
             hasClientJwt_.store(loggedIn);
+            if (loggedIn) NoteSignIn(stored.byJwt.empty() ? stored.byClientJwt : stored.byJwt);
             // the new space's stored credential is the answer, not a sign-out made
             // in another space
             signedOut_.store(!loggedIn);
@@ -3127,6 +3128,22 @@ std::string SdkHost::StoredByJwt() {
 std::string SdkHost::StoredClaimsJwt() {
   const StoredSignIn stored = OnMainLoop() ? PublishedStoredSignIn() : ReadStoredSignInNow();
   return stored.byJwt.empty() ? stored.byClientJwt : stored.byJwt;
+}
+
+void SdkHost::NoteSignIn(const std::string& byJwt) {
+  std::string networkId = sso::JwtClaimString(byJwt, "network_id").value_or(std::string());
+  std::scoped_lock lock(lastSignInMutex_);
+  lastSignInNetworkId_ = std::move(networkId);
+}
+
+std::string SdkHost::LastSignInNetworkId() {
+  if (IsLoggedIn()) {
+    const std::string networkId =
+        sso::JwtClaimString(StoredClaimsJwt(), "network_id").value_or(std::string());
+    if (!networkId.empty()) return networkId;
+  }
+  std::scoped_lock lock(lastSignInMutex_);
+  return lastSignInNetworkId_;
 }
 
 // ---- the account's sign-in beside this device's (AccountSignIn.hpp) ----------
@@ -4609,6 +4626,9 @@ void SdkHost::RegisterNetworkClient(const std::string& byJwt, std::function<void
     KeepAccountSignIn(byJwt, std::move(answer), authEpoch);
     return;
   }
+  // before anything of it can fail: the sign-in page shows no other network's
+  // new recovery phrase from here on
+  if (AuthEpochCurrent(authEpoch)) NoteSignIn(byJwt);
   // The account answered with its token, so it exists: a client step that
   // fails keeps the token to register this device again (RetryClientStep),
   // never to create or verify the account again (linux audit LIN-2, LIN-3).
@@ -6104,6 +6124,8 @@ void SdkHost::SignInWith(const std::string& byJwt, std::function<void(AuthResult
 }
 
 void SdkHost::SaveSignIn(const std::string& byJwt, uint64_t authEpoch) {
+  // a new account's, whose own phrase shows before it registers this device
+  if (AuthEpochCurrent(authEpoch)) NoteSignIn(byJwt);
   // as RegisterNetworkClient writes it: on the command worker, after any
   // logout already admitted, and only for the sign-in still current
   PostToMain([this, byJwt, authEpoch] {

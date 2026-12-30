@@ -40,66 +40,9 @@ void Wipe(std::string& text) {
 
 }  // namespace
 
-// What Find a login put on the clipboard, until its time is over.
-class QuickLogin::Clipboard {
- public:
-  Clipboard() {
-    // before GTK hands the clipboard to the desktop's own for after the app
-    if (const auto app = Gio::Application::get_default()) {
-      ending_ = app->signal_shutdown().connect([this] { Clear(); }, false);
-    }
-  }
-  ~Clipboard() {
-    ending_.disconnect();
-    Clear();
-  }
-
-  // False where the clipboard refused it. `seconds`: 0 for as long as nothing else comes.
-  bool Put(const std::string& text, bool secret, int64_t seconds) {
-    Clear();
-    GdkContentProvider* content = gdk_content_provider_new_typed(G_TYPE_STRING, text.c_str());
-    if (secret) {
-      // as CopyText's (KitControls.cpp)
-      GBytes* hint = g_bytes_new_static("secret", 6);
-      GdkContentProvider* parts[2] = {
-          content, gdk_content_provider_new_for_bytes("x-kde-passwordManagerHint", hint)};
-      g_bytes_unref(hint);
-      content = gdk_content_provider_new_union(parts, 2);
-    }
-    const bool took = gdk_clipboard_set_content(Board(), content);
-    if (took && seconds > 0) {
-      content_ = content;
-      over_ = Glib::signal_timeout().connect_seconds(
-          [this] {
-            Clear();
-            return false;
-          },
-          static_cast<unsigned>(seconds));
-    } else {
-      g_object_unref(content);
-    }
-    return took;
-  }
-
- private:
-  static GdkClipboard* Board() { return gdk_display_get_clipboard(gdk_display_get_default()); }
-
-  void Clear() {
-    over_.disconnect();
-    if (!content_) return;
-    // what another copy put there since is the person's
-    if (gdk_clipboard_get_content(Board()) == content_) gdk_clipboard_set_content(Board(), nullptr);
-    g_object_unref(std::exchange(content_, nullptr));
-  }
-
-  GdkContentProvider* content_ = nullptr;
-  sigc::connection over_;
-  sigc::connection ending_;
-};
-
 class QuickLogin::Window : public Gtk::Window {
  public:
-  Window(Host& host, Clipboard& clipboard)
+  Window(Host& host, TimedCopy& clipboard)
       : host_(host),
         clipboard_(clipboard),
         holder_(host.loops(),
@@ -274,15 +217,19 @@ class QuickLogin::Window : public Gtk::Window {
 
   void Copied(const urnet::SidecarQuickUse& use) {
     if (!get_visible()) return;
-    if (!clipboard_.Put(use.text, use.secret, use.clear_seconds)) {
+    const bool copied = CopyAndSay(
+        [&] { return clipboard_.Put(use.text, use.secret, use.clear_seconds); },
+        [&](const Words& words) {
+          Say(use.clear_seconds > 0
+                  ? Format(T_("quick_login_copied",
+                              "Copied. It’s taken off the clipboard in {} seconds."),
+                           CountText(use.clear_seconds))
+                  : std::string(T_(words.key, words.english)));
+        });
+    if (!copied) {
       Say(T_("something_went_wrong", "Something went wrong."));
       return;
     }
-    Say(use.clear_seconds > 0
-            ? Format(T_("quick_login_copied",
-                        "Copied. It’s taken off the clipboard in {} seconds."),
-                     CountText(use.clear_seconds))
-            : std::string(T_("copied", "Copied!")));
     closing_ = Glib::signal_timeout().connect(
         [this] {
           set_visible(false);
@@ -379,7 +326,7 @@ class QuickLogin::Window : public Gtk::Window {
   }
 
   Host& host_;
-  Clipboard& clipboard_;
+  TimedCopy& clipboard_;
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   ControllerHolder<Quick, QuickSnapshot> holder_;
   std::shared_ptr<const QuickSnapshot> snapshot_;
@@ -400,7 +347,7 @@ class QuickLogin::Window : public Gtk::Window {
 
 QuickLogin::QuickLogin(Host& host)
     : host_(host),
-      clipboard_(std::make_unique<Clipboard>()),
+      clipboard_(std::make_unique<TimedCopy>()),
       shortcut_([this](const std::string& token) { Open(token); }) {
   current = this;
   signal_current().emit();

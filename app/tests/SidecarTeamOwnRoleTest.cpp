@@ -6,6 +6,8 @@
 #include "sidecar/account/TeamNameFill.hpp"
 #include "sidecar/account/TeamOwnRoleRules.hpp"
 
+#include <algorithm>
+
 using namespace urnw;
 using namespace urnw::sidecar::account;
 
@@ -82,15 +84,24 @@ UR_TEST(SidecarTeamOwnRole_TheGroupThatItFollowsIsNamed) {
                                   "FollowsGroupWords(item.group, item.follows_group)"));
 }
 
+// Which pages wait for the account's sign-in is the sdk's rule, by the page's name
+// (sidecar_account_sign_in_pages.go): a page that has another name here would open without it.
 UR_TEST(SidecarTeamOwnRole_ItsPagesWaitForTheAccountsSignIn) {
-  // the sdk says which pages ask (SidecarPageAsksAccountSignIn), by these ids
-  const std::string account = wiring::ReadCode("sidecar/account/Account.hpp");
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/Screen.cpp"),
+                                  "urnet::sidecarPageAsksAccountSignIn(route().screen)"));
+  const std::string pages = wiring::ReadCode("sidecar/account/Account.hpp");
   for (const char* id : {"kTeamRoles = \"TM5\"", "kTeamRoleEdit = \"team_role_edit\"",
                          "kTeamRoleRights = \"team_role_rights\"", "kTeamGroup = \"team_group\"",
                          "kTeamRules = \"TM7\""})
-    UR_EXPECT_TRUE(wiring::Contains(account, id));
-  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/Screen.cpp"),
-                                  "urnet::sidecarPageAsksAccountSignIn(route().screen)"));
+    UR_EXPECT_TRUE(wiring::Contains(pages, id));
+  const std::string rule = wiring::ReadSdk("sidecar_account_sign_in_pages.go");
+  if (rule.empty()) UR_SKIP("no sdk beside this repository (set URNETWORK_SDK_SOURCE)");
+  const std::vector<std::string> asked =
+      wiring::NamesIn(rule, "SidecarPage[A-Za-z]+\\s*= \"([^\"]+)\"");
+  for (const char* own : {"TM5", "team_role_edit", "team_role_rights", "team_group", "TM7"})
+    UR_EXPECT_TRUE(std::find(asked.begin(), asked.end(), own) != asked.end());
+  for (const std::string& page : asked)
+    UR_EXPECT_TRUE_MSG(page, wiring::Contains(pages, "= \"" + page + "\";"));
 }
 
 UR_TEST(SidecarTeamOwnRole_TheDraftIsReviewedOnEveryPageThatChangesIt) {

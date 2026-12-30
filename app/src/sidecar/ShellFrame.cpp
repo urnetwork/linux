@@ -15,6 +15,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/Page.hpp"
 #include "sidecar/Screen.hpp"
+#include "sidecar/StateWords.hpp"
 #include "sidecar/storage/EnclaveCard.hpp"
 
 namespace urnw::sidecar {
@@ -128,12 +129,13 @@ class ShellFrame::LimitLine : public ShellLine {
 // store.
 class ShellFrame::MigrationLine : public ShellLine {
  public:
-  // `open` gets the sdk's name of the screen to open.
-  explicit MigrationLine(std::function<void(const std::string&)> open)
-      : ShellLine([this, open = std::move(open)] { open(screen_); }) {}
+  explicit MigrationLine(std::function<void(const Route&)> open)
+      : ShellLine([this, open = std::move(open)] {
+          if (route_) open(*route_);
+        }) {}
 
   void Show(const MigrationBar& bar) {
-    screen_ = bar.screen;
+    route_ = RouteOfBar(bar);
     // its numbers move many times in a move; only another kind of news is said
     const bool opens = bar.kind == "plan_end";
     ShellLine::Show(Line(bar),
@@ -170,6 +172,7 @@ class ShellFrame::MigrationLine : public ShellLine {
       return Format(T_("migration_bar_countdown", "Storage on {0} ends {1}"), holder,
                     InSentence(InDaysText(bar.daysLeft)));
     if (bar.kind == "plan_end") return bar.text;
+    if (bar.kind == "offer") return bar.text;
     if (bar.kind == "ends")
       return Format(T_("migration_bar_ends", "Your network’s storage ends {}"),
                     InSentence(InDaysText(bar.daysLeft)));
@@ -182,7 +185,7 @@ class ShellFrame::MigrationLine : public ShellLine {
     return T_("migration_bar_move", "Move");
   }
 
-  std::string screen_;
+  std::optional<Route> route_;
   std::string kind_ = "none";
 };
 
@@ -196,27 +199,12 @@ class ShellFrame::WarningLine : public ShellLine {
   void Show(const std::string& warning) {
     if (warning == shown_) return;
     shown_ = warning;
-    if (warning == "only_device") {
-      to_ = Route{"recovery_code"};
-      ShellLine::Show(T_("only_device_hosted",
-                         "If you lose this device, you can’t use Burner and Bot on this account "
-                         "again. Create a recovery code."),
-                      T_("migration_bar_open", "Open"), true);
-    } else if (warning == "only_enclave") {
-      // a code doesn't help there, and another device does
-      to_ = Route{"other_devices"};
-      ShellLine::Show(T_("only_device_enclave",
-                         "Your storage is in an enclave that only this device can unlock. If you "
-                         "lose this device, everything in it can be lost, and a recovery code "
-                         "doesn’t help. Add a second device."),
-                      T_("migration_bar_open", "Open"), true);
-    } else {
-      ShellLine::Show(warning == "only_store"
-                          ? T_("only_device_store_computer",
-                               "If you lose this computer, its mail and sessions are lost.")
-                          : "",
-                      nullptr, true);
-    }
+    const std::optional<Words> words = WordsForWarning(warning);
+    // a code doesn't help with an enclave, and another device does
+    to_ = Route{warning == "only_enclave" ? "other_devices" : "recovery_code"};
+    const bool opens = warning == "only_device" || warning == "only_enclave";
+    ShellLine::Show(words ? T_(words->key, words->english) : "",
+                    opens ? T_("migration_bar_open", "Open") : nullptr, true);
   }
 
  private:
@@ -347,9 +335,8 @@ ShellFrame::ShellFrame(Host& host, Areas areas, std::function<void(const Route&)
   content_.append(*update_);
   limit_ = std::make_unique<LimitLine>();
   content_.append(*limit_);
-  migration_ = std::make_unique<MigrationLine>([this](const std::string& screen) {
-    if (const auto route = RouteOfScreen(screen)) Follow(Section::Account, {*route});
-  });
+  migration_ = std::make_unique<MigrationLine>(
+      [this](const Route& route) { Follow(Section::Account, {route}); });
   content_.append(*migration_);
   enclave_ = std::make_unique<EnclaveLine>(
       host_, [this] { Follow(Section::Account, {Route{"ST3"}}); });

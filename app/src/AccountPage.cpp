@@ -96,6 +96,8 @@ static_assert(std::string_view(urnet::RecheckOutcomeDone) == email_change::kRech
                   std::string_view(urnet::RecheckOutcomeNotDone) == email_change::kRecheckNotDone &&
                   std::string_view(urnet::RecheckOutcomeUnknown) == email_change::kRecheckUnknown,
               "the re-check outcomes are the sdk's");
+static_assert(std::string_view(urnet::AuthEmailChangeErrorCodeNoChange) == email_change::kNoChange,
+              "the refusal where no change waits is the sdk's");
 
 namespace {
 
@@ -1796,6 +1798,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
     currentEmail_ = verdict.currentEmail;
     sentEmail_ = verdict.newEmail;
     ClearCodes();
+    mayBeChanged_ = false;
     step_ = Step::Codes;
     Render();
     currentCode_->grab_focus();
@@ -1865,10 +1868,41 @@ class AccountEmailChangeSheet : public Gtk::Window {
           PostToMain([this, epoch, seen, flow, answer] {
             if (*epoch != seen) return;
             if (!flow_.Settle(flow)) return;
+            const email_change::ConfirmVerdict verdict =
+                email_change::DecideConfirm(answer, sentEmail_, mayBeChanged_, settings_);
+            if (verdict.readsEmail) {
+              ReadChangedEmail(answer);
+              return;
+            }
             busy_ = false;
-            ApplyConfirmVerdict(email_change::DecideConfirm(answer, sentEmail_, settings_));
+            ApplyConfirmVerdict(verdict);
           });
         });
+  }
+
+  // The server says that no change waits, after a confirmation without an
+  // answer: the account's email tells whether that one changed it. The sheet
+  // stays busy meanwhile, and a call still out as it hides decides when it
+  // lands, as Confirm's.
+  void ReadChangedEmail(const email_change::ConfirmAnswer& answer) {
+    auto epoch = epoch_;
+    const uint64_t seen = *epoch_;
+    const uint32_t flow = flow_.Begin([this] { Render(); });
+    if (flow == 0) return;
+    host_.api().getNetworkUser([this, epoch, seen, flow, answer](
+                                   std::optional<urnet::GetNetworkUserResult> result,
+                                   std::optional<std::string> err) {
+      std::string email;  // "" where it couldn't be read
+      if (result && !err && !result->error && result->network_user) {
+        email = urnet::networkUserEmailSignIn(result->network_user);
+      }
+      PostToMain([this, epoch, seen, flow, answer, email] {
+        if (*epoch != seen) return;
+        if (!flow_.Settle(flow)) return;
+        busy_ = false;
+        ApplyConfirmVerdict(email_change::DecideEnded(answer, email, sentEmail_, settings_));
+      });
+    });
   }
 
   // A confirmation's result as plain data, over `answer` (the call's own
@@ -1892,6 +1926,7 @@ class AccountEmailChangeSheet : public Gtk::Window {
   // address, or the codes step with the sides confirmed.
   void ApplyConfirmVerdict(const email_change::ConfirmVerdict& verdict) {
     error_ = LineText(verdict.line);
+    mayBeChanged_ = mayBeChanged_ || verdict.mayBeChanged;
     Hold(verdict.holdMs);
     if (verdict.step == email_change::Step::Address) {
       // nothing waits any more: back to the address, saying why
@@ -2028,6 +2063,8 @@ class AccountEmailChangeSheet : public Gtk::Window {
   // a request whose outcome was unknown may have left a change: closing the
   // sheet on the address step cancels it
   bool cancelOnClose_ = false;
+  // a confirmation whose outcome was unknown may have changed the email
+  bool mayBeChanged_ = false;
   Step step_ = Step::Address;
   bool busy_ = false;  // a request in flight: the actions wait
   std::string error_;  // the last refusal, on the page it came from
@@ -2846,18 +2883,19 @@ void AccountPage::Load() {
   ApplyRecoveryPhraseNotice();
 }
 
+std::string AccountPage::SignedInNetworkId() {
+  if (!CanCallApi()) return {};
+  const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt();
+  return jwt ? jwt->NetworkId.value_or(std::string()) : std::string();
+}
+
 // The notice shows for the signed-in network whose phrase was never
 // confirmed (RecoveryPhraseNotice.hpp), and never in the preview.
 void AccountPage::ApplyRecoveryPhraseNotice() {
   if (!phraseNoticeRow_) return;
-  std::string networkId;
-  if (CanCallApi()) {
-    if (const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt()) {
-      networkId = jwt->NetworkId.value_or(std::string());
-    }
-  }
   phraseNoticeRow_->set_visible(recovery_phrase::ShowsNotice(
-      prefs::Get<std::string>(recovery_phrase::kUnconfirmedNetworkKey, std::string()), networkId));
+      prefs::Get<std::string>(recovery_phrase::kUnconfirmedNetworkKey, std::string()),
+      SignedInNetworkId()));
   showPhraseButton_->set_sensitive(!regenerateFlow_.Running());
 }
 
@@ -2898,19 +2936,22 @@ void AccountPage::ConfirmShowRecoveryPhrase() {
 
 // Regenerate, a keyed call: its phrase is shown once, and its sheet's
 // confirmation ends the notice. A failure is worded by its kind: an unknown
-// outcome keeps the notice, since the old phrase may no longer work.
+// outcome keeps the notice, since the old phrase may no longer work. The
+// answer is the only copy of the phrase, so the end of the session doesn't
+// drop it, as it drops the other keyed calls' (ReleaseInFlight): ShowsNewPhrase
+// says where it is shown.
 void AccountPage::RegenerateRecoveryPhrase() {
   if (!CanCallApi()) return;
   const uint32_t flow = regenerateFlow_.Begin(
       [this] { Snack(T_(kStillWorking.key, kStillWorking.english), false); });
   if (flow == 0) return;
   showPhraseButton_->set_sensitive(false);
-  auto epoch = keyedEpoch_;
-  const uint64_t seen = *keyedEpoch_;
+  // whose the answer is, until another network signs in
+  host_.NoteSignIn(host_.StoredClaimsJwt());
   host_.api().regenerateSeedphrase(
       urnet::RegenerateSeedphraseArgs{},
-      [this, epoch, seen, flow](std::optional<urnet::RegenerateSeedphraseResult> result,
-                                std::optional<std::string> err) {
+      [this, alive = alive_, asked = SignedInNetworkId(), flow](
+          std::optional<urnet::RegenerateSeedphraseResult> result, std::optional<std::string> err) {
         // the kind of the very error this callback was handed
         std::string kind = ApiFailureOf(err).kind;
         std::string phrase;
@@ -2919,27 +2960,34 @@ void AccountPage::RegenerateRecoveryPhrase() {
         } else if (kind.empty()) {
           kind = api_error::kFailed;  // a refusal or no answer: nothing was made
         }
-        PostToMain([this, epoch, seen, flow, kind, phrase = std::move(phrase)]() mutable {
-          if (*epoch != seen) {
+        PostToMain([this, alive, asked, flow, kind, phrase = std::move(phrase)]() mutable {
+          if (!*alive || !regenerateFlow_.Settle(flow)) {
             std::fill(phrase.begin(), phrase.end(), '\0');
             return;
           }
-          if (!regenerateFlow_.Settle(flow)) return;
           showPhraseButton_->set_sensitive(true);
+          const std::string signedIn = SignedInNetworkId();
           if (phrase.empty()) {
             g_warning("account: the recovery phrase was not made (%s)", kind.c_str());
+            // another network's page has nothing to say of it
+            if (signedIn != asked) return;
             const ApiLine line = recovery_phrase::RegenerateFailureLine(kind);
             Snack(T_(line.key, line.english), true);
             return;
           }
-          Gtk::Window* root = RootWindow();
-          if (!root) return;
-          phraseSheet_ = std::make_unique<SeedphraseSheet>(*root, phrase);
-          phraseSheet_->on_confirm = [this] {
-            prefs::Set(recovery_phrase::kUnconfirmedNetworkKey, std::string());
-            ApplyRecoveryPhraseNotice();
-          };
-          phraseSheet_->present();
+          if (Gtk::Window* root = RootWindow();
+              root && recovery_phrase::ShowsNewPhrase(asked, host_.LastSignInNetworkId())) {
+            phraseSheet_ = std::make_unique<SeedphraseSheet>(*root, phrase);
+            phraseSheet_->on_confirm = [this, asked] {
+              prefs::Set(recovery_phrase::kUnconfirmedNetworkKey,
+                         recovery_phrase::MarkAfterSaved(
+                             prefs::Get<std::string>(recovery_phrase::kUnconfirmedNetworkKey,
+                                                     std::string()),
+                             asked));
+              ApplyRecoveryPhraseNotice();
+            };
+            phraseSheet_->present();
+          }
           // the sheet holds its own copy
           std::fill(phrase.begin(), phrase.end(), '\0');
         });
@@ -3006,12 +3054,12 @@ void AccountPage::ReleaseInFlight(bool sessionEnded) {
   // its action stays busy meanwhile, so no second operation starts (owner
   // decision 8). Only the end of the session drops it: an auth code still
   // being created belongs to the session that asked, and no browser opens for
-  // it.
+  // it. A new recovery phrase isn't dropped even then: the old one is dead by
+  // now, and nobody else has the new one (RegenerateRecoveryPhrase).
   if (sessionEnded) {
     ++*keyedEpoch_;
     resetFlow_.Abandon();
     updatePaymentFlow_.Abandon();
-    regenerateFlow_.Abandon();
   }
   savingName_ = false;
   sendingReset_ = resetFlow_.Running();
@@ -4513,10 +4561,10 @@ void AccountPage::OnSaveNetworkName() {
   // 20 s: without it a dropped callback leaves Save disabled AND
   // OnSaveNetworkName early-returning on savingName_ forever — typing a name
   // and pressing Enter would do nothing, silently, for the rest of the
-  // process. FinishNameSave(false, {}, {}) is the give-up: "Something went
+  // process. FinishNameSave(false, {}, {}, {}) is the give-up: "Something went
   // wrong." in the status line, editor still open, Save live again.
   const uint32_t flow =
-      nameFlow_.Begin(kApiTimeoutMs, [this] { FinishNameSave(false, {}, {}); });
+      nameFlow_.Begin(kApiTimeoutMs, [this] { FinishNameSave(false, {}, {}, {}); });
   // CLAIM vs CHANGE: claiming an auto-generated name puts no reclaim cooldown
   // on it; a change applies the server's 24h cooldown to the name being given
   // up. The cooldown has NO client-side UI — it renders only as the server's
@@ -4532,10 +4580,12 @@ void AccountPage::OnSaveNetworkName() {
           const std::string accepted = ok ? result->network_name : std::string();
           const std::string message = FirstMessage(
               result && result->error ? result->error->message : std::string(), err);
-          PostToMain([this, epoch, seen, flow, ok, accepted, message] {
+          // the kind of the very error this callback was handed
+          const std::string callKind = ApiFailureOf(err).kind;
+          PostToMain([this, epoch, seen, flow, ok, accepted, message, callKind] {
             if (*epoch != seen) return;
             if (!nameFlow_.Settle(flow, "network name claim")) return;
-            FinishNameSave(ok, accepted, message);
+            FinishNameSave(ok, accepted, message, callKind);
           });
         });
     return;
@@ -4550,16 +4600,18 @@ void AccountPage::OnSaveNetworkName() {
         const std::string accepted = ok ? result->network_name : std::string();
         const std::string message = FirstMessage(
             result && result->error ? result->error->message : std::string(), err);
-        PostToMain([this, epoch, seen, flow, ok, accepted, message] {
+        // the kind of the very error this callback was handed
+        const std::string callKind = ApiFailureOf(err).kind;
+        PostToMain([this, epoch, seen, flow, ok, accepted, message, callKind] {
           if (*epoch != seen) return;
           if (!nameFlow_.Settle(flow, "network name change")) return;
-          FinishNameSave(ok, accepted, message);
+          FinishNameSave(ok, accepted, message, callKind);
         });
       });
 }
 
 void AccountPage::FinishNameSave(bool ok, const std::string& acceptedName,
-                                 const std::string& message) {
+                                 const std::string& refusal, const std::string& failure) {
   savingName_ = false;
   saveNameButton_->set_sensitive(accountState_ == AccountFieldState::Loaded);
   // §3.1.1 — the ACCEPTED NAME is the acknowledgement, so an acknowledgement
@@ -4569,14 +4621,17 @@ void AccountPage::FinishNameSave(bool ok, const std::string& acceptedName,
   // as "saving deleted my network name", with nothing to retry against.
   if (!ok || acceptedName.empty()) {
     // the server's own refusal, verbatim ("already taken", "too similar", the
-    // cooldown text) — none of it is localizable, all of it is the answer
+    // cooldown text) — none of it is localizable, all of it is the answer. A
+    // call that got no answer is worded by its kind, as Windows does: busy, or
+    // sign in again (owner decision 5).
     g_warning("account: network name save failed: %s",
-              message.empty() ? "(no error text)" : message.c_str());
-    ApplySupporting(
-        *statusLine_,
-        message.empty() ? Glib::ustring(T_("something_went_wrong", "Something went wrong."))
-                        : Glib::ustring(message),
-        kit::ValidationState::Invalid);
+              !refusal.empty() ? "refused" : failure.empty() ? "no name came back" : failure.c_str());
+    constexpr ApiLine kNotSaved{"something_went_wrong", "Something went wrong."};
+    const ApiLine line = ApiFailureLine(failure, kNotSaved, kNotSaved);
+    ApplySupporting(*statusLine_,
+                    refusal.empty() ? Glib::ustring(T_(line.key, line.english))
+                                    : Glib::ustring(refusal),
+                    kit::ValidationState::Invalid);
     return;  // the editor STAYS OPEN
   }
   ApplyNetworkName(acceptedName);  // repaints the row AND the editor's seed

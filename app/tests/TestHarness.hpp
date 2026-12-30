@@ -12,6 +12,7 @@
 #include <cstdio>
 #include <cstdlib>
 #include <string>
+#include <type_traits>
 #include <vector>
 
 namespace urnw {
@@ -53,6 +54,15 @@ inline std::string Str(double v) {
   return buf;
 }
 
+// A value of a failed comparison: a text as it is, anything else as a number.
+template <typename T>
+std::string Shown(const T& value) {
+  if constexpr (std::is_convertible_v<const T&, std::string>)
+    return value;
+  else
+    return Str(double(value));
+}
+
 }  // namespace testing
 }  // namespace urnw
 
@@ -85,8 +95,8 @@ inline std::string Str(double v) {
     const auto ur_e_ = (expected);                                                            \
     const auto ur_a_ = (actual);                                                              \
     if (!(ur_e_ == ur_a_))                                                                    \
-      UR_FAIL(std::string(#actual) + ": expected " + ::urnw::testing::Str(double(ur_e_)) +    \
-              ", got " + ::urnw::testing::Str(double(ur_a_)));                                \
+      UR_FAIL(std::string(#actual) + ": expected " + ::urnw::testing::Shown(ur_e_) +          \
+              ", got " + ::urnw::testing::Shown(ur_a_));                                      \
   } while (0)
 
 // Floating point comparison with an absolute tolerance (the android tests'

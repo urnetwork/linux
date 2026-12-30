@@ -196,13 +196,25 @@ UR_TEST(ARepositoryWithoutAPlanSaysWhyUnderItself) {
 // name, and the id is on no page.
 UR_TEST(ATemplateTakesOneOfThePersonsOwnRepositoriesByItsName) {
   const std::string page = wiring::ReadCode("sidecar/bot/programs/TemplatesScreen.cpp");
-  UR_EXPECT_TRUE(wiring::Contains(page, "c.setRepository(key);"));
+  const std::string form = wiring::FunctionBody(page, "void TemplatesScreen::DrawForm(");
+  UR_EXPECT_TRUE(wiring::Contains(form, "ownRepository_.Show(installing ?"));
+  UR_EXPECT_TRUE(wiring::Contains(form, "row.OnPress([this] { PickRepository(); });"));
+  // a list that is open follows the read
+  UR_EXPECT_TRUE(wiring::Contains(form, "repositories_->Show(form);"));
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(page, "void TemplatesScreen::PickRepository("),
+                                "repository_->Clear();", "c.setRepository(key);"));
   UR_EXPECT_TRUE(wiring::Contains(
       page, "plan.repository_name.empty() ? plan.repository : plan.repository_name"));
+  for (const char* of : {"form", "plan"}) {
+    const std::string path = std::string(of) + ".repository";
+    UR_EXPECT_TRUE_MSG(path, wiring::Contains(page, path + "_name.empty()"));
+  }
   const std::string sheet =
       wiring::FunctionBody(wiring::ReadCode("sidecar/bot/programs/FormParts.cpp"),
                            "void RepositorySheet::Show(");
   UR_EXPECT_TRUE(wiring::Contains(sheet, "row.SetTitle(Shown(repositories[index].name));"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "[this, key = repositories[index].key]"));
+  UR_EXPECT_TRUE(wiring::Contains(sheet, "acts_.picked(key);"));
   UR_EXPECT_TRUE(wiring::Contains(sheet, "\"templates_repository_pick_none\""));
 }
 
