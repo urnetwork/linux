@@ -700,15 +700,14 @@ void DeveloperPage::BuildSessionLogCard() {
   // Follow: auto-scroll, on by default, and it turns ITSELF off the moment the
   // user scrolls up — a tail that yanks you back to the bottom while you are
   // reading is worse than no tail.
-  logFollow_ = Gtk::make_managed<Gtk::CheckButton>(T_("dev_session_log_follow", "Follow"));
+  logFollow_ = Gtk::make_managed<Gtk::Switch>();
   logFollow_->set_active(true);
-  logFollow_->set_valign(Gtk::Align::CENTER);
-  logFollow_->signal_toggled().connect([this] {
+  logFollow_->property_active().signal_changed().connect([this] {
     if (applyingFollow_) return;  // echo guard: the scroll handler flips this control
     logFollowing_ = logFollow_->get_active();
     if (logFollowing_) ScrollSessionLogToBottom();
   });
-  controls->append(*logFollow_);
+  controls->append(*kit::MakeSwitchRow(T_("dev_session_log_follow", "Follow"), *logFollow_));
 
   auto* copyButton = MakeActionButton(T_("copy", "Copy"));
   copyButton->signal_clicked().connect([this] { CopySessionLog(); });

@@ -181,6 +181,8 @@ void ManageDevicesSheet::BuildUi() {
   status->append(*retryButton_);
   listBox_->append(*status);
   loading_ = Gtk::make_managed<Gtk::Spinner>();
+  loading_->set_halign(Gtk::Align::CENTER);
+  loading_->set_valign(Gtk::Align::CENTER);
   loading_->set_halign(Gtk::Align::START);
   loading_->set_visible(false);
   listBox_->append(*loading_);
@@ -221,6 +223,8 @@ void ManageDevicesSheet::BuildUi() {
   empty_->set_visible(false);
   rows->append(*empty_);
   loadingMore_ = Gtk::make_managed<Gtk::Spinner>();
+  loadingMore_->set_halign(Gtk::Align::CENTER);
+  loadingMore_->set_valign(Gtk::Align::CENTER);
   loadingMore_->set_visible(false);
   rows->append(*loadingMore_);
   moreFailed_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
@@ -437,6 +441,8 @@ ManageDevicesSheet::RowParts ManageDevicesSheet::MakeRow(const std::string& clie
   lines->append(*parts.detail);
   parts.row->append(*lines);
   parts.removing = Gtk::make_managed<Gtk::Spinner>();
+  parts.removing->set_halign(Gtk::Align::CENTER);
+  parts.removing->set_valign(Gtk::Align::CENTER);
   parts.removing->set_valign(Gtk::Align::CENTER);
   parts.row->append(*parts.removing);
   parts.remove = Gtk::make_managed<Gtk::Button>(T_("remove", "Remove"));

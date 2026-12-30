@@ -507,6 +507,8 @@ class NameScreen : public ControllerScreen<Controller, Snapshot> {
     }
     auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     auto* spinner = Gtk::make_managed<Gtk::Spinner>();
+    spinner->set_halign(Gtk::Align::CENTER);
+    spinner->set_valign(Gtk::Align::CENTER);
     spinner->start();
     line->append(*spinner);
     line->append(*MakeParagraph(T_("name_x_checking", "Reading your handle")));

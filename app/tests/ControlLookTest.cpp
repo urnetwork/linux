@@ -70,3 +70,41 @@ UR_TEST(ControlLook_NoRadioButtonShowsARing) {
                        wiring::Contains(code, "kit::MakeChoice"));
   }
 }
+
+// The ring is the spinner's own box, so one that fills a taller row is an oval.
+UR_TEST(ControlLook_EverySpinnerKeepsItsSquare) {
+  const std::regex made(R"((\w[\w.]*) = Gtk::make_managed<Gtk::Spinner>\(\);)");
+  for (const auto& [name, code] : Sources()) {
+    for (std::sregex_iterator it(code.begin(), code.end(), made), none; it != none; ++it) {
+      const std::string spinner = (*it)[1].str();
+      for (const char* align : {"->set_halign(Gtk::Align::CENTER);", "->set_valign(Gtk::Align::"}) {
+        UR_EXPECT_TRUE_MSG(name + ": " + spinner + " is not kept square",
+                           wiring::Contains(code, spinner + align));
+      }
+    }
+  }
+}
+
+// On or off is always a switch. A check button marks lines of a list, is the
+// yes to a text, or is one of more drawn as a row (kit::MakeChoice).
+UR_TEST(ControlLook_OnOrOffIsASwitch) {
+  const std::map<std::string, const char*> boxes = {
+      {"AuthViews.cpp", "the yes to the terms"},
+      {"MainWindow.cpp", "the yes to the terms"},
+      {"SplitRulesSheet.cpp", "lines of a list"},
+      {"sidecar/bot/files/PageRow.cpp", "lines of a list"},
+      {"sidecar/bot/files/PdfPart.cpp", "a document's own form fields"},
+      {"AccountPage.cpp", "one of more"},
+      {"ConnectionRegionSheet.cpp", "one of more"},
+      {"DnsSheet.cpp", "one of more"},
+      {"Onboarding.cpp", "one of more"},
+      {"PaymentMethodRow.cpp", "one of more"},
+      {"PaneKit.cpp", "kit::MakeChoiceRow"},
+      {"TrayDestination.hpp", "a question's answers"},
+  };
+  const std::regex made(R"(make_managed<Gtk::CheckButton>|gtk_check_button_new)");
+  for (const auto& [name, code] : Sources()) {
+    if (!std::regex_search(code, made)) continue;
+    UR_EXPECT_TRUE_MSG(name + " makes a check box: on or off is a switch", boxes.count(name) == 1);
+  }
+}

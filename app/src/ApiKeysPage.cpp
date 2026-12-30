@@ -251,6 +251,8 @@ void ApiKeysPage::BuildPane() {
   // The header: progress while a refresh runs, the refresh command, and the
   // way back to Account (SessionsPage's header).
   refreshSpinner_ = Gtk::make_managed<Gtk::Spinner>();
+  refreshSpinner_->set_halign(Gtk::Align::CENTER);
+  refreshSpinner_->set_valign(Gtk::Align::CENTER);
   refreshSpinner_->set_valign(Gtk::Align::CENTER);
   refreshSpinner_->set_visible(false);
   kit::SetAccessibleLabel(*refreshSpinner_, Lookup(api_keys::kLoadingText));
@@ -325,6 +327,8 @@ void ApiKeysPage::BuildPane() {
     stateBox_->set_margin_start(24);
     stateBox_->set_margin_end(24);
     stateSpinner_ = Gtk::make_managed<Gtk::Spinner>();
+    stateSpinner_->set_halign(Gtk::Align::CENTER);
+    stateSpinner_->set_valign(Gtk::Align::CENTER);
     stateSpinner_->set_visible(false);
     stateBox_->append(*stateSpinner_);
     stateText_ = Gtk::make_managed<Gtk::Label>();
@@ -542,6 +546,8 @@ ApiKeysPage::RowWidgets ApiKeysPage::BuildRow(const std::string& keyId) {
   lines->append(*row.id);
   row.status = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   row.spinner = Gtk::make_managed<Gtk::Spinner>();
+  row.spinner->set_halign(Gtk::Align::CENTER);
+  row.spinner->set_valign(Gtk::Align::CENTER);
   kit::SetAccessibleLabel(*row.spinner, Lookup(api_keys::kLoadingText));
   row.status->append(*row.spinner);
   row.statusText = MakeLine("ur-row-note");
@@ -666,6 +672,8 @@ void ApiKeysPage::OpenCreateSheet() {
     auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     actions->set_halign(Gtk::Align::END);
     sheet_.spinner = Gtk::make_managed<Gtk::Spinner>();
+    sheet_.spinner->set_halign(Gtk::Align::CENTER);
+    sheet_.spinner->set_valign(Gtk::Align::CENTER);
     sheet_.spinner->set_valign(Gtk::Align::CENTER);
     sheet_.spinner->set_visible(false);
     kit::SetAccessibleLabel(*sheet_.spinner, Lookup(api_keys::kLoadingText));

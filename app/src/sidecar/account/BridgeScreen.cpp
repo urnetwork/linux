@@ -334,7 +334,8 @@ class BridgeScreen : public ControllerScreen<Controller, Snapshot> {
             directHold_->Act(
                 [on](const urnet::SidecarDirectLinksViewController& c) { c.setOn(on); });
           });
-          row.set_sensitive(links->can_change && !links->saving);
+          row.set_sensitive(links->can_change || links->saving);
+          row.SetSaving(links->saving);
         });
   }
 

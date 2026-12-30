@@ -59,9 +59,11 @@ class TierBlock : public Gtk::Box {
 
   void Show(const urnet::SidecarModelTierRow& tier) {
     setting_ = true;
-    switch_.set_active(tier.on);
+    // on its way it stands where it was put
+    if (!tier.changing) switch_.set_active(tier.on);
     setting_ = false;
-    switch_.set_sensitive(tier.can_change && !tier.changing);
+    switch_.set_sensitive(tier.can_change || tier.changing);
+    urnw::kit::SetSwitchWaiting(switch_, tier.changing);
     SetWords(*text_, Shown(tier.text));
     ShowCompanies(ValuesOf(tier.companies));
     std::vector<std::string> regions;

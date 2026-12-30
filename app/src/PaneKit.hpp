@@ -152,7 +152,16 @@ Pane MakePane(const Glib::ustring& title, const Glib::ustring& meta = {});
 // One of more (DESIGNSTYLE "Controls"): the platform's radio button drawn as a row with a
 // check at its end. `content` takes the line; without one, the words.
 void MakeChoice(Gtk::CheckButton& button, Gtk::Widget& content);
+
+// A change on its way (DESIGNSTYLE "Controls"): the same switch, at the value
+// asked for and never dimmed. It takes no second press, is told as busy, and
+// after a second only its drawing turns into a ring.
+void SetSwitchWaiting(Gtk::Switch& toggle, bool waiting);
 Gtk::CheckButton* MakeChoiceRow(const Glib::ustring& words);
+
+// On or off is always a switch, at the end of its words; a press on the words
+// turns it too.
+Gtk::Box* MakeSwitchRow(const Glib::ustring& words, Gtk::Switch& toggle);
 
 // The 28px strip that opens a group inside a pane: letterspaced caption left,
 // optional count right, optional trailing icon-command slot.

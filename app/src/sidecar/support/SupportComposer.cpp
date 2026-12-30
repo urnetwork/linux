@@ -120,7 +120,10 @@ SupportComposer::SupportComposer(bool attaches)
                                            }});
   send_->set_valign(Gtk::Align::END);
   send_->set_margin_bottom((kFieldLine - 36) / 2);
-  sending_.set_size_request(36, 36);
+  sending_.set_halign(Gtk::Align::CENTER);
+  sending_.set_valign(Gtk::Align::CENTER);
+  sending_.set_margin_start(8);
+  sending_.set_margin_end(8);
   sending_.set_visible(false);
   kit::SetAccessibleLabel(sending_, T_("support_status_sending", "Sending"));
   line_.append(*send_);

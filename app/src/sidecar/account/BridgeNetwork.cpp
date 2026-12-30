@@ -347,7 +347,7 @@ void DeviceNetwork::ShowEnclave(const Enclave* enclave) {
       row.SetSwitch(provider.is_on, [this, shown = *enclave](bool on) {
         if (onProviderKeys) onProviderKeys(shown, on);
       });
-      row.set_sensitive(provider.can_change && !waits);
+      row.set_sensitive(provider.can_change || waits);
       row.SetBusy(waits);
       return;
     }

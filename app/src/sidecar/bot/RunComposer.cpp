@@ -145,10 +145,12 @@ Composer::Composer() : Gtk::Box(Gtk::Orientation::HORIZONTAL, 8), scroller_(kFie
   send_->set_valign(Gtk::Align::END);
   send_->set_margin_bottom((kFieldLine - 36) / 2);
   append(*send_);
-  sending_.set_size_request(36, 36);
+  sending_.set_halign(Gtk::Align::CENTER);
+  sending_.set_margin_start(8);
+  sending_.set_margin_end(8);
   sending_.set_visible(false);
   sending_.set_valign(Gtk::Align::END);
-  sending_.set_margin_bottom((kFieldLine - 36) / 2);
+  sending_.set_margin_bottom((kFieldLine - 16) / 2);
   kit::SetAccessibleLabel(sending_, T_("bot_work_working", "Working"));
   append(sending_);
   menu_.set_valign(Gtk::Align::END);

@@ -503,7 +503,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
           row.SetSwitch(detail.compared, [this, version = detail.version](bool on) {
             Act([version, on](const Controller& c) { c.setCompared(version, on); });
           });
-          row.set_sensitive(idle);
+          row.SetSaving(!idle);
         });
     // the core's own English, where the parts don't say all of it
     text_.Show(detail.worded ? std::string() : SanitizeExternalDisplayText(detail.text));
@@ -604,7 +604,7 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
           Act([index, on](const Controller& c) { c.setEventOn(index, on); });
         });
       }
-      eventRows_[i]->set_sensitive(idle);
+      eventRows_[i]->SetSaving(!idle);
     }
   }
 

@@ -304,6 +304,8 @@ void UpgradeSheet::BuildUi() {
   auto* joinContent = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   joinContent->set_halign(Gtk::Align::CENTER);
   joinSpinner_ = Gtk::make_managed<Gtk::Spinner>();
+  joinSpinner_->set_halign(Gtk::Align::CENTER);
+  joinSpinner_->set_valign(Gtk::Align::CENTER);
   joinSpinner_->set_visible(false);
   joinContent->append(*joinSpinner_);
   // only the yearly plan carries the trial: the button says what the click does
@@ -458,7 +460,9 @@ void UpgradeSheet::BuildUi() {
   waitingBox_->set_visible(false);
   auto* waitSpinner = Gtk::make_managed<Gtk::Spinner>();
   waitSpinner->set_halign(Gtk::Align::CENTER);
-  waitSpinner->set_size_request(32, 32);
+  waitSpinner->set_valign(Gtk::Align::CENTER);
+  waitSpinner->set_halign(Gtk::Align::CENTER);
+  waitSpinner->add_css_class("ur-spinner-alone");
   waitSpinner->start();
   waitingBox_->append(*waitSpinner);
   waitingLabel_ = Gtk::make_managed<Gtk::Label>(

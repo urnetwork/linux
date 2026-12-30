@@ -232,7 +232,8 @@ void ProviderKeyScreen::DrawPage(const Snapshot& snapshot) {
                          : Shown(program.device_name))));
       row.SetValue(program.allowed ? T_("on", "On") : T_("off", "Off"));
     }
-    row.set_sensitive(free && (program.allowed || program.can_allow || !program.here));
+    row.set_sensitive(program.allowed || program.can_allow || !program.here);
+    row.SetSaving(!free);
   });
   programsNote_->set_visible(!programs.empty());
   SetWords(*programsNote_,

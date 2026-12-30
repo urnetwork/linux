@@ -156,7 +156,7 @@ class ToConfirmScreen : public ControllerScreen<Controller, Snapshot> {
       row.SetSwitch(kept, [this, key = setting.key](bool on) {
         Choose(key, on ? urnet::SidecarSettingChoiceKeep : urnet::SidecarSettingChoiceNone);
       });
-      row.set_sensitive(!saving);
+      row.SetSaving(saving);
     });
   }
 

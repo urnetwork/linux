@@ -97,7 +97,7 @@ class RuleSheet : public LiveSheet {
       rows.push_back({list.key, std::to_string(list.version) + (preview.working ? "w" : ""),
                       [this, list, working = preview.working](Row& row) {
                         DrawList(row, list);
-                        row.set_sensitive(!working);
+                        row.SetSaving(working);
                       }});
     }
     rows_->Show(rows);
@@ -238,7 +238,7 @@ class RulesScreen : public Screen {
     }
     ShowSwitch(*row, rule.id, rule.on);
     row->SetBusy(rule.working);
-    row->set_sensitive(!rule.working && (rule.on ? rule.can_turn_off : rule.can_turn_on));
+    row->set_sensitive(rule.working || (rule.on ? rule.can_turn_off : rule.can_turn_on));
     card->Add(*row);
     if (!rule.on && rule.can_turn_on) {
       auto* lists = Gtk::make_managed<Row>(T_("burner_rule_see_lists", "See lists"));

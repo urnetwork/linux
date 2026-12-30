@@ -147,9 +147,9 @@ void CreateNetworkPage::BuildUi() {
   });
   card->append(*password_);
 
-  // terms: switch + linked terms/privacy text (pango links open the browser)
+  // terms: check box + linked terms/privacy text (pango links open the browser)
   auto* termsRow = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
-  termsSwitch_ = Gtk::make_managed<Gtk::Switch>();
+  termsSwitch_ = Gtk::make_managed<Gtk::CheckButton>();
   termsSwitch_->set_valign(Gtk::Align::CENTER);
   termsSwitch_->property_active().signal_changed().connect([this] {
     errorLabel_->set_text("");
@@ -166,6 +166,9 @@ void CreateNetworkPage::BuildUi() {
   termsLabel->set_wrap(true);
   termsLabel->set_xalign(0);
   termsLabel->set_hexpand(true);
+  gtk_accessible_update_relation(GTK_ACCESSIBLE(termsSwitch_->gobj()),
+                                 GTK_ACCESSIBLE_RELATION_LABELLED_BY, termsLabel->gobj(), nullptr,
+                                 -1);
   termsRow->append(*termsLabel);
   card->append(*termsRow);
 
@@ -195,6 +198,8 @@ void CreateNetworkPage::BuildUi() {
   auto* continueContent = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   continueContent->set_halign(Gtk::Align::CENTER);
   spinner_ = Gtk::make_managed<Gtk::Spinner>();
+  spinner_->set_halign(Gtk::Align::CENTER);
+  spinner_->set_valign(Gtk::Align::CENTER);
   spinner_->set_visible(false);
   continueContent->append(*spinner_);
   continueLabel_ = Gtk::make_managed<Gtk::Label>(T_("continue_txt", "Continue"));
@@ -616,6 +621,8 @@ void VerifyPage::BuildUi() {
   card->append(*code_);
 
   spinner_ = Gtk::make_managed<Gtk::Spinner>();
+  spinner_->set_halign(Gtk::Align::CENTER);
+  spinner_->set_valign(Gtk::Align::CENTER);
   spinner_->set_visible(false);
   spinner_->set_halign(Gtk::Align::CENTER);
   card->append(*spinner_);
@@ -924,6 +931,8 @@ void ResetPasswordPage::BuildUi() {
   auto* sendContent = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   sendContent->set_halign(Gtk::Align::CENTER);
   spinner_ = Gtk::make_managed<Gtk::Spinner>();
+  spinner_->set_halign(Gtk::Align::CENTER);
+  spinner_->set_valign(Gtk::Align::CENTER);
   spinner_->set_visible(false);
   sendContent->append(*spinner_);
   sendContent->append(*Gtk::make_managed<Gtk::Label>(T_("send_reset_link_2", "Send reset link")));

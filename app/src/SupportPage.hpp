@@ -103,7 +103,7 @@ class SupportPage : public Gtk::Box {
   int rating_ = -1;
   std::vector<Gtk::Image*> starIcons_;
   Gtk::TextView* feedbackView_ = nullptr;
-  Gtk::CheckButton* includeLogs_ = nullptr;
+  Gtk::Switch* includeLogs_ = nullptr;
   Gtk::Button* sendButton_ = nullptr;
   Gtk::Label* sendLabel_ = nullptr;
   bool sending_ = false;  // in-flight: Send disabled and "Sending…"

@@ -109,7 +109,7 @@ class CreateNetworkPage : public Gtk::Box {
   Gtk::Label* nameSupporting_ = nullptr;
   Gtk::PasswordEntry* password_ = nullptr;
   Gtk::Label* passwordCaption_ = nullptr;
-  Gtk::Switch* termsSwitch_ = nullptr;
+  Gtk::CheckButton* termsSwitch_ = nullptr;
   // "Periodic product updates": the marketing opt-out at collection, on by
   // default (mmm/onboarding/PLAN.md). Off -> the create carries
   // product_updates=false and signup.optout_changed fires.

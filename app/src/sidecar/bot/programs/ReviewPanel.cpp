@@ -89,7 +89,7 @@ void ReviewAsks::Show(const urnet::SidecarReview* review) {
     for (const auto& ask : asks) {
       if (ask.key != key) continue;
       row->SetSwitch(ask.accepted, [this, key = key](bool on) { acts_.accept(version_, key, on); });
-      row->set_sensitive(!review->acting);
+      row->SetSaving(review->acting);
     }
   }
   cards_.set_visible(!asks.empty());

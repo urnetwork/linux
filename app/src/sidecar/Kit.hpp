@@ -230,6 +230,8 @@ class Row : public Gtk::ListBoxRow {
   void SetMore(const std::string& of, const std::vector<Action>& actions);
   // It works on what was pressed and takes no second press.
   void SetBusy(bool busy);
+  // The page saves: no press now, and the ring on the switch that was pressed.
+  void SetSaving(bool saving);
 
   void OnPress(std::function<void()> press);
   // It cannot be used now; `why` takes the supporting line.
@@ -263,8 +265,10 @@ class Row : public Gtk::ListBoxRow {
   Gtk::Image chevron_;
   Gtk::Spinner spinner_;
   Gtk::Switch* switch_ = nullptr;
-  bool waiting_ = false;  // its change is on its way
-  int waits_ = 0;
+  bool waiting_ = false;       // its change is on its way
+  std::optional<bool> asked_;  // the value a press asked for, until it arrives
+  gint64 askedAt_ = 0;
+  bool JustAsked() const;
   Gtk::Image* check_ = nullptr;
   Gtk::MenuButton* more_ = nullptr;
   std::string moreOf_;

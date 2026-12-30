@@ -46,6 +46,8 @@ Notice MakeNotice(const char* iconName, const char* tint) {
   notice.root->add_css_class(std::string("ur-key-notice-") + tint);
   if (iconName == nullptr) {
     auto* spinner = Gtk::make_managed<Gtk::Spinner>();
+    spinner->set_halign(Gtk::Align::CENTER);
+    spinner->set_valign(Gtk::Align::CENTER);
     spinner->set_spinning(true);
     spinner->set_valign(Gtk::Align::START);
     notice.root->append(*spinner);
@@ -417,6 +419,8 @@ void BittensorKeyScreen::BuildConfirm(Gtk::Box& column) {
     confirmButtonLabel_->set_wrap(true);
     inside->append(*confirmButtonLabel_);
     confirmSpinner_ = Gtk::make_managed<Gtk::Spinner>();
+    confirmSpinner_->set_halign(Gtk::Align::CENTER);
+    confirmSpinner_->set_valign(Gtk::Align::CENTER);
     inside->append(*confirmSpinner_);
     confirmButton_->set_child(*inside);
   }

@@ -172,6 +172,8 @@ Top200SignSheet::Top200SignSheet(SdkHost& host) : host_(host) {
   signButton_->signal_clicked().connect([this] { OnSign(); });
   actionLine->append(*signButton_);
   spinner_ = Gtk::make_managed<Gtk::Spinner>();
+  spinner_->set_halign(Gtk::Align::CENTER);
+  spinner_->set_valign(Gtk::Align::CENTER);
   spinner_->set_visible(false);
   actionLine->append(*spinner_);
   column->append(*actionLine);

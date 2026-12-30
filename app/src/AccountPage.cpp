@@ -1306,6 +1306,8 @@ class AccountAuthCodeSheet : public Gtk::Window {
     create_->signal_clicked().connect([this] { Create(); });
     actions->append(*create_);
     spinner_ = Gtk::make_managed<Gtk::Spinner>();
+    spinner_->set_halign(Gtk::Align::CENTER);
+    spinner_->set_valign(Gtk::Align::CENTER);
     spinner_->set_size_request(16, 16);
     spinner_->set_valign(Gtk::Align::CENTER);
     spinner_->set_visible(false);
@@ -3309,6 +3311,8 @@ void AccountPage::BuildPlanPane() {
   // label, so only the ring is added here. It is inserted after the title so
   // the two share the right slot in the spec's order.
   planRing_ = Gtk::make_managed<Gtk::Spinner>();
+  planRing_->set_halign(Gtk::Align::CENTER);
+  planRing_->set_valign(Gtk::Align::CENTER);
   planRing_->set_size_request(kRingPx, kRingPx);
   planRing_->set_valign(Gtk::Align::CENTER);
   planRing_->set_visible(false);

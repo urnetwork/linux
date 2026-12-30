@@ -213,7 +213,7 @@ class DeveloperPage : public Gtk::Box {
   Gtk::Box* logBody_ = nullptr;         // the rows; own overflow, never widens the page
   Gtk::Label* logStatusLine_ = nullptr; // Loading / Empty / Failed / Refused, in words
   Gtk::Label* logGapLine_ = nullptr;    // "N lines were dropped before this point"
-  Gtk::CheckButton* logFollow_ = nullptr;
+  Gtk::Switch* logFollow_ = nullptr;
   std::deque<ctl::LogLine> logBuffer_;  // UI thread only; capped at kLogTailClientCap
   std::deque<Gtk::Widget*> logRows_;    // the rendered tail of logBuffer_
   int64_t logDroppedTotal_ = 0;         // ACCUMULATED: the reply only reports its own gap

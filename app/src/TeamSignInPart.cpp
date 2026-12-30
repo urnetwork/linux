@@ -32,6 +32,8 @@ TeamSignInPart::TeamSignInPart(Place place)
       if (onOpen) onOpen();
     });
     append(*open_);
+    busy_.set_halign(Gtk::Align::CENTER);
+    busy_.set_valign(Gtk::Align::CENTER);
     append(busy_);
   }
   add(text_, "dim-label");

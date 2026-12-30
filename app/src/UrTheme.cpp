@@ -128,10 +128,8 @@ window.messagedialog .response-area button {
 window.messagedialog button.suggested-action { background-color: $blue; color: $onFill; }
 window.messagedialog button.destructive-action { background-color: $danger; color: $onFill; }
 
-/* ---- URTextInput (android URTextInput.kt / windows TextControl* keys) --
-   Not a filled box: a transparent field over a 1px underline that is the
-   control outline at rest (white at 35% in dark, the dark-theme review; light
-   #5C6066) and BlueMedium while focused; text renders #D3D3D3. */
+/* ---- URTextInput (android URTextInput.kt / windows TextControl* keys): the one
+   field's words; its edges are the controls block's */
 .ur-input-label { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; color: $textMuted; margin-bottom: 8px; }
 entry.ur-input, entry.ur-input:focus {
   font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $text;
@@ -606,8 +604,11 @@ flowbox.ur-choice-flow, flowbox.ur-choice-flow > flowboxchild { padding: 0; min-
 .linked { border: 1px solid $controlLine; border-radius: 8px; padding: 3px; }
 .linked > button {
   border: none; min-height: 32px; border-radius: 4px; box-shadow: none; background-color: transparent;
+  background-image: none; color: $text;
   font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 400;
 }
+.linked > button:hover { background-color: $hover; }
+.linked > button:active { background-color: $press; }
 .linked > button:checked { background-color: $chosen; color: $text; }
 .linked > button:checked:hover, .linked > button:checked:active { background-color: $chosen; }
 .linked > button:focus-visible { outline-offset: -4px; }
@@ -689,6 +690,18 @@ scale > trough > slider:hover { background-color: $blueHover; }
 scale > trough > slider:active { background-color: $bluePress; }
 scale:disabled { opacity: 0.38; }
 
+/* not available is 38% once: the theme's own fading of an insensitive widget goes, on the
+   control, its words and the row that holds it, whose title takes the secondary colour */
+switch:disabled, checkbutton:disabled, checkbutton:disabled > label, checkbutton:disabled > check,
+entry:disabled, scale:disabled, dropdown:disabled, dropdown > button:disabled, .linked > button:disabled,
+list.ur-sc-group > row:disabled, checkbutton:disabled *, dropdown:disabled *, entry:disabled * { filter: none; }
+checkbutton, dropdown > button { color: $text; }
+checkbutton:disabled > label { opacity: 1; }
+dropdown:disabled { opacity: 1; }
+.linked > button:disabled { opacity: 0.38; }
+list.ur-sc-group > row:disabled { opacity: 1; }
+list.ur-sc-group > row:disabled .ur-sc-body { color: $textMuted; }
+
 /* a ring of a 2px line: 16 beside words and in a button, 24 alone */
 spinner {
   min-width: 12px; min-height: 12px; padding: 0; margin: 0; border: 2px solid $textMuted;
@@ -717,7 +730,7 @@ entry.ur-pane-search, entry.ur-pane-search:focus, entry.ur-pane-search:focus-wit
 }
 /* one of a long list: a field with a chevron */
 dropdown > button {
-  background: none; background-color: transparent; border: 1px solid $controlLine;
+  background: none; background-image: none; background-color: transparent; border: 1px solid $controlLine;
   border-radius: 8px; box-shadow: none; min-height: 30px; padding: 0 8px 0 12px;
 }
 dropdown > button:hover { background-color: $hoverVeil; }
@@ -733,7 +746,7 @@ dropdown > button:disabled { opacity: 0.38; }
 
 /* ---- the one focus ring (the light-theme review): 2 px with a 2 px gap, the
    focus blue in light and the light blue in dark, wherever the keyboard's
-   focus shows (the underlined fields keep their underline) */
+   focus shows */
 *:focus-visible {
   outline-style: solid; outline-width: 2px; outline-offset: 2px; outline-color: $focusRing;
 }

@@ -112,6 +112,8 @@ void EmojiTagSheet::BuildUi() {
   actionRow->set_margin_top(8);
   actionRow->set_halign(Gtk::Align::END);
   spinner_ = Gtk::make_managed<Gtk::Spinner>();
+  spinner_->set_halign(Gtk::Align::CENTER);
+  spinner_->set_valign(Gtk::Align::CENTER);
   spinner_->set_visible(false);
   actionRow->append(*spinner_);
   clearButton_ = Gtk::make_managed<Gtk::Button>(T_("clear", "Clear"));

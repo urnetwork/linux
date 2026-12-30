@@ -92,6 +92,8 @@ SnFleetClaimScreen::SnFleetClaimScreen(SnFleetClaimHost& host) : host_(host) {
   deviceAction_->signal_clicked().connect([this] { OnDeviceAction(); });
   deviceLine->append(*deviceAction_);
   deviceSpinner_ = Gtk::make_managed<Gtk::Spinner>();
+  deviceSpinner_->set_halign(Gtk::Align::CENTER);
+  deviceSpinner_->set_valign(Gtk::Align::CENTER);
   deviceLine->append(*deviceSpinner_);
   device_->append(*deviceLine);
   column.append(*device_);

@@ -78,6 +78,7 @@ class ProtocolSide {
   // The "Show my network name" switch, written without its handler running
   // (the echo guard); insensitive while a change of it is out.
   void SetPublic(bool on, bool sensitive);
+  void SetPublicWaiting(bool waiting);
   void SetClaimPrimary(bool primary);
 
   std::function<void()> on_claim;                 // "Claim on Earnings"
@@ -184,6 +185,7 @@ class ProtocolBoard {
   const protocol_board::ListState& List() const { return binding_.List(); }
   // The shared "Show my network name" switch, as EarningsPage holds it.
   void SetPublic(bool on, bool sensitive);
+  void SetPublicWaiting(bool waiting);
   // "Claim on Earnings" is the screen's one primary button only while the
   // Earnings tile it goes to is off screen (pane A folded away); beside the
   // tile and its own claim button it is secondary.

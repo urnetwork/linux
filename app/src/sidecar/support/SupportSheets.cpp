@@ -477,8 +477,9 @@ void AgentsSheet::Show(const Snapshot& snapshot, const std::optional<Automatic>&
         c.setAgents(write ? on : agents.may_write, write ? agents.may_attach : on);
       });
     });
-    row.set_sensitive(!agents.busy && !agents.network_write_off &&
+    row.set_sensitive(!agents.network_write_off &&
                       (write || (agents.may_write && !agents.network_attach_off)));
+    row.SetSaving(agents.busy);
   });
 }
 

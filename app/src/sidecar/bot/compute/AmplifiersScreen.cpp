@@ -211,7 +211,9 @@ void AmplifiersScreen::DrawMemory(const urnet::SidecarMemorySnapshot* snapshot) 
   } else {
     remembers_->SetValue({});
   }
-  remembers_->set_sensitive(!read || snapshot->can_act);
+  const bool saving = read && snapshot->act == urnet::SidecarMemoryActSetEnabled;
+  remembers_->set_sensitive(!read || snapshot->can_act || saving);
+  remembers_->SetSaving(saving);
   memoryProblem_.Show(read && snapshot->failed_act == urnet::SidecarMemoryActSetEnabled
                           ? settings::MemoryProblemWords(snapshot->failed_reason)
                           : "");

@@ -379,13 +379,13 @@ void PersonalPlansScreen::DrawPlan(PlanCard& card, const PlanRow& plan, const Sn
       row.SetSwitch(plan.background, [this, key = plan.key](bool on) {
         Act([key, on](const Controller& c) { c.setBackground(key, on); });
       });
-      row.set_sensitive(free);
+      row.SetSaving(!free);
     } else {
       row.SetTitle(T_("plans_wait_limit", "Wait for the limit to reset"));
       row.SetSwitch(plan.wait_at_limit, [this, key = plan.key](bool on) {
         Act([key, on](const Controller& c) { c.setLimitWait(key, on); });
       });
-      row.set_sensitive(free);
+      row.SetSaving(!free);
     }
   });
   DrawActs(card, plan, free);
@@ -401,7 +401,7 @@ void PersonalPlansScreen::DrawPlan(PlanCard& card, const PlanRow& plan, const Sn
     row.SetSwitch(app.allowed, [this, key = plan.key, harness = app.harness](bool on) {
       Act([key, harness, on](const Controller& c) { c.setAllowed(key, harness, on); });
     });
-    row.set_sensitive(free);
+    row.SetSaving(!free);
   });
 
   const bool cant = !plan.connect_error.empty() && !plan.can_connect && !plan.can_sign_in_again;

@@ -66,6 +66,8 @@ inline WorkButton MakeWorkButton() {
   button.label->set_justify(Gtk::Justification::CENTER);
   inside->append(*button.label);
   button.spinner = Gtk::make_managed<Gtk::Spinner>();
+  button.spinner->set_halign(Gtk::Align::CENTER);
+  button.spinner->set_valign(Gtk::Align::CENTER);
   inside->append(*button.spinner);
   button.root->set_child(*inside);
   return button;

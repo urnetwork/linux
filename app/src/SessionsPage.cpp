@@ -297,6 +297,8 @@ void SessionsPage::BuildPane() {
   // The header: progress while a refresh runs, the refresh command (§1.9 and
   // §6: a header refresh button on Linux), and the way back to Account.
   refreshSpinner_ = Gtk::make_managed<Gtk::Spinner>();
+  refreshSpinner_->set_halign(Gtk::Align::CENTER);
+  refreshSpinner_->set_valign(Gtk::Align::CENTER);
   refreshSpinner_->set_valign(Gtk::Align::CENTER);
   refreshSpinner_->set_visible(false);
   kit::SetAccessibleLabel(*refreshSpinner_, Lookup(sessions::kLoadingText));
@@ -337,6 +339,8 @@ void SessionsPage::BuildPane() {
     stateBox_->set_margin_start(24);
     stateBox_->set_margin_end(24);
     stateSpinner_ = Gtk::make_managed<Gtk::Spinner>();
+    stateSpinner_->set_halign(Gtk::Align::CENTER);
+    stateSpinner_->set_valign(Gtk::Align::CENTER);
     stateSpinner_->set_visible(false);
     stateBox_->append(*stateSpinner_);
     stateText_ = Gtk::make_managed<Gtk::Label>();
@@ -377,6 +381,8 @@ void SessionsPage::BuildPane() {
     column->append(*othersButton_);
     othersStatus_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     othersSpinner_ = Gtk::make_managed<Gtk::Spinner>();
+    othersSpinner_->set_halign(Gtk::Align::CENTER);
+    othersSpinner_->set_valign(Gtk::Align::CENTER);
     othersStatus_->append(*othersSpinner_);
     othersStatusText_ = MakeLine("ur-row-note");
     othersStatus_->append(*othersStatusText_);
@@ -791,6 +797,8 @@ SessionsPage::RowWidgets SessionsPage::BuildRow(const std::string& sessionId) {
   }
   row.status = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
   row.spinner = Gtk::make_managed<Gtk::Spinner>();
+  row.spinner->set_halign(Gtk::Align::CENTER);
+  row.spinner->set_valign(Gtk::Align::CENTER);
   row.status->append(*row.spinner);
   row.statusText = MakeLine("ur-row-note");
   row.status->append(*row.statusText);

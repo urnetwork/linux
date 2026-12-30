@@ -568,7 +568,7 @@ class RepositoryFoldersScreen : public ControllerScreen<Controller, Snapshot> {
                      Act([on](const Controller& c) { c.askOthersWrite(on); });
                      if (const Snapshot* last = lastSnapshot()) DrawOthers(last);
                    });
-                   row.set_sensitive(now->can_set_others && !now->is_saving_others);
+                   row.set_sensitive(now->can_set_others || now->is_saving_others);
                    row.SetBusy(now->is_saving_others);
                  });
   }

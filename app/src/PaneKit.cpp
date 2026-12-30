@@ -147,6 +147,64 @@ Gtk::CheckButton* MakeChoiceRow(const Glib::ustring& words) {
   return button;
 }
 
+void SetSwitchWaiting(Gtk::Switch& toggle, bool waiting) {
+  static const char* const kWait = "ur-wait";    // the wait in force, or none
+  static const char* const kAsks = "ur-waits";   // how many there have been
+  static const char* const kKeys = "ur-wait-keys";
+  GObject* object = G_OBJECT(toggle.gobj());
+  if (waiting == (g_object_get_data(object, kWait) != nullptr)) return;
+  SetBusy(toggle, waiting);
+  // a row's own switch takes no pointer and no focus: the row is the control
+  if (toggle.get_focusable()) toggle.set_can_target(!waiting);
+  if (!waiting) {
+    g_object_set_data(object, kWait, nullptr);
+    toggle.remove_css_class("ur-busy");
+    return;
+  }
+  if (!g_object_get_data(object, kKeys)) {
+    g_object_set_data(object, kKeys, GINT_TO_POINTER(1));
+    auto keys = Gtk::EventControllerKey::create();
+    keys->set_propagation_phase(Gtk::PropagationPhase::CAPTURE);
+    keys->signal_key_pressed().connect(
+        [object](guint key, guint, Gdk::ModifierType) {
+          return g_object_get_data(object, kWait) != nullptr &&
+                 (key == GDK_KEY_space || key == GDK_KEY_Return || key == GDK_KEY_KP_Enter);
+        },
+        false);
+    toggle.add_controller(keys);
+  }
+  const int asked = GPOINTER_TO_INT(g_object_get_data(object, kAsks)) + 1;
+  g_object_set_data(object, kAsks, GINT_TO_POINTER(asked));
+  g_object_set_data(object, kWait, GINT_TO_POINTER(asked));
+  Glib::signal_timeout().connect_once(
+      sigc::track_obj(
+          [&toggle, object, asked] {
+            if (GPOINTER_TO_INT(g_object_get_data(object, kWait)) == asked) {
+              toggle.add_css_class("ur-busy");
+            }
+          },
+          toggle),
+      1000);
+}
+
+Gtk::Box* MakeSwitchRow(const Glib::ustring& words, Gtk::Switch& toggle) {
+  auto* row = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 12);
+  auto* label = Gtk::make_managed<Gtk::Label>(words);
+  label->set_xalign(0);
+  label->set_wrap(true);
+  label->set_hexpand(true);
+  auto press = Gtk::GestureClick::create();
+  press->signal_released().connect([&toggle](int, double, double) {
+    if (toggle.is_sensitive() && toggle.get_can_target()) toggle.set_active(!toggle.get_active());
+  });
+  label->add_controller(press);
+  row->append(*label);
+  toggle.set_valign(Gtk::Align::CENTER);
+  SetAccessibleLabel(toggle, words);
+  row->append(toggle);
+  return row;
+}
+
 Gtk::Widget* MakeDivider() {
   auto* rule = Gtk::make_managed<Gtk::Box>();
   rule->add_css_class("ur-vrule");

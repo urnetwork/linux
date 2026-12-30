@@ -3424,6 +3424,8 @@ void MainWindow::BuildHome() {
   erasing->set_halign(Gtk::Align::CENTER);
   erasing->set_valign(Gtk::Align::CENTER);
   auto* spinner = Gtk::make_managed<Gtk::Spinner>();
+  spinner->set_halign(Gtk::Align::CENTER);
+  spinner->set_valign(Gtk::Align::CENTER);
   spinner->start();
   erasing->append(*spinner);
   erasing->append(*Gtk::make_managed<Gtk::Label>(T_("deleted_network_erasing", "Erasing…")));

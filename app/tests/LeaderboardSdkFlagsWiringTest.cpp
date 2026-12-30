@@ -55,7 +55,10 @@ UR_TEST(LeaderboardSdkFlags_TheControllerIsTheSwitchsOneSource) {
                            "PublicName("));
   // both switches take a change only once `me` has said what it is
   UR_EXPECT_TRUE(Contains(FunctionBody(page, "bool EarningsPage::PointsSwitchSensitive() const"),
-                          "pointsMeKnown_ && !settingPointsPublic_"));
+                          "return pointsVc_.has_value() && pointsMeKnown_;"));
+  // a change on its way holds the switch, undimmed, and takes no second press
+  UR_EXPECT_TRUE(Contains(page, "kit::SetSwitchWaiting(*pointsPublicToggle_, settingPointsPublic_);"));
+  UR_EXPECT_TRUE(Contains(page, "protocol_->SetPublicWaiting(settingPointsPublic_);"));
   UR_EXPECT_TRUE(Contains(FunctionBody(page, "void EarningsPage::SetPointsToggle(bool on)"),
                           "protocol_->SetPublic(on, PointsSwitchSensitive());"));
   // open whenever a board with the switch shows

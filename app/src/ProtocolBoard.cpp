@@ -1118,6 +1118,10 @@ void ProtocolSide::SetClaimPrimary(bool primary) {
   SetClass(*claimButton_, "ur-pane-secondary", !primary);
 }
 
+void ProtocolSide::SetPublicWaiting(bool waiting) {
+  kit::SetSwitchWaiting(*publicSwitch_, waiting);
+}
+
 void ProtocolSide::SetPublic(bool on, bool sensitive) {
   // THE ECHO GUARD: the handler cannot tell a user flip from this write
   applyingSwitch_ = true;
@@ -1267,6 +1271,8 @@ void ProtocolBoard::BuildList() {
   footer->set_margin(kit::kPaneInset);
   footer->set_halign(Gtk::Align::CENTER);
   footerSpinner_ = Gtk::make_managed<Gtk::Spinner>();
+  footerSpinner_->set_halign(Gtk::Align::CENTER);
+  footerSpinner_->set_valign(Gtk::Align::CENTER);
   footerSpinner_->set_visible(false);
   kit::SetAccessibleLabel(*footerSpinner_, ProtocolBoardLookup(pb::kLoadingText));
   footer->append(*footerSpinner_);
@@ -1386,6 +1392,11 @@ void ProtocolBoard::RetryMine() {
     return;
   }
   binding_.RefreshMe();
+}
+
+void ProtocolBoard::SetPublicWaiting(bool waiting) {
+  wide_->SetPublicWaiting(waiting);
+  compactSide_->SetPublicWaiting(waiting);
 }
 
 void ProtocolBoard::SetPublic(bool on, bool sensitive) {

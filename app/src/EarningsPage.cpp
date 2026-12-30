@@ -2675,6 +2675,7 @@ void EarningsPage::ResetForSignOut() {
   rankingFlow_.timer.disconnect();
   settingRankingPublic_ = false;
   publicToggle_->set_sensitive(true);
+  kit::SetSwitchWaiting(*publicToggle_, false);
   // the public leaderboard switch: ApplyRanking writes it only with a ranking
   rankingPublic_ = false;
   SetRankingToggle(false);
@@ -5735,6 +5736,8 @@ bool EarningsPage::RebuildConsentKeyPart(const consent::View& view) {
     inside->append(*Gtk::make_managed<Gtk::Label>(text));
     if (working) {
       auto* spinner = Gtk::make_managed<Gtk::Spinner>();
+      spinner->set_halign(Gtk::Align::CENTER);
+      spinner->set_valign(Gtk::Align::CENTER);
       spinner->set_spinning(true);
       inside->append(*spinner);
     }
@@ -6878,10 +6881,10 @@ void EarningsPage::OnLeaderboardPublicToggled() {
     return;
   }
   settingRankingPublic_ = true;
-  publicToggle_->set_sensitive(false);
+  kit::SetSwitchWaiting(*publicToggle_, true);
   const uint32_t generation = BeginFlow(rankingFlow_, kApiTimeoutMs, [this] {
     settingRankingPublic_ = false;
-    publicToggle_->set_sensitive(true);
+    kit::SetSwitchWaiting(*publicToggle_, false);
     SetRankingToggle(rankingPublic_);
     Notify(T_("something_went_wrong", "Something went wrong."),
            kit::Snackbar::Severity::Error);
@@ -6909,7 +6912,7 @@ void EarningsPage::ApplyRankingPublicResult(uint32_t generation, bool ok, bool r
                                             const std::string& serverError) {
   if (!SettleFlow(rankingFlow_, generation, "leaderboard visibility set")) return;
   settingRankingPublic_ = false;
-  publicToggle_->set_sensitive(true);
+  kit::SetSwitchWaiting(*publicToggle_, false);
   if (!ok) {
     SetRankingToggle(rankingPublic_);
     Notify(serverError.empty()
@@ -7291,6 +7294,8 @@ void EarningsPage::BuildPointsBoard() {
   pointsFooter_->set_margin(kit::kPaneInset);
   pointsFooter_->set_halign(Gtk::Align::CENTER);
   pointsFooterSpinner_ = Gtk::make_managed<Gtk::Spinner>();
+  pointsFooterSpinner_->set_halign(Gtk::Align::CENTER);
+  pointsFooterSpinner_->set_valign(Gtk::Align::CENTER);
   pointsFooterSpinner_->set_visible(false);
   pointsFooter_->append(*pointsFooterSpinner_);
   pointsFooterLabel_ = Gtk::make_managed<Gtk::Label>();
@@ -8414,13 +8419,16 @@ void EarningsPage::OnPointsRetry() {
 // The switch takes a change once the controller's `me` has said what it is,
 // and none while a change is out (the controller's IsSettingPublic).
 bool EarningsPage::PointsSwitchSensitive() const {
-  return pointsVc_.has_value() && pointsMeKnown_ && !settingPointsPublic_;
+  // a change on its way does not dim it (kit::SetSwitchWaiting)
+  return pointsVc_.has_value() && pointsMeKnown_;
 }
 
 void EarningsPage::SetPointsToggle(bool on) {
   // the Protocol card carries the same switch (one setting, Q12)
   if (protocol_) protocol_->SetPublic(on, PointsSwitchSensitive());
+  if (protocol_) protocol_->SetPublicWaiting(settingPointsPublic_);
   if (pointsPublicToggle_ == nullptr) return;
+  kit::SetSwitchWaiting(*pointsPublicToggle_, settingPointsPublic_);
   // THE ECHO GUARD: the handler cannot tell a user flip from the programmatic
   // render of the server's answer, so every programmatic write goes here
   applyingPointsToggle_ = true;

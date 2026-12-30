@@ -582,6 +582,8 @@ void ClaimRelaySheet::Apply(const std::optional<urnet::SnClaimStatusResult>& sta
       inside->append(*Gtk::make_managed<Gtk::Label>(T_("sn_claim_relay_claim_now", "Claim now")));
       if (claimingNow) {
         auto* spinner = Gtk::make_managed<Gtk::Spinner>();
+        spinner->set_halign(Gtk::Align::CENTER);
+        spinner->set_valign(Gtk::Align::CENTER);
         spinner->set_spinning(true);
         inside->append(*spinner);
       }

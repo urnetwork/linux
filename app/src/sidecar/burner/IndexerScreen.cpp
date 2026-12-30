@@ -562,7 +562,7 @@ class IndexerScreen : public Screen {
                         // it is let in only where it is known who can read it there, and taken
                         // back without that
                         const bool can = held_.can_share_mail || (shared && held_.can_change);
-                        row.set_sensitive(can && !busy);
+                        row.set_sensitive(can || busy);
                       }});
     }
     saved_->Show(rows);

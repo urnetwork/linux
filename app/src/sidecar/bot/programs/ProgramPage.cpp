@@ -611,7 +611,9 @@ void ProgramPage::DrawAmplifiers() {
                          : ""}));
       if (read) {
         row.SetSwitch(memory_->enabled, [this](bool on) { screen_.remember(on); });
-        row.set_sensitive(memory_->can_act);
+        const bool saving = memory_->act == urnet::SidecarMemoryActSetEnabled;
+        row.set_sensitive(memory_->can_act || saving);
+        row.SetSaving(saving);
       } else {
         row.SetValue("");
         row.OnPress({});

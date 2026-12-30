@@ -95,6 +95,8 @@ PlanChangeSheet::PlanChangeSheet(Gtk::Window& parent, SdkHost& host) : host_(hos
   root->append(*lines_);
 
   ring_ = Gtk::make_managed<Gtk::Spinner>();
+  ring_->set_halign(Gtk::Align::CENTER);
+  ring_->set_valign(Gtk::Align::CENTER);
   ring_->set_halign(Gtk::Align::START);
   ring_->set_size_request(24, 24);
   root->append(*ring_);

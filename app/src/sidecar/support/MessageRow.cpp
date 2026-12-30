@@ -49,6 +49,8 @@ MessageRow::MessageRow() : Gtk::Box(Gtk::Orientation::VERTICAL, 4) {
   number_.add_css_class("ur-sc-detail");
   foot_.append(number_);
   foot_.append(chipSlot_);
+  busy_.set_halign(Gtk::Align::CENTER);
+  busy_.set_valign(Gtk::Align::CENTER);
   foot_.append(busy_);
   foot_.append(menuSlot_);
   kit::SetAccessibleLabel(busy_, T_("support_status_sending", "Sending"));

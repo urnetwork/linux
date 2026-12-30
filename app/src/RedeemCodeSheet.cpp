@@ -125,6 +125,8 @@ void RedeemCodeSheet::BuildUi() {
   actionRow->set_margin_top(16);
   actionRow->set_halign(Gtk::Align::END);
   spinner_ = Gtk::make_managed<Gtk::Spinner>();
+  spinner_->set_halign(Gtk::Align::CENTER);
+  spinner_->set_valign(Gtk::Align::CENTER);
   spinner_->set_visible(false);
   actionRow->append(*spinner_);
   auto* cancel = Gtk::make_managed<Gtk::Button>(T_("cancel", "Cancel"));

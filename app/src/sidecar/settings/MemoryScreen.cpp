@@ -122,7 +122,9 @@ class MemoryScreen : public ListScreen<Controller, Snapshot, Entry> {
                  "Remembers what worked in your checked runs, so the next one starts ahead."));
           row.SetSwitch(snapshot->enabled,
                         [this](bool on) { Act([on](const Controller& c) { c.setEnabled(on); }); });
-          row.set_sensitive(canAct_);
+          const bool saving = snapshot->act == urnet::SidecarMemoryActSetEnabled;
+          row.set_sensitive(canAct_ || saving);
+          row.SetSaving(saving);
         });
     ShowSearch(snapshot);
     if (open_.empty()) return;

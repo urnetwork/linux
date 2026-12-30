@@ -205,6 +205,8 @@ class RecordEraseScreen : public ControllerScreen<Controller, Snapshot> {
         });
     search_->set_hexpand(true);
     searching_.set_visible(false);
+    searching_.set_halign(Gtk::Align::CENTER);
+    searching_.set_valign(Gtk::Align::CENTER);
     kit::MarkDecorative(searching_);
     searchLine_.append(*search_);
     searchLine_.append(searching_);

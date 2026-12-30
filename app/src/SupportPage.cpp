@@ -192,15 +192,10 @@ void SupportPage::BuildMainStack() {
   fieldColumn->append(*feedbackView_);
   card->append(*fieldColumn);
 
-  // f. include-logs checkbox — the content doubles as its accessible name (it
-  //    shipped once on windows with NO content; never repeat that)
-  includeLogs_ = Gtk::make_managed<Gtk::CheckButton>(
-      T_("feedback_include_logs", "Attach logs to feedback (optional)"));
-  if (auto* words = dynamic_cast<Gtk::Label*>(includeLogs_->get_last_child())) {
-    words->set_wrap(true);  // a narrow window has no room for it on one line
-    words->set_xalign(0);
-  }
-  card->append(*includeLogs_);
+  // f. include-logs switch, at the end of its words, which name it
+  includeLogs_ = Gtk::make_managed<Gtk::Switch>();
+  card->append(*kit::MakeSwitchRow(
+      T_("feedback_include_logs", "Attach logs to feedback (optional)"), *includeLogs_));
 
   card->append(*kit::MakeDivider());
 

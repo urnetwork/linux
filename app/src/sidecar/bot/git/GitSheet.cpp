@@ -508,11 +508,11 @@ void GitSheet::DrawCloud() {
   const Repository* repository = RepositoryOf(now_, shown_.about);
   if (!cloud_ || !repository) return;
   cloud_->SetSwitch(repository->cloud_computers, [this, name = shown_.about](bool allowed) {
-    DrawCloud();
+    if (allowed) DrawCloud();  // it turns once the question is answered
     if (allowed) return AskCloud();
     acts_.act([name](const Controller& c) { c.setRepositoryCloudComputers(name, false); });
   });
-  cloud_->SetBusy(busy_);
+  cloud_->SetSaving(busy_);
   cloud_->set_sensitive(now_.can_change);
 }
 

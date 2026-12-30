@@ -709,6 +709,8 @@ AdvancedSheet::SpeedRow AdvancedSheet::MakeSpeedRow(const std::string& key,
   indicator->set_size_request(kSpeedIndicatorPx, kSpeedIndicatorPx);
   indicator->set_valign(Gtk::Align::CENTER);
   row.queued = Gtk::make_managed<Gtk::Spinner>();
+  row.queued->set_halign(Gtk::Align::CENTER);
+  row.queued->set_valign(Gtk::Align::CENTER);
   row.queued->add_css_class("ur-speed-progress");
   row.queued->set_size_request(kSpeedIndicatorPx, kSpeedIndicatorPx);
   row.queued->set_halign(Gtk::Align::CENTER);

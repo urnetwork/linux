@@ -183,6 +183,7 @@ button.ur-sc-filter {
   font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; font-weight: 400;
 }
 button.ur-sc-filter:hover { background-color: $hoverVeil; }
+button.ur-sc-filter:disabled, .ur-sc-segments > button:disabled { opacity: 0.38; filter: none; }
 button.ur-sc-filter:checked {
   background-color: $chosen; color: $text; border-color: transparent; padding-left: 24px;
   background-image: -gtk-icontheme("object-select-symbolic"); background-repeat: no-repeat;
@@ -717,6 +718,7 @@ Row::Row(const Glib::ustring& title) {
   chevron_.set_visible(false);
   shipped::MarkDecorative(chevron_);
   spinner_.set_visible(false);
+  spinner_.set_valign(Gtk::Align::CENTER);
   line_.append(spinner_);
   line_.append(chevron_);
   set_child(line_);
@@ -905,8 +907,12 @@ void Row::SetSwitch(bool on, std::function<void(bool on)> onToggled) {
       const bool turned = !switch_->get_active();
       switch_->set_active(turned);
       SetChecked(turned);
+      asked_ = turned;
+      askedAt_ = g_get_monotonic_time();
       // its own copy: what it does may set this switch again
       if (const auto toggled = onToggled_) toggled(turned);
+      // put straight back: it asks first, so nothing is on its way yet
+      if (switch_ && !waiting_ && switch_->get_active() != turned) asked_.reset();
     });
   }
   switch_->set_active(on);
@@ -965,27 +971,33 @@ void Row::SetMore(const std::string& of, const std::vector<Action>& actions) {
 }
 
 void Row::SetBusy(bool busy) {
-  // a switch's row keeps its switch, the same element, and only its drawing gives way to a
-  // ring once the change takes over a second
+  // a switch's row keeps its switch, at the value asked for: only its drawing
+  // gives way to a ring (kit::SetSwitchWaiting)
   if (switch_) {
-    if (busy && !waiting_) {
-      Glib::signal_timeout().connect_once(
-          sigc::track_obj(
-              [this, asked = ++waits_] {
-                if (waiting_ && switch_ && asked == waits_) switch_->add_css_class("ur-busy");
-              },
-              *this),
-          1000);
-    } else if (!busy) {
-      switch_->remove_css_class("ur-busy");
+    if (busy && !waiting_ && !JustAsked()) asked_.reset();
+    if (busy && asked_) {
+      switch_->set_active(*asked_);
+      SetChecked(*asked_);
+    } else if (!busy && waiting_) {
+      asked_.reset();  // what was on its way has arrived, or failed
     }
     waiting_ = busy;
+    shipped::SetSwitchWaiting(*switch_, busy);
   } else {
     spinner_.set_visible(busy);
     spinner_.set_spinning(busy);
   }
   set_activatable(!busy && static_cast<bool>(press_));
   shipped::SetBusy(*this, busy);
+}
+
+void Row::SetSaving(bool saving) {
+  SetBusy(saving && (waiting_ || JustAsked()));
+  if (saving) set_activatable(false);
+}
+
+bool Row::JustAsked() const {
+  return asked_ && g_get_monotonic_time() - askedAt_ < G_USEC_PER_SEC;
 }
 
 void Row::OnPress(std::function<void()> press) {
