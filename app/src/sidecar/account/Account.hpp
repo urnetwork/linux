@@ -51,7 +51,7 @@ inline constexpr const char* kSetUp = "set_up";
 // The same page for a recovery code that is made later.
 inline constexpr const char* kRecoveryCode = "recovery_code";
 // this device's storage from an export and the 12 words, in the set-up's place
-inline constexpr const char* kRestore = "restore_export";
+inline constexpr const char* kRestore = "storage_restore";
 // this device, until it was let in
 inline constexpr const char* kWaiting = "waiting";
 // this device, once it lost its keys for this network

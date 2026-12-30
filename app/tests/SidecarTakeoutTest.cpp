@@ -56,15 +56,23 @@ UR_TEST(SidecarTakeout_TheFoldersErrorEndsWithTheNextAct) {
 
 // Where the app says that a plan isn't paid, the way to one's own things stands beside it.
 UR_TEST(SidecarTakeout_AnUnpaidPlanLeadsToIt) {
-  // a plan's end and a move draw the sdk's buttons, and its takeout button opens the page
+  // the sdk's own button among the move's, so the page has no second one, and it opens the page
+  const std::string lines = wiring::ReadCode("sidecar/storage/StorageLines.cpp");
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(lines, "std::optional<Route> RouteOfAction("),
+                                "urnet::SidecarStorageActionOpenTakeout", "Route{kTakeout}"));
+  UR_EXPECT_TRUE(wiring::Contains(lines, "{\"takeout_title\","));
   const std::string move = wiring::ReadCode("sidecar/storage/StorageMoveScreen.cpp");
   UR_EXPECT_TRUE(wiring::Contains(move, "RouteOfAction(id)"));
-  UR_EXPECT_TRUE(wiring::Before(wiring::ReadCode("sidecar/storage/StorageLines.cpp"),
-                                "SidecarStorageActionOpenTakeout", "Route{kTakeout}"));
+  UR_EXPECT_TRUE(!wiring::Contains(move, "takeout_title"));
   // and Storage has its row on every plan, under no condition
   const std::string storage = wiring::ReadCode("sidecar/storage/StorageScreen.cpp");
   UR_EXPECT_TRUE(wiring::Contains(storage, "\n    keys.push_back(\"takeout\");"));
   UR_EXPECT_TRUE(wiring::Contains(storage, "context().open(Route{kTakeout})"));
+  const std::string words = wiring::ReadSdk("sidecar_storage_move_words.go");
+  if (words.empty()) UR_SKIP("no sdk beside this repository (set URNETWORK_SDK_SOURCE)");
+  const std::string runs = wiring::FunctionBody(words, "func (self *sidecarMoveWriter) runs() {");
+  UR_EXPECT_TRUE(wiring::Before(runs, "SidecarStorageActionOpenPayment",
+                                "SidecarStorageActionOpenTakeout"));
 }
 
 UR_TEST(SidecarTakeout_LoginsAreOffEachTimeThePageOpens) {

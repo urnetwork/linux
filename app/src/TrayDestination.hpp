@@ -4,7 +4,7 @@
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
-#include <gtk/gtk.h>
+#include <gtkmm.h>
 #include <nlohmann/json.hpp>
 
 #include <atomic>
@@ -51,7 +51,7 @@ class Page : public std::enable_shared_from_this<Page> {
     // hidden, not destroyed, however it closes: dialog_ owns it
     dialog_->set_hide_on_close(true);
     CloseOnDismiss(*dialog_);
-    dialog_->signal_hide().connect([this] { Retire(); });
+    hidden_ = dialog_->signal_hide().connect([this] { Retire(); });
     window_ = dialog_->gobj();
     gtk_window_set_transient_for(window_, parent);
     gtk_window_set_modal(window_, true);
@@ -82,10 +82,7 @@ class Page : public std::enable_shared_from_this<Page> {
     });
   }
 
-  void Close() {
-    Retire();
-    dialog_.reset();
-  }
+  void Close() { Retire(); }
 
  private:
   OrderedWorker& worker_;
@@ -94,6 +91,7 @@ class Page : public std::enable_shared_from_this<Page> {
   networkmenu::Link link_;
   networkmenu::Words words_;
   std::unique_ptr<Gtk::Window> dialog_;
+  sigc::connection hidden_;
   GtkWindow* window_ = nullptr;  // dialog_'s, while the page is open
   GtkBox* content_ = nullptr;
   std::shared_ptr<Session> session_;
@@ -113,6 +111,12 @@ class Page : public std::enable_shared_from_this<Page> {
 
   void Retire() {
     window_ = nullptr;
+    hidden_.disconnect();
+    if (dialog_) {
+      dialog_->set_visible(false);
+      // what it showed goes with it, once its own signal is over
+      PostToMain([closed = std::shared_ptr<Gtk::Window>(std::move(dialog_))] {});
+    }
     InvalidateThreads();
     threadReview_ = nullptr;
     threadFilter_.clear();

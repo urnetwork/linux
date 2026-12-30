@@ -178,6 +178,17 @@ void AddProgramPreviews(Areas& areas) {
   templates("bot-templates", TemplatesRoute(), TemplatesOf);
   templates("bot-template-choices", TemplatesRoute(), TemplateFormOf);
   templates("bot-template-repository", TemplatesRoute(), TemplateRepositoryOf);
+  templates("bot-template-own", TemplatesRoute(), TemplateOwnOf);
+  // its sheet opens over a window that is there
+  add("bot-template-own-list", [](ScreenContext context) -> Screen* {
+    context.route = TemplatesRoute();
+    auto* screen = Gtk::make_managed<TemplatesScreen>(context, std::make_shared<BotLink>());
+    screen->ShowSample(TemplateOwnOf());
+    screen->signal_map().connect([screen] {
+      Glib::signal_idle().connect_once([screen] { screen->PickRepository(); });
+    });
+    return screen;
+  });
   templates("bot-template-plan", TemplatesRoute(), TemplatePlanOf);
   templates("bot-template-blocked", TemplatesRoute(), TemplateBlockedOf);
   // its sheet opens over a window that is there
@@ -221,6 +232,16 @@ void AddProgramPreviews(Areas& areas) {
     });
   };
   skills("bot-skills", [](SkillsScreen& screen) { screen.ShowSample(SkillsOf()); });
+  skills("bot-skills-library",
+         [](SkillsScreen& screen) { screen.ShowSample(SkillsSearchOf("content")); });
+  skills("bot-skills-library-none",
+         [](SkillsScreen& screen) { screen.ShowSample(SkillsSearchOf("empty")); });
+  skills("bot-skills-library-loading",
+         [](SkillsScreen& screen) { screen.ShowSample(SkillsSearchOf("loading")); });
+  skills("bot-skills-library-failed",
+         [](SkillsScreen& screen) { screen.ShowSample(SkillsSearchOf("failed")); });
+  skills("bot-skills-library-elsewhere",
+         [](SkillsScreen& screen) { screen.ShowSample(SkillsSearchOf("unavailable")); });
   skills("bot-skill", [](SkillsScreen& screen) { screen.ShowSample(SkillsOf(), SkillOf()); });
   skills("bot-skill-review",
          [](SkillsScreen& screen) { screen.ShowSample(SkillsOf(), SkillReviewOf()); });

@@ -159,6 +159,9 @@ std::vector<std::string> About(const Snapshot& storage) {
 // This device changes over to the network's store: until it has, its reads and its saves
 // fail and none is lost. The same lines as for one that failed (StorageLine).
 std::string MovingText(const urnet::SidecarStorageMoving& moving) {
+  if (moving.state_id == urnet::SidecarStorageMovingFinishes)
+    return T_("storage_finishing_writes",
+              "Your storage is moving. The last upload is being finished.");
   const bool waits = moving.state_id == urnet::SidecarStorageMovingWaits ||
                      moving.state_id == urnet::SidecarStorageMovingWaitsUnnamed;
   return StorageLine(waits ? urnet::SidecarStorageSwitchingWaits : urnet::SidecarStorageSwitching,
@@ -204,6 +207,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
         read_(content_) {
     ShowsNetwork();
     column().AddCard(notice_);
+    // over the read, which fails while the enclave is locked
     column().AddCard(enclaveCard_);
     column().AddCard(planEnd_);
     column().AddCard(moving_);
@@ -301,6 +305,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
         [this](const EnclaveCard::Snapshot* enclave) {
           enclaveShown_ = enclave ? std::optional<EnclaveCard::Snapshot>(*enclave) : std::nullopt;
           ShowEnclave();
+          ShowPassword();
         });
     // its state alone, for its row: the page itself counts what there is
     Hold<TakeoutController, TakeoutSnapshot>(
@@ -358,10 +363,10 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     notice_.Show(notice, dismiss);
     planEnd_.Show(snapshot ? snapshot->plan_end : std::nullopt);
     ShowEnclave();
+    ShowPassword();
     moving_.Show(snapshot && snapshot->moving ? MovingText(*snapshot->moving) : "");
     notOpen_.Show(snapshot ? NotOpenText(snapshot->not_open_id) : "");
     innerNotice_.Show(notice, dismiss);
-    PasswordRefused(snapshot && snapshot->notice_id == urnet::SidecarStorageNoticeNoUnlock);
     if (snapshot) {
       DrawAttention(*snapshot);
       DrawWhere(*snapshot);
@@ -410,6 +415,12 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     page_ = page;
     if (page == Page::Cap && shown_ && shown_->part) chosen_ = shown_->part->cap_byte_count;
     ShowPage();
+  }
+
+  // Two controllers have a reason for the banner: neither's snapshot takes the other's away.
+  void ShowPassword() {
+    PasswordRefused(shown_ && shown_->notice_id == urnet::SidecarStorageNoticeNoUnlock);
+    if (enclaveShown_ && enclaveShown_->can_unlock) AsksPassword(true);
   }
 
   void DrawAttention(const Snapshot& storage) {
@@ -1019,6 +1030,15 @@ void AddPreviews(Areas& areas) {
     });
   };
   left("storage-left", island);
+  // a restarted enclave of the person's own cloud: nothing opens before their yes
+  add("storage-enclave-locked", [](const ScreenContext& context) -> Screen* {
+    auto* screen = Gtk::make_managed<StorageScreen>(context);
+    Snapshot unread;
+    unread.read = SampleRead<urnet::SidecarReadState>("failed", "none", true);
+    screen->ShowSample(unread);
+    screen->ShowEnclaveSample(SampleEnclave(urnet::SidecarStorageEnclaveLocked));
+    return screen;
+  });
 
   const auto compiler = [&add, island](const std::string& name, const std::string& error) {
     add(name, [island, error](const ScreenContext& context) -> Screen* {

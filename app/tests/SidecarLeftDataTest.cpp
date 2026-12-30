@@ -21,6 +21,18 @@ UR_TEST(SidecarLeftData_OnlyThePressErases) {
   UR_EXPECT_TRUE(wiring::Contains(page, "c.choose(id, chosen);"));
 }
 
+// ur in the terminal has the app's data only where the app is no device of its own: a Flatpak is
+// one (owner decision 1231), and its erase signs no ur out.
+UR_TEST(SidecarLeftData_AFlatpaksEraseSaysNothingOfUr) {
+  const std::string shows = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/account/LeftData.cpp"),
+      "void LeftDataQuestion::Show(const Snapshot* now, Presses presses) {");
+  UR_EXPECT_TRUE(wiring::Before(
+      shows, "const bool withUr = !g_file_test(\"/.flatpak-info\", G_FILE_TEST_EXISTS);",
+      "enrolled = enrolled || (withUr && network.chosen && network.enrolled);"));
+  UR_EXPECT_TRUE(wiring::Contains(shows, "urToo_->Show(enrolled ?"));
+}
+
 UR_TEST(SidecarLeftData_LooksWhileTheSignInPageShows) {
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   UR_EXPECT_TRUE(wiring::Contains(

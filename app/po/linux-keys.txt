@@ -125,6 +125,7 @@ advanced_carrier_any
 advanced_carrier_note
 advanced_chip_carrier
 advanced_chip_excluded_locations
+advanced_chip_nearby_locations_off
 advanced_chip_post_quantum_off
 advanced_chip_providers
 advanced_chip_residential_only
@@ -147,6 +148,7 @@ advanced_new_address_no_supply
 advanced_new_address_not_connected
 advanced_new_address_rate_limited
 advanced_new_address_unconfirmed
+advanced_no_location_supply
 advanced_no_residential_supply
 advanced_no_unique_supply
 advanced_providers_note
@@ -583,6 +585,7 @@ approval_field_public_name
 approval_field_public_name_also
 approval_field_query
 approval_field_raised
+approval_field_rating
 approval_field_reaches
 approval_field_read_by
 approval_field_read_only
@@ -625,8 +628,6 @@ approval_field_spend_limit
 approval_field_strangers
 approval_field_support_item
 approval_field_support_kind
-approval_field_support_rating
-approval_field_support_worked
 approval_field_tag
 approval_field_tainted
 approval_field_takes
@@ -658,6 +659,7 @@ approval_field_weight
 approval_field_when_busy
 approval_field_why
 approval_field_widens
+approval_field_worked
 approval_file_again
 approval_file_failed
 approval_file_open
@@ -737,15 +739,16 @@ approval_note_does_assistant_read
 approval_note_does_assistants_open
 approval_note_does_assistants_provider
 approval_note_does_attached_task
+approval_note_does_calendar_session
 approval_note_does_call_service
 approval_note_does_create_address
 approval_note_does_create_enclave
 approval_note_does_delete_enclave
 approval_note_does_delete_record
 approval_note_does_delete_ref
-approval_note_does_expose_addresses
+approval_note_does_expose
 approval_note_does_expose_internet
-approval_note_does_expose_port
+approval_note_does_expose_unnamed
 approval_note_does_finish_work
 approval_note_does_git_away
 approval_note_does_git_cloud
@@ -895,6 +898,7 @@ approval_word_draft_settings
 approval_word_every_day
 approval_word_everyone
 approval_word_feature
+approval_word_fix_check
 approval_word_friday
 approval_word_from_assistant
 approval_word_from_container
@@ -963,6 +967,7 @@ approval_word_ref_deletes
 approval_word_ref_moves
 approval_word_ref_new
 approval_word_ref_replaces
+approval_word_review
 approval_word_runs_agents
 approval_word_runs_search
 approval_word_same_family
@@ -1389,10 +1394,12 @@ bot_deadline_move_up
 bot_deadline_none
 bot_deadline_notify
 bot_deadline_overdue
+bot_deadline_parent
 bot_deadline_processor
 bot_deadline_ready
 bot_deadline_reviewed
 bot_deadline_skeleton
+bot_deadline_spec
 bot_deadline_stop
 bot_deadline_storage
 bot_deadline_tried
@@ -1515,6 +1522,7 @@ bot_run_failed_busy
 bot_run_failed_credit
 bot_run_failed_disclosure
 bot_run_failed_engine
+bot_run_failed_limited
 bot_run_failed_long
 bot_run_failed_model
 bot_run_failed_paused
@@ -1588,6 +1596,7 @@ bot_run_unknown_command
 bot_run_unknown_model
 bot_run_untrusted_text
 bot_run_use_local
+bot_run_waiting_to_go
 bot_runs
 bot_session_cut_off
 bot_session_files_elsewhere
@@ -3107,6 +3116,7 @@ compute_state_closed
 compute_state_grace
 compute_state_low
 compute_state_suspended
+compute_storage_delete_days
 compute_storage_first
 compute_storage_included
 compute_storage_reserve
@@ -4023,6 +4033,7 @@ git_refused_address_not_ssh
 git_refused_cant_read
 git_refused_device
 git_refused_host_changed
+git_refused_host_known
 git_refused_host_unknown
 git_refused_key_not_private
 git_refused_key_passphrase
@@ -4038,6 +4049,7 @@ git_refused_not_found
 git_refused_off
 git_refused_own_connection
 git_refused_own_off
+git_refused_own_unneeded
 git_refused_policy_unread
 git_refused_unavailable
 git_refused_unreachable
@@ -4565,12 +4577,14 @@ manage_devices_load_failed
 manage_devices_load_more_failed
 manage_devices_match_count
 manage_devices_match_count_more
+manage_devices_newest_only
 manage_devices_no_match
 manage_devices_none
 manage_devices_none_connected
 manage_devices_proxy
 manage_devices_remove_failed
 manage_devices_remove_title
+manage_devices_remove_unsigned
 manage_devices_search
 manage_devices_sign_in_required
 manage_devices_this_device
@@ -4588,6 +4602,12 @@ migration_bar_review
 migration_bar_skipped
 migration_bar_waiting
 minutes_ago_abbrev
+missing_commands
+missing_commands_failed
+missing_commands_line
+missing_commands_other
+missing_commands_sent
+missing_commands_waiting
 mock_location_active
 mock_location_disclosure_device_wide
 mock_location_guide_intro
@@ -4790,7 +4810,6 @@ name_case_withdraw
 name_case_withdraw_line
 name_case_withdraw_title
 name_cases
-name_changed_hands
 name_claim_cancel
 name_claim_cancel_line
 name_claim_cancel_title
@@ -4804,6 +4823,7 @@ name_claim_rights_line
 name_claim_waiting
 name_claim_x
 name_claim_x_line
+name_claimed_with_x
 name_claimed_with_x_handle
 name_decided
 name_disclosure_accept
@@ -4989,6 +5009,7 @@ netshare_look_too_large
 netshare_make_code
 netshare_network_id
 netshare_no_code
+netshare_none
 netshare_notice_accepted
 netshare_notice_changed
 netshare_notice_ended
@@ -6938,6 +6959,19 @@ site_sub_ends_on
 site_sub_renews_on
 site_subscription_error_no_customer
 site_subscription_error_store_unavailable
+skill_library_alone_unread
+skill_library_coming
+skill_library_delete_body
+skill_library_delete_title
+skill_library_error_agent
+skill_library_failed_download
+skill_library_from
+skill_library_line
+skill_library_line_unknown
+skill_library_not_here
+skill_library_owned
+skill_library_title
+skill_library_waiting
 skills_an_hour
 skills_before
 skills_binary
@@ -6981,7 +7015,13 @@ skills_log
 skills_mine
 skills_model_price
 skills_none
+skills_none_found
 skills_open
+skills_own
+skills_own_failed
+skills_own_none
+skills_own_remove_body
+skills_own_remove_failed
 skills_paste
 skills_phase_fetch
 skills_phase_setup
@@ -7264,6 +7304,7 @@ storage_export_stopped
 storage_export_waits
 storage_exporting
 storage_finish_first_device
+storage_finishing_writes
 storage_full_body
 storage_full_on_holder
 storage_home_blocked_device
@@ -7361,6 +7402,7 @@ storage_move_devices_title
 storage_move_done
 storage_move_done_by
 storage_move_done_by_phone
+storage_move_done_here
 storage_move_enclave_back
 storage_move_enclave_gone
 storage_move_enclave_unconfirmed
@@ -7423,6 +7465,8 @@ storage_move_removed_body
 storage_move_removed_keep
 storage_move_removed_remove
 storage_move_removed_title
+storage_move_room
+storage_move_settings
 storage_move_size
 storage_move_still_works
 storage_move_still_works_there
@@ -7454,6 +7498,7 @@ storage_move_wait_room_there
 storage_move_wait_server
 storage_move_wait_session
 storage_move_wait_session_more
+storage_move_where
 storage_move_which
 storage_move_whole_arrival
 storage_moving
@@ -7507,6 +7552,7 @@ storage_part_moving
 storage_part_moving_urnetwork
 storage_part_store
 storage_part_unread
+storage_ready
 storage_repo_checked
 storage_repo_elsewhere
 storage_repo_moved
@@ -7882,6 +7928,7 @@ team_audit_person_access_ended
 team_audit_person_added
 team_audit_person_approved
 team_audit_person_asked
+team_audit_person_deadline_cleared
 team_audit_person_invited
 team_audit_person_left
 team_audit_person_let_back_in
@@ -7911,7 +7958,6 @@ team_audit_role_leave
 team_audit_roles_changed
 team_audit_seats_added
 team_audit_seats_removed
-team_audit_sign_in_deadline_lifted
 team_audit_sign_in_not_required
 team_audit_sign_in_repaired
 team_audit_sign_in_required
@@ -9012,6 +9058,7 @@ unlock_way_password
 unlock_way_terminal
 unpaid_data_provided
 unpaid_data_provided_help
+unsaved_queue_full
 unsaved_waits_full
 unsaved_waits_locked
 unsent_again
@@ -9137,6 +9184,8 @@ urnetwork_status
 usdc_solana_network_only
 use_extender_settings
 use_most_stable_provider
+use_nearby_locations
+use_nearby_locations_note
 use_on_tv_console_router
 use_on_tv_console_router_note
 used_data_key

@@ -356,16 +356,25 @@ void TemplatesScreen::DrawForm() {
   teachLine_->set_visible(teaches);
   repository_->set_visible(installing);
   if (installing) repository_->Set(form.repository);
+  // the line above is for one on a git host
   ownRepository_.Show(installing ? std::vector<std::string>{"own"} : std::vector<std::string>{},
                       [&](Row& row, size_t) {
+                        const Glib::ustring pick =
+                            T_("templates_repository_pick", "Pick one of yours");
+                        const bool picked = !form.repository_name.empty();
                         row.ShowWhole();
-                        row.SetTitle(form.repository_name.empty()
-                                         ? T_("templates_repository_pick", "Pick one of yours")
-                                         : Shown(form.repository_name));
+                        row.SetTitle(picked ? Glib::ustring(Shown(form.repository_name)) : pick);
+                        row.SetNote(picked ? pick : Glib::ustring());
                         row.SetGo();
                         row.OnPress([this] { PickRepository(); });
                       });
-  if (repositories_ && repositories_->get_visible()) repositories_->Show(form);
+  if (repositories_ && repositories_->get_visible()) {
+    if (installing) {
+      repositories_->Show(form);
+    } else {
+      repositories_->Finish();
+    }
+  }
   library_->set_visible(teaches);
   if (teaches) library_->Set(form.library);
   // an installed program keeps both

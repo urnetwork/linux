@@ -17,7 +17,9 @@
 //   - a confirmation the re-check found complete is done; one it found
 //     still waiting stays on the codes step with the sides confirmed; one
 //     that ended reads as ended; never "ended" for a change that was made
-//     (LIN-6);
+//     (LIN-6). The server says "ended" of a change that an earlier
+//     confirmation without an answer made, too: the account's email is read
+//     before the sheet says it (DecideEnded);
 //   - when the re-check can't tell, the sheet says it couldn't confirm
 //     (owner decision 2), holds the next request while a first copy may run,
 //     and after a request, closing the sheet cancels the change it may have
@@ -102,6 +104,10 @@ inline constexpr const char* kRecheckDone = "done";
 inline constexpr const char* kRecheckNotDone = "not_done";
 inline constexpr const char* kRecheckUnknown = "outcome_unknown";
 
+// The refusal of a confirmation where no change waits
+// (urnet::AuthEmailChangeErrorCodeNoChange, pinned in AccountPage.cpp).
+inline constexpr const char* kNoChange = "no_change";
+
 // A failure that changed nothing, by its kind, on the step it came from.
 inline Line CallFailedLine(const std::string& errorKind) {
   if (errorKind == api_error::kNotSent) return TextLine(kEmailChangeSignInRequired);
@@ -157,6 +163,8 @@ struct ConfirmVerdict {
   std::string email;  // Done: the new email
   bool othersSignedOut = false;
   int64_t holdMs = 0;
+  bool mayBeChanged = false;  // no answer came: this confirmation may have changed the email
+  bool readsEmail = false;    // the account's email decides (DecideEnded); nothing else is said yet
 };
 
 // `typedEmail`: the address the request was for.
@@ -186,14 +194,16 @@ inline SendVerdict DecideSend(const SendAnswer& answer, const std::string& typed
   return verdict;
 }
 
-// `sentEmail`: the new address the change is to.
+// `sentEmail`: the new address the change is to. `mayBeChanged`: an earlier
+// confirmation of this change got no answer.
 inline ConfirmVerdict DecideConfirm(const ConfirmAnswer& answer, const std::string& sentEmail,
-                                    const Settings& settings) {
+                                    bool mayBeChanged, const Settings& settings) {
   ConfirmVerdict verdict;
   if (answer.outcome == kRecheckUnknown) {
     // the codes step stays: a code the first copy did not use still works
     verdict.line = TextLine(kEmailChangeConfirmUnconfirmed);
     verdict.holdMs = std::max<int64_t>(answer.retryAfterMillis, settings.unknownHoldMs);
+    verdict.mayBeChanged = true;
     return verdict;
   }
   if (!answer.answered) {
@@ -202,6 +212,10 @@ inline ConfirmVerdict DecideConfirm(const ConfirmAnswer& answer, const std::stri
     return verdict;
   }
   const bool refused = !answer.refusalCode.empty() || !answer.refusalMessage.empty();
+  if (mayBeChanged && answer.refusalCode == kNoChange && answer.errorKind.empty()) {
+    verdict.readsEmail = true;
+    return verdict;
+  }
   if (refused && answer.endsRequest) {
     // nothing waits any more: back to the address, saying why
     verdict.step = Step::Address;
@@ -226,6 +240,31 @@ inline ConfirmVerdict DecideConfirm(const ConfirmAnswer& answer, const std::stri
     verdict.line = TextLine(kEmailChangeConfirmAgain);
   }
   return verdict;
+}
+
+// The verdict that readsEmail asks for: `answer` said that no change waits, and
+// `email` is the account's email now, "" where it couldn't be read. Compared as
+// the server normalizes an address, in lower case.
+inline ConfirmVerdict DecideEnded(const ConfirmAnswer& answer, const std::string& email,
+                                  const std::string& sentEmail, const Settings& settings) {
+  if (email.empty()) {
+    ConfirmAnswer unknown;
+    unknown.outcome = kRecheckUnknown;
+    return DecideConfirm(unknown, sentEmail, true, settings);
+  }
+  const auto lower = [](std::string text) {
+    for (char& c : text) {
+      if ('A' <= c && c <= 'Z') c = static_cast<char>(c - 'A' + 'a');
+    }
+    return text;
+  };
+  if (lower(email) == lower(sentEmail)) {
+    ConfirmVerdict verdict;
+    verdict.step = Step::Done;
+    verdict.email = email;
+    return verdict;
+  }
+  return DecideConfirm(answer, sentEmail, false, settings);
 }
 
 }  // namespace urnw::email_change

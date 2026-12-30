@@ -27,6 +27,9 @@ UR_TEST(SidecarRunActs_StopAJobByItsOwnId) {
 UR_TEST(SidecarRunActs_TakeBackOnlyWhatCanBe) {
   const std::string acts = wiring::ReadCode("sidecar/bot/RunActs.cpp");
   UR_EXPECT_TRUE(wiring::Before(acts, "acts->taking_back_ids", "message.can_take_back"));
+  // a device from before the list of messages tells their texts alone
+  UR_EXPECT_TRUE(wiring::Before(acts, "if (messages.empty()) {", "ValuesOf(shown.steering)"));
+  UR_EXPECT_TRUE(wiring::Before(acts, "ValuesOf(shown.follow_up)", "\"bot_run_waiting_to_go\""));
   for (const char* id : {"Taken", "Older", "NotSent", "Unsure"})
     UR_EXPECT_TRUE(wiring::Contains(acts, "urnet::SidecarRunAct" + std::string(id)));
 }

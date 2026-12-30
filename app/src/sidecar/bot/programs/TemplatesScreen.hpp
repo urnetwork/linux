@@ -25,6 +25,7 @@ class TemplatesScreen final : public BotScreen<urnet::SidecarTemplatesViewContro
                                                urnet::SidecarTemplatesSnapshot> {
  public:
   TemplatesScreen(const ScreenContext& context, BotLinkPtr link);
+  void PickRepository();
 
  protected:
   void Draw(const urnet::SidecarTemplatesSnapshot* snapshot) override;
@@ -43,7 +44,6 @@ class TemplatesScreen final : public BotScreen<urnet::SidecarTemplatesViewContro
   void DrawList();
   void DrawForm();
   void DrawRepositoryWhy();
-  void PickRepository();
   void DrawPlan();
   void MakeWhat(const urnet::SidecarTemplatePlan& plan);
   void MakeTeach(const urnet::SidecarTemplatePlan& plan);

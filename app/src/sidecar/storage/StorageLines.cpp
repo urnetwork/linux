@@ -56,6 +56,9 @@ constexpr LineWords kWords[] = {
     {"retry",
      "Retry",
      nullptr, ""},
+    {"storage_copy_title",
+     "Full copies",
+     nullptr, ""},
     {"storage_device_blocked_away",
      "{} isn’t online. Open URnetwork there, then try again.",
      nullptr, "N"},
@@ -198,9 +201,6 @@ constexpr LineWords kWords[] = {
     {"storage_home_row",
      "Move to this device",
      nullptr, ""},
-    {"storage_copy_title",
-     "Full copies",
-     nullptr, ""},
     {"storage_home_second_copy",
      "Keep a second copy: export it to a drive, or turn on full copies on another of your "
      "devices.",
@@ -288,6 +288,9 @@ constexpr LineWords kWords[] = {
     {"storage_move_done_by_phone",
      "{} does the moving. Keep URnetwork open there.",
      nullptr, "N"},
+    {"storage_move_done_here",
+     "Moved {} to this device",
+     nullptr, "B"},
     {"storage_move_enclave_back",
      "The move was taken back. Your storage is where it was.",
      nullptr, ""},
@@ -578,6 +581,7 @@ constexpr LineWords kWords[] = {
      "Your own passwords, mail and sessions are moving to URnetwork, where the network’s "
      "storage is now.",
      nullptr, ""},
+    {"storage_ready", "Your hosted storage is ready. Move {0} from {1}.", nullptr, "BN"},
     {"storage_stays_devices",
      "Some of your own folders stay with URnetwork until you open URnetwork on {}.",
      nullptr, "S"},
@@ -648,9 +652,8 @@ const LineWords* WordsOf(std::string_view id) {
 
 const char* TextOf(const LineWords& words, int64_t count) {
   if (!words.other) return T_(words.key, words.one);
-  const std::string id = std::string(words.key) + "\004" + words.one;
-  return NpgettextAux(id.c_str(), words.one, words.other,
-                      static_cast<unsigned long>(std::max<int64_t>(0, count)));
+  return CountedText(words.key, words.one, words.other,
+                     static_cast<unsigned long>(std::max<int64_t>(0, count)));
 }
 
 std::string NamesOf(const std::optional<urnet::StringList>& names) {
@@ -694,12 +697,14 @@ std::string ValueOf(char place, const SaidLine& line, const std::string& to,
 
 }  // namespace
 
-std::string LineText(const SaidLine& line, const std::string& place, const std::string& from) {
-  const LineWords* words = WordsOf(line.word_id);
+std::string LineText(const SaidLine& line, const SaidPlace& place, const std::string& from) {
+  const LineWords* words = WordsOf(place.here && line.word_id == "storage_move_done"
+                                       ? std::string_view("storage_move_done_here")
+                                       : std::string_view(line.word_id));
   if (!words) return {};
   std::vector<std::string> values;
   for (const char* each = words->places; *each; ++each)
-    values.push_back(ValueOf(*each, line, place, from));
+    values.push_back(ValueOf(*each, line, place.name, from));
   return InAppDirection(FormatArgs(TextOf(*words, line.count), values));
 }
 
@@ -710,7 +715,7 @@ std::string ButtonText(const std::string& wordId) {
 
 LinesView::LinesView() : Gtk::Box(Gtk::Orientation::VERTICAL, kGapTight) { set_visible(false); }
 
-void LinesView::Show(const std::vector<SaidLine>& lines, const std::string& place,
+void LinesView::Show(const std::vector<SaidLine>& lines, const SaidPlace& place,
                      const std::string& from) {
   struct Part {
     std::string text;

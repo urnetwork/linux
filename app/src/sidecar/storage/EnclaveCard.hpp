@@ -26,15 +26,14 @@ class EnclaveCard : public Group {
   using Snapshot = urnet::SidecarStorageEnclaveSnapshot;
   struct Acts {
     std::function<void(std::function<void(const Controller&)>)> act;
-    // false where a dialog came in the place of this computer's password; without it the
-    // page has a button of its own that unlocks
+    // false where a dialog came in the place of this computer's password
     std::function<bool()> canAsk;
     std::function<void(const Route&)> open;
   };
   explicit EnclaveCard(Acts acts);
   // Hidden for null and where nothing is to say. `move` is what "Move" opens, none on the
-  // page that moves it.
-  void Show(const Snapshot* snapshot, const std::optional<Route>& move);
+  // page that moves it. `offersUnlock` is false where the page has the button for it already.
+  void Show(const Snapshot* snapshot, const std::optional<Route>& move, bool offersUnlock = true);
 
  private:
   void AddButton(const Action& action, bool busy = false);

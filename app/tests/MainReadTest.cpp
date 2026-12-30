@@ -193,6 +193,9 @@ UR_TEST(MainReadWiring_NoMainLoopReadOfTheStoredSignIn) {
   UR_EXPECT_TRUE(wiring::Contains(
       wiring::FunctionBody(window, "void MainWindow::ApplySignInSaid() {"),
       "host_.ReadStoredSignInAgain([this] { PostToMain([this] { RefreshAccountSignIn(); }); });"));
+  // that the server ended the sign-in is the sidecar host's to follow
+  UR_EXPECT_FALSE(wiring::Contains(host, "AccountSignInRequired"));
+  UR_EXPECT_FALSE(wiring::Contains(host, "AccountSignInNotice("));
   // and the notice's dismissal, a write under the same lock, is a step of the sdk's host, which
   // it queues: the api's own, which writes at once, is called nowhere
   const std::string shell = wiring::ReadCode("sidecar/Host.cpp");
@@ -202,6 +205,12 @@ UR_TEST(MainReadWiring_NoMainLoopReadOfTheStoredSignIn) {
   UR_EXPECT_TRUE(wiring::Contains(window, "sidecar_->DismissAccountNotice();"));
   for (const std::string* code : {&host, &window, &shell})
     UR_EXPECT_FALSE(wiring::Contains(*code, "dismissAccountSignInNotice("));
+  const std::string sdk = wiring::ReadSdk("sidecar_desktop_host_sign_out.go");
+  if (!sdk.empty()) {
+    UR_EXPECT_TRUE(wiring::Before(
+        wiring::FunctionBody(sdk, "func (self *SidecarDesktopHost) DismissAccountNotice()"),
+        "self.do(func() {", "self.api.DismissAccountSignInNotice()"));
+  }
 }
 
 // The setters the main loop calls take mutex_ only inside the work they queue

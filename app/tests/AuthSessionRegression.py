@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 
 parser = argparse.ArgumentParser()
-parser.add_argument('--negative-control', choices=('epoch', 'async-logout', 'unread-sign-in'))
+parser.add_argument('--negative-control', choices=('epoch', 'async-logout', 'unread-sign-in', 'unnoted-sign-in'))
 args = parser.parse_args()
 root = Path(__file__).resolve().parents[1]
 source = (root / 'src/SdkHost.cpp').read_text()
@@ -17,19 +17,22 @@ for name in ('CaptureAuthEpoch', 'NoteApiError', 'StartLogin', 'LoginWithPasswor
              'LoginWithSeedphrase', 'VerifyCode', 'CreateNetwork', 'CreateNetworkWithPendingSso',
              'FinishCreateNetworkWithWallet', 'CreateInstantAccount',
              'ConfirmInstantAccount', 'HandleNetworkCreateResult', 'AuthLoginWithSso',
-             'AuthLoginWithWallet', 'TeamRequired', 'RegisterOwnSignIn', 'RegisterNetworkClient', 'FinishNetworkClientRegistration',
+             'AuthLoginWithWallet', 'TeamRequired', 'RegisterOwnSignIn', 'RegisterNetworkClient',
+             'FinishNetworkClientRegistration',
              'NoteAbandonedClient', 'RemoveAbandonedClientLocked', 'ServerSignOutLocked',
              'HasRefusedSignIn', 'RetryRefusedSignIn', 'HasPendingClientStep', 'RetryClientStep',
              'HasPendingSignUp', 'RetryPendingSignUp', 'SaveSignIn', 'CanFinishSigningIn',
              'FinishSigningIn', 'KeepAccountSignIn', 'SendSignUp', 'SignUpSettings', 'PendingSignUpDecision',
              'DropPendingSignUp', 'DiscoverPendingSignUp', 'WaitingInstantSignUp',
-             'Logout', 'LogoutNow', 'NetworkServerChangeAllowed'):
+             'Logout', 'LogoutNow', 'NetworkServerChangeAllowed', 'NoteSignIn',
+             'LastSignInNetworkId', 'StoredClaimsJwt'):
     result_type = {
         'CaptureAuthEpoch': 'uint64_t', 'TeamRequired': 'AuthResult',
         'NetworkServerChangeAllowed': 'bool', 'HasRefusedSignIn': 'bool', 'HasPendingClientStep': 'bool',
         'HasPendingSignUp': 'bool', 'CanFinishSigningIn': 'bool',
         'SignUpSettings': 'signup::Settings', 'PendingSignUpDecision': 'signup::Decision',
         'WaitingInstantSignUp': 'std::optional<SdkHost::PendingInstantSignUp>',
+        'LastSignInNetworkId': 'std::string', 'StoredClaimsJwt': 'std::string',
     }.get(name, 'void')
     start = source.index(result_type + ' SdkHost::' + name + '(')
     end = source.index('\n}\n', start) + 3
@@ -83,6 +86,12 @@ if args.negative_control == 'unread-sign-in':
     if 'if (published) ReadStoredSignInNow();' not in actual:
         raise SystemExit('FinishNetworkClientRegistration no longer reads as this control expects')
     actual = actual.replace('if (published) ReadStoredSignInNow();', '')
+if args.negative_control == 'unnoted-sign-in':
+    # the network that signs in is not noted before its client step
+    note = 'if (AuthEpochCurrent(authEpoch)) NoteSignIn(byJwt);'
+    if actual.count(note) != 2:
+        raise SystemExit('the sign-ins are no longer noted as this control expects')
+    actual = actual.replace(note, '')
 fixture = (root / 'tests/AuthSessionRegression.cpp').read_text().replace('// @ACTUAL_METHODS@', actual)
 fixture = fixture.replace('// @STORED_SIGN_IN_MEMBERS@', stored_members)
 with tempfile.TemporaryDirectory(prefix='urnetwork-auth-session-') as temp:

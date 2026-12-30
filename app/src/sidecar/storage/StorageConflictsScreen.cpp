@@ -70,6 +70,10 @@ std::string ErrorText(const std::string& id) {
   if (id == urnet::SidecarStorageConflictErrorHolderOffline)
     return T_("unsent_error_holder_offline",
               "The device that holds your storage is offline. Nothing changed.");
+  if (id == urnet::SidecarStorageConflictErrorNoRoom)
+    return T_("unsaved_queue_full",
+              "This device has no room for more changes until your storage takes some. This one "
+              "wasn’t saved.");
   if (id == urnet::SidecarStorageConflictErrorFolder)
     return T_("unsent_error_folder", "That folder isn’t there, or nothing can be saved in it.");
   if (id == urnet::SidecarStorageConflictErrorUnsure)

@@ -313,6 +313,7 @@ ComputeScreen::ComputeScreen(const ScreenContext& context, BotLinkPtr link)
       },
       [this](const urnet::SidecarStorageSnapshot* storage) {
         planEnd_.Show(storage ? storage->plan_end : std::nullopt);
+        DrawFilesGo();
       });
   auto* providers = &Hold<Providers, urnet::SidecarModelProvidersSnapshot>(
       [](const urnet::Sidecar& sidecar, const urnet::Api& api) {
@@ -424,6 +425,7 @@ ComputeScreen::~ComputeScreen() {
 void ComputeScreen::MakeBalance() {
   column().AddCard(state_);
   column().AddCard(planEnd_);
+  column().AddCard(filesGo_);
   column().AddBlock(read_);
   read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
 
@@ -694,6 +696,22 @@ void ComputeScreen::DrawWarnings(const Snapshot* snapshot, bool content) {
                                  static_cast<unsigned long>(snapshot->at_risk_enclave_count)),
                              CountText(snapshot->at_risk_enclave_count)),
                 "", {});
+  }
+  filesGoDays_ = content ? snapshot->storage_days_left : 0;
+  filesGoAt_ = content ? snapshot->storage_delete_millis : 0;
+  DrawFilesGo();
+}
+
+// The card of a plan's end says it where the storage can be asked.
+void ComputeScreen::DrawFilesGo() {
+  const bool goes = filesGoDays_ > 0 && !planEnd_.get_visible();
+  filesGo_.set_visible(goes);
+  if (goes) {
+    filesGo_.Show(Format(TN_("compute_storage_delete_days", "Hosted files will be deleted in {} day.",
+                             "Hosted files will be deleted in {} days.",
+                             static_cast<unsigned long>(filesGoDays_)),
+                         CountText(filesGoDays_)),
+                  ClockText(filesGoAt_), "", {});
   }
 }
 

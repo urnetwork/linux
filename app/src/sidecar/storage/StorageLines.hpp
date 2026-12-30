@@ -17,9 +17,15 @@ namespace urnw::sidecar::storage {
 using SaidLine = urnet::SidecarStorageLine;
 using StorageButton = urnet::SidecarStorageButton;
 
+// Where a storage goes to. The device the app runs on has words of its own in a sentence.
+struct SaidPlace {
+  std::string name;
+  bool here = false;
+};
+
 // The text of a line or a button; "" for one that this version has no words for. `place` is
 // where the storage goes to, and `from` where it comes from.
-std::string LineText(const SaidLine& line, const std::string& place = {},
+std::string LineText(const SaidLine& line, const SaidPlace& place = {},
                      const std::string& from = {});
 std::string ButtonText(const std::string& wordId);
 
@@ -27,7 +33,7 @@ std::string ButtonText(const std::string& wordId);
 class LinesView : public Gtk::Box {
  public:
   LinesView();
-  void Show(const std::vector<SaidLine>& lines, const std::string& place = {},
+  void Show(const std::vector<SaidLine>& lines, const SaidPlace& place = {},
             const std::string& from = {});
 
  private:
@@ -38,7 +44,7 @@ class LinesView : public Gtk::Box {
 // What the buttons say and do. `press` gets the action, after the question where it has one.
 struct StorageButtonsHost {
   Gtk::Widget& over;
-  std::string place;
+  SaidPlace place;
   std::string busyId;  // the action that is under way
   bool idle = true;
   std::function<void(const StorageButton&)> press;

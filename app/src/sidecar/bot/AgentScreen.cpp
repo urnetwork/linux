@@ -7,6 +7,7 @@
 #include "DisplayText.hpp"
 #include "I18n.hpp"
 #include "sidecar/bot/BotWords.hpp"
+#include "sidecar/settings/Settings.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -31,6 +32,10 @@ AgentScreen::AgentScreen(const ScreenContext& context, BotLinkPtr link)
   content_.SetUnder(0);
   content_.AddCard(facts_);
   auto* parts = content_.AddGroup();
+  // right under the facts, which end with its model and its harness
+  library_ = Gtk::make_managed<Row>(T_("skill_library_title", "Skill library"));
+  library_->ShowWhole();
+  parts->Add(*library_);
   started_ = Gtk::make_managed<Row>();
   parts->Add(*started_);
   const auto part = [parts](const Glib::ustring& title) {
@@ -252,6 +257,15 @@ void AgentScreen::DrawParts() {
   if (!shown_ || !shown_->facts) return;
   const auto& facts = *shown_->facts;
   const std::string unavailable = UnavailableLine({});
+
+  library_->set_visible(shown_->can_set_skill_library);
+  library_->SetSwitch(shown_->skill_library_on, [this](bool on) {
+    Act([on](const Controller& c) { c.setSkillLibraryOn(on); });
+  });
+  const std::string unsaved = settings::SkillLibraryErrorWords(shown_->skill_library_error_id,
+                                                              shown_->skill_library_error_text);
+  library_->SetCaution(unsaved);
+  if (std::exchange(libraryHeard_, unsaved) != unsaved) Announce(*library_, unsaved);
 
   const std::string when = AgoText(facts.started_at_millis);
   started_->set_visible(!facts.parent_name.empty() || !when.empty());

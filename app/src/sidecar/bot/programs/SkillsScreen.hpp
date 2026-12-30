@@ -1,6 +1,7 @@
-// The release's skills and the person's own imports (T54), and over or beside them the one
-// that is open: a skill to get (T55), one from a link or a copy (T56), or an import with
-// its update (T57, T58). GTK main loop only.
+// The release's skills, what a search finds beside them in SkillHub's library, and the
+// person's own imports (T54), and over or beside them the one that is open: a skill to get
+// (T55), one from a link or a copy (T56), or an import with its update (T57, T58). GTK main
+// loop only.
 // SPDX-License-Identifier: MPL-2.0
 #pragma once
 
@@ -60,6 +61,9 @@ class SkillsScreen final
   void DrawParts();
   void DrawList();
   void DrawSkill(Row& row, const urnet::SidecarSkill& skill);
+  // What the search finds in SkillHub's library on this device, under the release's.
+  void DrawLibrary();
+  void DrawLibrarySkill(Row& row, const urnet::SidecarLibrarySkill& skill);
 
   const std::shared_ptr<Told> told_;
   std::optional<urnet::SidecarSkillsSnapshot> shown_;
@@ -75,6 +79,10 @@ class SkillsScreen final
   Gtk::SearchEntry* search_ = nullptr;
   Gtk::Label* none_ = nullptr;
   RowSections categories_;
+  Column library_;  // without a search it is out of sight
+  KeyedGroup libraryRows_;
+  ReadBox libraryRead_{libraryRows_, 3};
+  std::string libraryHeard_;  // why the last Get copied nothing
 
   GetHolder* get_ = nullptr;
   ImportHolder* import_ = nullptr;

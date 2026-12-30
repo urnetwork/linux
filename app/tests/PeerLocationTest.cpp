@@ -235,7 +235,7 @@ UR_TEST(anUnavailablePeerFeedIsNotAnEmptyOne) {
 }
 
 // Every surface that draws the peers asks SamePeerFeed before it builds its
-// rows again.
+// rows again, and whether the network is still too large to list.
 UR_TEST(peerSurfacesRedrawOnlyForAChange) {
   const std::string connect = ReadSource("ConnectPage.cpp");
   const std::string read = DefinitionBody(connect, "bool ConnectPage::ReadPeers(bool force)");
@@ -244,12 +244,13 @@ UR_TEST(peerSurfacesRedrawOnlyForAChange) {
   UR_EXPECT_TRUE(Count(connect, "host_.ConnectedProvidePeers()") == 1);
   const std::string network =
       DefinitionBody(ReadSource("NetworkPage.cpp"), "void NetworkPage::OnPeersEvent()");
-  UR_EXPECT_TRUE(network.find("if (off == peersOff_ && SamePeerFeed(peers, peers_)) return;") != std::string::npos);
+  UR_EXPECT_TRUE(network.find("if (off == peersOff_ && SamePeerFeed(peers, peers_)) return;") !=
+                 std::string::npos);
   const std::string chooser =
       DefinitionBody(ReadSource("LocationsSheet.cpp"), "void LocationsSheet::OnPeersEvent()");
-  UR_EXPECT_TRUE(chooser.find("if (host_.PeersListOff() == drawnPeersOff_ &&\n      "
-                              "SamePeerFeed(host_.ConnectedProvidePeers(), drawnPeers_))\n    "
-                              "return;") != std::string::npos);
+  UR_EXPECT_TRUE(chooser.find("if (host_.PeersListOff() == drawnPeersOff_ &&\n"
+                              "      SamePeerFeed(host_.ConnectedProvidePeers(), drawnPeers_))\n"
+                              "    return;") != std::string::npos);
 }
 
 // a hand-built client id location is how the rows lost the flag. The

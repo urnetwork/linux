@@ -7,7 +7,6 @@
 #include <gtkmm.h>
 
 #include <functional>
-#include <memory>
 #include <string>
 
 #include "sidecar/KitControls.hpp"

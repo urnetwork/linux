@@ -171,6 +171,35 @@ urnet::SidecarSkillsSnapshot SkillsOf() {
   return shown;
 }
 
+urnet::SidecarSkillsSnapshot SkillsSearchOf(const std::string& state) {
+  urnet::SidecarSkillsSnapshot shown;
+  shown.version = 1;
+  shown.read = Content();
+  shown.imports_read = SampleRead<urnet::SidecarReadState>("empty");
+  shown.search = "tide";
+  shown.skill_count = 4;
+  shown.library_read = SampleRead<urnet::SidecarReadState>(state, "none", state == "failed");
+  if (state != "content") return shown;
+  urnet::SidecarLibrarySkill found;
+  found.key = found.name = "tide-tables";
+  found.description = "Reads a harbour's tide table and says when it is high enough to sail.";
+  found.repository = "https://git.example.org/harbour/skills";
+  found.license = "Apache-2.0";
+  urnet::SidecarLibrarySkill owned = found;
+  owned.key = owned.name = "tide-pools";
+  owned.description = "Names what lives in a tide pool from a photo.";
+  owned.license = "MIT";
+  owned.is_owned = true;
+  // an author's words are theirs: they stay text
+  urnet::SidecarLibrarySkill failed = found;
+  failed.key = failed.name = "tide-<b>charts</b>";
+  failed.description = "Draws a chart. See <a href=\"https://files.example.org\">here</a>.";
+  failed.error_id = urnet::SidecarSkillLibraryErrorFailed;
+  failed.error_text = "the repository is locked";
+  shown.library_skills = urnet::SidecarLibrarySkillList{found, owned, failed};
+  return shown;
+}
+
 urnet::SidecarSkillGetSnapshot SkillOf() {
   urnet::SidecarSkillGetSnapshot shown;
   shown.version = 1;
