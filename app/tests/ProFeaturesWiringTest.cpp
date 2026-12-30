@@ -178,7 +178,7 @@ UR_TEST(ProFeaturesWiring_TheConnectPageShowsTheMainPrompt) {
   UR_EXPECT_TRUE(wiring::Contains(render, "proFeaturesAlert_->set_visible(notice.shows);"));
   UR_EXPECT_TRUE(wiring::Contains(render, "T_(notice.title.key, notice.title.english)"));
   UR_EXPECT_TRUE(wiring::Contains(render, "pro_features::BodyText(notice, endTimeMillis)"));
-  UR_EXPECT_TRUE(wiring::Contains(render, "proFeaturesEmbedPlan_->set_visible(notice.namesEmbedPlan);"));
+  UR_EXPECT_TRUE(wiring::Contains(render, "proFeaturesProxyNeeds_->set_visible(notice.asksProxyNeeds);"));
 }
 
 // The device list says its snapshot's prompt above the rows, by the sdk's
@@ -202,7 +202,7 @@ UR_TEST(ProFeaturesWiring_TheDeviceListSaysThePrompt) {
       {"pro_features::NoticeFor(snapshot_.proFeatures)", "proFeaturesBox_->set_visible(proFeatures.shows);",
        "T_(proFeatures.title.key, proFeatures.title.english)",
        "pro_features::BodyText(proFeatures, snapshot_.hostedProxiesEndMillis)",
-       "proFeaturesEmbedPlan_->set_visible(proFeatures.namesEmbedPlan);",
+       "proFeaturesProxyNeeds_->set_visible(proFeatures.asksProxyNeeds);",
        "proFeaturesGetPro_->set_visible(pro_features::ListOffersUpgrade(forSignIn_));"}));
   // the user's close is the Connect page notice's alone
   UR_EXPECT_FALSE(wiring::Contains(sheet, "dismissMainNotice"));
@@ -220,18 +220,18 @@ UR_TEST(ProFeaturesWiring_TheDeviceListSaysThePrompt) {
 }
 
 // The body's date is the locale's medium date of the server's time, filled in
-// only where the words name one; the Embed plan's line is a link to the page
-// the sdk names.
-UR_TEST(ProFeaturesWiring_TheDateAndTheEmbedLink) {
+// only where the words name one; the line for special proxy needs is a mail link
+// to the support address.
+UR_TEST(ProFeaturesWiring_TheDateAndTheMailLink) {
   const std::string text = wiring::ReadCode("ProFeaturesText.hpp");
   UR_EXPECT_TRUE(ProFeaturesInOrder(
       wiring::FunctionBody(text, "inline std::string BodyText(const Notice& notice, int64_t endTimeMillis) {"),
       {"if (!notice.dated) return T_(notice.body.key, notice.body.english);",
        "LocalMediumDate(endTimeMillis / 1000)"}));
   UR_EXPECT_TRUE(ProFeaturesInOrder(
-      wiring::FunctionBody(text, "inline Gtk::Label* MakeEmbedPlanLink() {"),
-      {"const std::string address = urnet::HostedProxiesEmbedAddress;", "<a href=\\\"https://",
-       "Format(T_(kEmbedPlan.key, kEmbedPlan.english), address)", "link->set_visible(false);"}));
+      wiring::FunctionBody(text, "inline Gtk::Label* MakeProxyNeedsLink() {"),
+      {"<a href=\\\"", "support::kSupportEmailUrl", "Format(T_(kProxyNeeds.key, kProxyNeeds.english),",
+       "std::string(support::kSupportEmail)", "link->set_visible(false);"}));
 }
 
 // The Settings row and the Get Pro sheets say what the snapshot says of hosted

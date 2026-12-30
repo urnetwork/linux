@@ -221,6 +221,17 @@ pb::Row RowOf(const urnet::SnTopRow& r) {
   if (r.fleets) {
     for (const urnet::SnTopFleet& fleet : *r.fleets) out.fleets.push_back(FleetOf(fleet));
   }
+  // the sdk names the text that says when a claimed spot starts, with its date
+  // or the epoch alone
+  if (!r.starts_text.value_or(std::string()).empty()) {
+    pb::SpotStart start;
+    start.epoch = r.bound_from_epoch.value_or(0);
+    if (*r.starts_text == urnet::SnTopStartsTextDated) {
+      start.unixSeconds =
+          api_keys::ParseRfc3339UnixSeconds(r.bound_from_time.value_or(std::string())).value_or(0);
+    }
+    out.start = start;
+  }
   return out;
 }
 
@@ -246,6 +257,8 @@ pb::SdkTile TileOf(const urnet::SnTopTile& t) {
   pb::SdkTile out;
   if (t.kind == urnet::SnTopTileKindClaim) {
     out.kind = pb::SdkTileKind::Claim;
+  } else if (t.kind == urnet::SnTopTileKindStarts) {
+    out.kind = pb::SdkTileKind::Starts;
   } else if (t.kind == urnet::SnTopTileKindClaimed) {
     out.kind = pb::SdkTileKind::Claimed;
   }
@@ -580,6 +593,7 @@ pb::Words ProtocolBoardWords() {
   };
   words.date = [](int64_t unixSeconds) { return LocalDate(unixSeconds); };
   words.dateTime = [](int64_t unixSeconds) { return LocalDateTime(unixSeconds); };
+  words.mediumDate = [](int64_t unixSeconds) { return LocalMediumDate(unixSeconds); };
   return words;
 }
 
@@ -869,6 +883,9 @@ void ProtocolSide::Build(bool withHeader) {
     auto row = MakePadded(12, 8);
     lineText_ = MakeWrapped({}, "ur-key");
     row.content->append(*lineText_);
+    // no card to say it on: a claimed spot can start before the network ranks
+    lineStarts_ = MakeWrapped({}, "ur-value");
+    row.content->append(*lineStarts_);
     retry_ = Gtk::make_managed<Gtk::Button>(ProtocolBoardLookup(pb::kTryAgainText));
     retry_->set_halign(Gtk::Align::START);
     retry_->signal_clicked().connect([this, alive = alive_] {
@@ -976,6 +993,13 @@ void ProtocolSide::Build(bool withHeader) {
     card_->append(*row.root);
   }
   {
+    auto row = MakePadded(8);
+    starts_ = MakeWrapped({}, "ur-value");
+    row.content->append(*starts_);
+    startsRow_ = row.root;
+    card_->append(*row.root);
+  }
+  {
     // the claim prompt: a note while binding is closed, the screen's one
     // primary button once it opens, and always the warning
     auto row = MakePadded(10);
@@ -1032,6 +1056,7 @@ void ProtocolSide::Render(const std::vector<std::string>& banner, const pb::Card
                     card.body == pb::CardBody::Empty || card.body == pb::CardBody::NotRanked;
   lineRow_->set_visible(line);
   lineText_->set_text(card.bodyText);
+  kit::SetTextOrCollapse(*lineStarts_, card.starts);
   retry_->set_visible(card.body == pb::CardBody::LoadFailed);
   card_->set_visible(card.body == pb::CardBody::Ranked);
   if (card.body != pb::CardBody::Ranked) return;
@@ -1076,6 +1101,8 @@ void ProtocolSide::Render(const std::vector<std::string>& banner, const pb::Card
   solo_->set_text(card.solo);
   notMeasurable_->set_text(card.notMeasurable);
   notMeasurableRow_->set_visible(!card.notMeasurable.empty());
+  starts_->set_text(card.starts);
+  startsRow_->set_visible(!card.starts.empty());
 
   promptRow_->set_visible(card.claim.show);
   promptHeadline_->set_text(card.claim.headline);

@@ -208,6 +208,10 @@ class Rows {
     if (Row* row = Find(id)) row->displayed = true;
   }
 
+  // Whether `id` is one of the rows held now; a close keeps them for the click
+  // that closed the menu (Settings::closedClickMs).
+  bool Holds(int id) { return Find(id) != nullptr; }
+
   // What a click on `id` copies: only a copy row its host has shown.
   std::optional<std::string> CopyText(int id) {
     Row* row = Find(id);

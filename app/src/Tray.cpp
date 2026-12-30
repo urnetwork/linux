@@ -62,6 +62,10 @@ constexpr const char* kSniXml = R"XML(
   </interface>
 </node>)XML";
 
+// Hosts read this in two ways. KDE takes the items from GetLayout and sends a
+// click as Event. The hosts that draw it with libdbusmenu (Linux Mint, Xfce,
+// MATE) never show an item GetGroupProperties does not answer for, and send
+// the clicks on a menu of Version 3 as EventGroup.
 constexpr const char* kMenuXml = R"XML(
 <node>
   <interface name="com.canonical.dbusmenu">
@@ -85,9 +89,18 @@ constexpr const char* kMenuXml = R"XML(
       <arg name="data" type="v" direction="in"/>
       <arg name="timestamp" type="u" direction="in"/>
     </method>
+    <method name="EventGroup">
+      <arg name="events" type="a(isvu)" direction="in"/>
+      <arg name="idErrors" type="ai" direction="out"/>
+    </method>
     <method name="AboutToShow">
       <arg name="id" type="i" direction="in"/>
       <arg name="needUpdate" type="b" direction="out"/>
+    </method>
+    <method name="AboutToShowGroup">
+      <arg name="ids" type="ai" direction="in"/>
+      <arg name="updatesNeeded" type="ai" direction="out"/>
+      <arg name="idErrors" type="ai" direction="out"/>
     </method>
     <signal name="LayoutUpdated"><arg name="revision" type="u"/><arg name="parent" type="i"/></signal>
   </interface>
@@ -357,12 +370,49 @@ void Tray::MenuMethod(GDBusConnection*, const gchar* sender, const gchar*, const
     g_dbus_method_invocation_return_value(inv, nullptr);
     return;
   }
+  if (g_strcmp0(method, "EventGroup") == 0) {
+    GVariantBuilder unknown;
+    g_variant_builder_init(&unknown, G_VARIANT_TYPE("ai"));
+    const auto menu = self->BuildMenu();
+    GVariantIter* events = nullptr;
+    g_variant_get(params, "(a(isvu))", &events);
+    gint id = 0;
+    const gchar* event = nullptr;
+    GVariant* data = nullptr;
+    guint32 timestamp = 0;
+    while (g_variant_iter_loop(events, "(i&svu)", &id, &event, &data, &timestamp)) {
+      // a row of a menu that has just closed still takes the click that closed it
+      if (menu.Find(id) || self->network_rows_.Holds(id)) {
+        self->HandleMenuEvent(id, event, sender);
+      } else {
+        g_variant_builder_add(&unknown, "i", id);
+      }
+    }
+    g_variant_iter_free(events);
+    g_dbus_method_invocation_return_value(inv, g_variant_new("(ai)", &unknown));
+    return;
+  }
   if (g_strcmp0(method, "AboutToShow") == 0) {
     gint id;
     g_variant_get(params, "(i)", &id);
     const guint revision = self->menuRevision();
     self->OpenNetworkMenu(id, sender);
     g_dbus_method_invocation_return_value(inv, g_variant_new("(b)", revision != self->menuRevision()));
+    return;
+  }
+  if (g_strcmp0(method, "AboutToShowGroup") == 0) {
+    GVariantBuilder updates;
+    g_variant_builder_init(&updates, G_VARIANT_TYPE("ai"));
+    GVariantIter* ids = nullptr;
+    g_variant_get(params, "(ai)", &ids);
+    gint id = -1;
+    while (g_variant_iter_loop(ids, "i", &id)) {
+      const guint revision = self->menuRevision();
+      self->OpenNetworkMenu(id, sender);
+      if (revision != self->menuRevision()) g_variant_builder_add(&updates, "i", id);
+    }
+    g_variant_iter_free(ids);
+    g_dbus_method_invocation_return_value(inv, g_variant_new("(aiai)", &updates, nullptr));
     return;
   }
   if (g_strcmp0(method, "GetGroupProperties") == 0) {

@@ -1450,6 +1450,22 @@ sidecar_handed_file_tests = executable('sidecar-handed-file-tests',
   install : false)
 test('sidecar-handed-file', sidecar_handed_file_tests, protocol : 'exitcode')
 
+# The tray's menu as a desktop's tray host reads it: the real src/Tray.cpp over
+# D-Bus, with the bus in the test. It needs gio, which the unit binary above
+# leaves out, so it is a binary of its own.
+tray_menu_bus_tests = executable('tray-menu-bus-tests',
+  sources : [
+    'tests/main.cpp',
+    'tests/TrayMenuBusTest.cpp',
+    'src/Tray.cpp',
+  ],
+  include_directories : include_directories('src', 'tests'),
+  dependencies : [gio, json, threads],
+  cpp_args : exhaustive_switch_args,
+  install : false)
+test('tray-menu-bus', tray_menu_bus_tests, protocol : 'exitcode',
+     timeout : 300)
+
 # The device clock message's duration in full words (src/DurationWords.cpp)
 # against ICU itself, in the languages the catalogs carry. It needs ICU, which
 # the unit binary above leaves out, so it is a binary of its own, built

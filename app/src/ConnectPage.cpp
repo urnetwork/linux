@@ -113,6 +113,7 @@ button.ur-pane-row.ur-advanced-row { min-height: 43px; padding-top: 8px; padding
   padding: 4px 8px; border-radius: 12px; background-color: $chipFill; color: $info;
 }
 flowbox.ur-advanced-chips, flowbox.ur-advanced-chips > flowboxchild { padding: 0; min-height: 0; }
+.ur-caption.ur-advanced-status { color: $amber; }
 /* the Optimize row (OptimizeRow.hpp): muted text with no chrome, its mark
    under the headline's first letter and its hover fill 8px outside that, only
    while a tap acts */
@@ -1082,9 +1083,9 @@ void ConnectPage::BuildPaneA() {
     proFeaturesBody_->set_wrap(true);
     CapNatural(proFeaturesBody_, 20);
     proFeaturesAlert_->append(*proFeaturesBody_);
-    proFeaturesEmbedPlan_ = pro_features::MakeEmbedPlanLink();
-    CapNatural(proFeaturesEmbedPlan_, 20);
-    proFeaturesAlert_->append(*proFeaturesEmbedPlan_);
+    proFeaturesProxyNeeds_ = pro_features::MakeProxyNeedsLink();
+    CapNatural(proFeaturesProxyNeeds_, 20);
+    proFeaturesAlert_->append(*proFeaturesProxyNeeds_);
     auto* actions = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
     actions->set_homogeneous(true);
     auto* upgrade = Gtk::make_managed<Gtk::Button>(T_("get_pro", "Get Pro"));
@@ -1606,6 +1607,15 @@ void ConnectPage::BuildPaneA() {
     advancedChips_->set_can_target(false);  // the row is the target
     advancedChips_->set_visible(false);
     column->append(*advancedChips_);
+    // nearby locations off, and the chosen place has no provider
+    advancedStatus_ = Gtk::make_managed<Gtk::Label>(
+        T_("advanced_no_location_supply", "No provider is available here right now."));
+    advancedStatus_->add_css_class("ur-caption");
+    advancedStatus_->add_css_class("ur-advanced-status");
+    advancedStatus_->set_xalign(0);
+    advancedStatus_->set_wrap(true);
+    advancedStatus_->set_visible(false);
+    column->append(*advancedStatus_);
     grid->append(*column);
     auto* chevron = Gtk::make_managed<Gtk::Image>();
     chevron->set_from_icon_name("go-next-symbolic");
@@ -2662,7 +2672,7 @@ void ConnectPage::ApplyProFeaturesNotice(const pro_features::Notice& notice, int
   proFeaturesAlert_->set_visible(notice.shows);
   proFeaturesTitle_->set_text(T_(notice.title.key, notice.title.english));
   proFeaturesBody_->set_text(pro_features::BodyText(notice, endTimeMillis));
-  proFeaturesEmbedPlan_->set_visible(notice.namesEmbedPlan);
+  proFeaturesProxyNeeds_->set_visible(notice.asksProxyNeeds);
 }
 
 void ConnectPage::ApplyProEndingNotice(bool shows, const std::string& endDate) {
@@ -4533,12 +4543,15 @@ void ConnectPage::PushPerformanceProfile() {
 }
 
 void ConnectPage::RefreshAdvancedRow() {
-  if (!advancedRow_ || !advancedChips_) return;
-  // the chips of the Advanced panel's controller (its snapshot's Chips), drawn
-  // again only when they change: the speed check moves the snapshot often
-  const urnet::AdvancedSummaryItemList chips =
-      host_.AdvancedPanel().Chips.value_or(urnet::AdvancedSummaryItemList{});
-  const std::string chipsSig = nlohmann::json(chips).dump();
+  if (!advancedRow_ || !advancedChips_ || !advancedStatus_) return;
+  // the chips of the Advanced panel's controller (its snapshot's Chips), and
+  // its status that the chosen place has no provider, drawn again only when
+  // they change: the speed check moves the snapshot often
+  const urnet::AdvancedSettingsSnapshot panel = host_.AdvancedPanel();
+  const urnet::AdvancedSummaryItemList chips = panel.Chips.value_or(urnet::AdvancedSummaryItemList{});
+  const bool placeEmpty =
+      advanced::StatusLineFor(panel.ExitFilterStatus) == advanced::StatusLine::NoLocationSupply;
+  const std::string chipsSig = nlohmann::json(chips).dump() + (placeEmpty ? "+" : "");
   if (advancedChipsDrawn_ && chipsSig == advancedChipsSig_) return;
   advancedChipsDrawn_ = true;
   advancedChipsSig_ = chipsSig;
@@ -4579,6 +4592,9 @@ void ConnectPage::RefreshAdvancedRow() {
       case advanced::ChipKind::FixedIpBackup:
         text = T_("advanced_fixed_ip_backup", "Fixed IP backup");
         break;
+      case advanced::ChipKind::NearbyLocationsOff:
+        text = T_("advanced_chip_nearby_locations_off", "Nearby locations off");
+        break;
       case advanced::ChipKind::PostQuantumOff:
         text = T_("advanced_chip_post_quantum_off", "Post-quantum off");
         break;
@@ -4590,6 +4606,8 @@ void ConnectPage::RefreshAdvancedRow() {
     name += ", " + text;
   }
   advancedChips_->set_visible(advancedChips_->get_first_child() != nullptr);
+  advancedStatus_->set_visible(placeEmpty);
+  if (placeEmpty) name += ", " + advancedStatus_->get_text();
   // one name for the row: the title and what it says
   kit::SetAccessibleLabel(*advancedRow_, name);
 }

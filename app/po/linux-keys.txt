@@ -125,6 +125,7 @@ advanced_carrier_any
 advanced_carrier_note
 advanced_chip_carrier
 advanced_chip_excluded_locations
+advanced_chip_nearby_locations_off
 advanced_chip_post_quantum_off
 advanced_chip_providers
 advanced_chip_residential_only
@@ -147,6 +148,7 @@ advanced_new_address_no_supply
 advanced_new_address_not_connected
 advanced_new_address_rate_limited
 advanced_new_address_unconfirmed
+advanced_no_location_supply
 advanced_no_residential_supply
 advanced_no_unique_supply
 advanced_providers_note
@@ -3698,7 +3700,6 @@ email_re_reason_slow
 email_re_reason_stopped
 email_re_reason_switched
 email_support_at
-embed_plan_many_proxies
 emoji_tag
 emoji_tag_counter
 emoji_tag_delete_last
@@ -7117,6 +7118,7 @@ solana_wallet_error_session_not_found
 solflare
 something_went_wrong
 something_went_wrong_please_try_again_later
+special_proxy_needs
 split_rule_count
 split_rule_error_bad_name
 split_rule_error_bad_range
@@ -8900,6 +8902,8 @@ top200_sign_member_hint
 top200_sign_paste
 top200_sign_review
 top200_sign_this_device
+top200_starts_epoch
+top200_starts_epoch_undated
 top_matches
 total_clients
 total_referral_count
@@ -9179,6 +9183,8 @@ urnetwork_status
 usdc_solana_network_only
 use_extender_settings
 use_most_stable_provider
+use_nearby_locations
+use_nearby_locations_note
 use_on_tv_console_router
 use_on_tv_console_router_note
 used_data_key
