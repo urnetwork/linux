@@ -277,7 +277,9 @@ fi
 # semodule and skip this entirely; `semodule -l` is read-only, so a host that
 # never had the module installed does nothing either.
 if [ -z "${PREFIX}" ] && command -v semodule >/dev/null 2>&1; then
-    if semodule -l 2>/dev/null | grep -qx 'urnetwork'; then
+    # -c reads the whole list; -q would break the pipe under semodule, which
+    # pipefail reads as a list without the module
+    if [ "$(semodule -l 2>/dev/null | grep -cx 'urnetwork')" != 0 ]; then
         log "removing the 'urnetwork' SELinux policy module..."
         run semodule -r urnetwork || \
             warn "could not remove the SELinux policy module; remove it with: sudo semodule -r urnetwork"
