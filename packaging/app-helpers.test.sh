@@ -148,6 +148,7 @@ elf "$run_dir/other-arch/ur-unlock" arm64
 
 helpers="$run_dir/helpers"
 elf "$helpers/ur-engine" amd64
+elf "$helpers/liblitert-lm.so" amd64
 mkdir -p "$helpers/go-apps/lib/net"
 for name in manifest.json go-tool.wasm LICENSE lib/fmt.a lib/net/http.a; do
     echo "$name" >"$helpers/go-apps/$name"
@@ -167,6 +168,7 @@ diff -r "$helpers" "$run_dir/app" >/dev/null || fail "the app's helpers are not 
 644 ./go-apps/lib/fmt.a
 644 ./go-apps/lib/net/http.a
 644 ./go-apps/manifest.json
+644 ./liblitert-lm.so
 755 ./ur-engine" ] || fail "the app's helpers' modes: $(modes "$run_dir/app")"
 [ "$(mode "$run_dir/app/go-apps/lib")" = 755 ] || fail "go-apps' folders are closed to others"
 
@@ -174,7 +176,7 @@ stage "$run_dir/none" || fail "an app without helpers, where none are required: 
 grep -q 'no ur-engine' "$run_dir/stage.log" || fail "an app without helpers did not say so"
 [ ! -e "$run_dir/none" ] || fail "an app without helpers has a folder for them"
 ! stage "$run_dir/refused" UR_REQUIRE_HELPERS=true || fail "an app without helpers passed where they are required"
-for missing in ur-engine go-apps/manifest.json go-apps/go-tool.wasm go-apps/LICENSE go-apps/lib; do
+for missing in ur-engine liblitert-lm.so go-apps/manifest.json go-apps/go-tool.wasm go-apps/LICENSE go-apps/lib; do
     rm -rf "$run_dir/less"
     cp -R "$helpers" "$run_dir/less"
     rm -r "${run_dir:?}/less/$missing"
@@ -187,6 +189,9 @@ ln -s /etc/hostname "$run_dir/less/go-apps/lib/os.a"
 rm "$run_dir/less/go-apps/lib/os.a"
 elf "$run_dir/less/ur-engine" arm64
 ! stage "$run_dir/refused" UR_HELPER_DIR="$run_dir/less" || fail "an arm64 ur-engine passed in an amd64 package"
+elf "$run_dir/less/ur-engine" amd64
+elf "$run_dir/less/liblitert-lm.so" arm64
+! stage "$run_dir/refused" UR_HELPER_DIR="$run_dir/less" || fail "an arm64 library passed in an amd64 package"
 
 if [ "$failures" -ne 0 ]; then
     echo "$failures failure(s)" >&2

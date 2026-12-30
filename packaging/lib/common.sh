@@ -146,6 +146,9 @@ EOF
 #
 #   ur-engine   the program that runs a local model, confined, while the person
 #               uses one (owner decision 1251)
+#   *.so        the library it runs the model with (sidecar DESIGN-COMPUTE 6.5,
+#               CO-274). ur-engine loads it only as it was built: a strip or a
+#               changed path in it would take it off its pin
 #   go-apps/    what the app compiles a person's Go app with: data the app runs
 #               inside itself, and no program (owner decision 1258)
 #
@@ -155,7 +158,7 @@ EOF
 # Without it the package has neither and says so; UR_REQUIRE_HELPERS=true, as
 # the release sets it, makes that an error.
 stage_app_helpers() {
-    local dir="$1" arch="$2" from="${UR_HELPER_DIR:-}" file
+    local dir="$1" arch="$2" from="${UR_HELPER_DIR:-}" file libraries
     if [ -z "${from}" ]; then
         [ "${UR_REQUIRE_HELPERS:-false}" != true ] || \
             die "UR_HELPER_DIR is not set and UR_REQUIRE_HELPERS=true: this package must carry ur-engine and go-apps"
@@ -166,6 +169,13 @@ stage_app_helpers() {
         [ -s "${from}/${file}" ] || die "UR_HELPER_DIR has no ${file}: ${from}/${file}"
     done
     [ -d "${from}/go-apps/lib" ] || die "UR_HELPER_DIR has no go-apps/lib: ${from}/go-apps/lib"
+    libraries=()
+    for file in "${from}"/*.so; do
+        [ -s "${file}" ] || die "UR_HELPER_DIR has no library beside ur-engine: ${file}"
+        [ "$(elf_arch "${file}")" = "${arch}" ] || \
+            die "${file##*/} is '$(elf_arch "${file}")' but this build is for ${arch}: ${file}"
+        libraries+=("${file}")
+    done
     [ "$(elf_arch "${from}/ur-engine")" = "${arch}" ] || \
         die "ur-engine is '$(elf_arch "${from}/ur-engine")' but this build is for ${arch}: ${from}/ur-engine"
     # a link or a device would be something else on the computer it is opened on
@@ -173,6 +183,7 @@ stage_app_helpers() {
     [ -z "${file}" ] || die "go-apps holds something that is no file: ${file}"
     install -d -m 0755 "${dir}"
     install -m 0755 "${from}/ur-engine" "${dir}/ur-engine"
+    install -m 0644 "${libraries[@]}" "${dir}/"
     rm -rf "${dir:?}/go-apps"
     cp -R "${from}/go-apps" "${dir}/go-apps"
     find "${dir}/go-apps" -type d -exec chmod 0755 {} +

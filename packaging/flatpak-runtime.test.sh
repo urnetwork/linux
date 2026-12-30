@@ -129,6 +129,7 @@ case "$(uname -m)" in
     x86_64) arch=amd64; printf '\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0\076\0engine' >"$helpers/ur-engine" ;;
     *)      arch=arm64; printf '\177ELF\2\1\1\0\0\0\0\0\0\0\0\0\2\0\267\0engine' >"$helpers/ur-engine" ;;
 esac
+cp "$helpers/ur-engine" "$helpers/liblitert-lm.so"
 for name in manifest.json go-tool.wasm LICENSE lib/fmt.a lib/net/http.a; do
     echo "$name" >"$helpers/go-apps/$name"
 done
