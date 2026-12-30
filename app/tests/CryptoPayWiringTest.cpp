@@ -726,7 +726,7 @@ UR_TEST(CryptoPayWiring_ThePaidSuccessShowsTheRefundCode) {
           {"if (state == State::Success) {", "successRefund_->SetCode(paidRefundCode_);",
            "successBox_->set_visible(state == State::Success);"});
   // another purchase starts without the last one's code
-  InOrder(FunctionBody(sheet, "void UpgradeSheet::StartCheckout(bool skipTrial) {"),
+  InOrder(FunctionBody(sheet, "void UpgradeSheet::StartCheckout(bool skipTrial, bool payNowAgreed) {"),
           {"paidRefundCode_.clear();", "EmitPurchase(\"started\");"});
   InOrder(FunctionBody(sheet, "void UpgradeSheet::StartCrypto(const std::string& plan) {"),
           {"paidRefundCode_.clear();", "EmitPurchase(\"started\");", "StartInvoice(method_, plan)"});

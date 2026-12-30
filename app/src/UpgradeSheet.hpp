@@ -140,11 +140,19 @@ class UpgradeSheet : public Gtk::Window {
   enum class State { Options, Launching, Checkout, Waiting, Success, TimedOut, Invoice, TrialQuestion };
 
   void BuildUi();
-  // `skipTrial`: the yearly plan is charged now, without its free trial.
-  void StartCheckout(bool skipTrial = false);
+  // `skipTrial`: the yearly plan is charged now, without its free trial. `payNowAgreed`:
+  // AskPayNow's question has its yes, for this one start.
+  void StartCheckout(bool skipTrial = false, bool payNowAgreed = false);
   // Before a year paid without its free trial, once the server refused to start that
   // trial: asks with today's price. False when there is nothing to ask.
   bool AskPayNow();
+  // That question at the price the sheet has now, and the yes to `asked`.
+  std::optional<urnet::StripePayNowQuestion> PayNowQuestionNow();
+  void AnswerPayNow(const std::optional<urnet::StripePayNowQuestion>& asked);
+  // Its dialog goes without an answer: the sheet closes, or shows something else.
+  void ClosePayNowDialog();
+  // The dialog, no longer this sheet's; null for none.
+  GtkWidget* TakePayNowDialog();
   // Ends the attempt with when it can start again, after one that was started too often;
   // false for another refusal.
   bool FailStartLimit(const std::optional<urnet::StripeRefusedStart>& refused);
@@ -295,7 +303,6 @@ class UpgradeSheet : public Gtk::Window {
   std::shared_ptr<uint64_t> trialEpoch_ = std::make_shared<uint64_t>(0);
   trial_question::TrialQuestionView trialView_;
   GtkWidget* payNowDialog_ = nullptr;  // AskPayNow's, while it is up
-  bool payNowAgreed_ = false;          // its yes, for the checkout it starts
   // the answer on its way: since when, and what shows its line
   std::chrono::steady_clock::time_point answeringSince_;
   sigc::connection trialSlow_;

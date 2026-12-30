@@ -244,7 +244,7 @@ UR_TEST(CardPaymentReport_TheRefusalIsFinalForItsAttempt) {
 // invoice drops it with its line.
 UR_TEST(CardPaymentReport_AttemptsAndTheNextOpen) {
   const std::string sheet = Sheet();
-  InOrder(FunctionBody(sheet, "void UpgradeSheet::StartCheckout(bool skipTrial) {"),
+  InOrder(FunctionBody(sheet, "void UpgradeSheet::StartCheckout(bool skipTrial, bool payNowAgreed) {"),
           {"SetState(State::Launching);", "++attempt_;", "attemptYearly_ = plans_->Yearly();",
            "attemptNetwork_ = SignedInNetworkId(host_);", "refusal_.clear();",
            "refusalAtOpen_ = false;", "joinLabel_->set_text(JoinLabel());",

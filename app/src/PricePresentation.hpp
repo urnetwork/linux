@@ -17,6 +17,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
+#include <optional>
 #include <string>
 
 namespace urnw {
@@ -94,6 +95,16 @@ inline OfferPagePrice OfferPagePriceFor(bool pageShowsOffer, const PriceTierView
     price.currency = tier.currency;
   }
   return price;
+}
+
+// Whether the yes to the question before a year paid without its refused trial
+// (urnet::StripePayNowQuestion) still counts: `asked` is the question it was given to,
+// `now` the same one at the price the page has by then. No yes to one price, or to one
+// offer, is a yes to another.
+template <typename Question>
+bool PayNowYesCounts(const std::optional<Question>& asked, const std::optional<Question>& now) {
+  return asked && now && asked->price_usd == now->price_usd &&
+         asked->renewal_usd == now->renewal_usd && asked->first_year == now->first_year;
 }
 
 // A money amount in the tier's currency: whole amounts without decimals

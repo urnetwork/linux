@@ -259,6 +259,6 @@ UR_TEST(TrialQuestion_WhatFollows) {
                           "SetState(State::Waiting);", "case trial_question::End::OtherPlan:", "EndTrialQuestion();",
                           "\"already_subscribed\"", "SetState(State::TrialQuestion);", "RenderTrialQuestion();",
                           "if (confirm) OpenTrialConfirmation();"});
-  QuestionInOrder(FunctionBody(ReadCode("UpgradeSheet.cpp"), "void UpgradeSheet::StartCheckout(bool skipTrial) {"),
+  QuestionInOrder(FunctionBody(ReadCode("UpgradeSheet.cpp"), "void UpgradeSheet::StartCheckout(bool skipTrial, bool payNowAgreed) {"),
                   {"skipTrial_ = skipTrial;", "withoutTrial_ = skipTrial;"});
 }

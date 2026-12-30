@@ -44,7 +44,7 @@ size_t Count(const std::string& text, const std::string& needle) {
 // the trial question's other way) is one without the trial.
 UR_TEST(SkipTrialWiring_EveryCheckoutOfTheAttemptAsksForIt) {
   const std::string sheet = ReadCode("UpgradeSheet.cpp");
-  SkipInOrder(FunctionBody(sheet, "void UpgradeSheet::StartCheckout(bool skipTrial) {"),
+  SkipInOrder(FunctionBody(sheet, "void UpgradeSheet::StartCheckout(bool skipTrial, bool payNowAgreed) {"),
               {"skipTrial_ = skipTrial;", "withoutTrial_ = skipTrial;", "EmitPurchase(\"started\");"});
   SkipInOrder(FunctionBody(sheet, "void UpgradeSheet::RequestPaymentSheet() {"),
               {"if (skipTrial_) args.skip_trial = true;", "host_.api().stripePaymentSheet("});
@@ -58,24 +58,45 @@ UR_TEST(SkipTrialWiring_EveryCheckoutOfTheAttemptAsksForIt) {
 }
 
 // After a free trial that the server refused, the button asks first, with the price
-// that is charged today (owner 2026-12-29). Only the dialog's "pay" goes on, once, and
-// whether to ask is the sdk's rule (sdk/stripe_refused_start_test.go).
+// that is charged today (owner 2026-12-29). Only the dialog's "pay" goes on, and whether
+// to ask is the sdk's rule (sdk/stripe_refused_start_test.go).
 UR_TEST(SkipTrialWiring_AfterARefusedTrialPayingWithoutItAsksFirst) {
   const std::string sheet = ReadCode("UpgradeSheet.cpp");
-  SkipInOrder(FunctionBody(sheet, "void UpgradeSheet::StartCheckout(bool skipTrial) {"),
-              {"if (skipTrial && !std::exchange(payNowAgreed_, false) && AskPayNow()) return;", "SetState(State::Launching);",
+  SkipInOrder(FunctionBody(sheet, "void UpgradeSheet::StartCheckout(bool skipTrial, bool payNowAgreed) {"),
+              {"if (skipTrial && !payNowAgreed && AskPayNow()) return;", "SetState(State::Launching);",
                "EmitPurchase(\"started\");", "RequestPaymentSheet();", "RequestSession("});
   const std::string ask = FunctionBody(sheet, "bool UpgradeSheet::AskPayNow() {");
-  SkipInOrder(ask, {"OfferPagePriceFor(true, balance_.Tier(), balance_.Offer())",
-                    "stripePayNowQuestion(price.yearPrice, price.renewal);", "if (!question) return false;",
-                    "FormatMoney(price.yearPrice, price.currency)", "retry_time_unix_millis", "\"trial_refused_pay_time\"",
+  SkipInOrder(ask, {"question = PayNowQuestionNow();", "if (!question) return false;",
+                    "FormatMoney(question->price_usd, price.currency)", "retry_time_unix_millis", "\"trial_refused_pay_time\"",
                     "question->first_year", "\"trial_refused_pay_charge_offer\"",
-                    "today, FormatMoney(price.renewal, price.currency))", "\"trial_refused_pay_charge\"", "today);",
+                    "today, FormatMoney(question->renewal_usd, price.currency))", "\"trial_refused_pay_charge\"", "today);",
                     "\"trial_refused_pay_title\"", "today);", "\"trial_refused_pay_now\"", "today);",
-                    "g_strcmp0(response, \"pay\") != 0) return;", "payNowAgreed_ = true;", "StartCheckout("});
-  UR_EXPECT_TRUE(Count(ask, "StartCheckout(") == 1);
-  UR_EXPECT_TRUE(Count(sheet, "payNowAgreed_ = true;") == 1);
+                    "if (g_strcmp0(response, \"pay\") == 0) ctx->self->AnswerPayNow(ctx->asked);", "new Ctx{this, question}"});
+  UR_EXPECT_TRUE(Count(ask, "StartCheckout(") == 0);
   UR_EXPECT_TRUE(ask.find("set_close_response(ADW_MESSAGE_DIALOG(dialog), \"wait\")") != std::string::npos);
+  SkipInOrder(FunctionBody(sheet, "std::optional<urnet::StripePayNowQuestion> UpgradeSheet::PayNowQuestionNow() {"),
+              {"OfferPagePriceFor(true, balance_.Tier(), balance_.Offer())",
+               "return host_.api().stripePayNowQuestion(price.yearPrice, price.renewal);"});
+}
+
+// A yes to today's charge counts for one press, one price and one offer. The start gets
+// it as an argument: one that doesn't happen (a checkout runs already, the sign-in ended)
+// keeps none for the next press. And the question goes with its sheet.
+UR_TEST(SkipTrialWiring_AYesCountsForOneStart) {
+  const std::string sheet = ReadCode("UpgradeSheet.cpp");
+  UR_EXPECT_TRUE((sheet + ReadCode("UpgradeSheet.hpp")).find("payNowAgreed_") == std::string::npos);
+  const std::string answer = FunctionBody(
+      sheet, "void UpgradeSheet::AnswerPayNow(const std::optional<urnet::StripePayNowQuestion>& asked) {");
+  SkipInOrder(answer, {"TakePayNowDialog();", "if (PayNowYesCounts(asked, PayNowQuestionNow())) {", "StartCheckout(",
+                       "true, ", "true);", "} else {", "AskPayNow();"});
+  UR_EXPECT_TRUE(Count(sheet, "AnswerPayNow(") == 2);
+  UR_EXPECT_TRUE(Count(answer, "StartCheckout(") == 1);
+  SkipInOrder(FunctionBody(sheet, "void UpgradeSheet::ClosePayNowDialog() {"),
+              {"= TakePayNowDialog()", "gtk_window_destroy(GTK_WINDOW(dialog));"});
+  SkipInOrder(sheet, {"UpgradeSheet::~UpgradeSheet() {", "ClosePayNowDialog();", "void UpgradeSheet::BuildUi() {",
+                      "signal_hide().connect([this] { ClosePayNowDialog(); });"});
+  SkipInOrder(FunctionBody(sheet, "void UpgradeSheet::SetState(State state) {"),
+              {"if (state != state_) ClosePayNowDialog();", "state_ = state;"});
 }
 
 // A trial, or any card purchase, that was started too often says when it can start again,

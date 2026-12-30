@@ -225,6 +225,7 @@ UpgradeSheet::~UpgradeSheet() {
   invoiceUnmapped_.disconnect();
   if (suspendedHandler_) g_signal_handler_disconnect(gobj(), suspendedHandler_);
   if (invoiceViewer_) host_.CryptoInvoice().RemoveVisibleViewer();
+  ClosePayNowDialog();
   // a sheet that goes with its success up holds nothing after it
   ReleaseCelebration();
   EndTrialQuestion();
@@ -291,6 +292,8 @@ void UpgradeSheet::BuildUi() {
   freeRefreshBox_->set_visible(false);
   optionsBox_->append(*freeRefreshBox_);
   signal_hide().connect([this] { freeRefreshTicker_.Stop(); });
+  // a closed sheet is no yes to its question
+  signal_hide().connect([this] { ClosePayNowDialog(); });
   signal_hide().connect([this] {
     // closed while a card checkout starts: its answer opens no browser and no
     // card page any more. A coin's invoice goes on and shows at the next open.
@@ -658,6 +661,7 @@ void UpgradeSheet::SetState(State state) {
   if (state != State::Checkout) TeardownWebView();
   checkoutBox_->set_visible(state == State::Checkout);
 #endif
+  if (state != state_) ClosePayNowDialog();
   if (state == State::Success && state_ != State::Success && !purchaseEmitted_) {
     purchaseEmitted_ = true;
     EmitPurchase("completed");
@@ -952,14 +956,14 @@ void UpgradeSheet::OpenCrypto() {
 // "Skip the trial and pay now" once the server refused to start the free trial (owner
 // 2026-12-29): the button stays, and first says what is charged today. Whether to ask is
 // the sdk's rule, whose api keeps the refused trial whichever page started it. True while
-// the question is up; its yes starts the checkout, and any other answer buys nothing.
+// the question is up; its yes (AnswerPayNow) starts the checkout, and any other answer
+// buys nothing.
 bool UpgradeSheet::AskPayNow() {
   const OfferPagePrice price = OfferPagePriceFor(true, balance_.Tier(), balance_.Offer());
-  const std::optional<urnet::StripePayNowQuestion> question =
-      host_.api().stripePayNowQuestion(price.yearPrice, price.renewal);
+  const std::optional<urnet::StripePayNowQuestion> question = PayNowQuestionNow();
   if (!question) return false;
   if (payNowDialog_ != nullptr) return true;
-  const std::string today = FormatMoney(price.yearPrice, price.currency);
+  const std::string today = FormatMoney(question->price_usd, price.currency);
   std::string body;
   if (question->retry_time_unix_millis != 0) {
     body = Format(T_("trial_refused_pay_time", "You can start the free trial again after {}."),
@@ -970,7 +974,7 @@ bool UpgradeSheet::AskPayNow() {
               ? Format(T_("trial_refused_pay_charge_offer",
                           "If you pay now, {0} is charged today for the first year, then {1} "
                           "every year."),
-                       today, FormatMoney(price.renewal, price.currency))
+                       today, FormatMoney(question->renewal_usd, price.currency))
               : Format(T_("trial_refused_pay_charge",
                           "If you pay now, {} is charged today, then every year."),
                        today);
@@ -990,29 +994,56 @@ bool UpgradeSheet::AskPayNow() {
   payNowDialog_ = dialog;
   g_object_add_weak_pointer(G_OBJECT(dialog), reinterpret_cast<gpointer*>(&payNowDialog_));
   struct Ctx {
-    UpgradeSheet* self;
-    std::shared_ptr<bool> alive;
+    UpgradeSheet* self;  // outlives the dialog (ClosePayNowDialog)
+    std::optional<urnet::StripePayNowQuestion> asked;
   };
   g_signal_connect_data(
       dialog, "response",
       G_CALLBACK(+[](AdwMessageDialog*, const char* response, gpointer data) {
         auto* ctx = static_cast<Ctx*>(data);
-        if (!*ctx->alive || g_strcmp0(response, "pay") != 0) return;
-        ctx->self->payNowAgreed_ = true;
-        ctx->self->StartCheckout(/*skipTrial=*/true);
+        if (g_strcmp0(response, "pay") == 0) ctx->self->AnswerPayNow(ctx->asked);
       }),
-      new Ctx{this, alive_}, +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); },
+      new Ctx{this, question}, +[](gpointer data, GClosure*) { delete static_cast<Ctx*>(data); },
       G_CONNECT_DEFAULT);
   CloseOnDismiss(dialog);
   gtk_window_present(GTK_WINDOW(dialog));
   return true;
 }
 
-void UpgradeSheet::StartCheckout(bool skipTrial) {
+std::optional<urnet::StripePayNowQuestion> UpgradeSheet::PayNowQuestionNow() {
+  const OfferPagePrice price = OfferPagePriceFor(true, balance_.Tier(), balance_.Offer());
+  return host_.api().stripePayNowQuestion(price.yearPrice, price.renewal);
+}
+
+// The yes counts for this one start, and for the price and the offer it named: with
+// others by now it is asked anew, and with nothing to ask any more (another account, or a
+// trial that started since) nothing is bought. It is kept nowhere, so a start that doesn't
+// happen leaves none for the next press.
+void UpgradeSheet::AnswerPayNow(const std::optional<urnet::StripePayNowQuestion>& asked) {
+  TakePayNowDialog();  // it closes by itself after its answer
+  if (PayNowYesCounts(asked, PayNowQuestionNow())) {
+    StartCheckout(/*skipTrial=*/true, /*payNowAgreed=*/true);
+  } else {
+    AskPayNow();
+  }
+}
+
+GtkWidget* UpgradeSheet::TakePayNowDialog() {
+  if (payNowDialog_ != nullptr) {
+    g_object_remove_weak_pointer(G_OBJECT(payNowDialog_), reinterpret_cast<gpointer*>(&payNowDialog_));
+  }
+  return std::exchange(payNowDialog_, nullptr);
+}
+
+void UpgradeSheet::ClosePayNowDialog() {
+  if (GtkWidget* dialog = TakePayNowDialog()) gtk_window_destroy(GTK_WINDOW(dialog));
+}
+
+void UpgradeSheet::StartCheckout(bool skipTrial, bool payNowAgreed) {
   // no checkout without a session (windows UpgradeSheet::BeginCheckout parity)
   if (state_ == State::Launching || !host_.IsLoggedIn()) return;
   // after a refused trial, today's charge gets a yes of its own
-  if (skipTrial && !std::exchange(payNowAgreed_, false) && AskPayNow()) return;
+  if (skipTrial && !payNowAgreed && AskPayNow()) return;
   SetState(State::Launching);
   errorLabel_->set_visible(false);
   // a new attempt: an older one's refusal is no longer the sheet's to show,
