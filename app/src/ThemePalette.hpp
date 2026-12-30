@@ -410,6 +410,10 @@ inline constexpr CssToken kCssTokens[] = {
     // control outline in dark; light keeps faint text's #5C6066)
     {"hairline", "alpha(#FFFFFF, .12)", "alpha(#101010, .16)"},
     {"controlLine", "alpha(#FFFFFF, .35)", "alpha(#101010, .35)"},
+    // DESIGNSTYLE "Controls": the off part of a switch, check box and slider, and the
+    // switch's thumb, on and off
+    {"controlOff", "alpha(#FFFFFF, .35)", "#7A7F87"},
+    {"switchThumb", "#FFFFFF", "#F1F3F7"},
     // the one focus ring (kUrFocusRing): 2 px with a 2 px gap
     {"focusRing", "#D6E6F4", "#0039DE"},
     // the action blue: a fill, its text and links, and the ink on a fill

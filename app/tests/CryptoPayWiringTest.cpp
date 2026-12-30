@@ -575,7 +575,7 @@ UR_TEST(CryptoPayWiring_MoreCoins) {
                     "T_(\"pay_method_more_coins_a11y\", \"More coins: {}\")",
                     "Gtk::make_managed<CoinMark>(coin.iconKey, kCoinMarkPx);",
                     "const crypto_pay::CoinLine& network = coin.networkLine;",
-                    "description = LabelText(network.key, network.english);", "radio->set_child(*line);",
+                    "description = LabelText(network.key, network.english);", "kit::MakeChoice(*radio, *line);",
                     "coinChoices_.push_back(CoinChoice{coin.asset, radio, nameLabel, coin.available});",
                     "ApplyChoosable();"});
   UR_EXPECT_FALSE(Contains(rebuild, "tab.iconKeys"));

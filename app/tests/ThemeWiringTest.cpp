@@ -355,14 +355,15 @@ UR_TEST(ThemeWiring_TheDarkReviewIsInTheApp) {
            ".ur-nav-accent { background-color: $accent; border-radius: 999px; }",
            "button.ur-btn-primary:hover { background-color: $blueHover; }",
            "button.ur-btn-primary:active { background-color: $bluePress; }",
-           "border: none; border-bottom: 1px solid $controlLine; border-radius: 0;",
+           "border: 1px solid $controlLine; border-radius: 8px;",
            "entry.ur-input text placeholder { color: $textFaint; }",
            "button.ur-key-destructive { background-color: $danger; color: $onFill; border: none; }",
            ".ur-protocol-dimmed .ur-value { color: $textMuted; }",
            ".ur-snackbar label, .ur-snackbar button, .ur-snackbar image { color: $snackText; }"}) {
     UR_EXPECT_TRUE_MSG(line, wiring::Contains(brand, line));
   }
-  UR_EXPECT_EQ(2u, wiring::CountOf(brand, "border-bottom: 1px solid $controlLine"));
+  // no field is underlined: each has all four edges
+  UR_EXPECT_EQ(0u, wiring::CountOf(brand, "border-bottom: 1px solid $controlLine; border-radius: 0"));
   UR_EXPECT_FALSE(wiring::Contains(brand, ".ur-protocol-dimmed { opacity"));
   UR_EXPECT_FALSE(wiring::Contains(brand, "#F8523B"));
   UR_EXPECT_FALSE(wiring::Contains(brand, "solid $textFaint"));

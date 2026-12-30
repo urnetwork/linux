@@ -788,7 +788,7 @@ class AccountAddAuthSheet : public Gtk::Window {
     methods->set_column_spacing(12);
     Gtk::CheckButton* group = nullptr;
     for (const addsignin::Method method : addsignin::Methods()) {
-      auto* toggle = Gtk::make_managed<Gtk::CheckButton>(Tr(addsignin::MethodLabel(method)));
+      auto* toggle = kit::MakeChoiceRow(Tr(addsignin::MethodLabel(method)));
       if (group) toggle->set_group(*group);
       else group = toggle;
       toggle->signal_toggled().connect([this, toggle, method] {

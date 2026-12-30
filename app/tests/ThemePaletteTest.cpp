@@ -128,6 +128,8 @@ UR_TEST(ThemePalette_TheDarkReviewIsPinned) {
       {"pillToastFill", "#E9EBEF"}, {"pillToastText", "#101010"},
       {"floatShadow", "none"},
       {"overImageText", "#FFFFFF"}, {"overImageHalo", "none"},
+      // the controls' two roles
+      {"controlOff", "alpha(#FFFFFF, .35)"}, {"switchThumb", "#FFFFFF"},
   };
   UR_EXPECT_EQ(dark.size(), sizeof(theme::kCssTokens) / sizeof(theme::kCssTokens[0]));
   for (const auto& [name, value] : dark) {
@@ -812,6 +814,8 @@ UR_TEST(ThemePalette_EveryColourStandsInTheGuide) {
       "#101010", "#151515", "#1C1C1C", "#242424", "#2A2A2A", "#2B2B2B", "#FFFFFF", "#989898",
       "#5A5A5A", "#DCDFE4", "#E4E7EB", "#E9EBEF", "#F1F3F7", "#C9CCD1", "#A9AEB6", "#4A4D52",
       "#5C6066", "#000000",
+      // "Controls": the off part of a control in light
+      "#7A7F87",
       // the filled blue under the pointer
       "#2152E6", "#1A47CC",
       // the mixed roles

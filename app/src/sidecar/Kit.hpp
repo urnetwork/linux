@@ -263,6 +263,8 @@ class Row : public Gtk::ListBoxRow {
   Gtk::Image chevron_;
   Gtk::Spinner spinner_;
   Gtk::Switch* switch_ = nullptr;
+  bool waiting_ = false;  // its change is on its way
+  int waits_ = 0;
   Gtk::Image* check_ = nullptr;
   Gtk::MenuButton* more_ = nullptr;
   std::string moreOf_;

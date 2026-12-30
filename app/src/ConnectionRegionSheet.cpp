@@ -13,6 +13,7 @@
 
 #include "ClientEvents.hpp"  // DeviceLanguages
 #include "I18n.hpp"
+#include "PaneKit.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
 
@@ -123,7 +124,7 @@ ConnectionRegionSheet::ConnectionRegionSheet(Gtk::Window& parent, SdkHost& host)
   auto* list = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 4);
   Gtk::CheckButton* group = nullptr;
   for (size_t i = 0; i < picker_.options().size(); ++i) {
-    auto* row = Gtk::make_managed<Gtk::CheckButton>(picker_.options()[i].name);
+    auto* row = kit::MakeChoiceRow(picker_.options()[i].name);
     if (group) row->set_group(*group); else group = row;
     row->signal_toggled().connect([this, row, i] {
       if (syncing_ || !row->get_active()) return;

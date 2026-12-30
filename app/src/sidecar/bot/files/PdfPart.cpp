@@ -621,6 +621,13 @@ void PdfPart::DrawForm() {
         made.check = Gtk::make_managed<Gtk::CheckButton>(
             radio && !field.on_value.empty() ? JoinFacts({name, Shown(field.on_value)}) : name);
         if (radio) {
+          // one of more: a row with a check, not the platform's ring
+          const Glib::ustring words = made.check->get_label();
+          auto* label = Gtk::make_managed<Gtk::Label>(words);
+          label->set_xalign(0);
+          label->set_wrap(true);
+          urnw::kit::MakeChoice(*made.check, *label);
+          urnw::kit::SetAccessibleLabel(*made.check, words);
           auto*& first = groups[field.name];
           if (first) {
             made.check->set_group(*first);

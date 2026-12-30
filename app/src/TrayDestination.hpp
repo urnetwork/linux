@@ -21,6 +21,7 @@
 #include "NetworkProgramPage.hpp"
 #include "NetworkThreadPage.hpp"
 #include "OrderedWorker.hpp"
+#include "PaneKit.hpp"
 #include "SdkHost.hpp"
 #include "Ui.hpp"
 
@@ -527,7 +528,15 @@ class Page : public std::enable_shared_from_this<Page> {
       for (const auto& item : options) {
         const auto label = RowLabel(item.at("label").get<std::string>());
         auto* button = GTK_CHECK_BUTTON(gtk_check_button_new_with_label(label.c_str()));
-        if (!multi && !input.options.empty()) gtk_check_button_set_group(button, input.options.front());
+        if (!multi) {
+          if (!input.options.empty()) gtk_check_button_set_group(button, input.options.front());
+          // one of more: a row with a check, not the platform's ring
+          auto* words = Gtk::make_managed<Gtk::Label>(label);
+          words->set_xalign(0);
+          words->set_wrap(true);
+          kit::MakeChoice(*Glib::wrap(button), *words);
+          kit::SetAccessibleLabel(*Glib::wrap(button), label);
+        }
         if (proposed == static_cast<int>(input.options.size())) {
           gtk_widget_set_tooltip_text(GTK_WIDGET(button), T_("bot_thr_recommended", "Use recommendation"));
         }

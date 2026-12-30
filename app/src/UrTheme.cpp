@@ -134,26 +134,18 @@ window.messagedialog button.destructive-action { background-color: $danger; colo
    #5C6066) and BlueMedium while focused; text renders #D3D3D3. */
 .ur-input-label { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; color: $textMuted; margin-bottom: 8px; }
 entry.ur-input, entry.ur-input:focus {
-  background: none; background-color: transparent;
-  border: none; border-bottom: 1px solid $controlLine; border-radius: 0;
-  box-shadow: none; outline: none;
-  padding: 0 0 8px 0; min-height: 0;
   font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $text;
-  caret-color: $text;
 }
-entry.ur-input:focus-within { border-bottom: 1px solid $blue; }
-entry.ur-input:disabled { border-bottom-color: transparent; }
-entry.ur-input text { background: none; }
 entry.ur-input text placeholder { color: $textFaint; }
-/* the multi-line variant (the seedphrase box) wears the same underline */
+/* the multi-line variant (the seedphrase box) is the same field */
 textview.ur-input-multi {
   background: none; background-color: transparent;
-  border-bottom: 1px solid $controlLine;
+  border: 1px solid $controlLine; border-radius: 8px;
   font-family: monospace; font-size: 9.75pt; line-height: 15pt; color: $text;
-  caret-color: $text; padding: 4px 0 8px 0;
+  caret-color: $text; padding: 8px 12px;
 }
-textview.ur-input-multi:focus-within { border-bottom: 1px solid $blue; }
-textview.ur-input-multi:disabled { border-bottom-color: transparent; }
+textview.ur-input-multi:focus-within { border: 1px solid $blue; }
+textview.ur-input-multi:disabled { opacity: 0.38; }
 textview.ur-input-multi > text { background: none; color: $text; }
 
 /* ---- UrCard (windows UrCardStyle): tinted, hairline edge, radius 12 ---- */
@@ -413,13 +405,13 @@ button.ur-pane-secondary:hover { background-color: $hoverVeil; }
 button.ur-pane-secondary:active { background-color: $pressVeil; }
 /* the vertical rule BETWEEN two panes; the horizontal one between rows */
 .ur-vrule { background-color: $hairline; }
-/* the search field at the top of a list pane: squared off, transparent, on
-   the pane row metrics (windows UrPaneSearchStyle) */
+/* the search field at the top of a list pane: the one search field, its glyph inside */
+.ur-pane-search-box {
+  border: 1px solid $controlLine; border-radius: 999px; padding: 0 12px; margin: 4px 0; min-height: 30px;
+}
+.ur-pane-search-box:focus-within { border: 1px solid $blue; }
 entry.ur-pane-search, entry.ur-pane-search:focus {
-  background: none; background-color: transparent; border: none;
-  border-radius: 0; box-shadow: none; outline: none; padding: 0; min-height: 0;
   font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; color: $text;
-  caret-color: $text;
 }
 
 /* ---- the persistent status strip (windows UrStatusStrip*) ------------- */
@@ -621,6 +613,123 @@ flowbox.ur-choice-flow, flowbox.ur-choice-flow > flowboxchild { padding: 0; min-
 .linked > button:focus-visible { outline-offset: -4px; }
 /* in a header row the control is 32 high, with the same space above and below */
 .ur-pane-header .linked > button { min-height: 24px; padding-top: 0; padding-bottom: 0; }
+
+/* ---- controls (DESIGNSTYLE "Controls: one look for each kind"): the whole of each, so
+   nothing of the desktop's theme is left. A state changes a colour or a position, never the
+   shape; not available is the same control at 38%. */
+switch, switch:hover, switch:active, switch:checked, switch:disabled {
+  min-width: 40px; min-height: 20px; padding: 0; margin: 0; border: none; border-radius: 999px;
+  background-color: $controlOff; background-image: none; box-shadow: none; color: transparent;
+}
+switch:hover { background-image: image(alpha($text, .08)); }
+switch:active { background-image: image(alpha($text, .12)); }
+switch:checked { background-color: $blue; background-image: none; }
+switch:checked:hover { background-color: $blueHover; }
+switch:checked:active { background-color: $bluePress; }
+switch:disabled { opacity: 0.38; }
+switch > image { color: transparent; -gtk-icon-size: 1px; min-width: 0; min-height: 0; margin: 0; padding: 0; }
+switch > slider, switch:hover > slider, switch:active > slider, switch:checked > slider,
+switch:disabled > slider {
+  min-width: 12px; min-height: 12px; padding: 0; margin: 4px; border: none;
+  border-radius: 999px; background-color: $switchThumb; background-image: none; box-shadow: none;
+  outline: none;
+}
+/* a slow change: the same element, its drawing given way to a ring of 16 */
+@keyframes ur-spin { to { transform: rotate(1turn); } }
+switch.ur-busy, switch.ur-busy:checked, switch.ur-busy:hover {
+  background: none; background-color: transparent;
+}
+switch.ur-busy > slider, switch.ur-busy:checked > slider {
+  min-width: 12px; min-height: 12px; margin: 2px; background: none;
+  border: 2px solid $textMuted; border-top-color: transparent; animation: ur-spin 1s linear infinite;
+}
+
+checkbutton > check {
+  min-width: 12px; min-height: 12px; margin: 0 8px 0 0; padding: 0; border: 2px solid $controlOff;
+  border-radius: 4px; background-color: transparent; background-image: none; box-shadow: none;
+  color: transparent; -gtk-icon-source: none; -gtk-icon-size: 12px; -gtk-icon-shadow: none;
+}
+checkbutton > check:dir(rtl) { margin: 0 0 0 8px; }
+checkbutton:hover > check { background-image: image(alpha($text, .08)); }
+checkbutton:active > check { background-image: image(alpha($text, .12)); }
+checkbutton > check:checked, checkbutton > check:indeterminate {
+  background-color: $blue; background-image: none; border-color: $blue; color: $onFill;
+  -gtk-icon-source: -gtk-icontheme("object-select-symbolic");
+}
+checkbutton > check:indeterminate { -gtk-icon-source: -gtk-icontheme("list-remove-symbolic"); }
+checkbutton:hover > check:checked { background-color: $blueHover; border-color: $blueHover; }
+checkbutton:active > check:checked { background-color: $bluePress; border-color: $bluePress; }
+checkbutton:disabled { opacity: 0.38; }
+/* one of more: a row with a check at its end. It is the platform's radio button, without its
+   ring, so it speaks and takes the keys as one */
+checkbutton.ur-choice > radio {
+  min-width: 0; min-height: 0; margin: 0; padding: 0; border: none; box-shadow: none;
+  background: none; opacity: 0; -gtk-icon-source: none;
+}
+checkbutton.ur-choice { min-height: 32px; border-radius: 8px; padding: 0 8px; }
+checkbutton.ur-choice:hover { background-color: $hover; }
+checkbutton.ur-choice:active { background-color: $press; }
+checkbutton.ur-choice image.ur-choice-check { color: $blueText; opacity: 0; }
+checkbutton.ur-choice:checked image.ur-choice-check { opacity: 1; }
+
+scale, scale:hover { padding: 8px; margin: 0; min-height: 4px; min-width: 4px; }
+scale > trough {
+  min-height: 4px; min-width: 4px; margin: 0; padding: 0; border: none; border-radius: 999px;
+  background-color: $controlOff; background-image: none; box-shadow: none; outline: none;
+}
+scale > trough > highlight {
+  min-height: 4px; min-width: 4px; margin: 0; border: none; border-radius: 999px;
+  background-color: $blue; background-image: none; box-shadow: none;
+}
+scale > trough > slider {
+  min-width: 16px; min-height: 16px; margin: -6px; padding: 0; border: none; border-radius: 999px;
+  background-color: $blue; background-image: none; box-shadow: none;
+}
+scale > trough > slider:hover { background-color: $blueHover; }
+scale > trough > slider:active { background-color: $bluePress; }
+scale:disabled { opacity: 0.38; }
+
+/* a ring of a 2px line: 16 beside words and in a button, 24 alone */
+spinner {
+  min-width: 12px; min-height: 12px; padding: 0; margin: 0; border: 2px solid $textMuted;
+  border-top-color: transparent; border-radius: 999px; background: none; box-shadow: none;
+  color: $textMuted; -gtk-icon-source: none; opacity: 0;
+}
+spinner:checked { opacity: 1; animation: ur-spin 1s linear infinite; }
+spinner.ur-spinner-alone { min-width: 20px; min-height: 20px; }
+button spinner { border-color: currentColor; border-top-color: transparent; }
+
+/* one field: radius 8, all four edges, no fill; the search field has the full radius */
+entry, entry:focus, entry:focus-within, entry:disabled {
+  background: none; background-color: transparent; border: 1px solid $controlLine;
+  border-radius: 8px; box-shadow: none; outline: none; min-height: 30px; padding: 0 12px;
+  caret-color: $text;
+}
+entry:focus-within { border: 1px solid $blue; }
+entry.error, entry.error:focus-within { border: 1px solid $danger; }
+entry:disabled { opacity: 0.38; }
+entry > text { background: none; }
+entry > text > placeholder { color: $textFaint; }
+entry.search, entry.ur-sc-search { border-radius: 999px; }
+/* the pane's search field: the box around the glyph and the line is the field */
+entry.ur-pane-search, entry.ur-pane-search:focus, entry.ur-pane-search:focus-within {
+  border: none; min-height: 0; padding: 0;
+}
+/* one of a long list: a field with a chevron */
+dropdown > button {
+  background: none; background-color: transparent; border: 1px solid $controlLine;
+  border-radius: 8px; box-shadow: none; min-height: 30px; padding: 0 8px 0 12px;
+}
+dropdown > button:hover { background-color: $hoverVeil; }
+dropdown > button:disabled { opacity: 0.38; }
+
+/* a segment that is chosen says so with a check before its words */
+.linked > button { padding-left: 24px; padding-right: 24px; }
+.linked > button:checked {
+  background-image: -gtk-icontheme("object-select-symbolic"); background-repeat: no-repeat;
+  background-size: 12px; background-position: 8px center;
+}
+.linked > button:dir(rtl):checked { background-position: calc(100% - 8px) 50%; }
 
 /* ---- the one focus ring (the light-theme review): 2 px with a 2 px gap, the
    focus blue in light and the light blue in dark, wherever the keyboard's

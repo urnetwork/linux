@@ -122,6 +122,31 @@ Gtk::FlowBoxChild* AppendChoice(Gtk::FlowBox& flow, Gtk::Widget& choice) {
   return place;
 }
 
+void MakeChoice(Gtk::CheckButton& button, Gtk::Widget& content) {
+  auto* line = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::HORIZONTAL, 8);
+  content.set_hexpand(true);
+  line->append(content);
+  auto* check = Gtk::make_managed<Gtk::Image>();
+  check->set_from_icon_name("object-select-symbolic");
+  check->set_pixel_size(16);
+  check->add_css_class("ur-choice-check");
+  check->set_valign(Gtk::Align::CENTER);
+  MarkDecorative(*check);
+  line->append(*check);
+  button.add_css_class("ur-choice");
+  button.set_child(*line);
+}
+
+Gtk::CheckButton* MakeChoiceRow(const Glib::ustring& words) {
+  auto* button = Gtk::make_managed<Gtk::CheckButton>();
+  auto* label = Gtk::make_managed<Gtk::Label>(words);
+  label->set_xalign(0);
+  label->set_wrap(true);
+  MakeChoice(*button, *label);
+  SetAccessibleLabel(*button, words);
+  return button;
+}
+
 Gtk::Widget* MakeDivider() {
   auto* rule = Gtk::make_managed<Gtk::Box>();
   rule->add_css_class("ur-vrule");
@@ -716,6 +741,7 @@ PaneSearchRow MakePaneSearchRow(const Glib::ustring& placeholder) {
   auto* host = MakeRowHost(40);
   auto* inner = RowHostInner(host);
   inner->set_spacing(8);
+  inner->add_css_class("ur-pane-search-box");
   auto* glyph = Gtk::make_managed<Gtk::Image>();
   glyph->set_from_icon_name("system-search-symbolic");
   glyph->set_pixel_size(13);

@@ -306,7 +306,7 @@ void PaymentMethodRow::Rebuild() {
       }
       line->append(*texts);
       auto* radio = Gtk::make_managed<Gtk::CheckButton>();
-      radio->set_child(*line);
+      kit::MakeChoice(*radio, *line);
       if (coinGroup) {
         radio->set_group(*coinGroup);
       } else {

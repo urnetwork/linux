@@ -140,8 +140,6 @@ button.destructive-action:active { background-color: $dangerPress; }
 button.destructive-action.flat { background: none; color: $danger; min-height: 32px; padding: 0 8px; }
 button.destructive-action.flat:hover { background-color: $hoverVeil; }
 button.destructive-action.flat:active { background-color: $pressVeil; }
-/* switches: brand blue when on */
-switch:checked { background-color: $blue; }
 /* usage-bar legend dots take a per-series color via inline markup; the plan
    card and upgrade sheet reuse the card system above. */
 /* upgrade product option cards: the control outline, the action blue's

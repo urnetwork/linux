@@ -92,6 +92,11 @@ bool Excepted(const std::string& file, const Rule& rule) {
   if (rule.selector.find("ur-sso-btn") != std::string::npos && rule.value.find('#') != std::string::npos) return true;
   // the two status dots are marks drawn as a glyph, not words
   if (rule.selector.rfind(".ur-key-dot-", 0) == 0 && rule.property == "font-size") return true;
+  // DESIGNSTYLE "Controls" gives these measures: a check box's corner of 4, the slider's thumb
+  // of 16 centred on its track of 4, the ring of 16 that stands in a switch of 20
+  if (rule.selector == "checkbutton > check" && rule.value == "4px") return true;
+  if (rule.selector == "scale > trough > slider" && rule.value == "-6px") return true;
+  if (rule.selector.find("switch.ur-busy > slider") != std::string::npos && rule.value == "2px") return true;
   return false;
 }
 

@@ -93,7 +93,7 @@ button.ur-sc-button.text.ur-sc-more:hover { text-decoration: underline; }
 
 .ur-sc-attention { background-color: $card; border: 1px solid $amber; border-radius: 12px; padding: 11px 15px; }
 .ur-sc-attention .ur-sc-body.title { color: $amber; }
-entry.ur-input.error, entry.ur-input.error:focus-within { border-bottom: 1px solid $danger; }
+entry.ur-input.error, entry.ur-input.error:focus-within { border: 1px solid $danger; }
 /* the arrows of its lines that go on; the text has its own */
 .ur-sc-codetext { color: $textMuted; }
 /* code on its own is a card; in a card it is a panel of that card */
@@ -163,24 +163,32 @@ button.ur-sc-iconbutton:active, .ur-sc-iconbutton > button:active { background-c
 .ur-sc-dot.pulse { animation: ur-sc-pulse 850ms ease-in-out infinite alternate; }
 
 entry.ur-sc-search {
-  background-color: $card; border: 1px solid $controlLine; border-radius: 999px; box-shadow: none;
-  min-height: 30px; padding: 0 11px; font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt;
+  border-radius: 999px; font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt;
   color: $text;
 }
 .ur-sc-segments { border: 1px solid $controlLine; border-radius: 8px; padding: 3px; }
 .ur-sc-segments > button {
-  background-image: none; background-color: transparent; color: $textMuted; box-shadow: none;
-  border: none; border-radius: 4px; min-height: 32px; padding: 0 12px;
+  background-image: none; background-color: transparent; color: $text; box-shadow: none;
+  border: none; border-radius: 4px; min-height: 32px; padding: 0 24px;
   font-family: "PP Neue Montreal"; font-size: 10.5pt; line-height: 15pt; font-weight: 400;
 }
-.ur-sc-segments > button:checked { background-color: $chosen; color: $text; }
+.ur-sc-segments > button:checked {
+  background-color: $chosen; color: $text; background-image: -gtk-icontheme("object-select-symbolic");
+  background-repeat: no-repeat; background-size: 12px; background-position: 8px center;
+}
+.ur-sc-segments > button:dir(rtl):checked { background-position: calc(100% - 8px) 50%; }
 button.ur-sc-filter {
-  background-image: none; background-color: transparent; color: $textMuted; box-shadow: none;
-  border: 1px solid $controlLine; border-radius: 8px; min-height: 30px; padding: 0 11px;
+  background-image: none; background-color: transparent; color: $text; box-shadow: none;
+  border: 1px solid $controlLine; border-radius: 8px; min-height: 16px; padding: 3px 12px;
   font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; font-weight: 400;
 }
 button.ur-sc-filter:hover { background-color: $hoverVeil; }
-button.ur-sc-filter:checked { background-color: $liftSelect; color: $text; }
+button.ur-sc-filter:checked {
+  background-color: $chosen; color: $text; border-color: transparent; padding-left: 24px;
+  background-image: -gtk-icontheme("object-select-symbolic"); background-repeat: no-repeat;
+  background-size: 12px; background-position: 8px center;
+}
+button.ur-sc-filter:dir(rtl):checked { padding-left: 12px; padding-right: 24px; background-position: calc(100% - 8px) 50%; }
 
 /* ---- the shell ---- */
 .ur-sc-tabs.side { background-color: $rail; border-right: 1px solid $hairline; padding: 8px 0; }
@@ -223,14 +231,14 @@ button.ur-sc-tab.selected { background-color: $liftSelect; color: $text; }
 .ur-sc-field scrollbar.vertical slider { min-height: 16px; }
 .ur-sc-tag { background-color: $card; border-radius: 8px; padding: 0 0 0 12px; }
 /* the shipped line to type in, grown with the person's text size */
-entry.ur-input.ur-sc-input, entry.ur-input.ur-sc-input:focus { font-size: 10.5pt; line-height: 15pt; padding: 0 0 6pt 0; }
+entry.ur-input.ur-sc-input, entry.ur-input.ur-sc-input:focus { font-size: 10.5pt; line-height: 15pt; }
 .ur-input-label.ur-sc-input { font-size: 9pt; line-height: 12pt; margin-bottom: 6pt; }
 .ur-sc-error { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; color: $danger; }
 .ur-sc-warned { font-family: "PP Neue Montreal"; font-size: 9pt; line-height: 12pt; color: $amber; }
 
 /* ---- on a sheet: its cards are one fill, whatever they hold */
 .ur-sc-sheet .ur-sc-attention, .ur-sc-sheet .ur-sc-field, .ur-sc-sheet .ur-sc-tag, .ur-sc-sheet .ur-sc-bubble,
-.ur-sc-sheet entry.ur-sc-search, .ur-sc-sheet .ur-sc-codeblock { background-color: $sheetCard; }
+.ur-sc-sheet .ur-sc-codeblock { background-color: $sheetCard; }
 .ur-sc-sheet list.ur-sc-group .ur-sc-codeblock, .ur-sc-sheet .ur-sc-attention .ur-sc-codeblock,
 .ur-sc-sheet .ur-sc-bubble .ur-sc-codeblock { background-color: $sheetPanel; }
 
@@ -957,8 +965,25 @@ void Row::SetMore(const std::string& of, const std::vector<Action>& actions) {
 }
 
 void Row::SetBusy(bool busy) {
-  spinner_.set_visible(busy);
-  spinner_.set_spinning(busy);
+  // a switch's row keeps its switch, the same element, and only its drawing gives way to a
+  // ring once the change takes over a second
+  if (switch_) {
+    if (busy && !waiting_) {
+      Glib::signal_timeout().connect_once(
+          sigc::track_obj(
+              [this, asked = ++waits_] {
+                if (waiting_ && switch_ && asked == waits_) switch_->add_css_class("ur-busy");
+              },
+              *this),
+          1000);
+    } else if (!busy) {
+      switch_->remove_css_class("ur-busy");
+    }
+    waiting_ = busy;
+  } else {
+    spinner_.set_visible(busy);
+    spinner_.set_spinning(busy);
+  }
   set_activatable(!busy && static_cast<bool>(press_));
   shipped::SetBusy(*this, busy);
 }

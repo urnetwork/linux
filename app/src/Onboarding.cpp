@@ -1000,7 +1000,7 @@ void OnboardingWindow::BuildProvide() {
     if (!mode.description.empty()) {
       labels->append(*MakeLabel(mode.description, "ur-onb-provide-desc"));
     }
-    check->set_child(*labels);
+    kit::MakeChoice(*check, *labels);
     check->set_margin_top(4);
     check->set_margin_bottom(4);
     const std::string value = mode.value;

@@ -149,6 +149,11 @@ struct Pane {
 };
 Pane MakePane(const Glib::ustring& title, const Glib::ustring& meta = {});
 
+// One of more (DESIGNSTYLE "Controls"): the platform's radio button drawn as a row with a
+// check at its end. `content` takes the line; without one, the words.
+void MakeChoice(Gtk::CheckButton& button, Gtk::Widget& content);
+Gtk::CheckButton* MakeChoiceRow(const Glib::ustring& words);
+
 // The 28px strip that opens a group inside a pane: letterspaced caption left,
 // optional count right, optional trailing icon-command slot.
 struct PaneGroupHeader {

@@ -952,7 +952,7 @@ Gtk::Widget* DnsSheet::BuildPickRow(const urnet::DnsPick& pick, Gtk::CheckButton
   const std::string title =
       pick.Preset ? PresetName(pick.Preset->NameKey, pick.Preset->NameProvider)
                   : KeyLine(pick.LabelKey, country);
-  auto* radio = Gtk::make_managed<Gtk::CheckButton>(title);
+  auto* radio = kit::MakeChoiceRow(title);
   if (group) {
     radio->set_group(*group);
   } else {
