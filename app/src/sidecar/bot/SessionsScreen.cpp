@@ -150,7 +150,7 @@ SessionsScreen::SessionsScreen(const ScreenContext& context, BotLinkPtr link)
       [this](const settings::HiddenTextsSnapshot* snapshot) {
         // that it couldn't be read is said on Other devices alone
         hidden_->Show(snapshot, false,
-                      [this] { context().open(Route{settings::kHiddenTexts}); });
+                      [this] { this->context().open(Route{settings::kHiddenTexts}); });
       });
   Open([](const urnet::Sidecar& sidecar,
           const urnet::Api& api) { return sidecar.openSessionsViewController(api); },
