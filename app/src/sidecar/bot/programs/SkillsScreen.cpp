@@ -7,8 +7,10 @@
 
 #include "I18n.hpp"
 #include "sidecar/bot/FeedParts.hpp"
+#include "sidecar/bot/programs/LibraryRead.hpp"
 #include "sidecar/bot/programs/ProgramWords.hpp"
 #include "sidecar/bot/programs/SkillParts.hpp"
+#include "sidecar/settings/Settings.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -71,7 +73,7 @@ SkillsScreen::SkillsScreen(const ScreenContext& context, BotLinkPtr link)
                this->context().follow(Section::Bot, {});
              },
              [this] { ClosePage(); }}) {
-  for (Column* part : {&mine_, &release_}) {
+  for (Column* part : {&mine_, &release_, &library_}) {
     part->set_margin(0);
     part->SetUnder(0);
   }
@@ -91,6 +93,11 @@ SkillsScreen::SkillsScreen(const ScreenContext& context, BotLinkPtr link)
   release_.AddBlock(categories_);
   release_.AddNote(T_("skills_folder",
                       "Chosen for this release, each pinned to a version we reviewed"));
+  library_.AddTitle(T_("skill_library_from", "From SkillHub, not read by URnetwork"));
+  library_.AddCard(libraryRead_);
+  library_.set_visible(false);
+  release_.AddTitle(library_);
+  libraryRead_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
   read_.OnRetry([this] { Act([](const Controller& c) { c.refresh(); }); });
   column().AddBlock(read_);
   feet_.append(skill_.foot());
@@ -260,10 +267,13 @@ void SkillsScreen::DrawList() {
   // who has some already knows what they are
   intro_->set_visible(imports.empty());
   none_->set_visible(shown_ && shown.match_count == 0);
-  none_->set_text(shown.match_count == 0
-                      ? Format(T_("search_none_found", "Nothing matches “{}”."),
+  // where SkillHub's stand under it, it speaks of its own alone
+  none_->set_text(shown.match_count != 0 ? std::string()
+                  : ShowsLibrary(shown.library_read)
+                      ? Format(T_("skills_none_found", "No featured skill matches “{}”."),
                                Within(shown.search))
-                      : std::string());
+                      : Format(T_("search_none_found", "Nothing matches “{}”."),
+                               Within(shown.search)));
   std::vector<RowSections::Section> sections;
   std::map<std::string, urnet::SidecarSkill> held;
   for (const auto& category : ValuesOf(shown.categories)) {
@@ -280,6 +290,7 @@ void SkillsScreen::DrawList() {
                      if (const auto each = held.find(key); each != held.end())
                        DrawSkill(row, each->second);
                    });
+  DrawLibrary();
 }
 
 void SkillsScreen::DrawSkill(Row& row, const urnet::SidecarSkill& skill) {
@@ -296,6 +307,48 @@ void SkillsScreen::DrawSkill(Row& row, const urnet::SidecarSkill& skill) {
                                                    : PerHourText(skill.price_per_hour_nano_usd));
   }
   row.OnPress([this, key = skill.key] { OpenPage({Opened::Kind::Skill, key}); });
+}
+
+// Its rows open no page, and nothing in them is a link: all of a skill's words are its
+// author's.
+void SkillsScreen::DrawLibrary() {
+  const bool shows = shown_ && ShowsLibrary(shown_->library_read);
+  library_.set_visible(shows);
+  if (!shows) return;
+  const auto& skills = ValuesOf(shown_->library_skills);
+  std::vector<std::string> keys;
+  std::string unsaved;
+  for (const auto& skill : skills) {
+    keys.push_back(skill.key);
+    if (unsaved.empty())
+      unsaved = settings::SkillLibraryErrorWords(skill.error_id, skill.error_text);
+  }
+  libraryRows_.Show(keys, [&](Row& row, size_t index) { DrawLibrarySkill(row, skills[index]); });
+  const ReadWords words{
+      Format(T_("search_none_found", "Nothing matches “{}”."), Within(shown_->search)),
+      T_("skill_library_alone_unread", "The skill library couldn’t be read.")};
+  const auto& read = *shown_->library_read;
+  libraryRead_.Show(OfThisSearch(ReadViewOf(read, words), read));
+  if (std::exchange(libraryHeard_, unsaved) != unsaved) Announce(library_, unsaved);
+}
+
+void SkillsScreen::DrawLibrarySkill(Row& row, const urnet::SidecarLibrarySkill& skill) {
+  row.ShowWhole();
+  row.SetNoteLines(-1);
+  row.SetTitle(Shown(skill.name));
+  row.SetNote(JoinLines({Shown(skill.description),
+                         JoinFacts({Shown(skill.repository), Shown(skill.license)})}));
+  row.SetCaution(settings::SkillLibraryErrorWords(skill.error_id, skill.error_text));
+  if (skill.is_owned) {
+    row.SetValue(T_("skill_library_owned", "Yours"));
+  } else {
+    row.SetAction({T_("skills_get", "Get"),
+                   [this, key = skill.key] {
+                     Act([key](const Controller& c) { c.copyLibrarySkill(key); });
+                   },
+                   false, !skill.getting});
+  }
+  row.SetBusy(skill.getting);
 }
 
 #ifdef UR_DEVELOPER_SHELL

@@ -22,6 +22,7 @@ void AddSettings(Areas& areas) {
   settings::AddPrivacy(areas);
   settings::AddRecordErase(areas);
   settings::AddPrivateInput(areas);
+  settings::AddSkillLibrary(areas);
 }
 
 }  // namespace urnw::sidecar
