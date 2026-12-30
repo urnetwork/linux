@@ -7,6 +7,7 @@
 #include <vector>
 
 #include "I18n.hpp"
+#include "sidecar/Page.hpp"
 #include "sidecar/KitControls.hpp"
 #include "sidecar/burner/BurnerParts.hpp"
 #include "sidecar/burner/BurnerScreens.hpp"
@@ -206,10 +207,7 @@ class RulesScreen : public Screen {
         stamp += StampOf(rule) + "\n";
       }
     }
-    if (drawn_.Changes(stamp)) {
-      page_->Clear();
-      for (const Rule& rule : rules) DrawRule(rule);
-    }
+    if (drawn_.Changes(stamp)) DrawRules(rules);
     DrawPreview(snapshot->preview ? &*snapshot->preview : nullptr, snapshot->error_id);
   }
 
@@ -223,67 +221,94 @@ class RulesScreen : public Screen {
     };
   }
 
-  // One rule: its switch and what it did, and under its card what it does and never does.
-  void DrawRule(const Rule& rule) {
-    auto* card = page_->AddGroup();
-    auto* row = Gtk::make_managed<Row>(RuleName(rule.id));
-    row->ShowWhole();
-    row->SetNoteLines(-1);
-    if (rule.on) {
-      row->SetNote(JoinFacts(
-          {rule.today_count == 0 ? std::string() : TodayWords(rule.today_count),
-           rule.last_run_millis == 0 ? std::string()
-                                     : Format(T_("burner_rule_last_run", "Last checked: {}"),
-                                              AgoText(rule.last_run_millis))}));
+  // The widgets stay while the same rules are listed, so a rule's switch is the
+  // same element for the keyboard and a screen reader through its change.
+  void DrawRules(const std::vector<Rule>& rules) {
+    std::string ids;
+    for (const Rule& rule : rules) ids += rule.id + "\n";
+    if (ids != ids_) {
+      ids_ = ids;
+      page_->Clear();
+      blocks_.clear();
+      for (const Rule& rule : rules) blocks_.push_back(MakeBlock());
     }
-    ShowSwitch(*row, rule.id, rule.on);
-    row->SetBusy(rule.working);
-    row->set_sensitive(rule.working || (rule.on ? rule.can_turn_off : rule.can_turn_on));
-    card->Add(*row);
-    if (!rule.on && rule.can_turn_on) {
-      auto* lists = Gtk::make_managed<Row>(T_("burner_rule_see_lists", "See lists"));
-      lists->SetGo();
-      lists->set_sensitive(!rule.working);
-      lists->OnPress([this, id = rule.id] { Do([id](const Rules& c) { c.preview(id); }); });
-      card->Add(*lists);
-    }
-    if (rule.done_count > 0) {
-      auto* done = Gtk::make_managed<Row>(
-          Format(TN_("burner_rule_done", "Unsubscribed from {} list",
-                     "Unsubscribed from {} lists", rule.done_count),
-                 CountText(rule.done_count)));
-      done->ShowWhole();
-      done->SetGo();
-      done->OnPress(
-          [this] { context().open({place::kBlocked, urnet::SidecarMailBlockedFilterRule}); });
-      card->Add(*done);
-    }
-    if (rule.can_get_model) {
-      auto* get = Gtk::make_managed<Row>(T_("burner_rule_get_model", "Download a model for this device"));
-      get->SetGo();
-      get->OnPress([this] {
-        context().follow(Section::Account, {Route{"settings"}, Route{"models"}});
-      });
-      card->Add(*get);
-    }
-    if (rule.not_here_id == urnet::SidecarMailRuleModelUnread) {
-      auto* again = Gtk::make_managed<Row>(T_("try_again", "Try again"));
-      again->OnPress([this] { Do([](const Rules& c) { c.refresh(); }); });
-      card->Add(*again);
-    }
-    const std::string notHere = NotHereWords(rule);
-    if (!notHere.empty()) page_->AddNote(notHere);
-    page_->AddNote(Format(T_("burner_rule_unopened_lists_line",
-                             "Lists that sent you at least {0} emails in {1} days and you "
-                             "opened none of. At most {2} a day."),
-                          CountText(rule.message_min_count), CountText(rule.window_days),
-                          CountText(rule.day_max_count)));
+    for (size_t i = 0; i < rules.size(); ++i) DrawRule(blocks_[i], rules[i]);
+  }
+
+  struct Block {
+    KeyedGroup* card = nullptr;
+    Gtk::Label* notHere = nullptr;
+    Gtk::Label* lists = nullptr;
+  };
+
+  Block MakeBlock() {
+    Block block;
+    block.card = Gtk::make_managed<KeyedGroup>();
+    page_->AddCard(*block.card);
+    block.notHere = page_->AddNote({});
+    block.lists = page_->AddNote({});
     page_->AddNote(T_("burner_rule_private",
                       "A model on your own device decides. Nothing of your mail leaves the "
                       "device for this."));
     page_->AddNote(T_("burner_rule_never",
                       "It never touches mail from people, receipts, sign-in codes, categories or "
                       "groups."));
+    return block;
+  }
+
+  // One rule: its switch and what it did, and under its card what it does and never does.
+  void DrawRule(const Block& block, const Rule& rule) {
+    std::vector<std::string> keys = {"switch"};
+    if (!rule.on && rule.can_turn_on) keys.push_back("lists");
+    if (rule.done_count > 0) keys.push_back("done");
+    if (rule.can_get_model) keys.push_back("model");
+    if (rule.not_here_id == urnet::SidecarMailRuleModelUnread) keys.push_back("again");
+    block.card->Show(keys, [this, &keys, &rule](Row& row, size_t index) {
+      const std::string& key = keys[index];
+      if (key == "switch") {
+        row.SetTitle(RuleName(rule.id));
+        row.ShowWhole();
+        row.SetNoteLines(-1);
+        row.SetNote(!rule.on ? Glib::ustring() : Glib::ustring(JoinFacts(
+            {rule.today_count == 0 ? std::string() : TodayWords(rule.today_count),
+             rule.last_run_millis == 0 ? std::string()
+                                       : Format(T_("burner_rule_last_run", "Last checked: {}"),
+                                                AgoText(rule.last_run_millis))})));
+        ShowSwitch(row, rule.id, rule.on);
+        row.SetBusy(rule.working);
+        row.set_sensitive(rule.working || (rule.on ? rule.can_turn_off : rule.can_turn_on));
+      } else if (key == "lists") {
+        row.SetTitle(T_("burner_rule_see_lists", "See lists"));
+        row.SetGo();
+        row.set_sensitive(!rule.working);
+        row.OnPress([this, id = rule.id] { Do([id](const Rules& c) { c.preview(id); }); });
+      } else if (key == "done") {
+        row.SetTitle(Format(TN_("burner_rule_done", "Unsubscribed from {} list",
+                                "Unsubscribed from {} lists", rule.done_count),
+                            CountText(rule.done_count)));
+        row.ShowWhole();
+        row.SetGo();
+        row.OnPress(
+            [this] { context().open({place::kBlocked, urnet::SidecarMailBlockedFilterRule}); });
+      } else if (key == "model") {
+        row.SetTitle(T_("burner_rule_get_model", "Download a model for this device"));
+        row.SetGo();
+        row.OnPress([this] {
+          context().follow(Section::Account, {Route{"settings"}, Route{"models"}});
+        });
+      } else {
+        row.SetTitle(T_("try_again", "Try again"));
+        row.OnPress([this] { Do([](const Rules& c) { c.refresh(); }); });
+      }
+    });
+    const std::string notHere = NotHereWords(rule);
+    block.notHere->set_text(notHere);
+    block.notHere->set_visible(!notHere.empty());
+    block.lists->set_text(Format(T_("burner_rule_unopened_lists_line",
+                                    "Lists that sent you at least {0} emails in {1} days and you "
+                                    "opened none of. At most {2} a day."),
+                                 CountText(rule.message_min_count), CountText(rule.window_days),
+                                 CountText(rule.day_max_count)));
   }
 
   // On is only what the controller says: a press to turn it on shows the lists first.
@@ -320,6 +345,8 @@ class RulesScreen : public Screen {
   Column* page_ = nullptr;
   ReadBox* read_ = nullptr;
   Drawn<std::string> drawn_;
+  std::string ids_;
+  std::vector<Block> blocks_;
   std::unique_ptr<RuleSheet> sheet_;
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
 };

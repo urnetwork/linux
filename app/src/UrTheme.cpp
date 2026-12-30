@@ -733,6 +733,8 @@ dropdown > button {
   background: none; background-image: none; background-color: transparent; border: 1px solid $controlLine;
   border-radius: 8px; box-shadow: none; min-height: 30px; padding: 0 8px 0 12px;
 }
+/* the ring follows the widget's own corners, so it has the field's */
+dropdown { border-radius: 8px; }
 dropdown > button:hover { background-color: $hoverVeil; }
 dropdown > button:disabled { opacity: 0.38; }
 
