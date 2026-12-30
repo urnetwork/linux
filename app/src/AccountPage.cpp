@@ -4619,7 +4619,7 @@ void AccountPage::FinishNameSave(bool ok, const std::string& acceptedName,
     // call that got no answer is worded by its kind, as Windows does: busy, or
     // sign in again (owner decision 5).
     g_warning("account: network name save failed: %s",
-              !refusal.empty() ? refusal.c_str() : failure.empty() ? "(no error)" : failure.c_str());
+              !refusal.empty() ? "refused" : failure.empty() ? "no name came back" : failure.c_str());
     constexpr ApiLine kNotSaved{"something_went_wrong", "Something went wrong."};
     const ApiLine line = ApiFailureLine(failure, kNotSaved, kNotSaved);
     ApplySupporting(*statusLine_,
