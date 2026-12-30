@@ -97,6 +97,7 @@ class ManageDevicesSheet : public Gtk::Window {
   Gtk::Label* statusText_ = nullptr;
   Gtk::Button* retryButton_ = nullptr;
   Gtk::Spinner* loading_ = nullptr;
+  Gtk::Label* newestOnlyText_ = nullptr;
   Gtk::Box* rowsBox_ = nullptr;
   // the confirmation
   Gtk::Box* confirmBox_ = nullptr;

@@ -691,6 +691,11 @@ msgstr[1] "{} אזורים מוחרגים"
 msgstr[2] "{} אזורים מוחרגים"
 msgstr[3] "{} אזורים מוחרגים"
 
+#. Advanced provider settings: the chip on the connect drawer's Advanced row while the use_nearby_locations switch is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the switch. Keep it short.
+msgctxt "advanced_chip_nearby_locations_off"
+msgid "Nearby locations off"
+msgstr "מיקומים קרובים כבויים"
+
 #. Advanced provider settings: the chip on the connect drawer's Advanced row while the Post Quantum Encryption switch (post_quantum_encryption) is off. A plain state, never an action: it says that it is off, not to turn it off. Use the same term as the connect_pill_post_quantum pill. Keep it short.
 msgctxt "advanced_chip_post_quantum_off"
 msgid "Post-quantum off"
@@ -800,6 +805,11 @@ msgstr "אפשר לקבל כתובת חדשה פעם בדקה ועד 60 פעמי
 msgctxt "advanced_new_address_unconfirmed"
 msgid "We couldn't confirm that the address changed."
 msgstr "לא הצלחנו לאשר שהכתובת הוחלפה."
+
+#. Connect drawer's Advanced row, Advanced provider settings and ur.io's connect options: a status shown while the use_nearby_locations switch is off and the place the user chose has no provider available, so the connection has no exit. It waits for one there, and does not fall back to another place.
+msgctxt "advanced_no_location_supply"
+msgid "No provider is available here right now."
+msgstr "אין כרגע ספק זמין כאן."
 
 #. Connect screen and Advanced provider settings: a status shown when Residential exits only is on and the network has no residential exit for the chosen location, so the connection has no exit. It never falls back to other exits.
 msgctxt "advanced_no_residential_supply"
@@ -7651,6 +7661,11 @@ msgctxt "manage_devices_load_failed"
 msgid "Couldn't load your devices."
 msgstr "לא ניתן היה לטעון את המכשירים שלך."
 
+#. Device list: the line above the list of a network with more devices and providers than an app can list. The list then holds only its newest devices, without its providers.
+msgctxt "manage_devices_newest_only"
+msgid "You have too many devices and providers to list them all. These are your newest devices; providers aren't shown."
+msgstr "יש לך יותר מדי מכשירים וספקים מכדי להציג את כולם. אלה המכשירים החדשים ביותר שלך; הספקים אינם מוצגים."
+
 #. The label of a hosted proxy, a proxy the account runs from ur.io, the browser extension or the API. Device list: it takes a slot of the plan while connected, so the user can remove it too. Sessions screen (Account > Sessions): row line 1 and the confirmation's {device} for a session in the hosted proxies section (sessions_group_hosted_proxies), in place of a device name.
 msgctxt "manage_devices_proxy"
 msgid "Hosted proxy"
@@ -13677,6 +13692,16 @@ msgstr "שימוש בהגדרות המרחיב"
 msgctxt "use_most_stable_provider"
 msgid "Use most stable provider"
 msgstr "משתמש בספק היציב ביותר"
+
+#. The label of a switch, on by default, in the Advanced provider settings (a screen opened from the connect drawer), in ur.io's connect options, and in ur.io's form that creates a hosted proxy. While it is on and the city or region the user chose has no provider available, the connection uses one in the same region, then the same country. use_nearby_locations_note stands under it.
+msgctxt "use_nearby_locations"
+msgid "Use nearby locations"
+msgstr "שימוש במיקומים קרובים"
+
+#. The note under the use_nearby_locations switch: what the connection does while the switch is on. Region and country are the location list's own words (the regions and countries keys).
+msgctxt "use_nearby_locations_note"
+msgid "If no provider is available in the place you chose, connect through one in the same region or country."
+msgstr "אם אין ספק זמין במקום שנבחר, החיבור יתבצע דרך ספק באותו אזור או באותה מדינה."
 
 #. Settings row that opens the cloud proxies page on ur.io (https://ur.io/app/proxies), where the user can create a WireGuard, OpenVPN, SOCKS or HTTPS proxy to use on a TV, a game console or a router. Replaces use_wireguard_socks_https_proxy. The app itself has no protocol switch.
 msgctxt "use_on_tv_console_router"
