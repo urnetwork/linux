@@ -67,6 +67,9 @@ UR_TEST(DeveloperActionsWiring_ThePageKeepsItsLogAndReadout) {
         "BuildSessionLogCard();", "\"dev_check_updates\"", "lockedDevice->resetReliabilityMetrics();"}) {
     UR_EXPECT_TRUE_MSG("the developer page lost " + part, page.find(part) != std::string::npos);
   }
-  UR_EXPECT_TRUE(page.find("Gtk::Switch") == std::string::npos);
+  // the one switch of the page is the session log's own "Follow"; none changes the connection
+  const size_t made = page.find("make_managed<Gtk::Switch>");
+  UR_EXPECT_TRUE(made != std::string::npos && page.find("logFollow_ = Gtk::make_managed<Gtk::Switch>") != std::string::npos);
+  UR_EXPECT_TRUE(page.find("make_managed<Gtk::Switch>", made + 1) == std::string::npos);
   UR_EXPECT_TRUE(page.find("Gtk::SpinButton") == std::string::npos);
 }

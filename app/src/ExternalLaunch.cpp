@@ -36,15 +36,9 @@ constexpr std::chrono::seconds kMainLoopWait{10};
 struct Link {
   std::string uri;
   std::string name;
-  // an error's text, and what an opener writes when it fails, can hold the address
+  // what an opener writes when it fails can hold the address
   bool secret = false;
 };
-
-std::string Reason(const GError* error, const Link& link) {
-  if (error == nullptr) return "unknown";
-  if (link.secret) return "error " + std::to_string(error->code);
-  return logtext::WithoutAddresses(error->message);
-}
 
 std::function<void(const std::string&)>& FailureHandlerSlot() {
   static std::function<void(const std::string&)> handler;
@@ -62,6 +56,12 @@ std::string FindProgram(const char* name) {
   std::string out(path);
   g_free(path);
   return out;
+}
+
+// What kind of error it is. Its text can quote the link that it is about.
+std::string ErrorKind(const GError* error) {
+  if (error == nullptr) return "unknown";
+  return std::string(g_quark_to_string(error->domain)) + " " + std::to_string(error->code);
 }
 
 GDBusConnection* SessionBus() {
@@ -195,7 +195,7 @@ void OpenWithPortal(GDBusConnection* bus, const Link& link) {
           return;
         }
         g_warning("external launch: the portal did not open %s: %s", asked->name.c_str(),
-                  Reason(error, *asked).c_str());
+                  ErrorKind(error).c_str());
         if (error) g_error_free(error);
         const Route next = RouteAfterPortalError(!FindProgram("systemd-run").empty());
         if (next == Route::SystemdRun && OpenWithSystemdRun(*asked)) return;

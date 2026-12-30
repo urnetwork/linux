@@ -52,6 +52,7 @@ manage_devices::Snapshot PlainOf(const urnet::ManageDevicesSnapshot& snapshot) {
   } else if (snapshot.EmptyId == urnet::ManageDevicesEmptyNoDevices) {
     plain.empty = manage_devices::Empty::NoDevices;
   }
+  plain.newestDevicesOnly = snapshot.NewestDevicesOnly;
   plain.loaded = snapshot.Loaded;
   plain.loading = snapshot.Loading;
   plain.removingClientId = snapshot.RemovingClientId.value_or(std::string());
@@ -216,6 +217,11 @@ void ManageDevicesSheet::BuildUi() {
   searchBox_->set_visible(false);
   listBox_->append(*searchBox_);
 
+  // above the rows of a network with too many clients to list them all
+  newestOnlyText_ = MakeLine(
+      T_(manage_devices::kNewestOnlyText.key, manage_devices::kNewestOnlyText.english), "ur-caption");
+  newestOnlyText_->set_visible(false);
+  listBox_->append(*newestOnlyText_);
   rowsBox_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, kRowSpacing);
   auto* rows = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL, 8);
   rows->append(*rowsBox_);
@@ -399,6 +405,7 @@ void ManageDevicesSheet::Render() {
     statusText_->set_visible(false);
   }
   retryButton_->set_visible(status.offersRetry);
+  newestOnlyText_->set_visible(status.saysNewestOnly);
   loading_->set_visible(status.loading);
   if (status.loading) {
     loading_->start();

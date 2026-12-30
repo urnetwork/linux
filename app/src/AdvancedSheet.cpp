@@ -409,6 +409,29 @@ void AdvancedSheet::BuildUi() {
     card->append(*backupNote_);
   }
 
+  // Nearby locations: its switch alone, with no heading, in every mode (owner,
+  // 2026-12-29)
+  {
+    auto* card = MakeSection(*form, {});
+    nearbyLocations_ = MakeSwitchRow(
+        *card, T_("use_nearby_locations", "Use nearby locations"),
+        T_("use_nearby_locations_note",
+           "If no provider is available in the place you chose, connect through one in the same "
+           "region or country."));
+    nearbyLocations_->property_active().signal_changed().connect([this] {
+      if (syncing_) return;
+      const bool on = nearbyLocations_->get_active();
+      host_.AdvancedPanelAction(
+          [on](const urnet::AdvancedSettingsViewController& vc) { vc.setUseNearbyLocations(on); });
+    });
+    // off, and the chosen place has no provider (ApplyStatus)
+    nearbyStatus_ = MakeFooterLine(
+        T_("advanced_no_location_supply", "No provider is available here right now."));
+    nearbyStatus_->add_css_class("ur-advanced-warning");
+    nearbyStatus_->set_visible(false);
+    card->append(*nearbyStatus_);
+  }
+
   // Post-quantum encryption: its switch alone, with no heading, wherever the
   // sdk says the row is (ApplySettings)
   {
@@ -477,6 +500,7 @@ void AdvancedSheet::ApplySettings() {
     }
     excludedValue_->set_text(count);
   }
+  if (nearbyLocations_) nearbyLocations_->set_active(snapshot_.UseNearbyLocations);
   if (postQuantum_) {
     postQuantum_->set_active(snapshot_.PostQuantumEncryption);
     postQuantumCard_->get_parent()->set_visible(snapshot_.PostQuantumEncryptionAvailable);
@@ -597,6 +621,9 @@ void AdvancedSheet::ApplyStatus() {
       text = T_("advanced_no_residential_supply",
                 "No residential exits are available here right now.");
       break;
+    case advanced::StatusLine::NoLocationSupply:
+      // not about the exit type: under the nearby locations switch
+      break;
     case advanced::StatusLine::CarrierUnsupported:
       text = T_("advanced_carrier_note", "Needs carrier data on each provider first.");
       break;
@@ -610,6 +637,7 @@ void AdvancedSheet::ApplyStatus() {
   statusText_->set_text(text);
   statusGetPro_->set_visible(advanced::OffersGetPro(line));
   statusLine_->set_visible(!text.empty());
+  if (nearbyStatus_) nearbyStatus_->set_visible(line == advanced::StatusLine::NoLocationSupply);
 }
 
 void AdvancedSheet::ApplySpeedCheck() {

@@ -47,14 +47,33 @@ inline std::string WithoutAddresses(std::string_view text) {
   return out;
 }
 
-// A link's name: its scheme, host and path, without the query, the fragment and
-// any address in the path. A link with no host (a coin's payment link, mailto)
-// is its scheme alone, because the rest is the address.
+// A link's name: its scheme and host. What follows the host, the path included, can
+// be a code, a signature or an address, and so can the login before it. A link with
+// no host (a coin's payment link, mailto) is its scheme alone, because the rest is
+// the address.
 inline std::string LinkName(std::string_view uri) {
   const size_t colon = uri.find(':');
   if (colon == std::string_view::npos) return std::string(kLeftOut);
   if (uri.substr(colon, 3) != "://") return std::string(uri.substr(0, colon + 1));
-  return WithoutAddresses(uri.substr(0, uri.find_first_of("?#")));
+  const size_t start = colon + 3;
+  std::string_view host = uri.substr(start);
+  host = host.substr(0, host.find_first_of("/?#\\"));
+  if (const size_t at = host.rfind('@'); at != std::string_view::npos) host.remove_prefix(at + 1);
+  return std::string(uri.substr(0, start)) + WithoutAddresses(host);
+}
+
+// `log`, a whole log, through `mask`, which takes and gives a text that ends at its
+// first NUL: the parts between NULs go through it one by one, and the NULs stay.
+template <class Mask>
+std::string MaskedLog(std::string_view log, const Mask& mask) {
+  std::string out;
+  for (;;) {
+    const size_t end = log.find('\0');
+    if (end != 0 && !log.empty()) out += mask(std::string(log.substr(0, end)));
+    if (end == std::string_view::npos) return out;
+    out += '\0';
+    log.remove_prefix(end + 1);
+  }
 }
 
 }  // namespace urnw::logtext

@@ -46,7 +46,7 @@ UR_TEST(AdvancedWiring_TheRowOpensTheEditorAndShowsTheSummary) {
                                 "moreOptionsHost_->append(*advancedRow_);",
                                 "blockerToggle_ = addToggleRow("}));
   const std::string refresh = wiring::FunctionBody(page, "void ConnectPage::RefreshAdvancedRow() {");
-  UR_EXPECT_TRUE(InOrder(refresh, {"host_.AdvancedPanel().Chips", "advanced::ChipFor(summary)",
+  UR_EXPECT_TRUE(InOrder(refresh, {"panel = host_.AdvancedPanel();", "advanced::ChipFor(summary)",
                                    "T_(\"advanced_chip_providers\", \"{0}–{1} providers\")",
                                    "TN_(\"widget_provider_count\", \"{} provider\", \"{} providers\"",
                                    "T_(\"advanced_chip_residential_only\", \"Residential only\")",
@@ -54,8 +54,10 @@ UR_TEST(AdvancedWiring_TheRowOpensTheEditorAndShowsTheSummary) {
                                    "T_(\"advanced_chip_carrier\", \"Carrier: {}\")",
                                    "TN_(\"advanced_chip_excluded_locations\",",
                                    "T_(\"advanced_fixed_ip_backup\", \"Fixed IP backup\")",
+                                   "T_(\"advanced_chip_nearby_locations_off\", \"Nearby locations off\")",
                                    "T_(\"advanced_chip_post_quantum_off\", \"Post-quantum off\")",
-                                   "advancedChips_->set_visible("}));
+                                   "advancedChips_->set_visible(",
+                                   "advancedStatus_->set_visible(placeEmpty);"}));
   const std::string window = wiring::ReadCode("MainWindow.cpp");
   UR_EXPECT_TRUE(wiring::Contains(window, "connectPage_->on_open_advanced = [this] { OpenAdvanced(); };"));
 }
@@ -264,6 +266,29 @@ UR_TEST(AdvancedWiring_ThePanelOpensWithNoDevice) {
                          {"TeardownDeviceLocked();", "CloseAdvancedPanelLocked();"}));
 }
 
+// Nearby locations is the editor's switch in every mode, before post-quantum
+// encryption, with its note: the snapshot's value, on by default in the sdk,
+// and the controller's action. The host keeps no value of its own.
+UR_TEST(AdvancedWiring_NearbyLocationsIsTheEditorsSwitch) {
+  const std::string sheet = wiring::ReadCode("AdvancedSheet.cpp");
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::BuildUi() {"),
+                         {"T_(\"advanced_fixed_ip_backup\", \"Fixed IP backup\")",
+                          "nearbyLocations_ = MakeSwitchRow(",
+                          "T_(\"use_nearby_locations\", \"Use nearby locations\")",
+                          "T_(\"use_nearby_locations_note\",", "if (syncing_) return;",
+                          "vc.setUseNearbyLocations(on);",
+                          "T_(\"advanced_no_location_supply\", \"No provider is available here right now.\")",
+                          "nearbyStatus_->set_visible(false);", "postQuantum_ = MakeSwitchRow("}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplyStatus() {"),
+                         {"nearbyStatus_->set_visible(line == advanced::StatusLine::NoLocationSupply);"}));
+  UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(sheet, "void AdvancedSheet::ApplySettings() {"),
+                         {"syncing_ = true;",
+                          "nearbyLocations_->set_active(snapshot_.UseNearbyLocations);",
+                          "syncing_ = false;"}));
+  const std::string host = wiring::ReadCode("SdkHost.cpp") + wiring::ReadCode("SdkHost.hpp");
+  UR_EXPECT_FALSE(wiring::Contains(host, "UseNearbyLocations"));
+}
+
 // Post-quantum encryption is the editor's last row, a switch of the sdk's
 // controller wherever its snapshot has the row, and no longer one of the
 // drawer's. The notice's "Turn off post-quantum" writes the same setting, and
@@ -303,7 +328,9 @@ UR_TEST(AdvancedWiring_PostQuantumIsTheEditorsSwitch) {
 UR_TEST(AdvancedWiring_TheRowDrawsTheControllersChips) {
   const std::string page = wiring::ReadCode("ConnectPage.cpp");
   UR_EXPECT_TRUE(InOrder(wiring::FunctionBody(page, "void ConnectPage::RefreshAdvancedRow() {"),
-                         {"host_.AdvancedPanel().Chips.value_or(urnet::AdvancedSummaryItemList{})",
+                         {"panel = host_.AdvancedPanel();",
+                          "panel.Chips.value_or(urnet::AdvancedSummaryItemList{})",
+                          "advanced::StatusLineFor(panel.ExitFilterStatus)",
                           "nlohmann::json(chips).dump()",
                           "if (advancedChipsDrawn_ && chipsSig == advancedChipsSig_) return;",
                           "advanced::ChipFor(summary)"}));

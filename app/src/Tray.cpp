@@ -85,6 +85,15 @@ constexpr const char* kMenuXml = R"XML(
       <arg name="data" type="v" direction="in"/>
       <arg name="timestamp" type="u" direction="in"/>
     </method>
+    <method name="EventGroup">
+      <arg name="events" type="a(isvu)" direction="in"/>
+      <arg name="idErrors" type="ai" direction="out"/>
+    </method>
+    <method name="AboutToShowGroup">
+      <arg name="ids" type="ai" direction="in"/>
+      <arg name="updatesNeeded" type="ai" direction="out"/>
+      <arg name="idErrors" type="ai" direction="out"/>
+    </method>
     <method name="AboutToShow">
       <arg name="id" type="i" direction="in"/>
       <arg name="needUpdate" type="b" direction="out"/>
@@ -355,6 +364,46 @@ void Tray::MenuMethod(GDBusConnection*, const gchar* sender, const gchar*, const
     g_variant_get_child(params, 1, "&s", &event);
     self->HandleMenuEvent(id, event, sender);
     g_dbus_method_invocation_return_value(inv, nullptr);
+    return;
+  }
+  // The hosts that draw with libdbusmenu (Linux Mint, Xfce, MATE) send the
+  // clicks on a menu of Version 3 as groups.
+  if (g_strcmp0(method, "EventGroup") == 0) {
+    const auto menu = self->BuildMenu();
+    GVariantBuilder unknown;
+    g_variant_builder_init(&unknown, G_VARIANT_TYPE("ai"));
+    GVariantIter* events = nullptr;
+    g_variant_get(params, "(a(isvu))", &events);
+    gint id = 0;
+    const gchar* event = nullptr;
+    GVariant* data = nullptr;
+    guint32 at = 0;
+    while (g_variant_iter_loop(events, "(i&svu)", &id, &event, &data, &at)) {
+      if (menu.Find(id)) {
+        self->HandleMenuEvent(id, event, sender);
+      } else {
+        g_variant_builder_add(&unknown, "i", id);
+      }
+    }
+    g_variant_iter_free(events);
+    g_dbus_method_invocation_return_value(inv, g_variant_new("(ai)", &unknown));
+    return;
+  }
+  if (g_strcmp0(method, "AboutToShowGroup") == 0) {
+    GVariantBuilder changed;
+    GVariantBuilder unknown;
+    g_variant_builder_init(&changed, G_VARIANT_TYPE("ai"));
+    g_variant_builder_init(&unknown, G_VARIANT_TYPE("ai"));
+    GVariantIter* ids = nullptr;
+    g_variant_get(params, "(ai)", &ids);
+    gint id = 0;
+    while (g_variant_iter_loop(ids, "i", &id)) {
+      const guint revision = self->menuRevision();
+      self->OpenNetworkMenu(id, sender);
+      if (revision != self->menuRevision()) g_variant_builder_add(&changed, "i", id);
+    }
+    g_variant_iter_free(ids);
+    g_dbus_method_invocation_return_value(inv, g_variant_new("(aiai)", &changed, &unknown));
     return;
   }
   if (g_strcmp0(method, "AboutToShow") == 0) {

@@ -117,14 +117,57 @@ UR_TEST(LogText_KeepsTheReason) {
 }
 
 UR_TEST(LogText_ALinkIsItsName) {
-  UR_EXPECT_TEXT("https://ur.io/wallet-connect",
+  UR_EXPECT_TEXT("https://ur.io",
                  lt::LinkName("https://ur.io/wallet-connect?address=" + kSs58 + "&message=m"));
-  UR_EXPECT_TEXT("https://ur.io/page", lt::LinkName("https://ur.io/page#token=t"));
-  UR_EXPECT_TEXT("https://explorer.example/account/<left out>",
+  UR_EXPECT_TEXT("https://ur.io", lt::LinkName("https://ur.io/page#token=t"));
+  UR_EXPECT_TEXT("https://ur.io", lt::LinkName("https://ur.io?code=c"));
+  UR_EXPECT_TEXT("https://ur.io", lt::LinkName("https://ur.io"));
+  UR_EXPECT_TEXT("https://ur.io:8443", lt::LinkName("https://ur.io:8443/short-code"));
+  UR_EXPECT_TEXT("https://pay.example", lt::LinkName("https://pay.example/i/acct_1/live_a-b_c"));
+  UR_EXPECT_TEXT("https://explorer.example",
                  lt::LinkName("https://explorer.example/account/" + kSs58));
+  UR_EXPECT_TEXT("socks5h://proxy.example:1080",
+                 lt::LinkName("socks5h://user:p@ss@proxy.example:1080/x"));
+  UR_EXPECT_TEXT("https://<left out>.proxy.example",
+                 lt::LinkName("https://" + kSolana + ".proxy.example/"));
+  UR_EXPECT_TEXT("wallet://sign", lt::LinkName("wallet://sign?signature=s"));
+  UR_EXPECT_TEXT("file://", lt::LinkName("file:///home/name/folder"));
   UR_EXPECT_TEXT("bitcoin:", lt::LinkName("bitcoin:" + kShortest + "?amount=1"));
   UR_EXPECT_TEXT("mailto:", lt::LinkName("mailto:a@example.com"));
   UR_EXPECT_TEXT("<left out>", lt::LinkName(kSs58));
+}
+
+UR_TEST(LogText_AWholeLogGoesThroughTheMask) {
+  std::vector<std::string> given;
+  const auto mask = [&given](const std::string& text) {
+    given.push_back(text);
+    return "<" + text + ">";
+  };
+  const std::string log("a\r\nb\0c\0\0d\n", 10);
+  UR_EXPECT_TRUE(lt::MaskedLog(log, mask) == std::string("<a\r\nb>\0<c>\0\0<d\n>", 16));
+  UR_EXPECT_EQ(size_t{3}, given.size());
+  UR_EXPECT_TEXT("", lt::MaskedLog("", mask));
+  UR_EXPECT_TEXT("<one\ntwo>", lt::MaskedLog("one\ntwo", mask));
+}
+
+// A log leaves the app as the sdk masks it, from every button that saves or copies one.
+UR_TEST(LogText_ASavedLogIsTheMaskedLog) {
+  const std::string saved = wiring::ReadCode("SavedLog.hpp");
+  UR_EXPECT_TRUE(wiring::Contains(
+      saved, "logtext::MaskedLog(log, [](const std::string& text) { return urnet::maskLogText(text); })"));
+  UR_EXPECT_TRUE(wiring::Before(saved, "catch (const std::exception& e)", "return std::nullopt;"));
+  const std::string save =
+      wiring::FunctionBody(wiring::ReadCode("SettingsPage.cpp"), "void SettingsPage::SaveLogsToFile() {");
+  UR_EXPECT_FALSE(save.empty());
+  UR_EXPECT_FALSE(wiring::Contains(save, "g_file_copy"));
+  UR_EXPECT_TRUE(wiring::Before(save, "g_file_load_contents(from,", "masked = LogToSave("));
+  UR_EXPECT_TRUE(wiring::Before(save, "masked = LogToSave(",
+                                "ok = masked && g_file_replace_contents(target, masked->data(), masked->size(),"));
+
+  const std::string developer = wiring::ReadCode("DeveloperPage.cpp");
+  UR_EXPECT_EQ(size_t{2}, wiring::CountOf(developer, "text = LogToSave(ComposeSessionLogText());"));
+  // its definition and the two above
+  UR_EXPECT_EQ(size_t{3}, wiring::CountOf(developer, "ComposeSessionLogText()"));
 }
 
 // The reading below finds a raw text, and lets the helper's and the codes by.
@@ -198,8 +241,11 @@ UR_TEST(LogText_TheOtherLinesAWalletErrorReaches) {
 UR_TEST(LogText_ASignInsPageIsInNoLine) {
   const std::string code = wiring::ReadCode("ExternalLaunch.cpp");
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(code, "const Link link{url, \"a sign-in's page\", true};"));
-  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(code, "std::string Reason("),
-                                "if (link.secret) return", "error->message"));
+  // an error about the link is its kind and nothing else
+  UR_EXPECT_FALSE(wiring::Contains(wiring::FunctionBody(code, "std::string ErrorKind("),
+                                   "error->message"));
+  UR_EXPECT_FALSE(wiring::Contains(wiring::FunctionBody(code, "void OpenWithPortal("),
+                                   "error->message"));
   const std::string open = wiring::FunctionBody(code, "bool OpenSignInPage(");
   for (const std::string& call : LogCalls(open)) UR_EXPECT_FALSE(wiring::Contains(call, "%s"));
   UR_EXPECT_TRUE(wiring::Before(open, "!IsSignInPage(url)", "Open("));
@@ -255,4 +301,9 @@ UR_TEST(LogText_TheLauncherNamesTheLink) {
   // the address itself goes to the portal and to the opener, and into no line
   UR_EXPECT_EQ(size_t{2}, wiring::CountOf(code, "link.uri") - wiring::CountOf(code, "IsFileUri(link.uri)"));
   UR_EXPECT_EQ(size_t{0}, wiring::CountOf(code, "asked->uri"));
+  UR_EXPECT_EQ(size_t{0}, wiring::CountOf(code, "+ *asked"));
+  // and an error about the link is its kind: its text can quote the link
+  const std::string portal = wiring::FunctionBody(code, "void OpenWithPortal(");
+  UR_EXPECT_TRUE(wiring::Contains(portal, "ErrorKind(error).c_str()"));
+  UR_EXPECT_FALSE(wiring::Contains(portal, "error->message"));
 }

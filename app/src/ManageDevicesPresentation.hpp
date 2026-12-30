@@ -46,6 +46,10 @@ inline constexpr Text kHelpText{
     "manage_devices_help",
     "Each connected device or proxy uses a slot of your plan. Remove one you no longer use to "
     "free its slot."};
+inline constexpr Text kNewestOnlyText{
+    "manage_devices_newest_only",
+    "You have too many devices and providers to list them all. These are your newest devices; "
+    "providers aren't shown."};
 inline constexpr Text kThisDeviceText{"manage_devices_this_device", "This device"};
 inline constexpr Text kProxyText{"manage_devices_proxy", "Hosted proxy"};
 inline constexpr Text kUnknownDeviceText{"sessions_device_unknown", "Unknown device"};
@@ -140,6 +144,9 @@ struct Snapshot {
   int64_t matchCount = 0;
   bool countsMore = false;
   Empty empty = Empty::None;
+  // the network has too many clients to list them all: these devices are its
+  // newest ones, without its providers (the sdk's NewestDevicesOnly)
+  bool newestDevicesOnly = false;
   bool loaded = false;
   bool loading = false;
   // the client a removal is in flight for, "" with none
@@ -216,6 +223,8 @@ struct Status {
   bool loading = false;
   // the rows, or none while there is no credential to show them with
   bool showsRows = true;
+  // above the rows: the devices are the network's newest ones, not all
+  bool saysNewestOnly = false;
   // Remove is offered: no removal is in flight (one at a time)
   bool removeEnabled = true;
 };
@@ -276,6 +285,7 @@ inline Status StatusOf(const Snapshot& snapshot, bool canManage) {
     status.line = &kConnectingText;
   }
   status.loading = !snapshot.loaded && snapshot.loading;
+  status.saysNewestOnly = snapshot.newestDevicesOnly;
   return status;
 }
 

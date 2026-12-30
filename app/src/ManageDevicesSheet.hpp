@@ -123,6 +123,7 @@ class ManageDevicesSheet : public Gtk::Window {
   };
   RowParts MakeRow(const std::string& clientId);
   Gtk::ScrolledWindow* scroller_ = nullptr;
+  Gtk::Label* newestOnlyText_ = nullptr;
   Gtk::Box* rowsBox_ = nullptr;
   std::map<std::string, RowParts> rows_;
   // where the list has to stand once the rows that came are laid out

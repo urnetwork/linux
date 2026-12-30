@@ -37,6 +37,7 @@
 #include "PostQuantumIdentity.hpp"  // ProviderIdentitiesSheet (reused as-is)
 #include "ProductUpdatesFailure.hpp"
 #include "ReleaseNotesSheet.hpp"
+#include "SavedLog.hpp"
 #include "SettingsFold.hpp"
 #include "SlowInternet.hpp"
 #include "AppSplitSheet.hpp"
@@ -2722,8 +2723,17 @@ void SettingsPage::SaveLogsToFile() {
         }
         GFile* from = g_file_new_for_path(owned->source.c_str());
         GError* error = nullptr;
-        const bool ok = g_file_copy(from, target, G_FILE_COPY_OVERWRITE, nullptr, nullptr,
-                                    nullptr, &error) != FALSE;
+        // masked before anything is written: a mask that fails leaves the target as it was
+        gchar* bytes = nullptr;
+        gsize length = 0;
+        bool ok = g_file_load_contents(from, nullptr, &bytes, &length, nullptr, &error) != FALSE;
+        std::optional<std::string> masked;
+        if (ok) {
+          masked = LogToSave(std::string_view(bytes, length));
+          g_free(bytes);
+        }
+        ok = masked && g_file_replace_contents(target, masked->data(), masked->size(), nullptr, FALSE,
+                                           G_FILE_CREATE_NONE, nullptr, nullptr, &error) != FALSE;
         if (!ok) {
           g_warning("settings: save logs failed: %s",
                     error ? error->message : "(no error text)");
