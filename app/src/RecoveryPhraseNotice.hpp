@@ -46,6 +46,22 @@ inline bool ShowsNotice(const std::string& markedNetworkId, const std::string& n
   return !networkId.empty() && markedNetworkId == networkId;
 }
 
+// Where a new phrase is shown when it comes. The server ended the old phrase as
+// it made this one, so nobody else has it, and a sign-out in between leaves it
+// as the only way back in: it is shown on the sign-in page too. It isn't shown
+// to the network signed in since, which would take it for its own; the mark
+// stays then, and Show recovery phrase with it.
+inline bool ShowsNewPhrase(const std::string& askedNetworkId, const std::string& signedInNetworkId) {
+  return signedInNetworkId.empty() || signedInNetworkId == askedNetworkId;
+}
+
+// The mark once the new phrase of `askedNetworkId` is saved: another network's
+// stays.
+inline std::string MarkAfterSaved(const std::string& markedNetworkId,
+                                  const std::string& askedNetworkId) {
+  return markedNetworkId == askedNetworkId ? std::string() : markedNetworkId;
+}
+
 // A Regenerate that failed, by the sdk's kind of its error: an unknown
 // outcome may have made a phrase that was never shown, so the old one may no
 // longer work and the notice stays to make another; busy; sign in again;

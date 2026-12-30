@@ -2881,18 +2881,19 @@ void AccountPage::Load() {
   ApplyRecoveryPhraseNotice();
 }
 
+std::string AccountPage::SignedInNetworkId() {
+  if (!CanCallApi()) return {};
+  const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt();
+  return jwt ? jwt->NetworkId.value_or(std::string()) : std::string();
+}
+
 // The notice shows for the signed-in network whose phrase was never
 // confirmed (RecoveryPhraseNotice.hpp), and never in the preview.
 void AccountPage::ApplyRecoveryPhraseNotice() {
   if (!phraseNoticeRow_) return;
-  std::string networkId;
-  if (CanCallApi()) {
-    if (const std::optional<urnet::ByJwt> jwt = host_.ParseByJwt()) {
-      networkId = jwt->NetworkId.value_or(std::string());
-    }
-  }
   phraseNoticeRow_->set_visible(recovery_phrase::ShowsNotice(
-      prefs::Get<std::string>(recovery_phrase::kUnconfirmedNetworkKey, std::string()), networkId));
+      prefs::Get<std::string>(recovery_phrase::kUnconfirmedNetworkKey, std::string()),
+      SignedInNetworkId()));
   showPhraseButton_->set_sensitive(!regenerateFlow_.Running());
 }
 
@@ -2933,19 +2934,20 @@ void AccountPage::ConfirmShowRecoveryPhrase() {
 
 // Regenerate, a keyed call: its phrase is shown once, and its sheet's
 // confirmation ends the notice. A failure is worded by its kind: an unknown
-// outcome keeps the notice, since the old phrase may no longer work.
+// outcome keeps the notice, since the old phrase may no longer work. The
+// answer is the only copy of the phrase, so the end of the session doesn't
+// drop it, as it drops the other keyed calls' (ReleaseInFlight): ShowsNewPhrase
+// says where it is shown.
 void AccountPage::RegenerateRecoveryPhrase() {
   if (!CanCallApi()) return;
   const uint32_t flow = regenerateFlow_.Begin(
       [this] { Snack(T_(kStillWorking.key, kStillWorking.english), false); });
   if (flow == 0) return;
   showPhraseButton_->set_sensitive(false);
-  auto epoch = keyedEpoch_;
-  const uint64_t seen = *keyedEpoch_;
   host_.api().regenerateSeedphrase(
       urnet::RegenerateSeedphraseArgs{},
-      [this, epoch, seen, flow](std::optional<urnet::RegenerateSeedphraseResult> result,
-                                std::optional<std::string> err) {
+      [this, alive = alive_, asked = SignedInNetworkId(), flow](
+          std::optional<urnet::RegenerateSeedphraseResult> result, std::optional<std::string> err) {
         // the kind of the very error this callback was handed
         std::string kind = ApiFailureOf(err).kind;
         std::string phrase;
@@ -2954,27 +2956,34 @@ void AccountPage::RegenerateRecoveryPhrase() {
         } else if (kind.empty()) {
           kind = api_error::kFailed;  // a refusal or no answer: nothing was made
         }
-        PostToMain([this, epoch, seen, flow, kind, phrase = std::move(phrase)]() mutable {
-          if (*epoch != seen) {
+        PostToMain([this, alive, asked, flow, kind, phrase = std::move(phrase)]() mutable {
+          if (!*alive || !regenerateFlow_.Settle(flow)) {
             std::fill(phrase.begin(), phrase.end(), '\0');
             return;
           }
-          if (!regenerateFlow_.Settle(flow)) return;
           showPhraseButton_->set_sensitive(true);
+          const std::string signedIn = SignedInNetworkId();
           if (phrase.empty()) {
             g_warning("account: the recovery phrase was not made (%s)", kind.c_str());
+            // another network's page has nothing to say of it
+            if (signedIn != asked) return;
             const ApiLine line = recovery_phrase::RegenerateFailureLine(kind);
             Snack(T_(line.key, line.english), true);
             return;
           }
-          Gtk::Window* root = RootWindow();
-          if (!root) return;
-          phraseSheet_ = std::make_unique<SeedphraseSheet>(*root, phrase);
-          phraseSheet_->on_confirm = [this] {
-            prefs::Set(recovery_phrase::kUnconfirmedNetworkKey, std::string());
-            ApplyRecoveryPhraseNotice();
-          };
-          phraseSheet_->present();
+          if (Gtk::Window* root = RootWindow();
+              root && recovery_phrase::ShowsNewPhrase(asked, signedIn)) {
+            phraseSheet_ = std::make_unique<SeedphraseSheet>(*root, phrase);
+            phraseSheet_->on_confirm = [this, asked] {
+              prefs::Set(recovery_phrase::kUnconfirmedNetworkKey,
+                         recovery_phrase::MarkAfterSaved(
+                             prefs::Get<std::string>(recovery_phrase::kUnconfirmedNetworkKey,
+                                                     std::string()),
+                             asked));
+              ApplyRecoveryPhraseNotice();
+            };
+            phraseSheet_->present();
+          }
           // the sheet holds its own copy
           std::fill(phrase.begin(), phrase.end(), '\0');
         });
@@ -3041,12 +3050,12 @@ void AccountPage::ReleaseInFlight(bool sessionEnded) {
   // its action stays busy meanwhile, so no second operation starts (owner
   // decision 8). Only the end of the session drops it: an auth code still
   // being created belongs to the session that asked, and no browser opens for
-  // it.
+  // it. A new recovery phrase isn't dropped even then: the old one is dead by
+  // now, and nobody else has the new one (RegenerateRecoveryPhrase).
   if (sessionEnded) {
     ++*keyedEpoch_;
     resetFlow_.Abandon();
     updatePaymentFlow_.Abandon();
-    regenerateFlow_.Abandon();
   }
   savingName_ = false;
   sendingReset_ = resetFlow_.Running();

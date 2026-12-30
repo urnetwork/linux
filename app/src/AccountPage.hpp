@@ -487,6 +487,8 @@ class AccountPage : public Gtk::Box {
   Gtk::Button* showPhraseButton_ = nullptr;
   keyed::Flow regenerateFlow_{MainLoopSchedule()};
   std::unique_ptr<SeedphraseSheet> phraseSheet_;
+  // "" while signed out, and in the preview
+  std::string SignedInNetworkId();
   void ApplyRecoveryPhraseNotice();
   void ConfirmShowRecoveryPhrase();
   void RegenerateRecoveryPhrase();

@@ -32,6 +32,37 @@ UR_TEST(RecoveryPhraseNotice_ARegenerateIsWordedByItsKind) {
   UR_EXPECT_TRUE(std::string(rp::RegenerateFailureLine("failed").key) == "seedphrase_regenerate_failed");
 }
 
+// The server ended the old phrase as it made the new one, so the answer is the
+// only copy of the way back in: a sign-out before it comes doesn't lose it.
+UR_TEST(RecoveryPhraseNotice_ANewPhraseIsShownAfterASignOutToo) {
+  const std::string asked = "019b0000-0000-7000-8000-0000000000a1";
+  const std::string other = "019b0000-0000-7000-8000-0000000000b2";
+  UR_EXPECT_TRUE(rp::ShowsNewPhrase(asked, asked));
+  UR_EXPECT_TRUE(rp::ShowsNewPhrase(asked, ""));
+  // the network signed in since would take it for its own
+  UR_EXPECT_FALSE(rp::ShowsNewPhrase(asked, other));
+  UR_EXPECT_EQ(rp::MarkAfterSaved(asked, asked), std::string());
+  UR_EXPECT_EQ(rp::MarkAfterSaved(other, asked), other);
+  UR_EXPECT_EQ(rp::MarkAfterSaved("", asked), std::string());
+}
+
+UR_TEST(RecoveryPhraseNoticeWiring_TheEndOfTheSessionKeepsANewPhrase) {
+  using urnw::testing::wiring::Before;
+  using urnw::testing::wiring::Contains;
+  using urnw::testing::wiring::FunctionBody;
+  using urnw::testing::wiring::ReadCode;
+  const std::string account = ReadCode("AccountPage.cpp");
+  const std::string release =
+      FunctionBody(account, "void AccountPage::ReleaseInFlight(bool sessionEnded) {");
+  UR_EXPECT_TRUE(Contains(release, "resetFlow_.Abandon();"));
+  UR_EXPECT_FALSE(Contains(release, "regenerateFlow_.Abandon();"));
+  const std::string regenerate =
+      FunctionBody(account, "void AccountPage::RegenerateRecoveryPhrase() {");
+  UR_EXPECT_FALSE(Contains(regenerate, "keyedEpoch_"));
+  UR_EXPECT_TRUE(Before(regenerate, "recovery_phrase::ShowsNewPhrase(asked, signedIn)",
+                        "std::make_unique<SeedphraseSheet>("));
+}
+
 UR_TEST(RecoveryPhraseNoticeWiring_TheMarkAndShowRecoveryPhrase) {
   using urnw::testing::wiring::Before;
   using urnw::testing::wiring::Contains;
