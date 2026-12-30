@@ -43,6 +43,12 @@ std::string FindProgram(const char* name) {
   return out;
 }
 
+// What kind of error it is. Its text can quote the link that it is about.
+std::string ErrorKind(const GError* error) {
+  if (error == nullptr) return "unknown";
+  return std::string(g_quark_to_string(error->domain)) + " " + std::to_string(error->code);
+}
+
 GDBusConnection* SessionBus() {
   GError* error = nullptr;
   GDBusConnection* bus = g_bus_get_sync(G_BUS_TYPE_SESSION, nullptr, &error);
@@ -171,8 +177,7 @@ void OpenWithPortal(GDBusConnection* bus, const std::string& uri) {
           return;
         }
         g_warning("external launch: the portal did not open %s: %s",
-                  logtext::LinkName(*asked).c_str(),
-                  logtext::WithoutAddresses(error ? error->message : "unknown").c_str());
+                  logtext::LinkName(*asked).c_str(), ErrorKind(error).c_str());
         if (error) g_error_free(error);
         const Route next = RouteAfterPortalError(!FindProgram("systemd-run").empty());
         if (next == Route::SystemdRun && OpenWithSystemdRun(*asked)) return;

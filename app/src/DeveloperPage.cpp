@@ -15,6 +15,7 @@
 #include "Formatters.hpp"
 #include "I18n.hpp"
 #include "PaneKit.hpp"
+#include "SavedLog.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
 
@@ -1291,7 +1292,12 @@ std::string DeveloperPage::ComposeSessionLogText() const {
 void DeveloperPage::CopySessionLog() {
   // The FULL buffer, not the rendered tail — the same rule the kit's CopyField
   // follows (what is copied is the value, never the display of it).
-  get_clipboard()->set_text(ComposeSessionLogText());
+  const std::optional<std::string> text = LogToSave(ComposeSessionLogText());
+  if (!text) {
+    SetLastAction(T_("something_went_wrong", "Something went wrong."));
+    return;
+  }
+  get_clipboard()->set_text(*text);
   SetLastAction(T_("copy", "Copy"));
 }
 
@@ -1304,7 +1310,11 @@ void DeveloperPage::SaveSessionLog() {
   // Composed NOW, on the UI thread, so the file is what was on screen when the
   // button was pressed rather than whatever the poll had reached by the time
   // the user picked a filename.
-  const std::string text = ComposeSessionLogText();
+  const std::optional<std::string> text = LogToSave(ComposeSessionLogText());
+  if (!text) {
+    SetLastAction(T_("something_went_wrong", "Something went wrong."));
+    return;
+  }
 
   GtkFileDialog* dialog = gtk_file_dialog_new();
   gtk_file_dialog_set_title(dialog, T_("export_logs", "Export Logs"));
@@ -1316,7 +1326,7 @@ void DeveloperPage::SaveSessionLog() {
     uint64_t seen;
     std::string text;
   };
-  auto* payload = new SavePayload{this, alive_, epoch_, *epoch_, text};
+  auto* payload = new SavePayload{this, alive_, epoch_, *epoch_, *text};
   gtk_file_dialog_save(
       dialog, GTK_WINDOW(root->gobj()), nullptr,
       +[](GObject* source, GAsyncResult* result, gpointer data) {
