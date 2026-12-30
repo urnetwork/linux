@@ -120,6 +120,24 @@ UR_TEST(MoveStorageOffersTheDevicesThatCanTakeIt) {
                                   "if (of == kMoveToDevice) c.lookForDevice();"));
 }
 
+// The banner that sets this computer's password window up stands as long as Unlock does. The
+// storage's next snapshot took it away, and the enclave's doesn't come again without a change.
+UR_TEST(TheBannerStaysWhileTheEnclaveUnlocks) {
+  const std::string storage = wiring::ReadCode("sidecar/storage/StorageScreen.cpp");
+  const std::string shows = wiring::FunctionBody(storage, "void ShowPassword() {");
+  UR_EXPECT_TRUE(wiring::Before(shows, "PasswordRefused(shown_ && ",
+                                "if (enclaveUnlocks_) AsksPassword(true);"));
+  UR_EXPECT_TRUE(wiring::Contains(
+      storage, "enclaveUnlocks_ = now && now->can_unlock;\n          ShowPassword();"));
+  // nothing else on the page decides on it
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(storage, "PasswordRefused("));
+  UR_EXPECT_EQ(size_t{1}, wiring::CountOf(storage, "AsksPassword("));
+  // the move's page has Unlock as a button of the move or in the enclave's card
+  const std::string buttons = wiring::FunctionBody(
+      wiring::ReadCode("sidecar/storage/StorageMoveScreen.cpp"), "void ShowButtons() {");
+  UR_EXPECT_TRUE(wiring::Contains(buttons, "bool presence = move && opens;"));
+}
+
 // The way out of a restarted enclave, to a second device and to the full copies.
 UR_TEST(TheMovesPageHasEachButtonOfTheSdk) {
   const std::string home = wiring::ReadSdk("sidecar_storage_home.go");

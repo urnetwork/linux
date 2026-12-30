@@ -289,7 +289,8 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     enclaveHolder_ = &Hold<EnclaveController, EnclaveSnapshot>(
         OpenEnclave, [this](const EnclaveSnapshot* now) {
           enclave_.Show(now);
-          AsksPassword(now && now->can_unlock);
+          enclaveUnlocks_ = now && now->can_unlock;
+          ShowPassword();
         });
     // its state alone, for its row: the page itself counts what there is
     Hold<TakeoutController, TakeoutSnapshot>(
@@ -340,7 +341,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     moving_.Show(snapshot && snapshot->moving ? MovingText(*snapshot->moving) : "");
     notOpen_.Show(snapshot ? NotOpenText(snapshot->not_open_id) : "");
     innerNotice_.Show(notice, dismiss);
-    PasswordRefused(snapshot && snapshot->notice_id == urnet::SidecarStorageNoticeNoUnlock);
+    ShowPassword();
     if (snapshot) {
       DrawAttention(*snapshot);
       DrawWhere(*snapshot);
@@ -382,6 +383,12 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
     page_ = page;
     if (page == Page::Cap && shown_ && shown_->part) chosen_ = shown_->part->cap_byte_count;
     ShowPage();
+  }
+
+  // Two controllers have a reason for the banner: neither's snapshot takes the other's away.
+  void ShowPassword() {
+    PasswordRefused(shown_ && shown_->notice_id == urnet::SidecarStorageNoticeNoUnlock);
+    if (enclaveUnlocks_) AsksPassword(true);
   }
 
   void DrawAttention(const Snapshot& storage) {
@@ -834,6 +841,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
       [this](const std::string& machine) { context().open({"CL10", machine}); },
       [this] { context().open(Route{"ST7", kMoveToDevice}); }}};
   ControllerHolder<EnclaveController, EnclaveSnapshot>* enclaveHolder_ = nullptr;
+  bool enclaveUnlocks_ = false;
   MessageCard moving_;
   MessageCard notOpen_;
   Column content_;

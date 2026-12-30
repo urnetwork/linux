@@ -389,8 +389,9 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
     const bool asks = AsksForYes();
     std::vector<FootButton> foot;
     std::string request;
-    bool presence = false;
     const bool opens = enclaveNow_ && enclaveNow_->can_unlock;
+    // its Unlock is the move's button or stands in its card
+    bool presence = move && opens;
     const bool opening = enclaveNow_ && enclaveNow_->is_unlocking;
     const StorageButtonsHost host{*this, place_, shown_ ? shown_->act_id : std::string(), Idle(),
                                   [this](const StorageButton& button) { Press(button); }};
@@ -402,7 +403,6 @@ class StorageMoveScreen : public ListScreen<Controller, Snapshot, Repo> {
         // the enclave alone knows when it can be unlocked
         action.enabled = action.enabled && opens;
         busy = opening;
-        presence = presence || opens;
       }
       if (button.primary && asks) {
         action.approves = true;
