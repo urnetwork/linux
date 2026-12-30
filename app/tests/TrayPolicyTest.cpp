@@ -256,9 +256,8 @@ UR_TEST(TrayPolicy_NoConnectItemWithoutAStatus) {
 // signed out its Connect ran a start that could only be refused.
 UR_TEST(TrayPolicyWiring_TheConnectItemNeedsAStatus) {
   const std::string tray = ReadTrayPolicySource("Tray.cpp");
-  const std::string layout = TrayPolicySpan(tray, "if (g_strcmp0(method, \"GetLayout\") == 0) {",
-                                            "BuildItem(kIdShow,");
-  UR_EXPECT_TRUE(TrayPolicyInOrder(layout, {"if (ConnectItemOf(*self) != tray_policy::ConnectItem::None) {",
+  const std::string layout = TrayPolicySpan(tray, "MenuItem BuildMenu(", "BuildItem(kIdShow,");
+  UR_EXPECT_TRUE(TrayPolicyInOrder(layout, {"if (ConnectItemOf(tray) != tray_policy::ConnectItem::None) {",
                                             "BuildItem(kIdConnect,"}));
   UR_EXPECT_TRUE(TrayPolicyHas(tray, "if (id == kIdConnect && ConnectItemOf(*self) != tray_policy::ConnectItem::None &&"));
   UR_EXPECT_TRUE(TrayPolicyInOrder(

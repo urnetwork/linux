@@ -253,7 +253,7 @@ UR_TEST(ConnectionHealthWiring_TheTrayIconMeansProven) {
   // connected means proven, and that the tooltip leads with the status words)
   UR_EXPECT_TRUE(HealthWiringHas(
       tray, "tray_policy::IconNameFor(self->provenForIcon(), self->slowLevelForIcon())"));
-  UR_EXPECT_TRUE(HealthWiringHas(tray, "ConnectLabel(self->sessionUp())"));
+  UR_EXPECT_TRUE(HealthWiringHas(tray, "ConnectLabel(tray.sessionUp())"));
   UR_EXPECT_TRUE(HealthWiringHas(tray, "<property name=\"ToolTip\" type=\"(sa(iiay)ss)\""));
   UR_EXPECT_TRUE(HealthWiringHas(
       tray, "tray_policy::ToolTipFor(self->statusForToolTip(), self->slowForToolTip())"));
