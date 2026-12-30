@@ -832,7 +832,7 @@ class StorageScreen : public ControllerScreen<Controller, Snapshot> {
       },
       [this] { return CanAskPassword(); },
       [this](const std::string& machine) { context().open({"CL10", machine}); },
-      [this] { context().open({"ST7"}); }}};
+      [this] { context().open(Route{"ST7", kMoveToDevice}); }}};
   ControllerHolder<EnclaveController, EnclaveSnapshot>* enclaveHolder_ = nullptr;
   MessageCard moving_;
   MessageCard notOpen_;

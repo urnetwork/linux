@@ -10,6 +10,7 @@
 #include "sidecar/KitControls.hpp"
 #include "sidecar/SignInPage.hpp"
 #include "sidecar/bot/compute/TierParts.hpp"
+#include "sidecar/storage/Storage.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -583,7 +584,7 @@ void CloudMachinesScreen::DrawPick() {
       deleting_, deletes != nullptr,
       [&] {
         return std::make_unique<CloudDelete>(
-            *this, *deletes, [this] { context().open(Route{"ST7"}); },
+            *this, *deletes, [this] { context().open(Route{"ST7", storage::kMoveToDevice}); },
             [this, key = deletes->key, card = deletes->is_unfinished](bool withStore) {
               Act([key, withStore, card](const Controller& c) {
                 if (card) {

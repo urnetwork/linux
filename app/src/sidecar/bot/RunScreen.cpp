@@ -22,6 +22,7 @@
 #include "sidecar/settings/RecordErase.hpp"
 #include "sidecar/settings/Settings.hpp"
 #include "sidecar/settings/ToConfirm.hpp"
+#include "sidecar/storage/Storage.hpp"
 
 namespace urnw::sidecar::bot {
 namespace {
@@ -247,7 +248,9 @@ void RunScreen::MakeParts() {
       },
       [this] { return CanAskPassword(); },
       [this](const std::string& machine) { context().open(CloudMachinesRoute(machine)); },
-      [this] { context().follow(Section::Account, {Route{"ST3"}, Route{"ST7"}}); }});
+      [this] {
+        context().follow(Section::Account, {Route{"ST3"}, Route{"ST7", storage::kMoveToDevice}});
+      }});
   over_.append(*enclave_);
   over_.append(unfinished_);
   // while no model, or none elsewhere, answers until the person confirmed their settings

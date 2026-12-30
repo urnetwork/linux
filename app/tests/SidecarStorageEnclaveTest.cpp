@@ -106,6 +106,20 @@ UR_TEST(TheMoveReadsItsEnclaveWhenUnlockComes) {
              "      enclaveHolder_->Act([](const EnclaveController& c) { c.refresh(); });"));
 }
 
+// Move storage where the storage has to leave a computer, the enclave's or a cloud machine that is
+// to be deleted: no move has begun there, so the move's page has to look for a device that can take
+// it. Opened as it is, it said "Nothing to move".
+UR_TEST(MoveStorageOffersTheDevicesThatCanTakeIt) {
+  for (const char* file : {"sidecar/storage/StorageScreen.cpp", "sidecar/bot/RunScreen.cpp",
+                           "sidecar/bot/compute/CloudMachinesScreen.cpp"}) {
+    const std::string page = wiring::ReadCode(file);
+    UR_EXPECT_TRUE_MSG(file, !wiring::Contains(page, "{\"ST7\"}"));
+    UR_EXPECT_TRUE_MSG(file, wiring::Contains(page, "kMoveToDevice}"));
+  }
+  UR_EXPECT_TRUE(wiring::Contains(wiring::ReadCode("sidecar/storage/StorageMoveScreen.cpp"),
+                                  "if (of == kMoveToDevice) c.lookForDevice();"));
+}
+
 // The way out of a restarted enclave, to a second device and to the full copies.
 UR_TEST(TheMovesPageHasEachButtonOfTheSdk) {
   const std::string home = wiring::ReadSdk("sidecar_storage_home.go");
