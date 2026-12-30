@@ -342,7 +342,7 @@ void TheStorageIsExportedToAFolder(Shell& shell) {
 }
 
 void AnExportIsBroughtBack(Shell& shell) {
-  Shown screen(shell, "restore_export");
+  Shown screen(shell, "storage_restore");
   Says_("storage_restore", kContent + R"(,"offered":true,"state_id":"ready")");
   Press("Choose the export’s folder");
   Pick("/tmp");
@@ -823,13 +823,12 @@ extern "C" int __wrap_main(int argc, char** argv) {
   Gtk::init_gtkmm_internals();
   press::EnsureKitCss();
   const std::string only = argc > 1 ? argv[1] : "";
-  Shell shell;
   for (const Case& each : kCases) {
     if (!only.empty() && only != each.name) continue;
     const int before = failures();
     std::printf("---- %s\n", each.name);
     std::fflush(stdout);
-    shell.opened.clear();
+    Shell shell;  // nothing of one case is there in the next
     each.run(shell);
     std::printf("%s %s\n", failures() == before ? "PASSED" : "FAILED", each.name);
   }
