@@ -51,6 +51,7 @@
 #include "Ui.hpp"
 #include "WindowGeometry.hpp"
 #include "sidecar/ComputeBarSamples.hpp"
+#include "sidecar/Kit.hpp"
 #include "sidecar/Measure.hpp"
 #include "sidecar/Navigation.hpp"
 #include "sidecar/NoticeTarget.hpp"
@@ -1420,6 +1421,23 @@ void MainWindow::BuildLogin() {
   formScroller->set_child(*clamp);
   formScroller->set_hexpand(true);
   loginFormColumn_ = formScroller;
+  // Its line stands under the buttons and the field, which fill a low window:
+  // the page moves to a new one, and a screen reader says it.
+  loginError_.property_label().signal_changed().connect([this, clamp, formScroller] {
+    if (loginError_.get_text().empty()) return;
+    sidecar::Announce(loginError_, loginError_.get_text());
+    // the first tick comes before the frame that gives the line its room
+    loginError_.add_tick_callback(
+        [this, clamp, formScroller, drawn = false](const Glib::RefPtr<Gdk::FrameClock>&) mutable {
+          if (!drawn) return drawn = true;
+          graphene_rect_t place;
+          if (gtk_widget_compute_bounds(GTK_WIDGET(loginError_.gobj()), GTK_WIDGET(clamp->gobj()), &place)) {
+            formScroller->get_vadjustment()->clamp_page(place.origin.y,
+                                                        place.origin.y + place.size.height);
+          }
+          return false;
+        });
+  });
 
   // the wide art pane: empty until the breakpoint reparents the hero here
   artPane_ = Gtk::make_managed<Gtk::Box>(Gtk::Orientation::VERTICAL);

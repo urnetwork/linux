@@ -695,6 +695,13 @@ scale:disabled { opacity: 0.38; }
 switch:disabled, checkbutton:disabled, checkbutton:disabled > label, checkbutton:disabled > check,
 entry:disabled, scale:disabled, dropdown:disabled, dropdown > button:disabled, .linked > button:disabled,
 list.ur-sc-group > row:disabled, checkbutton:disabled *, dropdown:disabled *, entry:disabled * { filter: none; }
+/* so with every button that fades itself: the theme halves one that is off, and 38% of a half
+   is a fifth, too little to read its words */
+button.ur-btn-primary:disabled, button.ur-btn-secondary:disabled, button.text-button:disabled,
+button.suggested-action:disabled, button.ur-earn-gold-button:disabled, button.ur-pane-row:disabled, button.ur-pane-primary:disabled,
+button.ur-key-link:disabled, button.ur-key-primary:disabled, button.ur-key-light:disabled,
+button.ur-key-destructive:disabled, button.ur-key-destructive-outline:disabled, button.ur-key-outline:disabled,
+button.ur-advanced-step:disabled, button.ur-advanced-link:disabled { filter: none; }
 checkbutton, dropdown > button { color: $text; }
 checkbutton:disabled > label { opacity: 1; }
 dropdown:disabled { opacity: 1; }
