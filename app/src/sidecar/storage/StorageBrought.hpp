@@ -127,6 +127,13 @@ inline std::string StaysText(const std::string& id) {
     return T_("storage_stays_left_out", "You left it out.");
   if (id == urnet::SidecarStorageStaysUnfinished)
     return T_("storage_stays_unfinished", "Another device never finished it here.");
+  if (id == urnet::SidecarStorageStaysGit)
+    return T_("storage_stays_git",
+              "This version can’t bring its git history over yet. It stays where it is.");
+  if (id == urnet::SidecarStorageStaysGitFile)
+    return T_("storage_stays_git_file",
+              "This version can’t bring git history back yet. The git file stays in the export. "
+              "You can open it with git clone.");
   return {};
 }
 

@@ -226,6 +226,10 @@ class BringBackScreen : public ControllerScreen<Controller, Snapshot> {
                                      : account::Outside(part.name));
       row.SetNoteLines(-1);
       std::string note = JoinFacts({PartText(part), Size(part.byte_count)});
+      // said before anything is chosen; the other reasons are for the end
+      if (part.stayed_id == urnet::SidecarStorageStaysGit ||
+          part.stayed_id == urnet::SidecarStorageStaysGitFile)
+        note += "\n" + StaysText(part.stayed_id);
       if (!part.as_name.empty())
         note += "\n" + Format(T_("storage_back_as", "Comes in as {}"),
                               InSentence(account::Outside(part.as_name)));
