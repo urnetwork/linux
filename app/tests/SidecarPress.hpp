@@ -387,6 +387,12 @@ inline void OpenMenu(const std::string& words) {
   Expect(open, "there is a menu with " + words);
 }
 
+// Before a refusal is given: what says it is not on the page yet, or seeing it proves nothing.
+inline void ExpectNotShown(const std::string& words) {
+  urnw::testing::DrawFrames(5);
+  Expect(!LabelOf(words), "not shown before: " + words);
+}
+
 // ---- the app's side ----
 
 struct Shell {

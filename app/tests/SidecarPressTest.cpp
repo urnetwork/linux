@@ -220,6 +220,7 @@ void AListIsUnblockedFromItsRow(Shell& shell) {
   PressRow("Weekly Offers");
   Press("Unblock");
   ExpectAsked("mail_blocked unblock k1");
+  ExpectNotShown("Couldn’t load");
   Says_("mail_blocked", R"("read":{"state":"failed","can_retry":true})");
   ExpectShown("Couldn’t load");
 }
@@ -233,6 +234,7 @@ void WhatIsTypedIsSearchedAndTheMatchIsShown(Shell& shell) {
       R"({"key":"m1","version":1,"message_id":"m1","sender_name":"Shop","subject":"An offer for you","inbox_name":"sam"})";
   Says_("mail_search", kContent + R"(,"text":"offer","done":true,)" + OneRow(match, "list", "matches"));
   ExpectShown("An offer for you");
+  ExpectNotShown("Search is unavailable right now.");
   Says_("mail_search", kContent + R"(,"text":"offer","done":true,"error_id":"unavailable")");
   ExpectShown("Search is unavailable right now.");
 }
@@ -242,6 +244,7 @@ void AMessageIsSentAndARefusalIsSaid(Shell& shell) {
   Says_("mail_compose", kContent + R"(,"state":"form","from":"sam@ur.xyz","can_send":true,"offers_send_when_approved":true)");
   Press("Send");
   ExpectAsked("mail_compose send");
+  ExpectNotShown("Not sent");
   Says_("mail_compose", kContent + R"(,"state":"form","refused":true,"error_id":"x")");
   ExpectShown("Not sent");
   Says_("mail_compose", kContent + R"(,"state":"form","can_send":true,"offers_send_when_approved":true)");
@@ -267,6 +270,7 @@ void MailThatCameIsListedAndReadOnItsPage(Shell& shell) {
   Says_("mail_message",
         kContent + R"(,"id":"m1","message":{"id":"m1","sender_name":"Alex","subject":"Lunch on Friday","address":"sam@ur.xyz"})");
   ExpectShown("Lunch on Friday");
+  ExpectNotShown("Couldn’t load");
   Says_("mail_message", R"("id":"m1","read":{"state":"failed","can_retry":true})");
   ExpectShown("Couldn’t load");
 }
@@ -279,8 +283,9 @@ void TheFirstAddressIsChosenAndMade(Shell& shell) {
   ExpectAsked("burner_home edit_name sam");
   Press("Create address");
   ExpectAsked("burner_home create_address");
+  ExpectNotShown("Couldn’t create the address.");
   Says_("burner_home", kContent + "," + form + R"(,"text":"sam","result":"refused","result_error_id":"x"})");
-  ExpectShown("Couldn’t");
+  ExpectShown("Couldn’t create the address.");
 }
 
 void AnotherInboxIsMade(Shell& shell) {
@@ -293,8 +298,9 @@ void AnotherInboxIsMade(Shell& shell) {
   Says_("burner_home", kContent + "," + form + "}}");
   Press("Create inbox");
   ExpectAsked("burner_home create_inbox");
+  ExpectNotShown("Couldn’t create the address.");
   Says_("burner_home", kContent + "," + form + R"(,"result":"refused","result_error_id":"x"}})");
-  ExpectShown("Couldn’t");
+  ExpectShown("Couldn’t create the address.");
 }
 
 void AnInboxIsChangedAndRemoved(Shell& shell) {
@@ -307,6 +313,7 @@ void AnInboxIsChangedAndRemoved(Shell& shell) {
   Says_("mail_inbox_edit", kContent + "," + inbox);
   Press("Save");
   ExpectAsked("mail_inbox_edit save");
+  ExpectNotShown("The change wasn’t saved.");
   Says_("mail_inbox_edit", kContent + "," + inbox + R"(,"act":"save","task":{"state":"refused","error_id":"x"})");
   ExpectShown("The change wasn’t saved.");
   Press("Delete address");
@@ -325,6 +332,7 @@ void WhatIsStoredIsShownAndItsCapIsSaved(Shell& shell) {
   PressRow("1.1 GB");
   Press("Save");
   ExpectAsked("storage save_cap store 1073741824");
+  ExpectNotShown("No answer came for that change.");
   Says_("storage", kContent + "," + kPart + R"(,"notice_id":"unsure","notice_act_id":"cap")");
   ExpectShown("No answer came for that change.");
 }
@@ -335,6 +343,7 @@ void TheStorageIsExportedToAFolder(Shell& shell) {
   Press("Choose a folder");
   Pick("/tmp");
   ExpectAsked("storage start_export /tmp");
+  ExpectNotShown("The disk is full");
   Says_("storage", kContent + "," + kPart + R"(,"export":{"state_id":"failed","error_text":"The disk is full"})");
   ExpectShown("The disk is full");
   Press("Resume");
@@ -347,8 +356,9 @@ void AnExportIsBroughtBack(Shell& shell) {
   Press("Choose the export’s folder");
   Pick("/tmp");
   ExpectAsked("storage_restore check /tmp");
+  ExpectNotShown("This isn’t a whole export of your network.");
   Says_("storage_restore", kContent + R"(,"offered":true,"state_id":"ready","error_id":"files","error_act_id":"check")");
-  ExpectShown("export");
+  ExpectShown("This isn’t a whole export of your network.");
 }
 
 void ADeviceIsSetUpAndShowsItsWords(Shell& shell) {
@@ -358,6 +368,7 @@ void ADeviceIsSetUpAndShowsItsWords(Shell& shell) {
     Says_("set_up", R"("state_id":"intro",)" + plan);
     Press("Set up");
     ExpectAsked("set_up set_up");
+    ExpectNotShown("Offline");
     Says_("set_up", R"("state_id":"intro","error_id":"offline",)" + plan);
     ExpectShown("Offline");
     Says_("set_up", R"("state_id":"words","has_words":true,)" + plan);
@@ -387,8 +398,9 @@ void TheWordsAloneAreEnteredAndAWrongOneIsSaid(Shell& shell) {
   Type("", "abandon ability able");
   Press("Continue");
   ExpectAsked("waiting enter_code abandon ability able");
+  ExpectNotShown("A recovery code has 12 words.");
   Says_("waiting", R"("state_id":"waiting","can_enter_code":true,"error_id":"words","codes_used":1)");
-  ExpectShown("word");
+  ExpectShown("A recovery code has 12 words.");
 }
 
 void ADeviceWithLostKeysOpensWithItsCodeOrStartsNew(Shell& shell) {
@@ -400,8 +412,9 @@ void ADeviceWithLostKeysOpensWithItsCodeOrStartsNew(Shell& shell) {
   Type("", "abandon ability able");
   Press("Open");
   ExpectAsked("lost_keys unlock abandon ability able");
-  Says_("lost_keys", kContent + "," + lost + R"(,"code_error_id":"words")");
-  ExpectShown("word");
+  ExpectNotShown("A recovery code has 12 words.");
+  Says_("lost_keys", kContent + "," + lost + R"(,"code_error_id":"RECOVERY_CODE_WORDS")");
+  ExpectShown("A recovery code has 12 words.");
   Press("Start new");
   Confirm();
   ExpectAsked("lost_keys start_new");
@@ -417,6 +430,7 @@ void TheStorageIsMovedAwayAndBroughtHome(Shell& shell) {
     Says_("storage_move", kContent + "," + move);
     Press(urnw::sidecar::storage::ButtonText("storage_move_title"));
     ExpectAsked("storage_move press 1 k1 start");
+    ExpectNotShown("No answer came for that change.");
     Says_("storage_move", kContent + "," + move + R"(,"notice_id":"unsure")");
     ExpectShown("No answer came for that change.");
   }
@@ -433,6 +447,7 @@ void AnExportIsBroughtIntoTheStorageInUse(Shell& shell) {
   Says_("storage_bring_back", kContent + "," + choose);
   Press("Bring back 1 MB");
   ExpectAsked("storage_bring_back bring");
+  ExpectNotShown("files are missing");
   Says_("storage_bring_back", kContent + "," + choose + R"(,"error_id":"files")");
   ExpectShown("files are missing");
 }
@@ -446,6 +461,7 @@ void ACopyIsKeptAndTakesTheLostDevicesPlace(Shell& shell) {
   ExpectAsked("storage_copies add c1");
   Press("Use this copy");
   ExpectAsked("storage_copies ask_take_over c2");
+  ExpectNotShown("No answer came for that change.");
   Says_("storage_copies", kContent + "," + rows + R"(,"notice_id":"unsure")");
   ExpectShown("No answer came for that change.");
 }
@@ -460,6 +476,7 @@ void TheBalanceAndWhereTheMoneyWentAreShown(Shell& shell) {
   ExpectShown("12.50");
   Press("All time");
   ExpectAsked("compute set_window all");
+  ExpectNotShown("couldn’t be read");
   Says_("compute", R"("read":{"state":"failed","can_retry":true})");
   ExpectShown("couldn’t be read");
 }
@@ -483,6 +500,7 @@ void AComputePlanIsChosenAndARefusalIsSaid(Shell& shell) {
   Says_("compute_plans", plans + R"(,"chosen_plan":"team","button":{"act":"buy_plan","state":"ready","offer_id":"o1","nano_usd":20000000000})");
   Press("Continue");
   ExpectAsked("compute_plans proceed o1");
+  ExpectNotShown("Nothing was charged.");
   Says_("compute_plans", plans + R"(,"chosen_plan":"team","purchase":{"state":"failed","error_id":"x"})");
   ExpectShown("Nothing was charged.");
 }
@@ -502,6 +520,7 @@ void AnotherPlanFromTheNextMonthIsAskedFor(Shell& shell) {
   Says_("compute_plans", change + R"(,"ask":{"kind":"change","revision":"r1","to":{"plan":"team","name":"Studio"}}})");
   Press("renewal");
   ExpectAsked("compute_plans send_change r1");
+  ExpectNotShown("Couldn’t confirm the change");
   Says_("compute_plans", change + R"(,"ask":{"kind":"change","revision":"r1","state":"failed","error_id":"x","to":{"plan":"team","name":"Studio"}}})");
   ExpectShown("Couldn’t confirm the change");
 }
@@ -527,8 +546,9 @@ void PayAsYouGoIsTurnedOnAndOffAndItsLimitSet(Shell& shell) {
   ExpectAsked("compute_plans set_paygo_limit cap 80");
   Press("Set up in Stripe");
   ExpectAsked("compute_plans send_paygo r1");
+  ExpectNotShown("You’re offline. Connect, then try again.");
   Says_("compute_plans", ask + R"(,"state":"failed","error_id":"offline"}})");
-  ExpectShown("ffline");
+  ExpectShown("You’re offline. Connect, then try again.");
   const std::string on =
       kPlansRead +
       R"(,"paygo":{"open":true,"read":{"state":"content"},"state":"on","can_turn_off":true)";
@@ -538,8 +558,9 @@ void PayAsYouGoIsTurnedOnAndOffAndItsLimitSet(Shell& shell) {
   Says_("compute_plans", on + R"(,"ask":{"kind":"off","revision":"r2"}})");
   Press("Turn off");
   ExpectAsked("compute_plans send_paygo r2");
+  ExpectNotShown("It wasn’t turned off. Try again.");
   Says_("compute_plans", on + R"(,"ask":{"kind":"off","revision":"r2","state":"failed","error_id":"x"}})");
-  ExpectShown("urn");
+  ExpectShown("It wasn’t turned off. Try again.");
 }
 
 void SigningOutAsksSignsOutAndSaysWhyNot(Shell& shell) {
@@ -555,8 +576,9 @@ void SigningOutAsksSignsOutAndSaysWhyNot(Shell& shell) {
   Says_("sign_out", R"("step_id":"ask")");
   Press("Sign out");
   ExpectAsked("sign_out sign_out " + std::to_string(Version()));
+  ExpectNotShown("You weren’t signed out. Nothing changed. Try again.");
   Says_("sign_out", R"("step_id":"failed","error_id":"x")");
-  ExpectShown("sign");
+  ExpectShown("You weren’t signed out. Nothing changed. Try again.");
   // the storage that only this device holds has a yes of its own
   Says_("sign_out", R"("step_id":"storage","last_device":true,"byte_count":1048576)");
   // what is deleted is read to its end before the yes counts
@@ -579,8 +601,9 @@ void LockedKeysOpenWithThisComputersUnlock(Shell& shell) {
     Press("Unlock");
     ExpectAsked("daemon unlock passphrase");
     locked.actionError = "wrong_pass";
+    ExpectNotShown("That isn’t your passphrase for ur.");
     shell.host.ShowPreview(locked);
-    ExpectShown("passphrase");
+    ExpectShown("That isn’t your passphrase for ur.");
   }
   shell.host.ShowPreview(ShellState{});
 }
@@ -598,6 +621,7 @@ void WhoCanReadIsReadAndAgreedToOrNot(Shell& shell) {
   ExpectShown("May it be sent?");
   Press("I understand");
   Expect(WasAsked("disclosures acknowledge 3"), "asked: acknowledge what was read");
+  ExpectNotShown("The acknowledgment may have been saved.");
   Says_("disclosures", kContent + "," + rows + "," + detail + R"(,"notice_id":"failed")");
   ExpectShown("The acknowledgment may have been saved.");
 }
@@ -608,9 +632,10 @@ void ASecondDeviceIsLetInByTheNumberBothShow(Shell& shell) {
     Says_("waiting_devices", R"("rows":[{"key":"w1","name":"Tablet","created_at_millis":1}])");
     PressRow("Tablet");
     ExpectAsked("waiting_devices open w1");
+    ExpectNotShown("This device can’t be approved. Sign out there, and sign in again.");
     Says_("waiting_devices",
           R"("rows":[{"key":"w1","name":"Tablet"}],"error_id":"unproven","error_name":"Tablet")");
-    ExpectShown("Tablet");
+    ExpectShown("This device can’t be approved. Sign out there, and sign in again.");
   }
   Shown approval(shell, "pending_approvals");
   const std::string detail =
@@ -622,6 +647,7 @@ void ASecondDeviceIsLetInByTheNumberBothShow(Shell& shell) {
   Says_("approvals", kContent + "," + detail + R"(,"compared":true,"can_approve":true})");
   Press("Approve");
   ExpectAsked("approvals decide approve");
+  ExpectNotShown("It was not let in.");
   Says_("approvals", kContent + "," + detail + R"(,"compared":true,"can_approve":true},"outcome_id":"failed","outcome_text":"It was not let in.")");
   ExpectShown("It was not let in.");
 }
@@ -639,6 +665,7 @@ void ALostDeviceIsRemoved(Shell& shell) {
   Press("Revoke");
   Confirm();
   ExpectAsked("other_devices revoke 7");
+  ExpectNotShown("Only an Owner can remove it.");
   Says_("other_devices",
         kContent + "," + rows +
             R"(,"revocation":{"version":8,"device_key":"d2","device_name":"Old laptop","step_id":"refused","can_revoke":true,"refusal_id":"x","refusal_text":"Only an Owner can remove it."})");
@@ -654,6 +681,7 @@ void AnAgentsAskIsAnsweredYesOrNo(Shell& shell) {
     ExpectShown("Raise the spending limit to $20");
     Press(decision == "approve" ? "Approve" : "Deny");
     ExpectAsked("approvals decide " + decision);
+    ExpectNotShown("The answer was not taken.");
     Says_("approvals", kContent + "," + detail + R"(,"outcome_id":"failed","outcome_text":"The answer was not taken.")");
     ExpectShown("The answer was not taken.");
   }
@@ -678,6 +706,7 @@ void AMessageIsSentTheTurnStoppedAndGoneOnWith(Shell& shell) {
            return false;
          }),
          "asked: go on");
+  ExpectNotShown("Your message wasn’t sent");
   Says_("bot_run", run + R"(,"notice":{"id":"send_failed"})");
   ExpectShown("Your message wasn’t sent");
 }
@@ -695,6 +724,7 @@ void AnAgentsQuestionIsAnsweredAlsoAfterARestart(Shell& shell) {
   ExpectAsked("run_questions choose q1 0 1 on");
   Press("Send");
   ExpectAsked("run_questions send q1");
+  ExpectNotShown("offline. Nothing was done.");
   Says_("run_questions",
         R"("read":{"state":"content"},"agent_id":"a","run_id":"r","questions":[{"key":"q1","version":2,"state":"waiting","failed_reason":"offline","can_send":true,"parts":[{"question":"Which day?"}]}])");
   ExpectShown("offline. Nothing was done.");
@@ -709,6 +739,7 @@ void TheSearchTermsAreAcceptedAndARefusalIsSaid(Shell& shell) {
   ExpectShown("Searches are sent to a search service.");
   Press("Accept the terms");
   ExpectAsked("compute accept_terms v1");
+  ExpectNotShown("The terms weren’t accepted.");
   Says_("compute", terms + R"(,"accept_state":"failed","accept_error_id":"offline")");
   ExpectShown("The terms weren’t accepted.");
 }
@@ -745,6 +776,7 @@ void AnAttachedRunAsksAndIsAnswered(Shell& shell) {
   ExpectShown("Run the tests?");
   Press("Allow");
   ExpectAsked("attached_runs answer h1 p1 allow");
+  ExpectNotShown("offline. Nothing was done.");
   Says_("attached_runs",
         list +
             R"(,"run":{"key":"h1","harness":"Codex","task":"Tidy the tests","state":"needs_you","failed_act":"answer","failed_reason":"offline"})");
@@ -759,6 +791,7 @@ void ProIsBoughtFromItsSheetAndARefusalIsSaid(Shell& shell) {
   urnw::UpgradeSheet sheet(window, shell.sdk, balance);
   sheet.Open();
   sheet.present();
+  ExpectNotShown("Payments are closed for now.");
   Press("Subscribe");
   Expect(Until([] {
            std::scoped_lock held(core().lock);
