@@ -4048,9 +4048,9 @@ namespace {
 // The application the desktop notifications go through. Never the window's
 // get_application(): gtkmm's Gtk::Window removes itself from its application
 // when it is hidden (its constructor connects the hide signal to
-// Application::remove_window) and nothing adds it back when it shows again,
-// so after the first hide to the tray every post and withdraw through it went
-// nowhere.
+// Application::remove_window) and is in it again only once it shows
+// (WindowApplication.hpp), so while the window sits in the tray every post and
+// withdraw through it would go nowhere.
 Glib::RefPtr<Gio::Application> NotifyingApp() { return Gio::Application::get_default(); }
 }  // namespace
 
