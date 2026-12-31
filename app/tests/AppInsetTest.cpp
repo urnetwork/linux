@@ -9,6 +9,7 @@
 #include <cmath>
 #include <cstdio>
 #include <cstdlib>
+#include <functional>
 #include <optional>
 #include <string>
 #include <vector>
@@ -216,6 +217,23 @@ int LeastWidth(Gtk::Widget& widget) {
   return minimum;
 }
 
+// Whether a change of pages still runs in it: the page before is then on screen too.
+bool Moves(Gtk::Widget& widget) {
+  if (!widget.get_mapped()) return false;
+  const auto* stack = dynamic_cast<Gtk::Stack*>(&widget);
+  if (stack && stack->get_transition_running()) return true;
+  for (Gtk::Widget* child = widget.get_first_child(); child; child = child->get_next_sibling()) {
+    if (Moves(*child)) return true;
+  }
+  return false;
+}
+
+// Waits for what has to come, however long a busy machine takes for it.
+bool Comes(const std::function<bool()>& there) {
+  for (int waited = 0; waited < 20000 && !there(); waited += 250) Settle(250);
+  return there();
+}
+
 template <typename T>
 T* Find(Gtk::Widget& from) {
   if (auto* found = dynamic_cast<T*>(&from)) return found;
@@ -258,6 +276,7 @@ extern "C" int __wrap_main(int, char**) {
       if (!shell) break;
       shell->Navigate(page);
       Settle(1500);
+      Expect(Comes([&] { return !Moves(*shell); }), std::string(page) + " stands alone");
       Seen seen;
       Walk(window, seen);
       const std::string name = page;
@@ -273,12 +292,13 @@ extern "C" int __wrap_main(int, char**) {
                         "network",  "support", "sessions", "api_keys"};
     window.set_default_size(kNarrowWindow, 800);
     Settle(1500);
-    Expect(window.get_width() == kNarrowWindow,
+    Expect(Comes([&] { return window.get_width() == kNarrowWindow; }),
            "the window goes down to 488: " + std::to_string(window.get_width()));
     for (const char* page : pages) {
       if (!shell) break;
       shell->Navigate(page);
       Settle(1000);
+      Expect(Comes([&] { return !Moves(*shell); }), std::string(page) + " stands alone");
       const int least = LeastWidth(*shell);
       Expect(least <= kNarrowPage + kCompactRail,
              std::string(page) + ": at its narrowest it asks for " + std::to_string(least) +
@@ -292,8 +312,10 @@ extern "C" int __wrap_main(int, char**) {
       if (!shell) break;
       shell->Navigate(page);
       Settle(1500);
+      Expect(Comes([&] { return !Moves(*shell); }), std::string(page) + " stands alone");
       const std::string name = std::string(page) + " at 200% text";
-      Expect(Panes(*shell) == 1, name + ": one column, not " + std::to_string(Panes(*shell)));
+      const bool one = Comes([&] { return Panes(*shell) == 1; });
+      Expect(one, name + ": one column, not " + std::to_string(Panes(*shell)));
       Expect(LeastWidth(*shell) <= 1120,
              name + ": asks for " + std::to_string(LeastWidth(*shell)) + " of 1120");
       Seen seen;
@@ -307,6 +329,7 @@ extern "C" int __wrap_main(int, char**) {
       if (!shell) break;
       shell->Navigate(page);
       Settle(1500);
+      Expect(Comes([&] { return !Moves(*shell); }), std::string(page) + " stands alone");
       Expect(LeastWidth(*shell) <= kNarrowWindow,
              std::string(page) + " at 200% text: asks for " + std::to_string(LeastWidth(*shell)) +
                  " of 488");
