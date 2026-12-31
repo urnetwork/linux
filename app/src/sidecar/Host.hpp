@@ -242,6 +242,17 @@ class Host {
   void SetDeveloperShell(bool on);
   // Opens the shell on `state` with nobody signed in (Area.hpp AddPreview), or closes it.
   void ShowPreview(ShellState state, bool open = true);
+  // A test's stand-in for the sidecar that a read would attach (tests/SidecarPress.hpp).
+  void AttachForTests(Attached attached) {
+    attached_ = std::move(attached);
+    sidecarChanged_.emit();
+  }
+  // The same for `ur daemon` itself and the sign-out's question, which the sdk's host opens.
+  void DaemonForTests(std::function<void(const UseDaemon&)> daemon,
+                      std::function<urnet::SidecarSignOutViewController()> signOut) {
+    testDaemon_ = std::move(daemon);
+    testSignOut_ = std::move(signOut);
+  }
 #endif
 
  private:
@@ -255,6 +266,10 @@ class Host {
   // `act` on the open hold on the daemon, on the worker, and not where there is none.
   void Act(std::function<void(const urnet::SidecarDaemon&)> act);
 
+#ifdef UR_DEVELOPER_SHELL
+  std::function<void(const UseDaemon&)> testDaemon_;
+  std::function<urnet::SidecarSignOutViewController()> testSignOut_;
+#endif
   SdkHost& sdk_;
   const std::shared_ptr<bool> alive_ = std::make_shared<bool>(true);
   std::shared_ptr<OrderedWorker> worker_ = std::make_shared<OrderedWorker>();

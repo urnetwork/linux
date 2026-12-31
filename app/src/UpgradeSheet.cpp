@@ -1975,8 +1975,15 @@ void UpgradeSheet::TeardownWebView() {
   webFallbackTried_ = false;
   // deferred: teardown is reached from inside the view's own signal handlers,
   // and unparenting destroys the view. The slot outlives the sheet's states.
+  // held until then: the sheet can be gone first, and its slot with it
   GtkBox* slot = webViewSlot_->gobj();
-  PostToMain([slot, view] { gtk_box_remove(slot, view); });
+  g_object_ref(slot);
+  g_object_ref(view);
+  PostToMain([slot, view] {
+    if (gtk_widget_get_parent(view) == GTK_WIDGET(slot)) gtk_box_remove(slot, view);
+    g_object_unref(view);
+    g_object_unref(slot);
+  });
 }
 
 #endif  // UR_HAVE_WEBKIT

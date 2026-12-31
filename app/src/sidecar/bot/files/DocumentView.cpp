@@ -28,15 +28,17 @@ std::string Shown(const std::string& text) { return SanitizeExternalDisplayText(
 // starts is born in this app's scope, outside the tunnel. A sandbox sees no app of the
 // system's, so there the portal looks for one. false: there is none, or none can be started.
 bool OpenElsewhere(const std::string& path) {
-  const bool sandbox = g_file_test("/.flatpak-info", G_FILE_TEST_EXISTS);
-  GFile* const file = g_file_new_for_path(path.c_str());
-  GAppInfo* const app = sandbox ? nullptr : g_file_query_default_handler(file, nullptr, nullptr);
-  gchar* const uri = sandbox || app ? g_filename_to_uri(path.c_str(), nullptr, nullptr) : nullptr;
-  // without systemd-run, as in a sandbox, the portal alone can
+  if (!g_file_test("/.flatpak-info", G_FILE_TEST_EXISTS)) {
+    GFile* const file = g_file_new_for_path(path.c_str());
+    GAppInfo* const app = g_file_query_default_handler(file, nullptr, nullptr);
+    g_object_unref(file);
+    if (!app) return false;
+    g_object_unref(app);
+  }
+  gchar* const uri = g_filename_to_uri(path.c_str(), nullptr, nullptr);
+  // without systemd-run a file's address opens nothing, and the portal takes the file itself
   const bool opened = uri && (ext_launch::OpenUri(uri) || ext_launch::OpenFile(path));
   g_free(uri);
-  if (app) g_object_unref(app);
-  g_object_unref(file);
   return opened;
 }
 
