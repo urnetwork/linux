@@ -111,3 +111,15 @@ UR_TEST(SignInErrorWordsWiring_TheScreensWordTheSignInKind) {
                                 "SignInFailureKindLine(routing.signInFailureKind)"));
   UR_EXPECT_TRUE(SignInWordsHas(ReadCode("AuthViews.cpp"), "SignInFailureKindLine(r.signInFailureKind)"));
 }
+
+// The line stands under the buttons and the field, outside a low window: the
+// page moves to it and it is spoken, whoever sets it.
+UR_TEST(SignInErrorWordsWiring_TheLineComesIntoView) {
+  const std::string window = ReadCode("MainWindow.cpp");
+  const size_t at = window.find("loginError_.property_label().signal_changed().connect(");
+  UR_EXPECT_TRUE(at != std::string::npos);
+  if (at == std::string::npos) return;
+  const std::string shown = window.substr(at, window.find("\n  });\n", at) - at);
+  UR_EXPECT_TRUE(SignInWordsHas(shown, "sidecar::Announce(loginError_, loginError_.get_text());"));
+  UR_EXPECT_TRUE(SignInWordsHas(shown, "formScroller->get_vadjustment()->clamp_page("));
+}
