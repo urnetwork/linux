@@ -227,7 +227,8 @@ class BringBackScreen : public ControllerScreen<Controller, Snapshot> {
       row.SetNoteLines(-1);
       std::string note = JoinFacts({PartText(part), Size(part.byte_count)});
       // said before anything is chosen; the other reasons are for the end
-      if (part.stayed_id == urnet::SidecarStorageStaysGit ||
+      if (part.stayed_id == urnet::SidecarStorageStaysNewReaders ||
+          part.stayed_id == urnet::SidecarStorageStaysGit ||
           part.stayed_id == urnet::SidecarStorageStaysGitFile)
         note += "\n" + StaysText(part.stayed_id);
       if (!part.as_name.empty())

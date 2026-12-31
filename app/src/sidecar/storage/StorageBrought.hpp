@@ -116,6 +116,8 @@ inline std::string StaysText(const std::string& id) {
     return T_("storage_stays_not_admin", "Only its admin can bring it.");
   if (id == urnet::SidecarStorageStaysReaders)
     return T_("storage_stays_readers", "You left it here because of who could read it.");
+  if (id == urnet::SidecarStorageStaysNewReaders)
+    return T_("storage_stays_new_readers", "It stays out so that nobody new can read it.");
   if (id == urnet::SidecarStorageStaysRules)
     return T_("storage_stays_rules", "Your network’s rules don’t allow it.");
   if (id == urnet::SidecarStorageStaysDiffers)
