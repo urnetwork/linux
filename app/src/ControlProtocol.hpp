@@ -2117,14 +2117,15 @@ inline constexpr const char* kCodeLogUploadFailed = "log_upload_failed";
 // for it: the server would refuse a second upload anyway.
 inline constexpr const char* kCodeLogUploadBusy = "log_upload_busy";
 
-// The server's feedback ids are uuids, and this one becomes a path segment of
+// A feedback id is a uuid, with its dashes or without, and becomes a path segment of
 // the API url root's device posts to (/log/<feedback_id>/upload). Anything
 // else — a '/', a "..", a query — is refused before it reaches the SDK.
 inline bool LooksLikeFeedbackId(const std::string& id) {
-  if (id.size() != 36) return false;
+  const bool dashed = id.size() == 36;
+  if (!dashed && id.size() != 32) return false;
   for (size_t i = 0; i < id.size(); ++i) {
     const char c = id[i];
-    if (i == 8 || i == 13 || i == 18 || i == 23) {
+    if (dashed && (i == 8 || i == 13 || i == 18 || i == 23)) {
       if (c != '-') return false;
     } else if (!((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f') || (c >= 'A' && c <= 'F'))) {
       return false;

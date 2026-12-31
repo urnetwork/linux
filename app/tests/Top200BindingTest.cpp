@@ -231,10 +231,14 @@ UR_TEST(top200HexRules) {
 }
 
 UR_TEST(top200ClientIdForms) {
-  // 0x + 32 hex names the same 16 bytes as the uuid
+  // 32 hex, with 0x or without, names the same 16 bytes as the uuid
   UR_EXPECT_TRUE(Check(WithField("client_id", "\"0x019b2e105a7c4d3e8f0123456789ABCD\"")) ==
                  BindingError::None);
   UR_EXPECT_TRUE(Check(WithField("client_id", "\"019b2e105a7c4d3e8f0123456789abcd\"")) ==
+                 BindingError::None);
+  UR_EXPECT_TRUE(Check(WithField("client_id", "\"019b2e105a7c4d3e8f0123456789abcg\"")) ==
+                 BindingError::Invalid);
+  UR_EXPECT_TRUE(Check(WithField("client_id", "\"019b2e105a7c-4d3e-8f01-23456789abcd\"")) ==
                  BindingError::Invalid);
   UR_EXPECT_TRUE(Check(WithField("client_id", "\"019b2e10-5a7c-4d3e-8f01-23456789abc\"")) ==
                  BindingError::Invalid);
