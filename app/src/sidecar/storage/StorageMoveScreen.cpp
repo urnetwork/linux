@@ -146,6 +146,8 @@ std::string ClashReason(const std::string& reason) {
   if (reason == "singleton")
     return T_("storage_clash_singleton", "Your network keeps only one of these");
   if (reason == "name") return T_("storage_clash_name", "The name is taken where it goes");
+  if (reason == "git")
+    return T_("storage_clash_git", "This version can’t merge git repositories yet");
   if (reason == "no_admin") return T_("storage_clash_no_admin", "This device may not move it");
   if (reason == "mismatch") return T_("storage_clash_mismatch", "What arrived isn’t what was sent");
   if (reason == "no_room")

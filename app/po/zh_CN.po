@@ -46815,6 +46815,11 @@ msgctxt "storage_clash_choice"
 msgid "Choice"
 msgstr "选择"
 
+#. Moving storage, a clash: it holds a git repository's history, which this version doesn't merge on any device. A line under it says what each answer does
+msgctxt "storage_clash_git"
+msgid "This version can’t merge git repositories yet"
+msgstr "此版本尚不能合并 Git 仓库"
+
 #. Moving storage, a clash: keeps both repos
 msgctxt "storage_clash_keep_both"
 msgid "Keep both"
@@ -49176,6 +49181,16 @@ msgstr "你自己的部分文件夹保留在 {} 上，直到你在创建它们�
 msgctxt "storage_stays_differs"
 msgid "It can’t be combined with the one that’s there."
 msgstr "无法与那里已有的内容合并。"
+
+#. Why something didn't come into the network's storage: a git repository whose history this version doesn't carry over on any device. It is whole where it was.
+msgctxt "storage_stays_git"
+msgid "This version can’t bring its git history over yet. It stays where it is."
+msgstr "此版本尚不能转移它的 Git 历史记录。它会留在原处。"
+
+#. Account > Storage > Bring files back: why a git repository in the picked files stays out, on every device. git clone is a command and stays as it is
+msgctxt "storage_stays_git_file"
+msgid "This version can’t bring git history back yet. The git file stays in the export. You can open it with git clone."
+msgstr "此版本尚不能恢复 Git 历史记录。Git 文件会留在导出副本中。你可以用 git clone 打开它。"
 
 #. After storage_stays_people_device and storage_stays_devices_device: the device that still holds the folders that stay.
 msgctxt "storage_stays_keep_on"
