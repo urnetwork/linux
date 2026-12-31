@@ -42815,10 +42815,10 @@ msgctxt "site_bot_page_words_harnesses"
 msgid "Your own harnesses"
 msgstr "Ваши собственные оболочки"
 
-#. ur.io/bot, Where your words go, Your own harnesses. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.
+#. ur.io/bot, Where your words go, Your own harnesses. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_harnesses_what"
-msgid "A task you send to your own Claude Code, Codex or other session, after its disclosure, and what that harness reads through ur's tools, which ur install names. TEE only stops both."
-msgstr "Задача, которую вы отправляете в свой сеанс Claude Code, Codex или другой, после соответствующего уведомления, и то, что эта оболочка читает через инструменты ur, которые называет ur install. «Только TEE» блокирует и то, и другое."
+msgid "A task you send to your own Claude Code, Codex or other session, after its disclosure, and what that harness reads through ur's tools, which ur install names. Turning Not private off stops both."
+msgstr "Задача, которую вы отправляете в свой сеанс Claude Code, Codex или другой, после соответствующего уведомления, и то, что эта оболочка читает через инструменты ur, которые называет ur install. Если уровень «Не конфиденциально» выключен, не происходит ни то, ни другое."
 
 #. ur.io/bot, Where your words go, Your own harnesses. Companies that may read the work. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_harnesses_who"
@@ -42835,10 +42835,10 @@ msgctxt "site_bot_page_words_plans"
 msgid "Your own plans"
 msgstr "Ваши собственные тарифы"
 
-#. ur.io/bot, Where your words go, Your own plans. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.
+#. ur.io/bot, Where your words go, Your own plans. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_plans_what"
-msgid "Runs on your own ChatGPT or Grok plan. You connect it yourself, after a disclosure that names the setting to keep your work out of training. TEE only stops it."
-msgstr "Работает по вашему собственному тарифу ChatGPT или Grok. Вы подключаете его сами, после уведомления, где названа настройка, которая исключает вашу работу из обучения. «Только TEE» это блокирует."
+msgid "Runs on your own ChatGPT or Grok plan. You connect it yourself, after a disclosure that names the setting to keep your work out of training. Turning Not private off stops it."
+msgstr "Работает по вашему собственному тарифу ChatGPT или Grok. Вы подключаете его сами, после уведомления, где названа настройка, которая исключает вашу работу из обучения. Если уровень «Не конфиденциально» выключен, он не используется."
 
 #. ur.io/bot, Where your words go, Your own plans. Companies that may read the work. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_plans_who"
