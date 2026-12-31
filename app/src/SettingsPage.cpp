@@ -302,6 +302,28 @@ Gtk::Button* AddButtonRow(Gtk::Box& host, const Glib::ustring& label,
   return button;
 }
 
+// A value row with Copy beside its value, as Account's client ID row: for a
+// value people are asked to send. The value is set before anything can press.
+Gtk::Button* AddCopyValueRow(Gtk::Box& host, const Glib::ustring& label,
+                             const Glib::ustring& text) {
+  auto row = kit::MakePaneTwoLineRow(label, {}, kRowTall);
+  auto* value = Gtk::make_managed<Gtk::Label>();
+  value->add_css_class("ur-value");  // family + size; the tone is a markup run
+  value->set_xalign(1.f);
+  value->set_valign(Gtk::Align::CENTER);
+  value->set_ellipsize(Pango::EllipsizeMode::END);
+  value->set_max_width_chars(30);  // windows MaxWidth 260
+  ApplyFieldState(*value, SettingsFieldState::Loaded, text);
+  row.trailing->append(*value);
+  const Glib::ustring action = T_("copy", "Copy");
+  auto* copy = Gtk::make_managed<Gtk::Button>(action);
+  copy->set_valign(Gtk::Align::CENTER);
+  kit::SetAccessibleLabel(*copy, action + ". " + label);
+  row.trailing->append(*copy);
+  host.append(*row.root);
+  return copy;
+}
+
 // Go strings.TrimSpace parity — a box of spaces is not a name and not a query.
 std::string TrimSpace(const std::string& text) {
   static const char* kWs = " \t\n\v\f\r";
@@ -2087,7 +2109,6 @@ void SettingsPage::BuildAdvancedFoldSection(Gtk::Box& host) {
 void SettingsPage::BuildVersionSection(Gtk::Box& host) {
   // No header: the pane title already says "About", and pane A's fold copy
   // opens with its own About group. Built for both, so it keeps no state.
-  auto* sdkValue = AddValueRow(host, T_("version_info", "Version and build info"));
   std::string sdkVersion;
   try {
     sdkVersion = urnet::version();
@@ -2101,7 +2122,13 @@ void SettingsPage::BuildVersionSection(Gtk::Box& host) {
     // this host, so the build stamp stands in rather than a blank or a dash.
     sdkVersion = UR_APP_VERSION;
   }
-  ApplyFieldState(*sdkValue, SettingsFieldState::Loaded, sdkVersion);
+  // what a report of a problem has to name, so it can be copied
+  AddCopyValueRow(host, T_("version_info", "Version and build info"), sdkVersion)
+      ->signal_clicked()
+      .connect([this, sdkVersion] {
+        get_clipboard()->set_text(sdkVersion);
+        Snack(T_("copied", "Copied!"), false);
+      });
 
   // The value is a compile-time constant — no round trip, and "0.0.0"
   // outside a release build is the correct answer, not a bug. With the bundled
