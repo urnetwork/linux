@@ -41228,6 +41228,11 @@ msgctxt "storage_clash_choice"
 msgid "Choice"
 msgstr "Απόφαση"
 
+#. Moving storage, a clash: it holds a git repository's history, which this version doesn't merge on any device. A line under it says what each answer does
+msgctxt "storage_clash_git"
+msgid "This version can’t merge git repositories yet"
+msgstr "Αυτή η έκδοση δεν μπορεί ακόμη να συγχωνεύσει αποθετήρια Git"
+
 #. Moving storage, a clash: keeps both repos
 msgctxt "storage_clash_keep_both"
 msgid "Keep both"
@@ -43437,6 +43442,16 @@ msgctxt "storage_stays_differs"
 msgid "It can’t be combined with the one that’s there."
 msgstr "Δεν μπορεί να συνδυαστεί με αυτό που είναι εκεί."
 
+#. Why something didn't come into the network's storage: a git repository whose history this version doesn't carry over on any device. It is whole where it was.
+msgctxt "storage_stays_git"
+msgid "This version can’t bring its git history over yet. It stays where it is."
+msgstr "Αυτή η έκδοση δεν μπορεί ακόμη να μεταφέρει το ιστορικό Git του. Μένει εκεί που είναι."
+
+#. Account > Storage > Bring files back: why a git repository in the picked files stays out, on every device. git clone is a command and stays as it is
+msgctxt "storage_stays_git_file"
+msgid "This version can’t bring git history back yet. The git file stays in the export. You can open it with git clone."
+msgstr "Αυτή η έκδοση δεν μπορεί ακόμη να επαναφέρει το ιστορικό Git. Το αρχείο Git μένει στην εξαγωγή. Μπορείτε να το ανοίξετε με git clone."
+
 #. After storage_stays_people_device and storage_stays_devices_device: the device that still holds the folders that stay.
 msgctxt "storage_stays_keep_on"
 msgid "Keep {} on until then."
@@ -43466,6 +43481,11 @@ msgstr "Καμία συσκευή κανενός ατόμου δεν μπορε�
 msgctxt "storage_stays_lost_unnamed_device"
 msgid "No person’s device can open or move some folders any more. They stay on {}."
 msgstr "Καμία συσκευή κανενός ατόμου δεν μπορεί πια να ανοίξει ή να μεταφέρει ορισμένους φακέλους. Μένουν στη συσκευή {}."
+
+#. Why something from the picked files isn't brought back into the network's storage: once there, somebody could read it who couldn't read it before. Nobody was asked; it is a rule. It is whole where it was. Shown beside the row, both before anything is chosen and at the end.
+msgctxt "storage_stays_new_readers"
+msgid "It stays out so that nobody new can read it."
+msgstr "Μένει εκτός, ώστε να μην μπορεί να το διαβάσει κανείς νέος."
 
 #. Why something didn't come into the network's storage. It is whole where it was.
 msgctxt "storage_stays_not_admin"

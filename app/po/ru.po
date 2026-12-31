@@ -42815,10 +42815,10 @@ msgctxt "site_bot_page_words_harnesses"
 msgid "Your own harnesses"
 msgstr "Ваши собственные оболочки"
 
-#. ur.io/bot, Where your words go, Your own harnesses. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.
+#. ur.io/bot, Where your words go, Your own harnesses. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_harnesses_what"
-msgid "A task you send to your own Claude Code, Codex or other session, after its disclosure, and what that harness reads through ur's tools, which ur install names. TEE only stops both."
-msgstr "Задача, которую вы отправляете в свой сеанс Claude Code, Codex или другой, после соответствующего уведомления, и то, что эта оболочка читает через инструменты ur, которые называет ur install. «Только TEE» блокирует и то, и другое."
+msgid "A task you send to your own Claude Code, Codex or other session, after its disclosure, and what that harness reads through ur's tools, which ur install names. Turning Not private off stops both."
+msgstr "Задача, которую вы отправляете в свой сеанс Claude Code, Codex или другой, после соответствующего уведомления, и то, что эта оболочка читает через инструменты ur, которые называет ur install. Если уровень «Не конфиденциально» выключен, не происходит ни то, ни другое."
 
 #. ur.io/bot, Where your words go, Your own harnesses. Companies that may read the work. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_harnesses_who"
@@ -42835,10 +42835,10 @@ msgctxt "site_bot_page_words_plans"
 msgid "Your own plans"
 msgstr "Ваши собственные тарифы"
 
-#. ur.io/bot, Where your words go, Your own plans. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.
+#. ur.io/bot, Where your words go, Your own plans. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_plans_what"
-msgid "Runs on your own ChatGPT or Grok plan. You connect it yourself, after a disclosure that names the setting to keep your work out of training. TEE only stops it."
-msgstr "Работает по вашему собственному тарифу ChatGPT или Grok. Вы подключаете его сами, после уведомления, где названа настройка, которая исключает вашу работу из обучения. «Только TEE» это блокирует."
+msgid "Runs on your own ChatGPT or Grok plan. You connect it yourself, after a disclosure that names the setting to keep your work out of training. Turning Not private off stops it."
+msgstr "Работает по вашему собственному тарифу ChatGPT или Grok. Вы подключаете его сами, после уведомления, где названа настройка, которая исключает вашу работу из обучения. Если уровень «Не конфиденциально» выключен, он не используется."
 
 #. ur.io/bot, Where your words go, Your own plans. Companies that may read the work. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_plans_who"
@@ -47147,6 +47147,11 @@ msgctxt "storage_clash_choice"
 msgid "Choice"
 msgstr "Выбор"
 
+#. Moving storage, a clash: it holds a git repository's history, which this version doesn't merge on any device. A line under it says what each answer does
+msgctxt "storage_clash_git"
+msgid "This version can’t merge git repositories yet"
+msgstr "Эта версия пока не умеет объединять репозитории Git"
+
 #. Moving storage, a clash: keeps both repos
 msgctxt "storage_clash_keep_both"
 msgid "Keep both"
@@ -49523,6 +49528,16 @@ msgctxt "storage_stays_differs"
 msgid "It can’t be combined with the one that’s there."
 msgstr "Это нельзя объединить с тем, что уже есть там."
 
+#. Why something didn't come into the network's storage: a git repository whose history this version doesn't carry over on any device. It is whole where it was.
+msgctxt "storage_stays_git"
+msgid "This version can’t bring its git history over yet. It stays where it is."
+msgstr "Эта версия пока не умеет переносить его историю Git. Он остаётся на своём месте."
+
+#. Account > Storage > Bring files back: why a git repository in the picked files stays out, on every device. git clone is a command and stays as it is
+msgctxt "storage_stays_git_file"
+msgid "This version can’t bring git history back yet. The git file stays in the export. You can open it with git clone."
+msgstr "Эта версия пока не умеет возвращать историю Git. Файл Git остаётся в экспорте. Его можно открыть с помощью git clone."
+
 #. After storage_stays_people_device and storage_stays_devices_device: the device that still holds the folders that stay.
 msgctxt "storage_stays_keep_on"
 msgid "Keep {} on until then."
@@ -49552,6 +49567,11 @@ msgstr "Ни одно устройство какого-либо человек�
 msgctxt "storage_stays_lost_unnamed_device"
 msgid "No person’s device can open or move some folders any more. They stay on {}."
 msgstr "Ни одно устройство какого-либо человека больше не может открыть или перенести некоторые папки. Они остаются на {}."
+
+#. Why something from the picked files isn't brought back into the network's storage: once there, somebody could read it who couldn't read it before. Nobody was asked; it is a rule. It is whole where it was. Shown beside the row, both before anything is chosen and at the end.
+msgctxt "storage_stays_new_readers"
+msgid "It stays out so that nobody new can read it."
+msgstr "Это не возвращается, чтобы никто новый не мог это прочитать."
 
 #. Why something didn't come into the network's storage. It is whole where it was.
 msgctxt "storage_stays_not_admin"

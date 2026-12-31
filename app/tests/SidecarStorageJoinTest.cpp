@@ -72,6 +72,25 @@ UR_TEST(SidecarStorageBringBack_TicksAreTheSdks) {
   UR_EXPECT_EQ(size_t{1}, wiring::CountOf(Back(), "now_.can_bring"));
 }
 
+// That somebody new could read it, and that git's history can't come back yet, is said in the
+// list, before anything is chosen, and a clash of git's has a reason of its own.
+UR_TEST(SidecarStorageBringBack_WhatCantComeBackSaysWhy) {
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(Back(), "void DrawParts()"),
+                                "part.stayed_id == urnet::SidecarStorageStaysNewReaders ||",
+                                "note += \"\\n\" + StaysText(part.stayed_id);"));
+  UR_EXPECT_TRUE(wiring::Before(wiring::FunctionBody(Back(), "void DrawParts()"),
+                                "part.stayed_id == urnet::SidecarStorageStaysGit ||",
+                                "note += \"\\n\" + StaysText(part.stayed_id);"));
+  const std::string words = wiring::ReadCode("sidecar/storage/StorageBrought.hpp");
+  UR_EXPECT_TRUE(wiring::Before(words, "id == urnet::SidecarStorageStaysNewReaders)",
+                                "\"storage_stays_new_readers\""));
+  UR_EXPECT_TRUE(wiring::Before(words, "id == urnet::SidecarStorageStaysGit)", "\"storage_stays_git\""));
+  UR_EXPECT_TRUE(
+      wiring::Before(words, "id == urnet::SidecarStorageStaysGitFile)", "\"storage_stays_git_file\""));
+  UR_EXPECT_TRUE(wiring::Before(wiring::ReadCode("sidecar/storage/StorageMoveScreen.cpp"),
+                                "reason == \"git\"", "\"storage_clash_git\""));
+}
+
 // Taking the holder's place loses what the copy doesn't have, so the sdk's question lists it
 // over the button, and the yes names the question that was read.
 UR_TEST(SidecarStorageCopies_TakingOverIsAskedWithWhatIsLost) {

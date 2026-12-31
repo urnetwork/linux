@@ -42501,10 +42501,10 @@ msgctxt "site_bot_page_words_harnesses"
 msgid "Your own harnesses"
 msgstr "您自己的 harness"
 
-#. ur.io/bot, Where your words go, Your own harnesses. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.
+#. ur.io/bot, Where your words go, Your own harnesses. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_harnesses_what"
-msgid "A task you send to your own Claude Code, Codex or other session, after its disclosure, and what that harness reads through ur's tools, which ur install names. TEE only stops both."
-msgstr "您在看过相应的披露说明后，发送给自己的 Claude Code、Codex 或其他会话的任务，以及该 harness 通过 ur 的工具读取的内容，这些工具由 ur install 列出。“仅限 TEE”会阻止这两者。"
+msgid "A task you send to your own Claude Code, Codex or other session, after its disclosure, and what that harness reads through ur's tools, which ur install names. Turning Not private off stops both."
+msgstr "您在看过相应的披露说明后，发送给自己的 Claude Code、Codex 或其他会话的任务，以及该 harness 通过 ur 的工具读取的内容，这些工具由 ur install 列出。关闭“不私密”后两者都不会发生。"
 
 #. ur.io/bot, Where your words go, Your own harnesses. Companies that may read the work. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_harnesses_who"
@@ -42521,10 +42521,10 @@ msgctxt "site_bot_page_words_plans"
 msgid "Your own plans"
 msgstr "您自己的套餐"
 
-#. ur.io/bot, Where your words go, Your own plans. Explanation and TEE only restriction. Keep company and product names and the ur install command unchanged.
+#. ur.io/bot, Where your words go, Your own plans. Explanation and what turning Not private off does. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_plans_what"
-msgid "Runs on your own ChatGPT or Grok plan. You connect it yourself, after a disclosure that names the setting to keep your work out of training. TEE only stops it."
-msgstr "使用您自己的 ChatGPT 或 Grok 套餐运行。您在看过披露说明后自行连接，说明中会指出让您的工作不被用于训练的设置。“仅限 TEE”会阻止它。"
+msgid "Runs on your own ChatGPT or Grok plan. You connect it yourself, after a disclosure that names the setting to keep your work out of training. Turning Not private off stops it."
+msgstr "使用您自己的 ChatGPT 或 Grok 套餐运行。您在看过披露说明后自行连接，说明中会指出让您的工作不被用于训练的设置。关闭“不私密”后不会使用。"
 
 #. ur.io/bot, Where your words go, Your own plans. Companies that may read the work. Keep company and product names and the ur install command unchanged.
 msgctxt "site_bot_page_words_plans_who"
@@ -46815,6 +46815,11 @@ msgctxt "storage_clash_choice"
 msgid "Choice"
 msgstr "选择"
 
+#. Moving storage, a clash: it holds a git repository's history, which this version doesn't merge on any device. A line under it says what each answer does
+msgctxt "storage_clash_git"
+msgid "This version can’t merge git repositories yet"
+msgstr "此版本尚不能合并 Git 仓库"
+
 #. Moving storage, a clash: keeps both repos
 msgctxt "storage_clash_keep_both"
 msgid "Keep both"
@@ -49177,6 +49182,16 @@ msgctxt "storage_stays_differs"
 msgid "It can’t be combined with the one that’s there."
 msgstr "无法与那里已有的内容合并。"
 
+#. Why something didn't come into the network's storage: a git repository whose history this version doesn't carry over on any device. It is whole where it was.
+msgctxt "storage_stays_git"
+msgid "This version can’t bring its git history over yet. It stays where it is."
+msgstr "此版本尚不能转移它的 Git 历史记录。它会留在原处。"
+
+#. Account > Storage > Bring files back: why a git repository in the picked files stays out, on every device. git clone is a command and stays as it is
+msgctxt "storage_stays_git_file"
+msgid "This version can’t bring git history back yet. The git file stays in the export. You can open it with git clone."
+msgstr "此版本尚不能恢复 Git 历史记录。Git 文件会留在导出副本中。你可以用 git clone 打开它。"
+
 #. After storage_stays_people_device and storage_stays_devices_device: the device that still holds the folders that stay.
 msgctxt "storage_stays_keep_on"
 msgid "Keep {} on until then."
@@ -49206,6 +49221,11 @@ msgstr "已没有任何人的设备可以打开或移动某些文件夹。它们
 msgctxt "storage_stays_lost_unnamed_device"
 msgid "No person’s device can open or move some folders any more. They stay on {}."
 msgstr "已没有任何人的设备可以打开或移动某些文件夹。它们保留在 {} 上。"
+
+#. Why something from the picked files isn't brought back into the network's storage: once there, somebody could read it who couldn't read it before. Nobody was asked; it is a rule. It is whole where it was. Shown beside the row, both before anything is chosen and at the end.
+msgctxt "storage_stays_new_readers"
+msgid "It stays out so that nobody new can read it."
+msgstr "它不会被找回，这样就不会有新的人能读取它。"
 
 #. Why something didn't come into the network's storage. It is whole where it was.
 msgctxt "storage_stays_not_admin"
