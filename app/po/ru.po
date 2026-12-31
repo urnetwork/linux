@@ -24433,6 +24433,11 @@ msgctxt "google"
 msgid "Google"
 msgstr "Google"
 
+#. Shown on the sign-in, where a person comes back to who signed in with Google and was at the step that names their new network: that sign-in can't be used any more, because it took too long or was used before. They sign in with Google again. The same words as the server's, which every app shows at the sign-in.
+msgctxt "google_sign_in_expired"
+msgid "Your sign-in with Google has expired. Please sign in with Google again."
+msgstr "Срок вашего входа через Google истёк. Войдите через Google ещё раз."
+
 #. Snackbar message displayed when a Google sign-in method is successfully added.
 msgctxt "google_sign_in_method_added"
 msgid "Google sign-in method added"
@@ -42359,6 +42364,36 @@ msgstr "Храни мою книгу приватно, со всеми верс�
 msgctxt "site_bot_page_skill_git_end"
 msgid "Done. The book and its 41 versions are in your repository."
 msgstr "Готово. Книга и 41 её версия в вашем репозитории."
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go.
+msgctxt "site_bot_page_skill_go"
+msgid "Go apps"
+msgstr "Приложения на Go"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go 1.
+msgctxt "site_bot_page_skill_go_1"
+msgid "Writes the app in Go, in your network's files"
+msgstr "Пишет приложение на Go, в файлах вашей сети"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go 2.
+msgctxt "site_bot_page_skill_go_2"
+msgid "Builds it and tries it out"
+msgstr "Собирает его и проверяет в работе"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go 3.
+msgctxt "site_bot_page_skill_go_3"
+msgid "Tells you what it will ask permission for"
+msgstr "Сообщает, на что приложение попросит разрешение"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go ask.
+msgctxt "site_bot_page_skill_go_ask"
+msgid "Make me a small app for my notes."
+msgstr "Сделай мне небольшое приложение для заметок."
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go end.
+msgctxt "site_bot_page_skill_go_end"
+msgid "It's ready. You start it, and you choose who may open it."
+msgstr "Готово. Вы сами его запускаете и решаете, кто может его открыть."
 
 #. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill mail.
 msgctxt "site_bot_page_skill_mail"

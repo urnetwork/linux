@@ -24299,6 +24299,11 @@ msgctxt "google"
 msgid "Google"
 msgstr "Google"
 
+#. Shown on the sign-in, where a person comes back to who signed in with Google and was at the step that names their new network: that sign-in can't be used any more, because it took too long or was used before. They sign in with Google again. The same words as the server's, which every app shows at the sign-in.
+msgctxt "google_sign_in_expired"
+msgid "Your sign-in with Google has expired. Please sign in with Google again."
+msgstr "你的 Google 登录已过期。请重新使用 Google 登录。"
+
 #. Snackbar message displayed when a Google sign-in method is successfully added.
 msgctxt "google_sign_in_method_added"
 msgid "Google sign-in method added"
@@ -42045,6 +42050,36 @@ msgstr "私密保存我的书稿，保留每个版本。"
 msgctxt "site_bot_page_skill_git_end"
 msgid "Done. The book and its 41 versions are in your repository."
 msgstr "完成。书稿及其 41 个版本都在您的仓库里。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go.
+msgctxt "site_bot_page_skill_go"
+msgid "Go apps"
+msgstr "Go 应用"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go 1.
+msgctxt "site_bot_page_skill_go_1"
+msgid "Writes the app in Go, in your network's files"
+msgstr "用 Go 编写应用，存放在您网络的文件中"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go 2.
+msgctxt "site_bot_page_skill_go_2"
+msgid "Builds it and tries it out"
+msgstr "构建并试运行"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go 3.
+msgctxt "site_bot_page_skill_go_3"
+msgid "Tells you what it will ask permission for"
+msgstr "告诉您它会请求哪些权限"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go ask.
+msgctxt "site_bot_page_skill_go_ask"
+msgid "Make me a small app for my notes."
+msgstr "给我做一个记笔记的小应用。"
+
+#. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-30). Bot, URnetwork, SkillHub, NVIDIA and Go are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill go end.
+msgctxt "site_bot_page_skill_go_end"
+msgid "It's ready. You start it, and you choose who may open it."
+msgstr "已经做好了。由您启动，也由您决定谁可以打开它。"
 
 #. ur.io/bot, the Bot page: AI agents that do a task on the person's devices and in their enclave, on models they choose by how private they are, and finish it (words approved by the owner, 2026-12-29). Bot, URnetwork, SkillHub and NVIDIA are names, never translated; commands, paths, addresses, agent, model and person names stay as they are. The place on the page: skill mail.
 msgctxt "site_bot_page_skill_mail"
