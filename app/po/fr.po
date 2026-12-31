@@ -43482,6 +43482,11 @@ msgctxt "storage_stays_lost_unnamed_device"
 msgid "No person’s device can open or move some folders any more. They stay on {}."
 msgstr "L’appareil d’aucune personne ne peut plus ouvrir ni déplacer certains dossiers. Ils restent sur {}."
 
+#. Why something from the picked files isn't brought back into the network's storage: once there, somebody could read it who couldn't read it before. Nobody was asked; it is a rule. It is whole where it was. Shown beside the row, both before anything is chosen and at the end.
+msgctxt "storage_stays_new_readers"
+msgid "It stays out so that nobody new can read it."
+msgstr "Il reste en dehors pour qu’aucune nouvelle personne ne puisse le lire."
+
 #. Why something didn't come into the network's storage. It is whole where it was.
 msgctxt "storage_stays_not_admin"
 msgid "Only its admin can bring it."
