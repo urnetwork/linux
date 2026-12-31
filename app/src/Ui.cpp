@@ -163,16 +163,19 @@ int HexNibble(char c) {
 }  // namespace
 
 void PostToMain(std::function<void()> fn) {
-  // g_idle_add is documented thread-safe; the closure runs once on the GTK main loop.
+  // g_idle_add_full is documented thread-safe; the closure runs once on the GTK main loop.
   auto* heap = new std::function<void()>(std::move(fn));
-  g_idle_add(
+  // ahead of GTK's redraw: at the default idle priority an answer waits for as long as frames
+  // are being drawn, which under a turning spinner and a slow renderer is without end
+  g_idle_add_full(
+      G_PRIORITY_HIGH_IDLE,
       +[](gpointer data) -> gboolean {
         auto* f = static_cast<std::function<void()>*>(data);
         (*f)();
         delete f;
         return G_SOURCE_REMOVE;
       },
-      heap);
+      heap, nullptr);
 }
 
 Rgba ParseHexColor(const std::string& hex, const Rgba& fallback) {
