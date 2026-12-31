@@ -455,7 +455,8 @@ button.ur-usage-referral-row:active { background-color: $liftPress; }
    transparent under the fill, so the bar has the label's own metrics and can
    never be a different height from what replaces it. The shimmer is a slow
    opacity breath on a second class that PaneKit::SetSkeleton adds only while
-   gtk-enable-animations is on (the reduce-motion setting). */
+   the bar is on screen and gtk-enable-animations is on (the reduce-motion
+   setting). */
 .ur-skeleton { background-color: alpha($line, 0.08); border-radius: 4px; }
 .ur-skeleton, .ur-value.ur-skeleton, .ur-key.ur-skeleton, .ur-caption-11.ur-skeleton,
 .ur-value.dim-label.ur-skeleton { color: transparent; }

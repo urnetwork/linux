@@ -1443,6 +1443,12 @@ connect_rows_regression = meson.current_source_dir() / 'tests/ConnectRowsRegress
 test('connect-rows', auth_session_python, args : [connect_rows_regression],
      timeout : 300)
 
+# Show and hide a page of loading bars over fake widgets: they move only while
+# they are on screen.
+skeleton_shimmer_regression = meson.current_source_dir() / 'tests/SkeletonShimmerRegression.py'
+test('skeleton-shimmer', auth_session_python, args : [skeleton_shimmer_regression],
+     timeout : 300)
+
 test('appimage-gsettings-schema-closure',
      find_program('../packaging/gsettings.test.sh'),
      protocol : 'exitcode', timeout : 300)
