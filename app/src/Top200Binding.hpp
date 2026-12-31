@@ -116,8 +116,9 @@ inline bool IsPrefixedHex(const std::string& text, size_t hexCount) {
 }
 
 // The 16 bytes of a client id as 32 lowercase hex digits: the uuid form
-// (8-4-4-4-12) or 0x + 32 hex. nullopt for anything else.
+// (8-4-4-4-12), 32 hex or 0x + 32 hex. nullopt for anything else.
 inline std::optional<std::string> ClientIdHex(const std::string& clientId) {
+  if (clientId.size() == 32) return ClientIdHex("0x" + clientId);
   if (IsPrefixedHex(clientId, 32)) return LowercaseAscii(clientId.substr(2));
   if (clientId.size() != 36) return std::nullopt;
   std::string hex;

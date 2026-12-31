@@ -1189,13 +1189,21 @@ UR_TEST(controlUploadLogsValidation) {
            "f00dfeed-0000-4000-8000-00000000000?",   // a query
            "f00dfeed-0000-4000-8000-00000000000 ",   // whitespace
            "{00dfeed-0000-4000-8000-00000000000}",   // braces
-           "f00dfeed0000040000800000000000000001",   // no dashes
+           "f00dfeed0000040000800000000000000001",   // a digit for each dash
+           "f00dfeed0000-4000-8000-000000000001",    // a dash left out
+           "f00dfeed00004000800000000000000/",       // a path separator
            "g00dfeed-0000-4000-8000-000000000001",   // not hex
        }) {
     ctl::UploadLogsRequest bad = SampleUploadLogs();
     bad.feedback_id = id;
     UR_EXPECT_TRUE_MSG(id, ctl::ValidateUploadLogsRequest(bad).has_value());
     UR_EXPECT_FALSE(ctl::LooksLikeFeedbackId(id));
+  }
+  for (const char* id : {"f00dfeed000040008000000000000001", "F00DFEED000040008000000000000001",
+                         "F00DFEED-0000-4000-8000-000000000001"}) {
+    ctl::UploadLogsRequest good = SampleUploadLogs();
+    good.feedback_id = id;
+    UR_EXPECT_FALSE(ctl::ValidateUploadLogsRequest(good).has_value());
   }
   ctl::UploadLogsRequest noJwt = SampleUploadLogs();
   noJwt.by_jwt.clear();
