@@ -3755,6 +3755,11 @@ msgctxt "approval_kind_revocation_proposal"
 msgid "Device removal needs your signature"
 msgstr "A remoção de um dispositivo precisa da sua assinatura"
 
+#. An agent asks to send an email. This button sends the email shown and grants no permission to send another one during this session.
+msgctxt "approval_mail_send_one"
+msgid "Send only this one"
+msgstr "Enviar apenas este e-mail"
+
 #. Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.
 msgctxt "approval_more_below"
 msgid "More below"
