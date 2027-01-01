@@ -52,17 +52,28 @@ void Expect(bool holds, const std::string& what) {
   if (!holds) ++failures;
 }
 
-void Settle(unsigned millis = 300) {
-  bool isOver = false;
-  Glib::signal_timeout().connect_once([&isOver] { isOver = true; }, millis);
-  while (!isOver) g_main_context_iteration(nullptr, TRUE);
-  urnw::testing::DrawFrames(4);
+// The delay and the next four frames share the caller's monotonic deadline.
+int Settle(unsigned millis = 300, gint64 end = urnw::testing::FrameDeadline()) {
+  const gint64 pause = std::min(end, g_get_monotonic_time() + millis * gint64{1000});
+  while (g_get_monotonic_time() < pause) urnw::testing::DispatchFrameEvent(pause);
+  return urnw::testing::DrawFrames(4, end);
 }
 
-// Settles until something holds, for 10 seconds at most: a busy computer opens a page late.
+// A busy computer can open a page late. Give the condition ten seconds in all.
 bool SettleUntil(const std::function<bool()>& holds) {
-  for (int waited = 0; waited < 100 && !holds(); ++waited) Settle(100);
-  return holds();
+  const gint64 end = urnw::testing::FrameDeadline();
+  int frames = 0;
+  int waits = 0;
+  while (!holds()) {
+    if (g_get_monotonic_time() >= end) {
+      const std::string last = frames < 0 ? "no mapped window" : std::to_string(frames) + "/4 frames";
+      std::fprintf(stderr, "condition still false after %d waits, last draw %s\n", waits, last.c_str());
+      return false;
+    }
+    frames = Settle(100, end);
+    ++waits;
+  }
+  return true;
 }
 void ExpectSoon(const std::function<bool()>& holds, const std::string& what) {
   Expect(SettleUntil(holds), what);
@@ -71,13 +82,15 @@ void ExpectSoon(const std::function<bool()>& holds, const std::string& what) {
 // width, and a press on it goes lost with that.
 bool Stays(Gtk::Widget& widget) {
   bool isMoved = true;
+  bool settled = false;
   auto moves = widget.signal_unmap().connect([&isMoved] { isMoved = true; });
-  for (int waited = 0; waited < 30 && isMoved; ++waited) {
+  const gint64 end = urnw::testing::FrameDeadline();
+  while (isMoved && g_get_monotonic_time() < end) {
     isMoved = false;
-    Settle();
+    settled = Settle(300, end) == 4;
   }
   moves.disconnect();
-  return !isMoved;
+  return settled && !isMoved;
 }
 
 // The first widget of a kind under `from`, on the screen.
