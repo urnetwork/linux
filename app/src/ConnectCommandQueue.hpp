@@ -70,7 +70,7 @@ class ConnectCommandQueue {
   // anything once stopped.
   bool Enqueue(Kind kind, Work work);
   // A command is enqueued whose result has not applied yet.
-  bool Busy() const { return main_->outstanding > 0; }
+  bool Busy() const { return !main_->stopped && main_->outstanding > 0; }
   // Runs on the main loop each time the last outstanding result has applied.
   void SetSettledHandler(std::function<void()> settled) { main_->settled = std::move(settled); }
   // Runs on the main loop each time the last outstanding Connect or
@@ -80,7 +80,7 @@ class ConnectCommandQueue {
     main_->tapSettled = std::move(settled);
   }
   // A Connect or Disconnect command is enqueued whose result has not applied.
-  bool TapBusy() const { return main_->tapOutstanding > 0; }
+  bool TapBusy() const { return !main_->stopped && main_->tapOutstanding > 0; }
 
   // A sign-out starts: the leaving account's queued connects are skipped, and
   // none is admitted until EndSignOut.
@@ -94,7 +94,8 @@ class ConnectCommandQueue {
   // has run and applied (a Device command of its own, so it counts as one).
   void WhenDrained(std::function<void()> then);
 
-  // Drops what is queued, lets the running command finish, joins. Idempotent.
+  // Joins the worker and drops queued commands and undelivered callbacks.
+  // A callback already running may itself stop the queue.
   void Stop();
 
  private:
@@ -103,9 +104,10 @@ class ConnectCommandQueue {
     uint64_t generation = 0;
     Work work;
   };
-  // Main-loop state, shared with the posted closures so a closure that runs
-  // late never reaches into a destroyed queue.
+  // Stop also reaches results already posted to the main loop. The worker
+  // checks it under stateLock_, the main loop without the lock.
   struct MainState {
+    std::atomic<bool> stopped{false};
     int64_t outstanding = 0;
     int64_t tapOutstanding = 0;  // the Connect and Disconnect commands among them
     std::function<void()> settled;
@@ -121,7 +123,6 @@ class ConnectCommandQueue {
   std::mutex stateLock_;
   std::condition_variable wake_;
   std::deque<Item> items_;  // guarded by stateLock_
-  bool stopped_ = false;    // guarded by stateLock_
   std::thread worker_;
 };
 

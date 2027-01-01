@@ -638,8 +638,10 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
                            [this, version] { Decide(version, urnet::SidecarDecisionDeny); }, false,
                            detail.can_deny && idle},
                           deciding == urnet::SidecarDecisionDeny};
-    const FootButton approve{ButtonKind::Primary,
-                             {T_("bot_run_approve", "Approve"),
+    const auto approves = detail.mail_session ? T_("approval_mail_send_one", "Send only this one")
+                                             : T_("bot_run_approve", "Approve");
+    const FootButton approve{detail.mail_session ? ButtonKind::Secondary : ButtonKind::Primary,
+                             {approves,
                               [this, version, unlocks = detail.asks_unlock] {
                                 if (unlocks && !CanAskPassword()) return;
                                 Decide(version, urnet::SidecarDecisionApprove);
@@ -666,6 +668,17 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     } else {
       if (detail.can_deny) buttons.push_back(deny);
       if (offers) buttons.push_back(approve);
+      if (offers && detail.mail_session) {
+        FootButton session = approve;
+        session.kind = ButtonKind::Primary;
+        session.action.label = T_("burner_send", "Send");
+        session.action.run = [this, version, unlocks = detail.asks_unlock] {
+          if (unlocks && !CanAskPassword()) return;
+          Decide(version, urnet::SidecarDecisionMailSession);
+        };
+        session.busy = deciding == urnet::SidecarDecisionMailSession;
+        buttons.push_back(std::move(session));
+      }
     }
     std::vector<ApprovalSentence> reasons = ApprovalReasonsOf(detail);
     // the buttons stay what they are: whether it can be decided is the core's
@@ -682,7 +695,8 @@ class ApprovalsScreen : public ListScreen<Controller, Snapshot, Item> {
     // the system's prompt, which follows Approve, has the same code
     if (detail.asks_unlock && detail.offers_approve) {
       const std::string ask = ApprovalAskWords(
-          detail.unlock_code, detail.asks_key && deciding == urnet::SidecarDecisionApprove);
+          detail.unlock_code, detail.asks_key && (deciding == urnet::SidecarDecisionApprove ||
+                                                   deciding == urnet::SidecarDecisionMailSession));
       if (!ask.empty()) reasons.push_back({ask, {}});
     }
     ShowReasons(std::move(reasons), buttons);

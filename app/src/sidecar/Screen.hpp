@@ -219,10 +219,7 @@ class Screen : public Gtk::Box {
       std::function<void(const Controller&)> beforeStart = {}) {
     ControllerHolder<Controller, Snapshot>& holder = Hold<Controller, Snapshot>(
         {}, std::move(draw), std::move(beforeStart));
-    holder.Open([api = context_.host.api(), open = std::move(open)] {
-      const urnet::Api now = api();
-      return now ? open(now) : Controller();
-    });
+    holder.Open(WithApi(context_.host.api(), std::move(open)));
     return holder;
   }
   // On the sidecar while one is attached, and else on the person's sign-in alone, by
@@ -236,10 +233,7 @@ class Screen : public Gtk::Box {
       std::function<void(const Controller&)> beforeStart = {}) {
     auto held = std::make_unique<Held<Controller, Snapshot>>(
         context_.host.loops(), std::move(open), std::move(draw), std::move(beforeStart));
-    held->without = [api = context_.host.api(), without = std::move(without)] {
-      const urnet::Api now = api();
-      return now ? without(now) : Controller();
-    };
+    held->without = WithApi(context_.host.api(), std::move(without));
     ControllerHolder<Controller, Snapshot>& holder = held->holder;
     held->SetShown(get_mapped());
     held->Attach(context_.host.attached());
@@ -263,6 +257,17 @@ class Screen : public Gtk::Box {
   }
 
  private:
+  // Read the current sign-in on each worker call. Keeping the return type
+  // dependent lets this header use the forward declaration of urnet::Api.
+  template <typename Api, typename Controller>
+  static std::function<Controller()> WithApi(std::function<Api()> api,
+                                            std::function<Controller(const Api&)> open) {
+    return [api = std::move(api), open = std::move(open)] {
+      const Api now = api();
+      return now ? open(now) : Controller();
+    };
+  }
+
   struct HeldBase {
     virtual ~HeldBase() = default;
     virtual void Attach(const Attached& attached) = 0;

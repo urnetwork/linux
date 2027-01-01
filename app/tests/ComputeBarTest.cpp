@@ -26,6 +26,7 @@
 #include "Onboarding.hpp"
 #include "SdkHost.hpp"
 #include "ThemeHost.hpp"
+#include "TransportBar.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
 #include "sidecar/ComputeBar.hpp"
@@ -52,17 +53,54 @@ void Expect(bool holds, const std::string& what) {
   if (!holds) ++failures;
 }
 
-void Settle(unsigned millis = 300) {
-  bool isOver = false;
-  Glib::signal_timeout().connect_once([&isOver] { isOver = true; }, millis);
-  while (!isOver) g_main_context_iteration(nullptr, TRUE);
-  urnw::testing::DrawFrames(4);
+// Closing the shell must release the legend and footer widgets while their row still exists.
+void ClosingARowReleasesItsChildren() {
+  const auto fill = [](urnw::WrapRow& row) {
+    auto released = std::make_shared<int>(0);
+    for (int i = 0; i < 2; ++i) {
+      auto* child = Gtk::make_managed<Gtk::Box>();
+      child->signal_destroy().connect([released] { ++*released; });
+      row.Append(*child);
+    }
+    return released;
+  };
+  Gtk::Box parent;
+  auto* managed = Gtk::make_managed<urnw::WrapRow>(12, 4);
+  parent.append(*managed);
+  const auto children = fill(*managed);
+  parent.remove(*managed);
+  Expect(*children == 2, "removing the managed row releases both children");
+
+  std::shared_ptr<int> localChildren;
+  {
+    urnw::WrapRow local(12, 4);
+    localChildren = fill(local);
+  }
+  Expect(*localChildren == 2, "a locally owned row releases both children");
 }
 
-// Settles until something holds, for 10 seconds at most: a busy computer opens a page late.
+// The delay and the next four frames share the caller's monotonic deadline.
+int Settle(unsigned millis = 300, gint64 end = urnw::testing::FrameDeadline()) {
+  const gint64 pause = std::min(end, g_get_monotonic_time() + millis * gint64{1000});
+  while (g_get_monotonic_time() < pause) urnw::testing::DispatchFrameEvent(pause);
+  return urnw::testing::DrawFrames(4, end);
+}
+
+// A busy computer can open a page late. Give the condition ten seconds in all.
 bool SettleUntil(const std::function<bool()>& holds) {
-  for (int waited = 0; waited < 100 && !holds(); ++waited) Settle(100);
-  return holds();
+  const gint64 end = urnw::testing::FrameDeadline();
+  int frames = 0;
+  int waits = 0;
+  while (!holds()) {
+    if (g_get_monotonic_time() >= end) {
+      const std::string last = frames < 0 ? "no mapped window" : std::to_string(frames) + "/4 frames";
+      std::fprintf(stderr, "condition still false after %d waits, last draw %s\n", waits, last.c_str());
+      return false;
+    }
+    frames = Settle(100, end);
+    ++waits;
+  }
+  return true;
 }
 void ExpectSoon(const std::function<bool()>& holds, const std::string& what) {
   Expect(SettleUntil(holds), what);
@@ -71,13 +109,15 @@ void ExpectSoon(const std::function<bool()>& holds, const std::string& what) {
 // width, and a press on it goes lost with that.
 bool Stays(Gtk::Widget& widget) {
   bool isMoved = true;
+  bool settled = false;
   auto moves = widget.signal_unmap().connect([&isMoved] { isMoved = true; });
-  for (int waited = 0; waited < 30 && isMoved; ++waited) {
+  const gint64 end = urnw::testing::FrameDeadline();
+  while (isMoved && g_get_monotonic_time() < end) {
     isMoved = false;
-    Settle();
+    settled = Settle(300, end) == 4;
   }
   moves.disconnect();
-  return !isMoved;
+  return settled && !isMoved;
 }
 
 // The first widget of a kind under `from`, on the screen.
@@ -1121,6 +1161,7 @@ extern "C" int __wrap_main(int, char**) {
   TheLimitsAreTheSdksToRead();
   TurningItOffIsAskedFirst();
   ThePageCanBeLeftAndReadsAgainOnComingBack();
+  ClosingARowReleasesItsChildren();
   EveryPlaceOpensTheComputeBalanceAndComesBack();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;

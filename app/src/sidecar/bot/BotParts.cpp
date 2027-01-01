@@ -540,8 +540,8 @@ void CardStack::size_allocate_vfunc(int width, int, int) {
 
 // ---- something that waits on the person ------------------------------------------------
 
-AttentionCard::AttentionCard(ButtonKind lead)
-    : Gtk::Box(Gtk::Orientation::VERTICAL, 8), actions_(lead) {
+AttentionCard::AttentionCard(ButtonKind lead, size_t inView)
+    : Gtk::Box(Gtk::Orientation::VERTICAL, 8), actions_(lead, inView) {
   add_css_class("ur-sc-attention");
   g_object_set(title_.gobj(), "accessible-role", GTK_ACCESSIBLE_ROLE_HEADING, nullptr);
   title_.add_css_class("ur-sc-body");

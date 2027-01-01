@@ -3753,6 +3753,11 @@ msgctxt "approval_kind_revocation_proposal"
 msgid "Device removal needs your signature"
 msgstr "기기 제거에 서명이 필요합니다"
 
+#. An agent asks to send an email. This button sends the email shown and grants no permission to send another one during this session.
+msgctxt "approval_mail_send_one"
+msgid "Send only this one"
+msgstr "이 이메일만 보내기"
+
 #. Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.
 msgctxt "approval_more_below"
 msgid "More below"
@@ -43357,6 +43362,11 @@ msgstr "네트워크 규칙에서 허용하지 않습니다."
 msgctxt "storage_stays_unfinished"
 msgid "Another device never finished it here."
 msgstr "다른 기기가 여기에서 끝내지 못했습니다."
+
+#. A restored item stayed out for a reason reported by a newer version. This version cannot name that reason.
+msgctxt "storage_stays_unknown"
+msgid "This version can’t explain why it stayed out."
+msgstr "이 버전에서는 이 항목이 제외된 이유를 설명할 수 없어요."
 
 #. After storage_stays_people and storage_stays_devices, once a plan has ended: the day on which URnetwork deletes the folders that are still there, such as 27 March.
 msgctxt "storage_stays_until"

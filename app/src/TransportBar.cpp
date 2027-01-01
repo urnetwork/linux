@@ -71,9 +71,15 @@ bool SameDistribution(const std::optional<urnet::TransportDistribution>& a,
 // ---- WrapRow -----------------------------------------------------------------
 
 WrapRow::WrapRow(int horizontalSpacing, int verticalSpacing)
-    : horizontalSpacing_(horizontalSpacing), verticalSpacing_(verticalSpacing) {}
+    : horizontalSpacing_(horizontalSpacing), verticalSpacing_(verticalSpacing) {
+  // A managed row loses its widget before the C++ destructor runs.
+  signal_destroy().connect([this] { Release(); });
+}
 
-WrapRow::~WrapRow() {
+WrapRow::~WrapRow() { Release(); }
+
+void WrapRow::Release() {
+  if (!gobj()) return;
   while (Gtk::Widget* child = get_first_child()) child->unparent();
 }
 
@@ -83,7 +89,7 @@ void WrapRow::Append(Gtk::Widget& child) {
 }
 
 void WrapRow::Clear() {
-  while (Gtk::Widget* child = get_first_child()) child->unparent();
+  Release();
   queue_resize();
 }
 

@@ -282,6 +282,58 @@ int LabelsSet(Gtk::Widget& row) {
   return count;
 }
 
+// One more block in the message. Count the widths the row tries on it, independent
+// of the font and the speed of the machine running the test.
+class WrappingBlock : public Gtk::Widget {
+ public:
+  mutable std::set<int> widths;
+
+ protected:
+  Gtk::SizeRequestMode get_request_mode_vfunc() const override {
+    return Gtk::SizeRequestMode::HEIGHT_FOR_WIDTH;
+  }
+  void measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                     int& minimumBaseline, int& naturalBaseline) const override {
+    constexpr int kLine = 2048;
+    minimumBaseline = naturalBaseline = -1;
+    if (orientation == Gtk::Orientation::HORIZONTAL) {
+      minimum = 12;
+      natural = kLine;
+      return;
+    }
+    if (forSize >= 0) widths.insert(forSize);
+    const int width = forSize < 0 ? kLine : std::max(12, forSize);
+    minimum = natural = 20 * ((kLine + width - 1) / width);
+  }
+};
+
+void AMessageWrapsAtTheWidthItGets() {
+  auto links = std::make_shared<bot::ThreadLinks>();
+  links->erase = [](const std::string&, const std::string&) {};
+  bot::ThreadRow row(links);
+  for (int number : {4, 7}) {  // a prompt and then an answer in the same row
+    auto value = Thread::Row(number);
+    value.run_id = "run";
+    value.entry_ids = "entries";
+    row.Show(value, Thread::Text(number));
+    std::vector<bot::GrowingText*> texts;
+    Find(row, texts);
+    Expect(texts.size() == 1, "the message has a single text");
+    if (texts.empty()) continue;
+    Expect(dynamic_cast<Gtk::MenuButton*>(row.get_last_child()),
+           "the message comes before its menu even when the row changes kind");
+    WrappingBlock block;
+    texts.front()->append(block);
+    const int wide = MeasureOf(row, Gtk::Orientation::VERTICAL, 520, false);
+    const int narrow = MeasureOf(row, Gtk::Orientation::VERTICAL, 280, false);
+    Expect(narrow > wide, "the narrower message takes more lines");
+    Expect(block.widths.size() == 2,
+           "the message wraps at just the two widths it gets (" +
+               std::to_string(block.widths.size()) + ")");
+    texts.front()->remove(block);
+  }
+}
+
 void OnlyTheRowsInViewAreMade() {
   Page page;
   page.thread.Reset(0, 5000);
@@ -596,8 +648,8 @@ std::string LongCommand() {
 void AnApprovalStandsWholeAndEnterDoesNotGiveIt() {
   std::string decided;
   bot::CardActions actions;
-  actions.decide = [&decided](const std::string& key, int64_t version, bool approve) {
-    decided = key + " " + std::to_string(version) + (approve ? " approve" : " deny");
+  actions.decide = [&decided](const std::string& key, int64_t version, const std::string& decision) {
+    decided = key + " " + std::to_string(version) + " " + decision;
   };
   bot::RunCards cards(std::move(actions));
   urnet::SidecarAgentApproval approval;
@@ -623,6 +675,36 @@ void AnApprovalStandsWholeAndEnterDoesNotGiveIt() {
          "and both are of one weight");
   Press(approve, decided);
   Expect(decided == "approval1 7 approve", "the decision names what was drawn: " + decided);
+}
+
+// The three answers stay in view even on a narrow page. Both yeses
+// name the exact version the person saw.
+void MailSessionIsAnExplicitChoice() {
+  std::string decided;
+  bot::CardActions actions;
+  actions.decide = [&decided](const std::string& key, int64_t version, const std::string& decision) {
+    decided = key + " " + std::to_string(version) + " " + decision;
+  };
+  bot::RunCards cards(std::move(actions));
+  urnet::SidecarAgentApproval approval;
+  approval.key = "mail";
+  approval.version = 9;
+  approval.detail.emplace();
+  approval.detail->text = "To a member";
+  approval.detail->action_id = "mail_send";
+  approval.detail->mail_session = true;
+  approval.detail->can_approve = approval.detail->can_deny = true;
+  cards.Begin();
+  cards.Show(approval);
+  cards.End();
+  NarrowPage page(cards);
+  Expect(NamesOfButtons(cards) == std::vector<std::string>{"Deny", "Send only this one", "Send"},
+         "both scopes and a no in view");
+  Press(ButtonNamed(cards, "Send only this one"), decided);
+  Expect(decided == "mail 9 approve", "one mail");
+  decided.clear();
+  Press(ButtonNamed(cards, "Send"), decided);
+  Expect(decided == "mail 9 approve_session", "mail for this session");
 }
 
 // The quiet choice under the cards of a device that was away: it is there where the
@@ -655,8 +737,8 @@ void StopAskingStandsWhereItIsOffered() {
 void ALongRequestScrollsOverItsAnswers() {
   std::string decided;
   bot::CardActions actions;
-  actions.decide = [&decided](const std::string& key, int64_t, bool approve) {
-    decided = key + (approve ? " approve" : " deny");
+  actions.decide = [&decided](const std::string& key, int64_t, const std::string& decision) {
+    decided = key + " " + decision;
   };
   bot::RunCards cards(std::move(actions));
   urnet::SidecarAgentApproval approval;
@@ -764,8 +846,8 @@ void ALongRequestScrollsOverItsAnswers() {
 void InALowWindowARequestScrollsWithTheTranscript() {
   std::string decided;
   bot::CardActions actions;
-  actions.decide = [&decided](const std::string& key, int64_t, bool approve) {
-    decided = key + (approve ? " approve" : " deny");
+  actions.decide = [&decided](const std::string& key, int64_t, const std::string& decision) {
+    decided = key + " " + decision;
   };
   constexpr int kHeight = 300;
   ThreadList list(std::make_shared<bot::ThreadLinks>());
@@ -1861,6 +1943,7 @@ extern "C" int __wrap_main(int, char**) {
   adw_init();
   Gtk::init_gtkmm_internals();
   EnsureKitCss();
+  AMessageWrapsAtTheWidthItGets();
   OnlyTheRowsInViewAreMade();
   APieceOfTextTouchesOneRow();
   TextOfARowOutOfViewWaitsForIt();
@@ -1875,6 +1958,7 @@ extern "C" int __wrap_main(int, char**) {
   const auto settings = Gtk::Settings::get_default();
   settings->property_gtk_xft_dpi() = 2 * 96 * 1024;
   AnApprovalStandsWholeAndEnterDoesNotGiveIt();
+  MailSessionIsAnExplicitChoice();
   StopAskingStandsWhereItIsOffered();
   ALongRequestScrollsOverItsAnswers();
   InALowWindowARequestScrollsWithTheTranscript();

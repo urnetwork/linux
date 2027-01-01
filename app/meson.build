@@ -393,7 +393,7 @@ gui = executable('urnetwork-gui',
 # one. The app's main is among them, and the linker gives the program the test's
 # __wrap_main in its place.
 sidecar_thread_tests = executable('sidecar-thread-tests',
-  sources : ['tests/SidecarThreadWidgetTest.cpp'],
+  sources : ['tests/SidecarThreadWidgetTest.cpp', 'tests/SidecarScreenHeaderTest.cpp'],
   objects : gui.extract_all_objects(recursive : false),
   include_directories : [include_directories('src'), sdk_inc, qrcodegen_inc],
   dependencies : gui_deps,

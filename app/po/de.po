@@ -3770,6 +3770,11 @@ msgctxt "approval_kind_revocation_proposal"
 msgid "Device removal needs your signature"
 msgstr "Geräteentfernung braucht deine Signatur"
 
+#. An agent asks to send an email. This button sends the email shown and grants no permission to send another one during this session.
+msgctxt "approval_mail_send_one"
+msgid "Send only this one"
+msgstr "Nur diese E-Mail senden"
+
 #. Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.
 msgctxt "approval_more_below"
 msgid "More below"
@@ -40278,6 +40283,151 @@ msgctxt "site_add_sign_in_guest"
 msgid "Add a way to sign in to this network before buying. Its plan and balance stay with it."
 msgstr "Füge eine Anmeldemöglichkeit für dieses Netzwerk hinzu, bevor du etwas kaufst. Sein Tarif und sein Guthaben bleiben erhalten."
 
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_agent"
+msgid "Agent key"
+msgstr "Agentenschlüssel"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_any"
+msgid "Any location"
+msgstr "Alle Standorte"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_calls"
+msgid "Model calls"
+msgstr "Modellaufrufe"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_charges"
+msgid "Compute (USD)"
+msgstr "Rechenkosten (USD)"
+
+#. Account › API keys on ur.io. The key name is chosen by its owner.
+msgctxt "site_agent_key_confirm"
+msgid "Revoke “{}” and end its sessions and proxies? You can still see its usage."
+msgstr "„{}“ widerrufen und alle zugehörigen Sitzungen und Proxys beenden? Die Nutzung bleibt sichtbar."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_create"
+msgid "Create agent key"
+msgstr "Agentenschlüssel erstellen"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_expires"
+msgid "Expires (local time)"
+msgstr "Ablauf (Ortszeit)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_hint"
+msgid "Blank spending and transfer limits are unlimited. Zero allows none. Days and months use UTC. The default x402 limit is 1 USD per payment."
+msgstr "Leere Felder für Ausgaben und Datenübertragung bedeuten kein Limit. Null erlaubt nichts. Tage und Monate gelten in UTC. Das x402-Standardlimit beträgt 1 USD pro Zahlung."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_hours"
+msgid "Enclave hours"
+msgstr "Enklavenstunden"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_invalid"
+msgid "Check the highlighted field. Use up to 1,000,000 USD, 1,048,576 GiB and more than 0 up to 100 USD per payment. Choose a future expiry."
+msgstr "Prüfe das markierte Feld. Maximal 1.000.000 USD, 1.048.576 GiB und mehr als 0 bis 100 USD pro Zahlung. Das Ablaufdatum muss in der Zukunft liegen."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_never"
+msgid "Never"
+msgstr "Nie"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_none"
+msgid "No limit"
+msgstr "Kein Limit"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_payment"
+msgid "Per x402 payment (USD)"
+msgstr "Pro x402-Zahlung (USD)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_places"
+msgid "Allowed locations"
+msgstr "Zulässige Standorte"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_places_hint"
+msgid "Up to 64 country codes or location IDs, separated by commas. Leave blank to allow any location."
+msgstr "Bis zu 64 Ländercodes oder Standort-IDs, durch Kommas getrennt. Leer lassen, um alle Standorte zuzulassen."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_purchases"
+msgid "x402 purchases (USD)"
+msgstr "x402-Käufe (USD)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_revoke"
+msgid "Revoke key"
+msgstr "Schlüssel widerrufen"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_revoke_failed"
+msgid "Couldn’t revoke the key. Try again."
+msgstr "Schlüssel konnte nicht widerrufen werden. Versuche es erneut."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_revoked"
+msgid "Revoked"
+msgstr "Widerrufen"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_searches"
+msgid "Searches"
+msgstr "Suchanfragen"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_spend_day"
+msgid "Daily spending (USD)"
+msgstr "Ausgaben pro Tag (USD)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_spend_month"
+msgid "Monthly spending (USD)"
+msgstr "Ausgaben pro Monat (USD)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_standard"
+msgid "Standard key"
+msgstr "Standardschlüssel"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_transfer"
+msgid "Transfer (GiB)"
+msgstr "Daten (GiB)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_transfer_day"
+msgid "Daily transfer (GiB)"
+msgstr "Daten pro Tag (GiB)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_transfer_month"
+msgid "Monthly transfer (GiB)"
+msgstr "Daten pro Monat (GiB)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_unconfirmed"
+msgid "The service did not confirm the limits. Delete the new key before trying again."
+msgstr "Der Dienst hat die Limits nicht bestätigt. Lösche den neuen Schlüssel vor einem weiteren Versuch."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_usage"
+msgid "View recent usage"
+msgstr "Letzte Nutzung anzeigen"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_usage_failed"
+msgid "Couldn’t load usage. Try again."
+msgstr "Nutzung konnte nicht geladen werden. Versuche es erneut."
+
 #. ur.io Account > API keys: a create whose answer was lost; the list read again has a new key with the typed name, whose secret is gone. {name} is the key's name as typed, inserted between quotes.
 msgctxt "site_api_keys_create_maybe_created"
 msgid "A key named \"{}\" may have been created, but its secret can't be shown again. Delete it and create a new one."
@@ -49439,6 +49589,11 @@ msgstr "Die Regeln deines Netzwerks erlauben es nicht."
 msgctxt "storage_stays_unfinished"
 msgid "Another device never finished it here."
 msgstr "Ein anderes Gerät hat es hier nie fertiggestellt."
+
+#. A restored item stayed out for a reason reported by a newer version. This version cannot name that reason.
+msgctxt "storage_stays_unknown"
+msgid "This version can’t explain why it stayed out."
+msgstr "Diese Version kann nicht erklären, warum das Element ausgelassen wurde."
 
 #. After storage_stays_people and storage_stays_devices, once a plan has ended: the day on which URnetwork deletes the folders that are still there, such as 27 March.
 msgctxt "storage_stays_until"

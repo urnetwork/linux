@@ -3755,6 +3755,11 @@ msgctxt "approval_kind_revocation_proposal"
 msgid "Device removal needs your signature"
 msgstr "Kuondoa kifaa kunahitaji saini yako"
 
+#. An agent asks to send an email. This button sends the email shown and grants no permission to send another one during this session.
+msgctxt "approval_mail_send_one"
+msgid "Send only this one"
+msgstr "Tuma barua pepe hii pekee"
+
 #. Where a person approves what an AI agent asks (a card in a run, the approval page, a mail's text, a list of files), and the request is longer than its place. Stands at the line where the text is cut, and says that it goes on further down. It is also a button: a press scrolls to the end. Approve can't be pressed until the end was on screen. Short, as it stands on one line.
 msgctxt "approval_more_below"
 msgid "More below"
@@ -43526,6 +43531,11 @@ msgstr "Sheria za mtandao wako haziruhusu."
 msgctxt "storage_stays_unfinished"
 msgid "Another device never finished it here."
 msgstr "Kifaa kingine hakikuikamilisha hapa kamwe."
+
+#. A restored item stayed out for a reason reported by a newer version. This version cannot name that reason.
+msgctxt "storage_stays_unknown"
+msgid "This version can’t explain why it stayed out."
+msgstr "Toleo hili haliwezi kueleza kwa nini kipengee hiki kiliachwa."
 
 #. After storage_stays_people and storage_stays_devices, once a plan has ended: the day on which URnetwork deletes the folders that are still there, such as 27 March.
 msgctxt "storage_stays_until"
