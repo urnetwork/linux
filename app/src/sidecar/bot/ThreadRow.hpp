@@ -72,7 +72,7 @@ struct ThreadLinks : std::enable_shared_from_this<ThreadLinks> {
 
 class RowPart;
 
-class ThreadRow : public Gtk::Box {
+class ThreadRow : public Gtk::Grid {
  public:
   explicit ThreadRow(std::shared_ptr<ThreadLinks> links);
   ~ThreadRow() override;

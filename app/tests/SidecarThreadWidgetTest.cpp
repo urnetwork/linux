@@ -282,6 +282,58 @@ int LabelsSet(Gtk::Widget& row) {
   return count;
 }
 
+// One more block in the message. Count the widths the row tries on it, independent
+// of the font and the speed of the machine running the test.
+class WrappingBlock : public Gtk::Widget {
+ public:
+  mutable std::set<int> widths;
+
+ protected:
+  Gtk::SizeRequestMode get_request_mode_vfunc() const override {
+    return Gtk::SizeRequestMode::HEIGHT_FOR_WIDTH;
+  }
+  void measure_vfunc(Gtk::Orientation orientation, int forSize, int& minimum, int& natural,
+                     int& minimumBaseline, int& naturalBaseline) const override {
+    constexpr int kLine = 2048;
+    minimumBaseline = naturalBaseline = -1;
+    if (orientation == Gtk::Orientation::HORIZONTAL) {
+      minimum = 12;
+      natural = kLine;
+      return;
+    }
+    if (forSize >= 0) widths.insert(forSize);
+    const int width = forSize < 0 ? kLine : std::max(12, forSize);
+    minimum = natural = 20 * ((kLine + width - 1) / width);
+  }
+};
+
+void AMessageWrapsAtTheWidthItGets() {
+  auto links = std::make_shared<bot::ThreadLinks>();
+  links->erase = [](const std::string&, const std::string&) {};
+  bot::ThreadRow row(links);
+  for (int number : {4, 7}) {  // a prompt and then an answer in the same row
+    auto value = Thread::Row(number);
+    value.run_id = "run";
+    value.entry_ids = "entries";
+    row.Show(value, Thread::Text(number));
+    std::vector<bot::GrowingText*> texts;
+    Find(row, texts);
+    Expect(texts.size() == 1, "the message has a single text");
+    if (texts.empty()) continue;
+    Expect(dynamic_cast<Gtk::MenuButton*>(row.get_last_child()),
+           "the message comes before its menu even when the row changes kind");
+    WrappingBlock block;
+    texts.front()->append(block);
+    const int wide = MeasureOf(row, Gtk::Orientation::VERTICAL, 520, false);
+    const int narrow = MeasureOf(row, Gtk::Orientation::VERTICAL, 280, false);
+    Expect(narrow > wide, "the narrower message takes more lines");
+    Expect(block.widths.size() == 2,
+           "the message wraps at just the two widths it gets (" +
+               std::to_string(block.widths.size()) + ")");
+    texts.front()->remove(block);
+  }
+}
+
 void OnlyTheRowsInViewAreMade() {
   Page page;
   page.thread.Reset(0, 5000);
@@ -1891,6 +1943,7 @@ extern "C" int __wrap_main(int, char**) {
   adw_init();
   Gtk::init_gtkmm_internals();
   EnsureKitCss();
+  AMessageWrapsAtTheWidthItGets();
   OnlyTheRowsInViewAreMade();
   APieceOfTextTouchesOneRow();
   TextOfARowOutOfViewWaitsForIt();

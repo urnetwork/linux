@@ -62,14 +62,17 @@ void OfferRedactOn(GrowingText& text, ThreadLinks& links) {
 
 // The person's own words stand out by their mark and weight; a program's or another
 // agent's say what they are by standing back, and a teammate's by the name over them.
+// Use columns both here and on ThreadRow. A horizontal box asks how wide the
+// words would be at many different heights. With one box inside another, that
+// lays out a long message dozens of times before its first frame.
 class PromptPart : public RowPart {
  public:
   explicit PromptPart(ThreadLinks& links) : links_(links) {
-    line_.set_spacing(8);
+    line_.set_column_spacing(8);
     mark_.set_valign(Gtk::Align::START);
     for (const char* style : {"ur-sc-body", "ur-bot-mark"}) mark_.add_css_class(style);
     kit::MarkDecorative(mark_);
-    line_.append(mark_);
+    line_.attach(mark_, 0, 0);
     append(line_);
   }
   void Show(const Value& row, const std::string& text) override {
@@ -93,7 +96,7 @@ class PromptPart : public RowPart {
           std::vector<std::string>{"ur-sc-body", row.person ? "ur-bot-person" : "ur-bot-muted"});
       text_->set_hexpand(true);
       OfferRedactOn(*text_, links_);
-      line_.append(*text_);
+      line_.attach(*text_, 1, 0);
     }
     text_->SetWriting(row.writing);
     text_->Set(text);
@@ -103,7 +106,7 @@ class PromptPart : public RowPart {
  private:
   ThreadLinks& links_;
   Gtk::Label* from_ = nullptr;  // the teammate who wrote it, for one that did
-  Gtk::Box line_;
+  Gtk::Grid line_;
   Gtk::Label mark_;
   GrowingText* text_ = nullptr;
   bool person_ = false;
@@ -1134,8 +1137,7 @@ RowPart* MakePart(const std::string& kind, ThreadLinks& links) {
 
 }  // namespace
 
-ThreadRow::ThreadRow(std::shared_ptr<ThreadLinks> links)
-    : Gtk::Box(Gtk::Orientation::HORIZONTAL, 0), links_(std::move(links)) {
+ThreadRow::ThreadRow(std::shared_ptr<ThreadLinks> links) : links_(std::move(links)) {
   add_css_class("ur-bot-row");
   set_margin_start(16);
   set_margin_end(16);
@@ -1150,7 +1152,9 @@ void ThreadRow::Show(const Value& row, const std::string& text) {
     kind_ = kind;
     part_ = MakePart(kind, *links_);
     part_->set_hexpand(true);
-    prepend(*part_);
+    attach(*part_, 0, 0);
+    // The menu may still be here when a row is reused. Read the message first.
+    if (more_) part_->insert_at_start(*this);
   }
   text_ = text;
   ShowMore(row);
@@ -1181,7 +1185,7 @@ void ThreadRow::ShowMore(const Value& row) {
             }}});
       more_->add_css_class("ur-bot-more");
       more_->set_valign(Gtk::Align::START);
-      append(*more_);
+      attach(*more_, 1, 0);
     }
   }
   if (more_) more_->set_margin_top(GapOver(row.kind, row.continues));
