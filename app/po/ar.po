@@ -40916,6 +40916,151 @@ msgctxt "site_add_sign_in_guest"
 msgid "Add a way to sign in to this network before buying. Its plan and balance stay with it."
 msgstr "أضف طريقة لتسجيل الدخول إلى هذه الشبكة قبل الشراء. تبقى خطتها ورصيدها معها."
 
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_agent"
+msgid "Agent key"
+msgstr "مفتاح وكيل"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_any"
+msgid "Any location"
+msgstr "أي موقع"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_calls"
+msgid "Model calls"
+msgstr "استدعاءات النماذج"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_charges"
+msgid "Compute (USD)"
+msgstr "تكلفة الحوسبة (USD)"
+
+#. Account › API keys on ur.io. The key name is chosen by its owner.
+msgctxt "site_agent_key_confirm"
+msgid "Revoke “{}” and end its sessions and proxies? You can still see its usage."
+msgstr "هل تريد إلغاء «{}» وإنهاء جلساته واتصالات الوكيل؟ سيظل بإمكانك الاطلاع على استخدامه."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_create"
+msgid "Create agent key"
+msgstr "إنشاء مفتاح وكيل"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_expires"
+msgid "Expires (local time)"
+msgstr "انتهاء الصلاحية (بالتوقيت المحلي)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_hint"
+msgid "Blank spending and transfer limits are unlimited. Zero allows none. Days and months use UTC. The default x402 limit is 1 USD per payment."
+msgstr "اترك حدود الإنفاق ونقل البيانات فارغة لإلغاء القيود. الصفر يمنعهما. تُحسب الأيام والأشهر بالتوقيت العالمي UTC. الحد الافتراضي لكل دفعة x402 هو دولار أمريكي واحد."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_hours"
+msgid "Enclave hours"
+msgstr "ساعات عمل البيئة المعزولة"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_invalid"
+msgid "Check the highlighted field. Use up to 1,000,000 USD, 1,048,576 GiB and more than 0 up to 100 USD per payment. Choose a future expiry."
+msgstr "تحقق من الحقل المميز. الحد الأقصى 1,000,000 دولار و1,048,576 GiB، ولكل دفعة أكثر من 0 وحتى 100 دولار. اختر وقت انتهاء في المستقبل."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_never"
+msgid "Never"
+msgstr "أبدًا"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_none"
+msgid "No limit"
+msgstr "بلا حد"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_payment"
+msgid "Per x402 payment (USD)"
+msgstr "لكل دفعة x402 ‏(USD)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_places"
+msgid "Allowed locations"
+msgstr "المواقع المسموح بها"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_places_hint"
+msgid "Up to 64 country codes or location IDs, separated by commas. Leave blank to allow any location."
+msgstr "أدخل حتى 64 رمز دولة أو معرّف موقع مفصولة بفواصل. اترك الحقل فارغًا للسماح بكل المواقع."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_purchases"
+msgid "x402 purchases (USD)"
+msgstr "مشتريات x402 ‏(USD)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_revoke"
+msgid "Revoke key"
+msgstr "إلغاء المفتاح"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_revoke_failed"
+msgid "Couldn’t revoke the key. Try again."
+msgstr "تعذّر إلغاء المفتاح. أعد المحاولة."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_revoked"
+msgid "Revoked"
+msgstr "تم الإلغاء"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_searches"
+msgid "Searches"
+msgstr "عمليات البحث"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_spend_day"
+msgid "Daily spending (USD)"
+msgstr "الإنفاق اليومي (USD)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_spend_month"
+msgid "Monthly spending (USD)"
+msgstr "الإنفاق الشهري (USD)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_standard"
+msgid "Standard key"
+msgstr "مفتاح عادي"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_transfer"
+msgid "Transfer (GiB)"
+msgstr "نقل البيانات (GiB)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_transfer_day"
+msgid "Daily transfer (GiB)"
+msgstr "النقل اليومي (GiB)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_transfer_month"
+msgid "Monthly transfer (GiB)"
+msgstr "النقل الشهري (GiB)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_unconfirmed"
+msgid "The service did not confirm the limits. Delete the new key before trying again."
+msgstr "لم تؤكد الخدمة الحدود. احذف المفتاح الجديد قبل إعادة المحاولة."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_usage"
+msgid "View recent usage"
+msgstr "عرض الاستخدام الأخير"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_usage_failed"
+msgid "Couldn’t load usage. Try again."
+msgstr "تعذّر تحميل الاستخدام. أعد المحاولة."
+
 #. ur.io Account > API keys: a create whose answer was lost; the list read again has a new key with the typed name, whose secret is gone. {name} is the key's name as typed, inserted between quotes.
 msgctxt "site_api_keys_create_maybe_created"
 msgid "A key named \"{}\" may have been created, but its secret can't be shown again. Delete it and create a new one."

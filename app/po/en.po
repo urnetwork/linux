@@ -40288,6 +40288,151 @@ msgctxt "site_add_sign_in_guest"
 msgid "Add a way to sign in to this network before buying. Its plan and balance stay with it."
 msgstr "Add a way to sign in to this network before buying. Its plan and balance stay with it."
 
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_agent"
+msgid "Agent key"
+msgstr "Agent key"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_any"
+msgid "Any location"
+msgstr "Any location"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_calls"
+msgid "Model calls"
+msgstr "Model calls"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_charges"
+msgid "Compute (USD)"
+msgstr "Compute (USD)"
+
+#. Account › API keys on ur.io. The key name is chosen by its owner.
+msgctxt "site_agent_key_confirm"
+msgid "Revoke “{}” and end its sessions and proxies? You can still see its usage."
+msgstr "Revoke “{}” and end its sessions and proxies? You can still see its usage."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_create"
+msgid "Create agent key"
+msgstr "Create agent key"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_expires"
+msgid "Expires (local time)"
+msgstr "Expires (local time)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_hint"
+msgid "Blank spending and transfer limits are unlimited. Zero allows none. Days and months use UTC. The default x402 limit is 1 USD per payment."
+msgstr "Blank spending and transfer limits are unlimited. Zero allows none. Days and months use UTC. The default x402 limit is 1 USD per payment."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_hours"
+msgid "Enclave hours"
+msgstr "Enclave hours"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_invalid"
+msgid "Check the highlighted field. Use up to 1,000,000 USD, 1,048,576 GiB and more than 0 up to 100 USD per payment. Choose a future expiry."
+msgstr "Check the highlighted field. Use up to 1,000,000 USD, 1,048,576 GiB and more than 0 up to 100 USD per payment. Choose a future expiry."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_never"
+msgid "Never"
+msgstr "Never"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_none"
+msgid "No limit"
+msgstr "No limit"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_payment"
+msgid "Per x402 payment (USD)"
+msgstr "Per x402 payment (USD)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_places"
+msgid "Allowed locations"
+msgstr "Allowed locations"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_places_hint"
+msgid "Up to 64 country codes or location IDs, separated by commas. Leave blank to allow any location."
+msgstr "Up to 64 country codes or location IDs, separated by commas. Leave blank to allow any location."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_purchases"
+msgid "x402 purchases (USD)"
+msgstr "x402 purchases (USD)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_revoke"
+msgid "Revoke key"
+msgstr "Revoke key"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_revoke_failed"
+msgid "Couldn’t revoke the key. Try again."
+msgstr "Couldn’t revoke the key. Try again."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_revoked"
+msgid "Revoked"
+msgstr "Revoked"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_searches"
+msgid "Searches"
+msgstr "Searches"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_spend_day"
+msgid "Daily spending (USD)"
+msgstr "Daily spending (USD)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_spend_month"
+msgid "Monthly spending (USD)"
+msgstr "Monthly spending (USD)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_standard"
+msgid "Standard key"
+msgstr "Standard key"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_transfer"
+msgid "Transfer (GiB)"
+msgstr "Transfer (GiB)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_transfer_day"
+msgid "Daily transfer (GiB)"
+msgstr "Daily transfer (GiB)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_transfer_month"
+msgid "Monthly transfer (GiB)"
+msgstr "Monthly transfer (GiB)"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_unconfirmed"
+msgid "The service did not confirm the limits. Delete the new key before trying again."
+msgstr "The service did not confirm the limits. Delete the new key before trying again."
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_usage"
+msgid "View recent usage"
+msgstr "View recent usage"
+
+#. Account › API keys on ur.io. Agent key controls, policy and usage.
+msgctxt "site_agent_key_usage_failed"
+msgid "Couldn’t load usage. Try again."
+msgstr "Couldn’t load usage. Try again."
+
 #. ur.io Account > API keys: a create whose answer was lost; the list read again has a new key with the typed name, whose secret is gone. {name} is the key's name as typed, inserted between quotes.
 msgctxt "site_api_keys_create_maybe_created"
 msgid "A key named \"{}\" may have been created, but its secret can't be shown again. Delete it and create a new one."
