@@ -7667,6 +7667,7 @@ storage_stays_people_unnamed_device
 storage_stays_readers
 storage_stays_rules
 storage_stays_unfinished
+storage_stays_unknown
 storage_stays_until
 storage_store_cap
 storage_sync_offline

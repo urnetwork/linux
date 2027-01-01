@@ -136,7 +136,8 @@ inline std::string StaysText(const std::string& id) {
     return T_("storage_stays_git_file",
               "This version can’t bring git history back yet. The git file stays in the export. "
               "You can open it with git clone.");
-  return {};
+  if (id.empty()) return {};
+  return T_("storage_stays_unknown", "This version can’t explain why it stayed out.");
 }
 
 // Why this device goes on beside its network's storage, "" for nothing to say. That a store of

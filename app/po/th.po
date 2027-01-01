@@ -43368,6 +43368,11 @@ msgctxt "storage_stays_unfinished"
 msgid "Another device never finished it here."
 msgstr "อุปกรณ์อื่นยังทำสิ่งนี้ที่นี่ไม่เสร็จ"
 
+#. A restored item stayed out for a reason reported by a newer version. This version cannot name that reason.
+msgctxt "storage_stays_unknown"
+msgid "This version can’t explain why it stayed out."
+msgstr "เวอร์ชันนี้ไม่สามารถอธิบายได้ว่าทำไมจึงข้ามรายการนี้"
+
 #. After storage_stays_people and storage_stays_devices, once a plan has ended: the day on which URnetwork deletes the folders that are still there, such as 27 March.
 msgctxt "storage_stays_until"
 msgid "URnetwork deletes what’s still there on {}."
