@@ -44,6 +44,7 @@ class NewInboxSheet : public Sheet {
     std::function<void(const std::string& name, bool inAll)> settings;
     std::function<void()> saveSettings;
     std::function<void(bool)> sendWhenApproved;
+    std::function<void()> approvals;
   };
 
   NewInboxSheet(Gtk::Widget& over, Acts acts)
@@ -51,6 +52,11 @@ class NewInboxSheet : public Sheet {
     address_.onEdit = acts_.edit;
     address_.onCheckAgain = acts_.checkAgain;
     address_.onCreate = acts_.create;
+    address_.onApprovals = [this] {
+      const auto open = acts_.approvals;
+      close();
+      open();
+    };
     column().append(address_);
     name_.onEdit = [this](const std::string& name) { acts_.settings(name, inAll_); };
     column().append(name_);
@@ -368,6 +374,7 @@ class HomeScreen : public Screen {
       if (home_) home_->Act([](const Home& home) { home.checkNameAgain(); });
     };
     address_->onCreate = [this] { Create(); };
+    address_->onApprovals = [this] { Open({"pending_approvals"}); };
     box->append(*address_);
     createButton_ = MakeButton(
         ButtonKind::Primary, {T_("burner_create_button", "Create address"), [this] { Create(); }});
@@ -748,7 +755,8 @@ class HomeScreen : public Screen {
                         Act([name, all](const Home& home) { home.setNewInboxSettings(name, all); });
                       },
                       [this] { Act([](const Home& home) { home.saveNewInboxSettings(); }); },
-                      [this](bool on) { SetSendWhenApproved(on); }});
+                      [this](bool on) { SetSendWhenApproved(on); },
+                      [this] { Open({"pending_approvals"}); }});
     }
     sheet_.get()->Show(*held_.new_inbox, held_.offers_send_when_approved, held_.send_when_approved);
   }

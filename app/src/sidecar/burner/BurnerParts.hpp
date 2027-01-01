@@ -249,6 +249,7 @@ class AddressField : public Gtk::Box {
   std::function<void(const std::string&)> onEdit;
   std::function<void()> onCheckAgain;
   std::function<void()> onCreate;
+  std::function<void()> onApprovals;
 
   void Show(const urnet::SidecarAddressForm& form);
   // The person asked to make an address: the field is where they do.
@@ -261,13 +262,17 @@ class AddressField : public Gtk::Box {
   Gtk::Button* again_ = nullptr;
   Gtk::Label result_;
   Gtk::Label resultLine_;
+  Gtk::Button* approvals_ = nullptr;
   int64_t fillNumber_ = -1;
   bool canCreate_ = false;
   bool filling_ = false;
 };
 
-// The form's button: after an approval given elsewhere the same address is asked for
-// again.
+// Under words that something waits for approval: the page where this computer decides it,
+// or says which device does.
+Gtk::Button* ToApprovals(std::function<void()> open);
+
+// The form's button: after the approval the same address is asked for again.
 void ShowCreate(Gtk::Button& button, const urnet::SidecarAddressForm& form,
                 const Glib::ustring& create);
 

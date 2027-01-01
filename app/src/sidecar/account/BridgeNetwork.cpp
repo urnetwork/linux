@@ -459,8 +459,7 @@ void NewEnclave::Show(const urnet::SidecarBridgeNewEnclave& value) {
   const bool waits = value.state_id == urnet::SidecarBridgeMakeWaiting;
   SetButtonBusy(*button_, value.state_id == urnet::SidecarBridgeMakeConfirming);
   button_->set_sensitive(!waits && value.state_id != urnet::SidecarBridgeMakeConfirming);
-  Put(*said_, waits ? std::string(T_("bridge_enclave_waits",
-                                     "Waiting for your approval on another of your devices."))
+  Put(*said_, waits ? std::string(T_("publish_name_asking", "Waiting for your approval"))
               : value.state_id == urnet::SidecarBridgeMakeFailed ? FailedWords()
                                                                   : std::string());
   cancel_->set_visible(waits);

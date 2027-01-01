@@ -714,6 +714,7 @@ class ComposeScreen : public Screen {
       std::string more;
       bool again = false;
       bool anyway = false;  // sent before: the message can go a second time
+      bool approvals = false;
     };
     std::vector<Told> told;
     if (snapshot.on_approval) {
@@ -721,9 +722,10 @@ class ComposeScreen : public Screen {
                       T_("burner_approval_sends", "Approving sends this message.")});
     } else if (snapshot.waiting) {
       told.push_back(
-          {{T_("burner_waiting", "Waiting for approval on another device"), Tone::Caution},
-           T_("burner_waiting_line",
-              "Nothing was sent yet. After you approve it there, send it again.")});
+          {.said = {T_("waiting_for_approval", "Waiting for approval"), Tone::Caution},
+           .more = T_("burner_waiting_line",
+                      "Nothing was sent yet. After you approve it there, send it again."),
+           .approvals = true});
     } else if (snapshot.refused && snapshot.sent_before_ms != 0) {
       told.push_back({{Format(T_("mail_sent_before",
                                  "Not sent now. This same message was sent on {}."),
@@ -798,6 +800,12 @@ class ComposeScreen : public Screen {
       auto* words = Line(line.said);
       box->append(*words);
       if (!line.more.empty()) box->append(*Line({line.more, Tone::Neutral}));
+      if (line.approvals) {
+        auto* approvals =
+            ToApprovals([this] { this->context().open(Route{"pending_approvals"}); });
+        Flush(*approvals);
+        box->append(*approvals);
+      }
       if (line.again) {
         auto* again = MakeButton(ButtonKind::Text,
                                  {T_("try_again", "Try again"), [this] {

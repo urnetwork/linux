@@ -667,6 +667,11 @@ AddressField::AddressField() : Gtk::Box(Gtk::Orientation::VERTICAL, 8) {
   append(*checked);
   append(*Detail(result_));
   append(*Detail(resultLine_));
+  approvals_ = ToApprovals([this] {
+    if (onApprovals) onApprovals();
+  });
+  approvals_->set_visible(false);
+  append(*approvals_);
 }
 
 void AddressField::Show(const urnet::SidecarAddressForm& form) {
@@ -691,6 +696,14 @@ void AddressField::Show(const urnet::SidecarAddressForm& form) {
                                                    "The address isn’t created yet. After you "
                                                    "approve it there, try again.")
                                               : "");
+  approvals_->set_visible(form.result == "waiting");
+}
+
+Gtk::Button* ToApprovals(std::function<void()> open) {
+  auto* button = MakeButton(ButtonKind::Text, {T_("settings_pending_approvals", "Pending approvals"),
+                                               std::move(open)});
+  button->set_halign(Gtk::Align::START);
+  return button;
 }
 
 void ShowCreate(Gtk::Button& button, const urnet::SidecarAddressForm& form,
@@ -999,7 +1012,7 @@ std::string SpamText(const std::string& reason, int64_t percent, const std::stri
 Glib::ustring TaskText(const std::optional<urnet::SidecarMailTask>& task, const TaskWords& words) {
   if (!task) return {};
   if (task->state == "waiting")
-    return T_("burner_waiting", "Waiting for approval on another device");
+    return T_("waiting_for_approval", "Waiting for approval");
   if (task->state == "refused") {
     const std::string why = UnlockText(task->error_id);
     return why.empty() ? Glib::ustring(Say_(words.refused(task->error_id))) : Glib::ustring(why);

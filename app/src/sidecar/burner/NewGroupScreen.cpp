@@ -45,6 +45,7 @@ class NewGroupScreen : public Screen {
     };
     address_->onCheckAgain = [this] { Act([](const NewGroup& group) { group.refresh(); }); };
     address_->onCreate = [this] { Create(); };
+    address_->onApprovals = [this] { this->context().open(Route{"pending_approvals"}); };
     form_->AddBlock(*address_);
     name_ = Gtk::make_managed<TextField>(T_("burner_inbox_name", "Name in Burner"));
     name_->onEdit = [this](const std::string& text) {

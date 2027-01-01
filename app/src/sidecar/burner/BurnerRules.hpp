@@ -432,7 +432,7 @@ inline Line AddressCheck(const std::string& check) {
 inline Line AddressResult(const std::string& result, const std::string& errorId) {
   if (result.empty()) return {};
   if (result == "waiting")
-    return {{"burner_waiting", "Waiting for approval on another device"}, Say::Caution};
+    return {{"waiting_for_approval", "Waiting for approval"}, Say::Caution};
   if (result == "on_approval")
     return {{"burner_approval_creates", "Approving creates this address."}, Say::Caution};
   if (result != "refused")
@@ -562,7 +562,7 @@ inline Line OutboxState(const std::string& state) {
   // it may have arrived: never said to have failed
   if (state == "unconfirmed") return {{"burner_state_unconfirmed", "Unconfirmed"}, Say::Caution};
   if (state == "waiting")
-    return {{"burner_waiting", "Waiting for approval on another device"}, Say::Caution};
+    return {{"waiting_for_approval", "Waiting for approval"}, Say::Caution};
   if (state == "on_approval")
     return {{"waiting_for_approval", "Waiting for approval"}, Say::Caution};
   if (state == "draft") return {{"burner_state_draft", "Draft"}};
@@ -647,7 +647,7 @@ inline Line NoticeWords(const std::string& state, const std::string& change, boo
     return undoes ? Line{{"burner_undo_failed", "Couldn’t undo that."}}
                   : Line{{"burner_change_failed", "Couldn’t change the message."}};
   }
-  if (state == "waiting") return {{"burner_waiting", "Waiting for approval on another device"}};
+  if (state == "waiting") return {{"waiting_for_approval", "Waiting for approval"}};
   if (change == "archive") return {{"burner_done_archived", "Archived"}};
   if (change == "to_inbox") return {{"burner_done_inbox", "Moved to Inbox"}};
   if (change == "trash") return {{"burner_done_trash", "Moved to Trash"}};
@@ -740,7 +740,7 @@ inline Words UnsubscribeWords(const std::string& state, const std::string& error
   if (state.empty() || state == "offered" || state == "sending") return {nullptr, nullptr};
   if (state == "sent") return {"burner_cleanup_sent", "Unsubscribe request sent"};
   if (state == "queued") return {"burner_cleanup_wait", "Request pending"};
-  if (state == "waiting") return {"burner_waiting", "Waiting for approval on another device"};
+  if (state == "waiting") return {"waiting_for_approval", "Waiting for approval"};
   if (state == "refused") return {"burner_cleanup_refused", "The list refused the request"};
   if (state == "unknown") return {"burner_cleanup_timeout", "No confirmation from the list"};
   if (errorId == "MAIL_UNSUBSCRIBE_SIGNATURE") return {"burner_spam_sender", "Sender check failed"};
