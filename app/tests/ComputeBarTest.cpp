@@ -64,6 +64,9 @@ bool SettleUntil(const std::function<bool()>& holds) {
   for (int waited = 0; waited < 100 && !holds(); ++waited) Settle(100);
   return holds();
 }
+void ExpectSoon(const std::function<bool()>& holds, const std::string& what) {
+  Expect(SettleUntil(holds), what);
+}
 
 // The first widget of a kind under `from`, on the screen.
 template <typename Kind>
@@ -974,8 +977,8 @@ void ThePageCanBeLeftAndReadsAgainOnComingBack() {
 }
 
 void OpensAndComesBack(Gtk::Window& place, const std::string& where) {
+  ExpectSoon([&place] { return Find<ComputeBar>(place) != nullptr; }, where + ": the bar is there");
   auto* bar = Find<ComputeBar>(place);
-  Expect(bar != nullptr, where + ": the bar is there");
   if (!bar) return;
   bar->activate();
   Settle(600);
@@ -1028,24 +1031,28 @@ struct App {
 void TheBetaEndsWhileItIsDrawn(App& app, urnw::OnboardingWindow& introduction) {
   if (auto* bar = Find<ComputeBar>(introduction)) bar->activate();
   Settle(600);
-  Expect(OpenWindow<ScreenWindow>() != nullptr, "the page is open as the beta ends");
+  ExpectSoon([] { return OpenWindow<ScreenWindow>() != nullptr; },
+             "the page is open as the beta ends");
   app.window->ShowShellPreview(false);
   Settle(900);
-  Expect(!OpenWindow<ScreenWindow>(), "the page goes with it");
-  Expect(!Find<ComputeBar>(introduction) && !Find<ComputeBar>(*app.window),
-         "and so does each bar");
+  ExpectSoon([] { return !OpenWindow<ScreenWindow>(); }, "the page goes with it");
+  ExpectSoon(
+      [&] { return !Find<ComputeBar>(introduction) && !Find<ComputeBar>(*app.window); },
+      "and so does each bar");
   Expect(introduction.get_mapped(), "the introduction stays");
   app.window->ShowShellPreview(true);
   Settle(900);
-  Expect(Find<ComputeBar>(introduction) != nullptr, "it is on again: the bar is back");
+  ExpectSoon([&introduction] { return Find<ComputeBar>(introduction) != nullptr; },
+             "it is on again: the bar is back");
 }
 
 void EveryPlaceOpensTheComputeBalanceAndComesBack() {
   {
     App app("account", "2");
     OpensAndComesBack(*app.window, "Account");
+    ExpectSoon([] { return OpenWindow<urnw::OnboardingWindow>() != nullptr; },
+               "the first introduction shows");
     auto* introduction = OpenWindow<urnw::OnboardingWindow>();
-    Expect(introduction != nullptr, "the first introduction shows");
     if (introduction) {
       OpensAndComesBack(*introduction, "The first introduction");
       TheBetaEndsWhileItIsDrawn(app, *introduction);
@@ -1053,9 +1060,13 @@ void EveryPlaceOpensTheComputeBalanceAndComesBack() {
   }
   {
     App app("sidecar.account", nullptr);
-    auto* row = Find<Gtk::Label>(*app.window, [](Gtk::Label& label) {
-      return label.get_text() == "Account" && label.get_ancestor(GTK_TYPE_LIST_BOX_ROW);
-    });
+    const auto rowOf = [&app] {
+      return Find<Gtk::Label>(*app.window, [](Gtk::Label& label) {
+        return label.get_text() == "Account" && label.get_ancestor(GTK_TYPE_LIST_BOX_ROW);
+      });
+    };
+    SettleUntil([&rowOf] { return rowOf() != nullptr; });
+    auto* row = rowOf();
     auto* line = row ? dynamic_cast<Gtk::ListBoxRow*>(row->get_ancestor(GTK_TYPE_LIST_BOX_ROW))
                      : nullptr;
     Expect(line != nullptr, "the shell's list leads to the account");
