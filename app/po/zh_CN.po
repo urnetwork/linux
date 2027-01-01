@@ -9998,11 +9998,6 @@ msgctxt "bridge_enclave_tier"
 msgid "This seller’s privacy tier is off. Choose another seller, or turn the tier on again."
 msgstr "这个卖家的隐私级别已关闭。请选择其他卖家，或重新打开该级别。"
 
-#. Bridge (BR1 and BR2 in DESIGN-UI.md), the person's own private network: their devices and what runs on them. An enclave is a computer in the cloud whose memory is encrypted, where the person's agents keep working. Under New enclave after a tap, where this device can't approve that money is spent. Cancel stands beside it.
-msgctxt "bridge_enclave_waits"
-msgid "Waiting for your approval on another of your devices."
-msgstr "正在等待你在另一台设备上批准。"
-
 #. Account Bridge. View published Bridge entries grouped by endpoint.
 msgctxt "bridge_endpoints"
 msgid "Endpoints"
