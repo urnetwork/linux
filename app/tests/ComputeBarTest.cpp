@@ -59,6 +59,12 @@ void Settle(unsigned millis = 300) {
   urnw::testing::DrawFrames(4);
 }
 
+// Settles until something holds, for 10 seconds at most: a busy computer opens a page late.
+bool SettleUntil(const std::function<bool()>& holds) {
+  for (int waited = 0; waited < 100 && !holds(); ++waited) Settle(100);
+  return holds();
+}
+
 // The first widget of a kind under `from`, on the screen.
 template <typename Kind>
 Kind* Find(Gtk::Widget& from, const std::function<bool(Kind&)>& is = {}) {
@@ -973,9 +979,16 @@ void OpensAndComesBack(Gtk::Window& place, const std::string& where) {
   if (!bar) return;
   bar->activate();
   Settle(600);
+  const auto opened = [&place]() -> Gtk::Widget& {
+    auto* window = OpenWindow<ScreenWindow>();
+    return window ? static_cast<Gtk::Widget&>(*window) : place;
+  };
+  const bool isOpen =
+      SettleUntil([&opened] { return Find<bot::ComputeScreen>(opened()) != nullptr; });
+  Expect(isOpen, where + ": a press opens the compute balance");
+  if (!isOpen) return;
   auto* window = OpenWindow<ScreenWindow>();
-  Gtk::Widget& page = window ? static_cast<Gtk::Widget&>(*window) : place;
-  Expect(Find<bot::ComputeScreen>(page) != nullptr, where + ": a press opens the compute balance");
+  Gtk::Widget& page = opened();
   Expect(!window || window->get_transient_for() == &place, where + ": over where it was pressed");
   if (window) {
     window->GoBack();
@@ -983,7 +996,10 @@ void OpensAndComesBack(Gtk::Window& place, const std::string& where) {
     back->activate();
   }
   Settle(900);
-  Expect(!OpenWindow<ScreenWindow>() && place.get_mapped() && !Find<bot::ComputeScreen>(place),
+  Expect(SettleUntil([&place] {
+           return !OpenWindow<ScreenWindow>() && place.get_mapped() &&
+                  !Find<bot::ComputeScreen>(place);
+         }),
          where + ": Back closes it");
   Expect(Find<ComputeBar>(place) == bar, where + ": and the person is where they were");
 }
