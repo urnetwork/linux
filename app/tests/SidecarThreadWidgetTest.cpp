@@ -596,8 +596,8 @@ std::string LongCommand() {
 void AnApprovalStandsWholeAndEnterDoesNotGiveIt() {
   std::string decided;
   bot::CardActions actions;
-  actions.decide = [&decided](const std::string& key, int64_t version, bool approve) {
-    decided = key + " " + std::to_string(version) + (approve ? " approve" : " deny");
+  actions.decide = [&decided](const std::string& key, int64_t version, const std::string& decision) {
+    decided = key + " " + std::to_string(version) + " " + decision;
   };
   bot::RunCards cards(std::move(actions));
   urnet::SidecarAgentApproval approval;
@@ -623,6 +623,36 @@ void AnApprovalStandsWholeAndEnterDoesNotGiveIt() {
          "and both are of one weight");
   Press(approve, decided);
   Expect(decided == "approval1 7 approve", "the decision names what was drawn: " + decided);
+}
+
+// The three answers stay in view even on a narrow page. Both yeses
+// name the exact version the person saw.
+void MailSessionIsAnExplicitChoice() {
+  std::string decided;
+  bot::CardActions actions;
+  actions.decide = [&decided](const std::string& key, int64_t version, const std::string& decision) {
+    decided = key + " " + std::to_string(version) + " " + decision;
+  };
+  bot::RunCards cards(std::move(actions));
+  urnet::SidecarAgentApproval approval;
+  approval.key = "mail";
+  approval.version = 9;
+  approval.detail.emplace();
+  approval.detail->text = "To a member";
+  approval.detail->action_id = "mail_send";
+  approval.detail->mail_session = true;
+  approval.detail->can_approve = approval.detail->can_deny = true;
+  cards.Begin();
+  cards.Show(approval);
+  cards.End();
+  NarrowPage page(cards);
+  Expect(NamesOfButtons(cards) == std::vector<std::string>{"Deny", "Send only this one", "Send"},
+         "both scopes and a no in view");
+  Press(ButtonNamed(cards, "Send only this one"), decided);
+  Expect(decided == "mail 9 approve", "one mail");
+  decided.clear();
+  Press(ButtonNamed(cards, "Send"), decided);
+  Expect(decided == "mail 9 approve_session", "mail for this session");
 }
 
 // The quiet choice under the cards of a device that was away: it is there where the
@@ -655,8 +685,8 @@ void StopAskingStandsWhereItIsOffered() {
 void ALongRequestScrollsOverItsAnswers() {
   std::string decided;
   bot::CardActions actions;
-  actions.decide = [&decided](const std::string& key, int64_t, bool approve) {
-    decided = key + (approve ? " approve" : " deny");
+  actions.decide = [&decided](const std::string& key, int64_t, const std::string& decision) {
+    decided = key + " " + decision;
   };
   bot::RunCards cards(std::move(actions));
   urnet::SidecarAgentApproval approval;
@@ -764,8 +794,8 @@ void ALongRequestScrollsOverItsAnswers() {
 void InALowWindowARequestScrollsWithTheTranscript() {
   std::string decided;
   bot::CardActions actions;
-  actions.decide = [&decided](const std::string& key, int64_t, bool approve) {
-    decided = key + (approve ? " approve" : " deny");
+  actions.decide = [&decided](const std::string& key, int64_t, const std::string& decision) {
+    decided = key + " " + decision;
   };
   constexpr int kHeight = 300;
   ThreadList list(std::make_shared<bot::ThreadLinks>());
@@ -1875,6 +1905,7 @@ extern "C" int __wrap_main(int, char**) {
   const auto settings = Gtk::Settings::get_default();
   settings->property_gtk_xft_dpi() = 2 * 96 * 1024;
   AnApprovalStandsWholeAndEnterDoesNotGiveIt();
+  MailSessionIsAnExplicitChoice();
   StopAskingStandsWhereItIsOffered();
   ALongRequestScrollsOverItsAnswers();
   InALowWindowARequestScrollsWithTheTranscript();

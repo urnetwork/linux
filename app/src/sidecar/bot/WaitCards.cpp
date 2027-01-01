@@ -20,10 +20,10 @@ WaitCards::WaitCards(Gtk::Widget& over, const ScreenContext& context, BotLinkPtr
       context_(context),
       opener_(over, context, std::move(link)) {
   CardActions act;
-  act.decide = [this](const std::string& key, int64_t version, bool approve) {
+  act.decide = [this](const std::string& key, int64_t version, const std::string& decision) {
     if (!approvals_) return;
     approvals_->Act([=](const ApprovalsController& c) {
-      c.decide(key, version, approve ? "approve" : "deny");
+      c.decide(key, version, decision);
     });
   };
   act.canAskPassword = [this] {

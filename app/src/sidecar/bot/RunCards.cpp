@@ -80,7 +80,7 @@ std::string ApprovalLine(const urnet::SidecarAgentApproval& approval, bool decid
 // beside the decision. Neither answer is what Enter presses by itself.
 class ApprovalCard : public Card {
  public:
-  explicit ApprovalCard(const CardActions& actions) : Card(actions) {
+  explicit ApprovalCard(const CardActions& actions) : Card(actions), card_(ButtonKind::Secondary, 3) {
     card_.parts().append(parts_);
     append(card_);
     line_ = MakeNote({});
@@ -92,16 +92,23 @@ class ApprovalCard : public Card {
     const bool enabled = approval.deciding_id.empty();
     std::vector<Action> acts;
     const auto decide = [this, key = approval.key, version = approval.version,
-                         unlocks = detail.asks_unlock](bool approve) {
-      return [this, key, version, approve, unlocks] {
-        if (approve && unlocks && !CanAskPassword()) return;
-        actions_.decide(key, version, approve);
+                         unlocks = detail.asks_unlock](std::string decision) {
+      return [this, key, version, decision, unlocks] {
+        if (decision != urnet::SidecarDecisionDeny && unlocks && !CanAskPassword()) return;
+        actions_.decide(key, version, decision);
       };
     };
     if (detail.can_deny)
-      acts.push_back({T_("bot_run_deny", "Deny"), decide(false), false, enabled});
-    if (detail.can_approve)
-      acts.push_back({T_("bot_run_approve", "Approve"), decide(true), false, enabled, {}, true});
+      acts.push_back({T_("bot_run_deny", "Deny"), decide(urnet::SidecarDecisionDeny), false, enabled});
+    if (detail.can_approve && detail.mail_session) {
+      acts.push_back({T_("approval_mail_send_one", "Send only this one"),
+                      decide(urnet::SidecarDecisionApprove), false, enabled, {}, true});
+      acts.push_back({T_("burner_send", "Send"), decide(urnet::SidecarDecisionMailSession), false,
+                      enabled, {}, true});
+    } else if (detail.can_approve) {
+      acts.push_back({T_("bot_run_approve", "Approve"), decide(urnet::SidecarDecisionApprove),
+                      false, enabled, {}, true});
+    }
     const auto parts = PartsOf(detail);
     parts_.Show(parts);
     card_.Show(
@@ -118,7 +125,8 @@ class ApprovalCard : public Card {
     if (detail.asks_unlock && (detail.can_approve || !approval.deciding_id.empty())) {
       const std::string ask = settings::ApprovalAskWords(
           detail.unlock_code,
-          detail.asks_key && approval.deciding_id == urnet::SidecarDecisionApprove);
+          detail.asks_key && (approval.deciding_id == urnet::SidecarDecisionApprove ||
+                              approval.deciding_id == urnet::SidecarDecisionMailSession));
       line += (line.empty() || ask.empty() ? "" : "\n") + ask;
     }
     if (line_->get_text().raw() != line && !approval.outcome_id.empty()) Announce(*this, line);

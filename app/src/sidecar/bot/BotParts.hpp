@@ -152,7 +152,7 @@ class CardStack : public Gtk::Widget {
 // again. All of what is decided stands over the actions, whole. In a CardStack.
 class AttentionCard : public Gtk::Box {
  public:
-  explicit AttentionCard(ButtonKind lead = ButtonKind::Secondary);
+  explicit AttentionCard(ButtonKind lead = ButtonKind::Secondary, size_t inView = 2);
   // `text` in sentences, and `command` exactly; "" for none of either. `parts` is all that
   // stands in parts().
   void Show(const Glib::ustring& title, const Glib::ustring& text, const std::string& command,

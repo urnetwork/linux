@@ -276,10 +276,10 @@ void RunScreen::MakeParts() {
   body_.append(*page_);
 
   CardActions act;
-  act.decide = [this](const std::string& key, int64_t version, bool approve) {
+  act.decide = [this](const std::string& key, int64_t version, const std::string& decision) {
     if (approvalsHolder_) {
       approvalsHolder_->Act([=](const urnet::SidecarAgentApprovalsViewController& c) {
-        c.decide(key, version, approve ? "approve" : "deny");
+        c.decide(key, version, decision);
       });
     }
   };
