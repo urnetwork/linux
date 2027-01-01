@@ -327,7 +327,8 @@ class Snackbar {
 // drawer can be pulled fully open on first show. The bar IS the label it
 // becomes: `sizer` is the text the real value will show (or a representative
 // width), rendered transparent under the faint rounded fill, so the two share
-// one set of metrics. Shimmers only while animations are on (motion::ShouldAnimate).
+// one set of metrics. Shimmers only while it is on screen and animations are on
+// (motion::ShouldAnimate).
 Gtk::Label* MakeSkeletonLabel(const Glib::ustring& sizer, const char* textCssClass);
 // The dot form of the same bar (a chip's status dot), `size` square.
 Gtk::Widget* MakeSkeletonDot(int size);

@@ -85,6 +85,21 @@ UR_TEST(ReleaseNotesWiring_TheVersionRowOpensTheNoteOnlyWhenThereIsOne) {
   UR_EXPECT_EQ(size_t{1}, CountOf(page, "std::make_unique<ReleaseNotesSheet>("));
 }
 
+// The version a report has to name can be copied, as it is shown: the App
+// version row opens the note with its press, so Copy sits on the row above it.
+UR_TEST(ReleaseNotesWiring_TheVersionShownIsTheVersionCopied) {
+  const std::string page = ReadCode("SettingsPage.cpp");
+  NotesInOrder(FunctionBody(page, "void SettingsPage::BuildVersionSection(Gtk::Box& host) {"),
+               {"sdkVersion = UR_APP_VERSION;",
+                "AddCopyValueRow(host, T_(\"version_info\", \"Version and build info\"), sdkVersion)",
+                "get_clipboard()->set_text(sdkVersion);",
+                "Snack(T_(\"copied\", \"Copied!\"), false);"});
+  NotesInOrder(FunctionBody(page, "Gtk::Button* AddCopyValueRow("),
+               {"ApplyFieldState(*value, SettingsFieldState::Loaded, text);",
+                "T_(\"copy\", \"Copy\")", "kit::SetAccessibleLabel(*copy, action + \". \" + label);",
+                "row.trailing->append(*copy);", "return copy;"});
+}
+
 UR_TEST(ReleaseNotesWiring_TheSheetShowsTheUisNoteUnderTheAppVersion) {
   const std::string sheet = ReadCode("ReleaseNotesSheet.cpp");
   // the catalog gettext loaded names the UI's language; the same lookup T_ makes

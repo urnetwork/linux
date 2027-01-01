@@ -1535,6 +1535,26 @@ sidecar_inbox_loss_tests = executable('sidecar-inbox-loss-tests',
   install : false)
 test('sidecar-inbox-loss', sidecar_inbox_loss_tests, protocol : 'exitcode')
 
+# The title bar's close button over hides to the tray (src/WindowApplication.hpp),
+# on GTK itself. GTK needs a display: Xvfb's where xvfb-run is installed, else
+# the session's, and with neither the test says that it is skipped.
+if build_gui
+  window_application_tests = executable('window-application-tests',
+    sources : ['tests/WindowApplicationTest.cpp'],
+    include_directories : include_directories('src', 'tests'),
+    dependencies : [gtkmm],
+    install : false)
+  xvfb_run = find_program('xvfb-run', required : false)
+  if xvfb_run.found()
+    test('window-application', xvfb_run, args : ['-a', window_application_tests],
+         env : ['GDK_BACKEND=x11', 'GSK_RENDERER=cairo'], protocol : 'exitcode',
+         timeout : 300)
+  else
+    test('window-application', window_application_tests, protocol : 'exitcode',
+         timeout : 300)
+  endif
+endif
+
 # Execute the real auth/logout methods with controllable SDK, storage and GTK
 # boundaries; mutation controls prove the tests reject the original races.
 auth_session_python = find_program('python3')
@@ -1664,6 +1684,12 @@ endforeach
 # over fake widgets: no push builds a row again, and a selected id stays so.
 connect_rows_regression = meson.current_source_dir() / 'tests/ConnectRowsRegression.py'
 test('connect-rows', auth_session_python, args : [connect_rows_regression],
+     timeout : 300)
+
+# Show and hide a page of loading bars over fake widgets: they move only while
+# they are on screen.
+skeleton_shimmer_regression = meson.current_source_dir() / 'tests/SkeletonShimmerRegression.py'
+test('skeleton-shimmer', auth_session_python, args : [skeleton_shimmer_regression],
      timeout : 300)
 
 test('appimage-gsettings-schema-closure',

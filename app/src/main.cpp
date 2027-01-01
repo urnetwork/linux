@@ -54,6 +54,7 @@
 #include "TrayPolicy.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
+#include "WindowApplication.hpp"
 #include "sidecar/NoticeTarget.hpp"
 #include "sidecar/burner/QuickLogin.hpp"
 
@@ -371,7 +372,9 @@ int main(int argc, char** argv) {
     urnw::startup::Refresh(urnw::startup::PosixFiles(), startupLocations);
 
     window = std::make_shared<urnw::MainWindow>(*host);
-    app->add_window(*window);
+    // in the application at every show, not only until the first hide to the
+    // tray: the title bar's close button works through it
+    urnw::KeepInApplication(*app, *window);
 
     tray = std::make_shared<urnw::Tray>();
     tray->on_activate = [&] { window->present(); };
