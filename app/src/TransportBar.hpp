@@ -54,6 +54,7 @@ class WrapRow : public Gtk::Widget {
   // The wrapped rows for a given width: the height needed, and (when `place`
   // is set) each child's allocation. One algorithm for measure and allocate.
   int Layout(int width, bool place) const;
+  void Release();
 
   int horizontalSpacing_;
   int verticalSpacing_;

@@ -26,6 +26,7 @@
 #include "Onboarding.hpp"
 #include "SdkHost.hpp"
 #include "ThemeHost.hpp"
+#include "TransportBar.hpp"
 #include "Ui.hpp"
 #include "UrTheme.hpp"
 #include "sidecar/ComputeBar.hpp"
@@ -50,6 +51,32 @@ void Expect(bool holds, const std::string& what) {
   std::printf("%s  %s\n", holds ? "ok  " : "FAIL", what.c_str());
   std::fflush(stdout);
   if (!holds) ++failures;
+}
+
+// Closing the shell must release the legend and footer widgets while their row still exists.
+void ClosingARowReleasesItsChildren() {
+  const auto fill = [](urnw::WrapRow& row) {
+    auto released = std::make_shared<int>(0);
+    for (int i = 0; i < 2; ++i) {
+      auto* child = Gtk::make_managed<Gtk::Box>();
+      child->signal_destroy().connect([released] { ++*released; });
+      row.Append(*child);
+    }
+    return released;
+  };
+  Gtk::Box parent;
+  auto* managed = Gtk::make_managed<urnw::WrapRow>(12, 4);
+  parent.append(*managed);
+  const auto children = fill(*managed);
+  parent.remove(*managed);
+  Expect(*children == 2, "removing the managed row releases both children");
+
+  std::shared_ptr<int> localChildren;
+  {
+    urnw::WrapRow local(12, 4);
+    localChildren = fill(local);
+  }
+  Expect(*localChildren == 2, "a locally owned row releases both children");
 }
 
 // The delay and the next four frames share the caller's monotonic deadline.
@@ -1134,6 +1161,7 @@ extern "C" int __wrap_main(int, char**) {
   TheLimitsAreTheSdksToRead();
   TurningItOffIsAskedFirst();
   ThePageCanBeLeftAndReadsAgainOnComingBack();
+  ClosingARowReleasesItsChildren();
   EveryPlaceOpensTheComputeBalanceAndComesBack();
   std::printf("\n%d failed\n", failures);
   return failures == 0 ? 0 : 1;
