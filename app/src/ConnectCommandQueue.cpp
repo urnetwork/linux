@@ -19,7 +19,7 @@ bool ConnectCommandQueue::Enqueue(Kind kind, Work work) {
   if (kind == Kind::Connect && signingOut_) return false;
   {
     std::scoped_lock lock(stateLock_);
-    if (stopped_) return false;
+    if (main_->stopped) return false;
     Item item;
     item.kind = kind;
     item.generation = generation_.load();
@@ -47,8 +47,8 @@ void ConnectCommandQueue::WhenDrained(std::function<void()> then) {
 void ConnectCommandQueue::Stop() {
   {
     std::scoped_lock lock(stateLock_);
-    if (stopped_ && !worker_.joinable()) return;
-    stopped_ = true;
+    if (main_->stopped && !worker_.joinable()) return;
+    main_->stopped = true;
     items_.clear();
   }
   wake_.notify_all();
@@ -60,8 +60,8 @@ void ConnectCommandQueue::run() {
     Item item;
     {
       std::unique_lock<std::mutex> lock(stateLock_);
-      wake_.wait(lock, [this] { return stopped_ || !items_.empty(); });
-      if (stopped_) return;
+      wake_.wait(lock, [this] { return main_->stopped || !items_.empty(); });
+      if (main_->stopped) return;
       item = std::move(items_.front());
       items_.pop_front();
     }
@@ -79,12 +79,16 @@ void ConnectCommandQueue::run() {
         std::fprintf(stderr, "[connect] a queued command threw\n");
       }
     }
-    // Every command applies, a skipped one too, so the counts settle.
+    // Sign-out still settles skipped taps. Stop retires the owner of the
+    // callbacks, even when the result is already on the main loop.
     std::shared_ptr<MainState> main = main_;
     const bool tap = item.kind != Kind::Device;
     post_([main, tap, apply = std::move(apply)] {
+      if (main->stopped) return;
       if (apply) apply();
+      if (main->stopped) return;
       if (tap && --main->tapOutstanding == 0 && main->tapSettled) main->tapSettled();
+      if (main->stopped) return;
       if (--main->outstanding == 0 && main->settled) main->settled();
     });
   }

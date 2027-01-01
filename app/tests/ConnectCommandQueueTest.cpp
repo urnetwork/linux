@@ -313,3 +313,54 @@ UR_TEST(connectCommandQueueSettlesTheTapBeforeTheDeviceWorkBehindIt) {
   // device work alone never settles a tap
   UR_EXPECT_EQ(1, tapSettled);
 }
+
+// A second window pumps the same main loop after the first host has gone.
+// Neither the result nor either notification may still reach the first host.
+UR_TEST(connectCommandQueueDropsPostedResultsWithTheirOwner) {
+  FakeMainLoop main;
+  bool applied = false;
+  bool tapSettled = false;
+  bool settled = false;
+  {
+    ConnectCommandQueue queue(main.Poster());
+    queue.SetTapSettledHandler([&] { tapSettled = true; });
+    queue.SetSettledHandler([&] { settled = true; });
+    UR_EXPECT_TRUE(queue.Enqueue(ConnectCommandQueue::Kind::Connect, [&] {
+      return ConnectCommandQueue::Apply([&] { applied = true; });
+    }));
+    UR_EXPECT_TRUE(main.WaitPosted(1));
+  }
+  main.RunPosted();
+  UR_EXPECT_FALSE(applied);
+  UR_EXPECT_FALSE(tapSettled);
+  UR_EXPECT_FALSE(settled);
+}
+
+// Either callback can close the app while the main loop handles the result.
+UR_TEST(connectCommandQueueStopsDuringDelivery) {
+  for (bool stopAtTap : {false, true}) {
+    FakeMainLoop main;
+    ConnectCommandQueue queue(main.Poster());
+    bool applied = false;
+    bool tapSettled = false;
+    bool settled = false;
+    queue.SetTapSettledHandler([&] {
+      tapSettled = true;
+      queue.Stop();
+    });
+    queue.SetSettledHandler([&] { settled = true; });
+    UR_EXPECT_TRUE(queue.Enqueue(ConnectCommandQueue::Kind::Disconnect, [&] {
+      return ConnectCommandQueue::Apply([&] {
+        applied = true;
+        if (!stopAtTap) queue.Stop();
+      });
+    }));
+    UR_EXPECT_TRUE(main.WaitPosted(1));
+    main.RunPosted();
+    UR_EXPECT_TRUE(applied);
+    UR_EXPECT_EQ(stopAtTap, tapSettled);
+    UR_EXPECT_FALSE(settled);
+    UR_EXPECT_FALSE(queue.Busy());
+    UR_EXPECT_FALSE(queue.TapBusy());
+  }
+}
