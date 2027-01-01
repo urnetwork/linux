@@ -67,6 +67,18 @@ bool SettleUntil(const std::function<bool()>& holds) {
 void ExpectSoon(const std::function<bool()>& holds, const std::string& what) {
   Expect(SettleUntil(holds), what);
 }
+// Settles until a widget stays where it is. A page is placed anew once its window has its
+// width, and a press on it goes lost with that.
+bool Stays(Gtk::Widget& widget) {
+  bool isMoved = true;
+  auto moves = widget.signal_unmap().connect([&isMoved] { isMoved = true; });
+  for (int waited = 0; waited < 30 && isMoved; ++waited) {
+    isMoved = false;
+    Settle();
+  }
+  moves.disconnect();
+  return !isMoved;
+}
 
 // The first widget of a kind under `from`, on the screen.
 template <typename Kind>
@@ -980,6 +992,7 @@ void OpensAndComesBack(Gtk::Window& place, const std::string& where) {
   ExpectSoon([&place] { return Find<ComputeBar>(place) != nullptr; }, where + ": the bar is there");
   auto* bar = Find<ComputeBar>(place);
   if (!bar) return;
+  Expect(Stays(*bar), where + ": and stays there");
   bar->activate();
   Settle(600);
   const auto opened = [&place]() -> Gtk::Widget& {
